@@ -1,0 +1,78 @@
+package org.di.participantdb.models;
+
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
+import javax.persistence.Column;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
+import java.util.List;
+import java.util.Date;
+import javax.persistence.ManyToMany;
+import javax.persistence.OneToMany;
+import javax.persistence.ManyToOne;
+import javax.persistence.JoinColumn;
+import javax.persistence.CascadeType;
+import lombok.Data;
+
+
+@Entity
+@Table(name="organizations")
+public class Organization {
+
+    @Id
+    @GeneratedValue(strategy=GenerationType.AUTO)
+    private long id;
+
+    @Column(unique=true)
+    String name;
+
+    @ManyToOne(optional=false)
+    @JoinColumn(name="party_id", referencedColumnName="id")
+    private Party party;
+
+    @OneToMany(mappedBy="organization", targetEntity=Participant.class, cascade=CascadeType.ALL)
+    private List<Participant> participants;
+
+    @Column(name="date_updated")
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date dateUpdated;
+
+    public long getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public Party getParty() {
+        return party;
+    }
+
+    public void setParty(Party party) {
+        this.party = party;
+    }
+
+    public List<Participant> getParticipants() {
+        return participants;
+    }
+
+    public void setParticipants(List<Participant> participants) {
+        this.participants = participants;
+    }
+
+    public Date getDateUpdated() {
+        return dateUpdated;
+    }
+
+    public void setDateUpdated(Date dateUpdated) {
+        this.dateUpdated = dateUpdated;
+    }
+}

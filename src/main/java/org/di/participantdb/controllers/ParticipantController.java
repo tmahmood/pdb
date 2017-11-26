@@ -1,0 +1,156 @@
+package org.di.participantdb.controllers;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.di.participantdb.models.*;
+import org.di.participantdb.repositories.*;
+import java.util.Date;
+import java.util.List;
+import java.util.HashMap;
+import org.di.participantdb.enums.Gender;
+import lombok.Data;
+
+
+@Data
+class NewParticipantDetails {
+    public String eventName;
+    public Date eventDate;
+    public String participantName;
+    public String participantDesignation;
+    public String participantEmail;
+    public String participantPhone;
+    public Gender participantGender;
+    public int participantAge;
+    public String participantPartyAffliation;
+    public String participantOrganization;
+    public String participantCommittee;
+    public String participantWhichCommittee;
+    public long participantDivision;
+    public long participantDistrict;
+    public long participantUpazila;
+    public String participantMunicipality;
+    public long participantCityCorporation;
+    public String participantUnionWard;
+
+}
+
+@Controller
+@RequestMapping(path="/api/participants")
+public class ParticipantController {
+    private ParticipantRepository participantRepository;
+    private EventRepository eventRepository;
+    private DesignationRepository designationRepository;
+    private OrganizationRepository organizationRepository;
+    private PartyRepository partyRepository;
+    private CommitteeRepository committeeRepository;
+    private MunicipalityRepository municipalityRepository;
+
+    HashMap<String, String> buildResponse(Participant p) {
+        HashMap<String, String> vals = new HashMap<String, String>();
+        vals.put("status", "1");
+        vals.put("participant_id", Long.toString(p.getId()));
+        return vals;
+    }
+
+    @PostMapping(path="/save")
+    public @ResponseBody HashMap<String, String> add(@RequestBody NewParticipantDetails newParticipant) {
+        Event event = eventRepository.findByEventNameAndEventDate(newParticipant.eventName, newParticipant.eventDate);
+        Participant participant = new Participant();
+        boolean newEvent = false;
+        HashMap<String, String> retVal =  new HashMap<String, String>();
+        if (event == null) {
+            newEvent = true;
+            event = new Event(newParticipant.eventName, newParticipant.eventDate);
+            eventRepository.save(event);
+        }
+        if (!newEvent) {
+            String[] phones = newParticipant.participantPhone.split(",");
+            // we need to check for duplicate phone numbers in a better way.
+            // Possibilities
+            // 1. One Phone number
+            // 2. Two phone numbers
+            // 3. may have multiple numbers later
+            for (String phone : phones) {
+                Participant p = participantRepository.findByPhoneContainingAndEvent(phone, event);
+                if (p != null) {
+                    p.setPhone(newParticipant.participantPhone);
+                    participantRepository.save(p);
+                    return buildResponse(p);
+                }
+            }
+        }
+        participant.setName(newParticipant.participantName);
+        participant.setEvent(event);
+        participant.setAge(newParticipant.participantAge);
+        participant.setGender(newParticipant.participantGender);
+        participant.setEmail(newParticipant.participantEmail);
+        participant.setPhone(newParticipant.participantPhone);
+        Designation designation = designationRepository.findByName(newParticipant.participantDesignation);
+        if (designation == null) {
+            designation = new Designation(newParticipant.participantDesignation);
+        }
+        participant.setDesignation(designation);
+        participant.setDivisionId(newParticipant.participantDivision);
+        participant.setDistrictId(newParticipant.participantDistrict);
+        Party party = partyRepository.findByName(newParticipant.participantPartyAffliation);
+        Organization org = organizationRepository.findByNameAndParty(newParticipant.participantOrganization, party);
+        if (org == null) {
+            org = new Organization();
+            org.setName(newParticipant.participantOrganization);
+            org.setParty(party);
+            organizationRepository.save(org);
+        }
+        participant.setOrganization(org);
+        participant.setUnionWard(newParticipant.participantUnionWard);
+        participant.setParty(party);
+        if (newParticipant.participantPartyAffliation == "NonParty") {
+            participantRepository.save(participant);
+            return buildResponse(participant);
+        }
+        // Political Party dependant data
+        participant.setUpazilaId(newParticipant.participantUpazila);
+        Committee committee = committeeRepository.findByName(newParticipant.participantCommittee);
+        if (committee == null) {
+            committee = new Committee();
+            committee.setName(newParticipant.participantCommittee);
+            committee.setExtraDetails(false);
+            committeeRepository.save(committee);
+        }
+        participant.setCommittee(committee);
+        if (newParticipant.participantMunicipality == null) {
+            participant.setCitycorporationId(newParticipant.participantCityCorporation);
+        } else {
+            Municipality municipality = municipalityRepository.findByNameAndDivisionId(newParticipant.participantMunicipality,
+                                                                                       newParticipant.participantDivision);
+            if (municipality == null) {
+                municipality = new Municipality();
+                municipality.setName(newParticipant.participantMunicipality);
+                municipality.setDivisionId(newParticipant.participantDivision);
+                municipalityRepository.save(municipality);
+            }
+            participant.setMunicipality(municipality);
+        }
+        participantRepository.save(participant);
+        return buildResponse(participant);
+    }
+
+
+    @Autowired
+    public ParticipantController(ParticipantRepository participantRepository, EventRepository eventRepository,
+                                 DesignationRepository designationRepository, OrganizationRepository organizationRepository,
+                                 PartyRepository partyRepository, CommitteeRepository committeeRepository,
+                                 MunicipalityRepository municipalityRepository) {
+        this.participantRepository = participantRepository;
+        this.eventRepository = eventRepository;
+        this.designationRepository = designationRepository;
+        this.organizationRepository = organizationRepository;
+        this.partyRepository = partyRepository;
+        this.committeeRepository = committeeRepository;
+        this.municipalityRepository = municipalityRepository;
+    }
+}

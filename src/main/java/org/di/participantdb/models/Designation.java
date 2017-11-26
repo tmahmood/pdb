@@ -1,0 +1,70 @@
+package org.di.participantdb.models;
+
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
+import javax.persistence.Column;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
+import java.util.List;
+import javax.persistence.ManyToMany;
+import javax.persistence.OneToMany;
+import javax.persistence.ManyToOne;
+import javax.persistence.CascadeType;
+import java.util.Date;
+
+
+@Entity
+@Table(name="designations")
+public class Designation {
+
+    @Id
+    @GeneratedValue(strategy=GenerationType.AUTO)
+    private long id;
+
+    @Column(unique=true)
+    String name;
+
+    @Column(name="date_updated")
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date dateUpdated;
+
+    @OneToMany(mappedBy="designation", targetEntity=Participant.class, cascade=CascadeType.ALL)
+    private List<Participant> Participants;
+
+    public Designation() {}
+
+    public Designation(String name) {
+        this.name = name;
+    }
+
+    public long getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public Date getDateUpdated() {
+        return dateUpdated;
+    }
+
+    public void setDateUpdated(Date dateUpdated) {
+        this.dateUpdated = dateUpdated;
+    }
+
+    public List<Participant> getParticipants() {
+        return Participants;
+    }
+
+    public void setParticipants(List<Participant> Participants) {
+        this.Participants = Participants;
+    }
+}
