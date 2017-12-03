@@ -36,7 +36,6 @@ class NewParticipantDetails {
     public String participantMunicipality;
     public long participantCityCorporation;
     public String participantUnionWard;
-
 }
 
 @Controller
@@ -70,11 +69,6 @@ public class ParticipantController {
         }
         if (!newEvent) {
             String[] phones = newParticipant.participantPhone.split(",");
-            // we need to check for duplicate phone numbers in a better way.
-            // Possibilities
-            // 1. One Phone number
-            // 2. Two phone numbers
-            // 3. may have multiple numbers later
             for (String phone : phones) {
                 Participant p = participantRepository.findByPhoneContainingAndEvent(phone, event);
                 if (p != null) {
@@ -93,6 +87,7 @@ public class ParticipantController {
         Designation designation = designationRepository.findByName(newParticipant.participantDesignation);
         if (designation == null) {
             designation = new Designation(newParticipant.participantDesignation);
+            designationRepository.save(designation);
         }
         participant.setDesignation(designation);
         participant.setDivisionId(newParticipant.participantDivision);
@@ -135,6 +130,9 @@ public class ParticipantController {
             }
             participant.setMunicipality(municipality);
         }
+        // TODO: remove with actual userId and approvalStatus
+        participant.setUserId(1);
+        participant.setApprovalStatus(1);
         participantRepository.save(participant);
         return buildResponse(participant);
     }

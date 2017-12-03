@@ -83,6 +83,28 @@ public class Participant {
     @JoinColumn(name="event_id", referencedColumnName="id")
     private Event event;
 
+    
+    private long approvalStatus;
+    
+    @Column(name="user_id")
+    private long userId;
+    
+    public void setUserId(long userId) {
+        this.userId = userId;
+    }
+    
+    public long getUserId() {
+        return userId;
+    }
+
+    public void setApprovalStatus(long approvalStatus) {
+        this.approvalStatus = approvalStatus;
+    }
+    
+    public long getApprovalStatus() {
+        return approvalStatus;
+    }
+
     public String getEventName(){
         return event.getEventName();
     }
