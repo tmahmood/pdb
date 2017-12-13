@@ -1,0 +1,31 @@
+{
+  "name": "esys-ui",
+  "version": "1.0.0",
+  "description": "Oasys User interface",
+  "main": "index.tsx",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "Tarin Mahmood",
+  "license": "ISC",
+  "dependencies": {
+    "@types/react": "^16.0.27",
+    "@types/react-dom": "^16.0.3",
+    "@types/reactstrap": "^5.0.4",
+    "bootstrap": "^4.0.0-alpha.6",
+    "promise": "8.0.1",
+    "react": "^16.2.0",
+    "react-dom": "^16.2.0",
+    "react-router": "^4.2.0",
+    "react-router-dom": "^4.2.2",
+    "react-select": "^1.0.1",
+    "reactstrap": "^5.0.0-alpha.4"
+  },
+  "devDependencies": {
+    "@types/react-router-dom": "^4.2.3",
+    "@types/react-select": "^1.0.59",
+    "awesome-typescript-loader": "^3.4.1",
+    "source-map-loader": "^0.2.3",
+    "typescript": "^2.6.2"
+  }
+}

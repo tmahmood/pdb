@@ -15,13 +15,15 @@ import javax.persistence.ManyToOne;
 import javax.persistence.CascadeType;
 import java.util.Date;
 
+import static javax.persistence.GenerationType.SEQUENCE;
+
 
 @Entity
 @Table(name="designations")
 public class Designation {
 
     @Id
-    @GeneratedValue(strategy=GenerationType.AUTO)
+    @GeneratedValue(strategy=SEQUENCE)
     private long id;
 
     @Column(unique=true)

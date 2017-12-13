@@ -1,6 +1,6 @@
-# SQL="truncate resources cascade; truncate texts cascade; truncate optiongroups cascade; truncate optiongroup_options cascade; truncate options cascade"
-inotifywait --quiet --recursive --monitor --event modify --format "%w%f" src/ \
+inotifywait --quiet --recursive --monitor --exclude bundle.js  --event modify --format "%w%f" src/ \
 | while read change; do
-    #PGPASSWORD=postgres psql -hlocalhost -U postgres -w -c "$SQL"
+    webpack
     ./gradlew build
+    PGPASSWORD=postgres psql -hlocalhost -U postgres -w < populate_data.sql
 done

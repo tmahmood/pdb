@@ -17,15 +17,16 @@ import javax.persistence.JoinColumn;
 import javax.persistence.CascadeType;
 import lombok.Data;
 
+import static javax.persistence.GenerationType.SEQUENCE;
+
 
 @Entity
 @Table(name="organizations")
 public class Organization {
 
     @Id
-    @GeneratedValue(strategy=GenerationType.AUTO)
+    @GeneratedValue(strategy=SEQUENCE)
     private long id;
-
     @Column(unique=true)
     String name;
 

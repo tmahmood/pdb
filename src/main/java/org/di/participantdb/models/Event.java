@@ -16,13 +16,15 @@ import javax.persistence.CascadeType;
 import javax.persistence.UniqueConstraint;
 import java.util.Date;
 
+import static javax.persistence.GenerationType.SEQUENCE;
+
 
 @Entity
 @Table(name="events", uniqueConstraints={@UniqueConstraint(columnNames = {"event_name" , "event_date"})})
 public class Event {
 
     @Id
-    @GeneratedValue(strategy=GenerationType.AUTO)
+    @GeneratedValue(strategy=SEQUENCE)
     private long id;
 
     public Event(String eventName, Date eventDate) {

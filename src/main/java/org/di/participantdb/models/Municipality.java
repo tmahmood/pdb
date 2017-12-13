@@ -16,13 +16,15 @@ import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 import javax.persistence.UniqueConstraint;
 
+import static javax.persistence.GenerationType.SEQUENCE;
+
 
 @Entity
 @Table(name="municipalitys", uniqueConstraints={@UniqueConstraint(columnNames = {"name" , "division_id"})})
 public class Municipality {
 
     @Id
-    @GeneratedValue(strategy=GenerationType.AUTO)
+    @GeneratedValue(strategy=SEQUENCE)
     private long id;
 
     @Column(name="date_updated")

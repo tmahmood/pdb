@@ -1,0 +1,9 @@
+package org.di.participantdb.repositories;
+
+import org.springframework.data.repository.CrudRepository;
+
+
+import org.di.participantdb.models.Employee;
+
+public interface EmployeeRepository extends CrudRepository<Employee, Long> {
+}

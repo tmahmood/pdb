@@ -18,14 +18,16 @@ import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 import org.di.participantdb.enums.Gender;
+import javax.persistence.SequenceGenerator;
+
+import static javax.persistence.GenerationType.SEQUENCE;
 
 
 @Entity
 @Table(name="participants")
 public class Participant {
-
     @Id
-    @GeneratedValue(strategy=GenerationType.AUTO)
+    @GeneratedValue(strategy=SEQUENCE)
     private long id;
 
     @Column(name="date_updated")
