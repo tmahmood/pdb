@@ -55,10 +55,11 @@ public class ParticipantdbApplication  {
         protected void configure(HttpSecurity http) throws Exception {
             // @formatter:off
             http
+                .csrf().disable()
                 .httpBasic().and()
                 .authorizeRequests()
-                .antMatchers("/index.html", "/app.html", "/").permitAll()
-                .anyRequest().hasRole("USER");
+                .antMatchers("/index.html", "/").permitAll()
+                .anyRequest().hasAuthority("ROLE_USER");
             // @formatter:on
         }
     }

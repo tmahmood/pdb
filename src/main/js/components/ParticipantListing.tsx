@@ -39,7 +39,8 @@ class ParticipantListing extends React.Component<any, any> {
                 ['Age', function(e: any) { return e.age }], 
                 ['Gender', function(e: any) { return e.gender }], 
                 ['Phone', function(e: any) { return e.phone }], 
-                ['Email', function(e: any) { return e.email }]
+                ['Email', function(e: any) { return e.email }],
+                ['Approval Status', function(e: any) { return e.approvalStatus }],
             ]
         }
     }
