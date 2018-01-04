@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.LinkedHashMap;
 
+import org.springframework.context.annotation.Bean;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.security.SecurityProperties;
@@ -58,8 +59,10 @@ public class ParticipantdbApplication  {
                 .csrf().disable()
                 .httpBasic().and()
                 .authorizeRequests()
-                .antMatchers("/index.html", "/").permitAll()
-                .anyRequest().hasAuthority("ROLE_USER");
+                    .antMatchers("/api/participants/save").hasAuthority("ROLE_DATA_ENTRY")
+                    .antMatchers("/api/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR")
+                    .antMatchers("/index.html", "/").permitAll()
+                    .anyRequest().hasAuthority("ROLE_USER");
             // @formatter:on
         }
     }

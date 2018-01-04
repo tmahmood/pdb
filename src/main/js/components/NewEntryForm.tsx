@@ -43,7 +43,7 @@ class NewEntryForm extends React.Component<any, any> {
     }
 
     handleNewParticipantClick() {
-        fetch(this.props.apiLinks.saveEvent, {
+        fetch(this.props.apiLinks.saveParticipant, {
             credentials: 'include',
             method: 'post',
             headers: { 'Content-Type': 'application/json' },

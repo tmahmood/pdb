@@ -86,24 +86,26 @@ public class Participant {
     private Event event;
 
     
-    private long approvalStatus;
+    @Column(name="user_name")
     
-    @Column(name="user_id")
-    private long userId;
+    private String userName;
     
-    public void setUserId(long userId) {
-        this.userId = userId;
+    public void setUserName(String userName) {
+        this.userName = userName;
     }
     
-    public long getUserId() {
-        return userId;
+    public String getUserName() {
+        return userName;
     }
-
-    public void setApprovalStatus(long approvalStatus) {
+    
+    @Column(name="approval_status")
+    private int approvalStatus = 0;
+    
+    public void setApprovalStatus(int approvalStatus) {
         this.approvalStatus = approvalStatus;
     }
     
-    public long getApprovalStatus() {
+    public int getApprovalStatus() {
         return approvalStatus;
     }
 
@@ -280,4 +282,14 @@ public class Participant {
         this.event = event;
     }
 
+    
+    private boolean deleted = false;
+    
+    public void setDeleted(boolean deleted) {
+        this.deleted = deleted;
+    }
+    
+    public boolean getDeleted() {
+        return deleted;
+    }
 }

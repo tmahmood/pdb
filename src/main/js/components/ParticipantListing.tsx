@@ -40,7 +40,19 @@ class ParticipantListing extends React.Component<any, any> {
                 ['Gender', function(e: any) { return e.gender }], 
                 ['Phone', function(e: any) { return e.phone }], 
                 ['Email', function(e: any) { return e.email }],
-                ['Approval Status', function(e: any) { return e.approvalStatus }],
+                ['Approval Status', function(e: any) { 
+                    if(e.approvalStatus == 1) {
+                        return "New Entry";
+                    } else if (e.approvalStatus == 2) {
+                        return "WYC Approved";
+                    } else if (e.approvalStatus == 3) {
+                        return "HQ Approved";
+                    } else if (e.approvalStatus == 4) {
+                        return "Finalized";
+                    }
+                    return e.approvalStatus 
+                }],
+                ['Entered by', function(e: any) { return e.userName }],
             ]
         }
     }

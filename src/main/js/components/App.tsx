@@ -1,6 +1,6 @@
 import * as React from 'react';
 import {Navbar, NavItem, NavbarBrand, Nav, Container} from 'reactstrap';
-import {BrowserRouter as Router, Route, NavLink } from 'react-router-dom'
+import {BrowserRouter as Router, Route, NavLink, Redirect } from 'react-router-dom'
 import NewEntryForm from './NewEntryForm';
 import ParticipantListing from './ParticipantListing';
 import User from './User';
@@ -14,12 +14,15 @@ class App extends React.Component<any, any> {
             city_corps: [],
             parties: [],
             designations: [],
+            userDetails: null,
             apiLinks: {
+                logout: "/logout",
                 events: "/pdb/api/events",
+                userDetails: "/pdb/user",
                 newEvent: "/pdb/api/events/add",
                 allParticipants: "/pdb/api/participants",
                 listing: "/pdb/api/participants",
-                saveEvent: "/pdb/api/participants/save",
+                saveParticipant: "/pdb/api/participants/save",
                 allDivisions: "/location/api/divisions/all",
                 cityCorporations: "/location/api/citycorporations/withdivision",
                 committee: "/pdb/api/committees",
@@ -90,6 +93,24 @@ class App extends React.Component<any, any> {
               designations: json._embedded.designations
             });
           });
+        fetch(this.state['apiLinks'].userDetails, { credentials: 'include' })
+          .then(response => response.json())
+          .then(json => {
+            this.setState({
+              userDetails: json
+            });
+          });
+    }
+
+    onLogout() {
+        fetch(this.props.apiLinks.logout, {
+            credentials: 'include',
+            method: 'post',
+        })
+        .then(response => response.json())
+        .then(json => {
+            return <Redirect to="/pdb/all" push />
+         });
     }
 
     render() {
@@ -100,7 +121,9 @@ class App extends React.Component<any, any> {
                         <NavbarBrand href="/">Participant Database</NavbarBrand>
                         <Nav className="ml-auto">
                             <NavItem>
-                                <NavLink className="nav-link" to="/logout">Logout</NavLink>
+                                <NavLink className="nav-link" to={this.state.apiLinks.logout} 
+                                    onClick={this.onLogout}>logout <b>[ {this.state.userDetails !== null && this.state.userDetails['name']} ]</b>
+                                </NavLink>
                             </NavItem>
                         </Nav>
                     </Navbar>

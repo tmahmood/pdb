@@ -1,4 +1,5 @@
 package org.di.participantdb.controllers;
+import java.security.Principal;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -14,6 +15,7 @@ import java.util.List;
 import java.util.HashMap;
 import org.di.participantdb.enums.Gender;
 import lombok.Data;
+import org.springframework.dao.DataIntegrityViolationException;
 
 
 @Data
@@ -57,7 +59,7 @@ public class ParticipantController {
     }
 
     @PostMapping(path="/save")
-    public @ResponseBody HashMap<String, String> add(@RequestBody NewParticipantDetails newParticipant) {
+    public @ResponseBody HashMap<String, String> add(@RequestBody NewParticipantDetails newParticipant, Principal user) {
         Event event = eventRepository.findByEventNameAndEventDate(newParticipant.eventName, newParticipant.eventDate);
         Participant participant = new Participant();
         boolean newEvent = false;
@@ -117,7 +119,7 @@ public class ParticipantController {
             committeeRepository.save(committee);
         }
         participant.setCommittee(committee);
-        if (newParticipant.participantMunicipality == null) {
+        if (newParticipant.participantMunicipality == null || newParticipant.participantMunicipality.equals("")) {
             participant.setCitycorporationId(newParticipant.participantCityCorporation);
         } else {
             Municipality municipality = municipalityRepository.findByNameAndDivisionId(newParticipant.participantMunicipality,
@@ -130,8 +132,7 @@ public class ParticipantController {
             }
             participant.setMunicipality(municipality);
         }
-        // TODO: remove with actual userId and approvalStatus
-        participant.setUserId(1);
+        participant.setUserName(user.getName());
         participant.setApprovalStatus(1);
         participantRepository.save(participant);
         return buildResponse(participant);
