@@ -14,7 +14,9 @@ import javax.persistence.OneToMany;
 import javax.persistence.ManyToOne;
 import javax.persistence.CascadeType;
 import java.util.Date;
-
+import javax.persistence.GeneratedValue;
+import javax.persistence.SequenceGenerator;
+import javax.persistence.GenerationType;
 import static javax.persistence.GenerationType.SEQUENCE;
 
 
@@ -23,7 +25,10 @@ import static javax.persistence.GenerationType.SEQUENCE;
 public class Committee {
 
     @Id
-    @GeneratedValue(strategy=SEQUENCE)
+    @GeneratedValue(strategy = SEQUENCE, generator = "committee_generator")
+    @SequenceGenerator(name="committee_generator", sequenceName = "committee_seq", allocationSize=50)
+    @Column(name = "id", updatable = false, nullable = false)
+    
     private long id;
 
     @Column(name="date_updated")

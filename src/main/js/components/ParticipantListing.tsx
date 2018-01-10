@@ -5,6 +5,7 @@ class ParticipantListing extends React.Component<any, any> {
 
     constructor(props:any) {
         super(props);
+        console.log("Loading participant list");
         this.state = {
             participants: [],
             currentPage: 0,
@@ -57,7 +58,7 @@ class ParticipantListing extends React.Component<any, any> {
         }
     }
 
-    componentDidMount() {
+    componentWillMount() {
         fetch(this.props.apiLinks.allParticipants, { credentials: 'include' })
           .then(response => response.json())
           .then(json => {
@@ -70,6 +71,11 @@ class ParticipantListing extends React.Component<any, any> {
     render() {
         var parent = this;
         var fields = this.state.fields;
+        var participants = this.state.participants.map(function(e:any, i:number) {
+                        return <tr key={"tr_" + i + e}>{fields.map(function(k:any, ii:number) {
+                            return (<td key={"td_" + ii + k[0]}>{k[1](e, parent)}</td>);
+                        })}</tr>;
+                    });
         return (
             <div>
                 <h1>List of all Participants</h1>
@@ -81,13 +87,7 @@ class ParticipantListing extends React.Component<any, any> {
                             })}
                         </tr>
                     </thead>
-                    <tbody>
-                    {this.state.participants.map(function(e:any, i:number) {
-                        return <tr key={"tr_" + i + e}>{fields.map(function(k:any, ii:number) {
-                            return (<td key={"td_" + ii + k[0]}>{k[1](e, parent)}</td>);
-                        })}</tr>;
-                    })}
-                    </tbody>
+                    <tbody>{participants}</tbody>
                 </Table>
             </div>
         );

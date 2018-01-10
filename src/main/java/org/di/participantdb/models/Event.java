@@ -1,7 +1,6 @@
 package org.di.participantdb.models;
 
 import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
@@ -15,6 +14,9 @@ import javax.persistence.ManyToOne;
 import javax.persistence.CascadeType;
 import javax.persistence.UniqueConstraint;
 import java.util.Date;
+import javax.persistence.GeneratedValue;
+import javax.persistence.SequenceGenerator;
+import javax.persistence.GenerationType;
 
 import static javax.persistence.GenerationType.SEQUENCE;
 
@@ -24,7 +26,9 @@ import static javax.persistence.GenerationType.SEQUENCE;
 public class Event {
 
     @Id
-    @GeneratedValue(strategy=SEQUENCE)
+    @GeneratedValue(strategy = SEQUENCE, generator = "event_generator")
+    @SequenceGenerator(name="event_generator", sequenceName = "event_seq", allocationSize=50)
+    @Column(name = "id", updatable = false, nullable = false)
     private long id;
 
     public Event(String eventName, Date eventDate) {

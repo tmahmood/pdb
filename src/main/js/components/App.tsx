@@ -65,35 +65,35 @@ class App extends React.Component<any, any> {
     }
 
     componentWillMount() {
-        fetch(this.state['apiLinks'].allDivisions, { credentials: 'include' })
+        fetch(this.state.apiLinks.allDivisions, { credentials: 'include' })
           .then(response => response.json())
           .then(json => {
             this.setState({
               locations: this.updateLocationTree(json)
             });
           });
-        fetch(this.state['apiLinks'].cityCorporations, { credentials: 'include' })
+        fetch(this.state.apiLinks.cityCorporations, { credentials: 'include' })
           .then(response => response.json())
           .then(json => {
             this.setState({
               city_corps: this.updateCityCorporationTree(json)
             });
           });
-        fetch(this.state['apiLinks'].partiesWithOrgs, { credentials: 'include' })
+        fetch(this.state.apiLinks.partiesWithOrgs, { credentials: 'include' })
           .then(response => response.json())
           .then(json => {
             this.setState({
               parties: json
             });
           });
-        fetch(this.state['apiLinks'].designations, { credentials: 'include' })
+        fetch(this.state.apiLinks.designations, { credentials: 'include' })
           .then(response => response.json())
           .then(json => {
             this.setState({
               designations: json._embedded.designations
             });
           });
-        fetch(this.state['apiLinks'].userDetails, { credentials: 'include' })
+        fetch(this.state.apiLinks.userDetails, { credentials: 'include' })
           .then(response => response.json())
           .then(json => {
             this.setState({
@@ -131,10 +131,10 @@ class App extends React.Component<any, any> {
                     <Container fluid>
                         <Nav className="ml-center justify-content-center" tabs>
                             <NavItem>
-                                <NavLink activeClassName="active" className="nav-link" to="/pdb/all">Participants</NavLink>
+                                <NavLink key="participantListing" activeClassName="active" className="nav-link" to="/pdb/all">Participants</NavLink>
                             </NavItem>
                             <NavItem>
-                                <NavLink activeClassName="active" className="nav-link" to="/pdb/create">New Participant</NavLink>
+                                <NavLink key="newParticipantDetails" activeClassName="active" className="nav-link" to="/pdb/create">New Participant</NavLink>
                             </NavItem>
                         </Nav>
                         <br />

@@ -7,7 +7,6 @@ import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
-import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
@@ -19,15 +18,21 @@ import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 import org.di.participantdb.enums.Gender;
 import javax.persistence.SequenceGenerator;
-
+import javax.persistence.GeneratedValue;
+import javax.persistence.SequenceGenerator;
+import javax.persistence.GenerationType;
 import static javax.persistence.GenerationType.SEQUENCE;
+
 
 
 @Entity
 @Table(name="participants")
 public class Participant {
     @Id
-    @GeneratedValue(strategy=SEQUENCE)
+    @GeneratedValue(strategy = SEQUENCE, generator = "participant_generator")
+    @SequenceGenerator(name="participant_generator", sequenceName = "participant_seq", allocationSize=50)
+    @Column(name = "id", updatable = false, nullable = false)
+    
     private long id;
 
     @Column(name="date_updated")

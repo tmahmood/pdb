@@ -10,6 +10,7 @@ import {Navbar, Nav} from 'reactstrap';
 class NewEntryForm extends React.Component<any, any> {
     constructor(props:any) {
         super(props);
+        console.log("New Entry form loaded");
         this.onUpdateField = this.onUpdateField.bind(this);
         this.handleNewParticipantClick = this.handleNewParticipantClick.bind(this);
         this.state = {

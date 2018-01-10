@@ -1,23 +1,23 @@
 {
-    "entry_dhk": [
+    "entry_dhk:Dhaka": [
         {
             "eventDate": "2017-12-16",
             "eventName": "Test Event",
             "participantAge": 25,
-            "participantCityCorporation": 580,
             "participantCommittee": "Upazila",
             "participantDesignation": "Member",
-            "participantDistrict": 317,
-            "participantDivision": 316,
             "participantEmail": "boowhatsup@gmail.com",
             "participantGender": "Female",
-            "participantMunicipality": "",
             "participantName": "Boo Whats up",
             "participantOrganization": "Bangladesh Awami League",
             "participantPartyAffliation": "AL",
             "participantPhone": "01711598929",
+            "participantDivision": "Dhaka",
+            "participantDistrict": "",
+            "participantMunicipality": "",
+            "participantCityCorporation": "",
+            "participantUpazila": "",
             "participantUnionWard": "Ward 23",
-            "participantUpazila": 320,
             "participantWhichCommittee": ""
         }, {
             "eventDate": "2017-11-12",
@@ -40,7 +40,7 @@
             "participantWhichCommittee": ""
         }
     ],
-    "entry_ctg": [{
+    "entry_ctg:Chittagong": [{
             "eventDate": "2018-12-12",
             "eventName": "Test Event",
             "participantAge": 25,
@@ -79,7 +79,7 @@
             "participantUpazila": 200,
             "participantWhichCommittee": ""
         }
-    ], "entry_raj": [{
+    ], "entry_raj:Rajshahi": [{
             "eventDate": "2018-1-12",
             "eventName": "Test Event",
             "participantAge": 25,

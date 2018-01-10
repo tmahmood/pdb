@@ -2,6 +2,7 @@ package org.di.participantdb.models;
 
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
@@ -14,7 +15,6 @@ import javax.persistence.OneToMany;
 import javax.persistence.ManyToOne;
 import javax.persistence.CascadeType;
 import java.util.Date;
-
 import static javax.persistence.GenerationType.SEQUENCE;
 
 
@@ -23,7 +23,9 @@ import static javax.persistence.GenerationType.SEQUENCE;
 public class Party {
 
     @Id
-    @GeneratedValue(strategy=SEQUENCE)
+    @GeneratedValue(strategy = SEQUENCE, generator = "party_generator")
+    @SequenceGenerator(name="party_generator", sequenceName = "party_seq", allocationSize=50)
+    @Column(name = "id", updatable = false, nullable = false)
     private long id;
 
     @Column(name="date_updated")

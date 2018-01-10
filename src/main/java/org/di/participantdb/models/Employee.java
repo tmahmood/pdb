@@ -15,6 +15,10 @@ import javax.persistence.OneToMany;
 import javax.persistence.ManyToOne;
 import javax.persistence.CascadeType;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import javax.persistence.GeneratedValue;
+import javax.persistence.SequenceGenerator;
+import javax.persistence.GenerationType;
+import static javax.persistence.GenerationType.SEQUENCE;
 
 
 @Entity
@@ -22,7 +26,10 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 public class Employee {
 
     @Id
-    @GeneratedValue(strategy=GenerationType.AUTO)
+    @GeneratedValue(strategy = SEQUENCE, generator = "employee_generator")
+    @SequenceGenerator(name="employee_generator", sequenceName = "employee_seq", allocationSize=50)
+    @Column(name = "id", updatable = false, nullable = false)
+    
     private long id;
 
     @Column(name="date_updated")

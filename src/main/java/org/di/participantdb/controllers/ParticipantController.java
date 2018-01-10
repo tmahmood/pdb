@@ -1,13 +1,15 @@
 package org.di.participantdb.controllers;
 import java.security.Principal;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
+import org.springframework.data.rest.webmvc.RepositoryRestController;
+import org.springframework.hateoas.Resources;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.http.ResponseEntity;
 import org.di.participantdb.models.*;
 import org.di.participantdb.repositories.*;
 import java.util.Date;
@@ -16,6 +18,10 @@ import java.util.HashMap;
 import org.di.participantdb.enums.Gender;
 import lombok.Data;
 import org.springframework.dao.DataIntegrityViolationException;
+
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import static org.springframework.hateoas.mvc.ControllerLinkBuilder.linkTo;
+import static org.springframework.hateoas.mvc.ControllerLinkBuilder.methodOn;
 
 
 @Data
@@ -40,16 +46,17 @@ class NewParticipantDetails {
     public String participantUnionWard;
 }
 
-@Controller
+@RepositoryRestController
 @RequestMapping(path="/api/participants")
 public class ParticipantController {
-    private ParticipantRepository participantRepository;
-    private EventRepository eventRepository;
-    private DesignationRepository designationRepository;
-    private OrganizationRepository organizationRepository;
-    private PartyRepository partyRepository;
-    private CommitteeRepository committeeRepository;
-    private MunicipalityRepository municipalityRepository;
+
+    private final ParticipantRepository participantRepository;
+    private final EventRepository eventRepository;
+    private final DesignationRepository designationRepository;
+    private final OrganizationRepository organizationRepository;
+    private final PartyRepository partyRepository;
+    private final CommitteeRepository committeeRepository;
+    private final MunicipalityRepository municipalityRepository;
 
     HashMap<String, String> buildResponse(Participant p) {
         HashMap<String, String> vals = new HashMap<String, String>();
@@ -58,12 +65,19 @@ public class ParticipantController {
         return vals;
     }
 
+    @GetMapping(path="/")
+    public ResponseEntity<?> getParticipants(Principal user) {
+        List<Participant> participants = participantRepository.findAllByUserName(user.getName());
+        Resources<Participant> resources = new Resources<>(participants);
+        resources.add(linkTo(methodOn(ParticipantController.class).getParticipants(user)).withSelfRel());
+        return ResponseEntity.ok(resources);
+    }
+
     @PostMapping(path="/save")
     public @ResponseBody HashMap<String, String> add(@RequestBody NewParticipantDetails newParticipant, Principal user) {
         Event event = eventRepository.findByEventNameAndEventDate(newParticipant.eventName, newParticipant.eventDate);
         Participant participant = new Participant();
         boolean newEvent = false;
-        HashMap<String, String> retVal =  new HashMap<String, String>();
         if (event == null) {
             newEvent = true;
             event = new Event(newParticipant.eventName, newParticipant.eventDate);
@@ -105,7 +119,7 @@ public class ParticipantController {
         participant.setOrganization(org);
         participant.setUnionWard(newParticipant.participantUnionWard);
         participant.setParty(party);
-        if (newParticipant.participantPartyAffliation == "NonParty") {
+        if (newParticipant.participantPartyAffliation.equals("NonParty")) {
             participantRepository.save(participant);
             return buildResponse(participant);
         }

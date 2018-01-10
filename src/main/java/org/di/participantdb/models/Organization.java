@@ -1,7 +1,6 @@
 package org.di.participantdb.models;
 
 import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
@@ -15,8 +14,9 @@ import javax.persistence.OneToMany;
 import javax.persistence.ManyToOne;
 import javax.persistence.JoinColumn;
 import javax.persistence.CascadeType;
-import lombok.Data;
-
+import javax.persistence.GeneratedValue;
+import javax.persistence.SequenceGenerator;
+import javax.persistence.GenerationType;
 import static javax.persistence.GenerationType.SEQUENCE;
 
 
@@ -25,8 +25,11 @@ import static javax.persistence.GenerationType.SEQUENCE;
 public class Organization {
 
     @Id
-    @GeneratedValue(strategy=SEQUENCE)
+    @GeneratedValue(strategy = SEQUENCE, generator = "organization_generator")
+    @SequenceGenerator(name="organization_generator", sequenceName = "organization_seq", allocationSize=50)
+    @Column(name = "id", updatable = false, nullable = false)
     private long id;
+
     @Column(unique=true)
     String name;
 

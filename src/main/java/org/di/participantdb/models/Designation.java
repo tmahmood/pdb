@@ -1,8 +1,6 @@
 package org.di.participantdb.models;
 
 import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 import javax.persistence.Column;
@@ -14,7 +12,9 @@ import javax.persistence.OneToMany;
 import javax.persistence.ManyToOne;
 import javax.persistence.CascadeType;
 import java.util.Date;
-
+import javax.persistence.GeneratedValue;
+import javax.persistence.SequenceGenerator;
+import javax.persistence.GenerationType;
 import static javax.persistence.GenerationType.SEQUENCE;
 
 
@@ -23,7 +23,9 @@ import static javax.persistence.GenerationType.SEQUENCE;
 public class Designation {
 
     @Id
-    @GeneratedValue(strategy=SEQUENCE)
+    @GeneratedValue(strategy = SEQUENCE, generator = "designation_generator")
+    @SequenceGenerator(name="designation_generator", sequenceName = "designation_seq", allocationSize=50)
+    @Column(name = "id", updatable = false, nullable = false)
     private long id;
 
     @Column(unique=true)
