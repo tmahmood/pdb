@@ -15,6 +15,7 @@ class App extends React.Component<any, any> {
             parties: [],
             designations: [],
             userDetails: null,
+            teams: [],
             apiLinks: {
                 logout: "/logout",
                 events: "/pdb/api/events",
@@ -27,7 +28,8 @@ class App extends React.Component<any, any> {
                 cityCorporations: "/location/api/citycorporations/withdivision",
                 committee: "/pdb/api/committees",
                 partiesWithOrgs: "/pdb/api/parties/withOrgs",
-                designations: "/pdb/api/designations"
+                designations: "/pdb/api/designations",
+                teams: "/pdb/api/teams"
             }
         }
     }
@@ -100,6 +102,13 @@ class App extends React.Component<any, any> {
               userDetails: json
             });
           });
+        fetch(this.state.apiLinks.teams, { credentials: 'include' })
+          .then(response => response.json())
+          .then(json => {
+            this.setState({
+              teams: json
+            });
+          });
     }
 
     onLogout() {
@@ -150,6 +159,7 @@ class App extends React.Component<any, any> {
                                                                                            city_corps={this.state.city_corps}
                                                                                            parties = {this.state.parties}
                                                                                            designations = {this.state.designations}
+                                                                                           teams = {this.state['teams']}
                                                                                            {...props} /> }/>
                             <Route path={"/logout"} component={(props:any) => <User apiLinks={this.state.apiLinks} {...props} />}/>
                         </div>

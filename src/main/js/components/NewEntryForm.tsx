@@ -32,13 +32,15 @@ class NewEntryForm extends React.Component<any, any> {
                 participantUpazila: null,
                 participantMunicipality: null,
                 participantCityCorporation: null,
-                participantUnionWard: null
+                participantUnionWard: null,
+                participantTeam: null
             },
             shared: {
                 locations: this.props.locations,
                 city_corps: this.props.city_corps,
                 parties: this.props.parties,
-                designations: this.props.designations
+                designations: this.props.designations,
+                teams: this.props.teams
             }
         }
     }

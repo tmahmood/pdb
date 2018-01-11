@@ -17,7 +17,7 @@ public interface ParticipantRepository extends CrudRepository<Participant, Long>
     List<Participant> findAllByUserName(String userName);
 
     //@PreAuthorize("hasAnyAuthority(ROLE_ADMIN, ROLE_MANAGER, ROLE_DIRECTOR)")
-    @Query("select p from Participant p where p.userName = ?#{principal.username} or 1=?#{hasAuthority('ROLE_ADMIN') ? 1 : 0} or 1=?#{hasAuthority('ROLE_DIRECTOR') ? 1 : 0}  ")
+    @Query("select p from Participant p where p.userName = ?#{principal.username} or 1=?#{hasAuthority('ROLE_DIRECTOR') ? 1 : 0} or 1=?#{hasAuthority(p.team) ? 1: 0} ")
     List<Participant> findAll();
 
     @PreAuthorize("hasAnyAuthority(ROLE_ADMIN, ROLE_MANAGER, ROLE_DIRECTOR)")

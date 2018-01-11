@@ -40,6 +40,17 @@ class BasicParticipantForm extends React.Component<any, any> {
                         <CardHeader><h4>Basic details</h4></CardHeader>
                         <CardBody>
                             <FormGroup>
+                                <Label for="participantTeam">Team</Label>
+                                <Input type="select" name="participantTeam" id="participantTeam" 
+                                       value={this.props.current.participantTeam || undefined}
+                                       onChange={this.onInputChange}>
+                                    <option>-- Select --</option>
+                                    {this.props.shared.teams.map(function(e:any, i:any) {
+                                        return <option value={e.teamname}>{e.teamname + " - " + e.teamleader}</option>
+                                    })}
+                                </Input>
+                            </FormGroup>
+                            <FormGroup>
                                 <Label for="participantName">Name</Label>
                                 <Input type="text" name="participantName" id="participantName"
                                         value={this.props.current.participantName || undefined}

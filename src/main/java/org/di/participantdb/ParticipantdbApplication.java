@@ -30,7 +30,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.data.repository.query.SecurityEvaluationContextExtension;
 
 
-
 @SpringBootApplication
 @EnableRedisHttpSession
 @Controller
@@ -65,14 +64,12 @@ public class ParticipantdbApplication  {
 
         @Override
         protected void configure(HttpSecurity http) throws Exception {
-            // @formatter:off
             http
                 .csrf().disable()
                 .httpBasic().and()
                 .authorizeRequests()
                     .antMatchers("/index.html", "/", "/dist/bundle.js.map").permitAll()
                     .anyRequest().hasAuthority("ROLE_USER");
-            // @formatter:on
         }
     }
 }

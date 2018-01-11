@@ -92,7 +92,6 @@ public class Participant {
 
     
     @Column(name="user_name")
-    
     private String userName;
     
     public void setUserName(String userName) {
@@ -297,4 +296,16 @@ public class Participant {
     public boolean getDeleted() {
         return deleted;
     }
+
+    
+    private String team;
+    
+    public void setTeam(String team) {
+        this.team = team;
+    }
+    
+    public String getTeam() {
+        return team;
+    }
+
 }

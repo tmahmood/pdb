@@ -44,6 +44,7 @@ class NewParticipantDetails {
     public String participantMunicipality;
     public long participantCityCorporation;
     public String participantUnionWard;
+    public int participantTeam;
 }
 
 @RepositoryRestController
