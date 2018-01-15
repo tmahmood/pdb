@@ -1,4 +1,6 @@
 package org.di.participantdb.controllers;
+
+import org.springframework.security.core.Authentication;
 import java.security.Principal;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.rest.webmvc.RepositoryRestController;
@@ -14,10 +16,13 @@ import org.di.participantdb.models.*;
 import org.di.participantdb.repositories.*;
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
 import java.util.HashMap;
 import org.di.participantdb.enums.Gender;
 import lombok.Data;
 import org.springframework.dao.DataIntegrityViolationException;
+
+import org.springframework.security.core.authority.AuthorityUtils;
 
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import static org.springframework.hateoas.mvc.ControllerLinkBuilder.linkTo;
@@ -44,7 +49,7 @@ class NewParticipantDetails {
     public String participantMunicipality;
     public long participantCityCorporation;
     public String participantUnionWard;
-    public int participantTeam;
+    public String participantRoleName;
 }
 
 @RepositoryRestController
@@ -66,9 +71,15 @@ public class ParticipantController {
         return vals;
     }
 
-    @GetMapping(path="/")
+    @GetMapping(path="/byrole")
     public ResponseEntity<?> getParticipants(Principal user) {
-        List<Participant> participants = participantRepository.findAllByUserName(user.getName());
+        Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
+        List<Participant> participants = null;
+        if (authorities.contains("ROLE_ADMIN") || authorities.contains("ROLE_DIRECTOR") || authorities.contains("ROLE_MANAGER")) {
+            participants = participantRepository.findAll();
+        } else {
+            participants = participantRepository.findByRoleNameIn(AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities()));
+        }
         Resources<Participant> resources = new Resources<>(participants);
         resources.add(linkTo(methodOn(ParticipantController.class).getParticipants(user)).withSelfRel());
         return ResponseEntity.ok(resources);
@@ -148,6 +159,7 @@ public class ParticipantController {
             participant.setMunicipality(municipality);
         }
         participant.setUserName(user.getName());
+        participant.setRoleName(newParticipant.participantRoleName);
         participant.setApprovalStatus(1);
         participantRepository.save(participant);
         return buildResponse(participant);

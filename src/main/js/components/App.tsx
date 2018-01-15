@@ -21,15 +21,15 @@ class App extends React.Component<any, any> {
                 events: "/pdb/api/events",
                 userDetails: "/pdb/user",
                 newEvent: "/pdb/api/events/add",
-                allParticipants: "/pdb/api/participants",
-                listing: "/pdb/api/participants",
+                allParticipants: "/pdb/api/participants/byrole",
+                listing: "/pdb/api/participants/byrole",
                 saveParticipant: "/pdb/api/participants/save",
                 allDivisions: "/location/api/divisions/all",
                 cityCorporations: "/location/api/citycorporations/withdivision",
                 committee: "/pdb/api/committees",
                 partiesWithOrgs: "/pdb/api/parties/withOrgs",
                 designations: "/pdb/api/designations",
-                teams: "/pdb/api/teams"
+                teams: "/teams"
             }
         }
     }

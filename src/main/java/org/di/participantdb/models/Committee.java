@@ -41,8 +41,6 @@ public class Committee {
     @Column(name="extra_details")
     boolean extraDetails;
 
-    @OneToMany(mappedBy="committee", targetEntity=Participant.class, cascade=CascadeType.ALL)
-    private List<Participant> participants;
 
 
     public long getId() {
@@ -73,11 +71,14 @@ public class Committee {
         this.extraDetails = extraDetails;
     }
 
-    public List<Participant> getParticipants() {
-        return participants;
-    }
+    // @OneToMany(mappedBy="committee", targetEntity=Participant.class, cascade=CascadeType.ALL)
+    // private List<Participant> participants;
 
-    public void setParticipants(List<Participant> participants) {
-        this.participants = participants;
-    }
+    // public List<Participant> getParticipants() {
+    //     return participants;
+    // }
+
+    // public void setParticipants(List<Participant> participants) {
+    //     this.participants = participants;
+    // }
 }

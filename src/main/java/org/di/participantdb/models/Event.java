@@ -47,8 +47,6 @@ public class Event {
     @Column(name="event_date")
     Date eventDate;
 
-    @OneToMany(mappedBy="event", targetEntity=Participant.class, cascade=CascadeType.ALL)
-    private List<Participant> participants;
 
     public Event() {
     }
@@ -81,11 +79,14 @@ public class Event {
         this.eventDate = eventDate;
     }
 
-    public List<Participant> getParticipants() {
-        return participants;
-    }
+    // @OneToMany(mappedBy="event", targetEntity=Participant.class, cascade=CascadeType.ALL)
+    // private List<Participant> participants;
 
-    public void setParticipants(List<Participant> participants) {
-        this.participants = participants;
-    }
+    // public List<Participant> getParticipants() {
+    //     return participants;
+    // }
+
+    // public void setParticipants(List<Participant> participants) {
+    //     this.participants = participants;
+    // }
 }

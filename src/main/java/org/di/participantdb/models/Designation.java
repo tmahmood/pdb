@@ -35,8 +35,6 @@ public class Designation {
     @Temporal(TemporalType.TIMESTAMP)
     private Date dateUpdated;
 
-    @OneToMany(mappedBy="designation", targetEntity=Participant.class, cascade=CascadeType.ALL)
-    private List<Participant> Participants;
 
     public Designation() {}
 
@@ -64,11 +62,13 @@ public class Designation {
         this.dateUpdated = dateUpdated;
     }
 
-    public List<Participant> getParticipants() {
-        return Participants;
-    }
+    // @OneToMany(mappedBy="designation", targetEntity=Participant.class, cascade=CascadeType.ALL)
+    // private List<Participant> Participants;
+    // public List<Participant> getParticipants() {
+    //     return Participants;
+    // }
 
-    public void setParticipants(List<Participant> Participants) {
-        this.Participants = Participants;
-    }
+    // public void setParticipants(List<Participant> Participants) {
+    //     this.Participants = Participants;
+    // }
 }

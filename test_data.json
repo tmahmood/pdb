@@ -18,7 +18,8 @@
             "participantCityCorporation": "",
             "participantUpazila": "",
             "participantUnionWard": "Ward 23",
-            "participantWhichCommittee": ""
+            "participantWhichCommittee": "",
+            "participantRoleName": "ROLE_TEAM_NJSJ"
         }, {
             "eventDate": "2017-11-12",
             "eventName": "Test Event",
@@ -37,7 +38,8 @@
             "participantPhone": "01711898959",
             "participantUnionWard": "Ward 23",
             "participantUpazila": 320,
-            "participantWhichCommittee": ""
+            "participantWhichCommittee": "",
+            "participantRoleName": "ROLE_TEAM_MNE"
         }
     ],
     "entry_ctg:Chittagong": [{
@@ -58,7 +60,8 @@
             "participantPhone": "01711558989",
             "participantUnionWard": "Ward 23",
             "participantUpazila": 200,
-            "participantWhichCommittee": ""
+            "participantWhichCommittee": "",
+            "participantRoleName": "ROLE_TEAM_FELLOWSHIP"
         }, {
             "eventDate": "2018-12-18",
             "eventName": "Test Event",
@@ -77,7 +80,8 @@
             "participantPhone": "01711728989",
             "participantUnionWard": "Ward 23",
             "participantUpazila": 200,
-            "participantWhichCommittee": ""
+            "participantWhichCommittee": "",
+            "participantRoleName": "ROLE_TEAM_PARTY_TRAINING"
         }
     ], "entry_raj:Rajshahi": [{
             "eventDate": "2018-1-12",
@@ -97,7 +101,8 @@
             "participantPhone": "01711808989",
             "participantUnionWard": "Ward 23",
             "participantUpazila": 5,
-            "participantWhichCommittee": ""
+            "participantWhichCommittee": "",
+            "participantRoleName": "ROLE_TEAM_PARTY_TRAINING"
         }, {
             "eventDate": "2017-12-19",
             "eventName": "Test Event",
@@ -116,7 +121,8 @@
             "participantPhone": "01734598984",
             "participantUnionWard": "Ward 23",
             "participantUpazila": 5,
-            "participantWhichCommittee": ""
+            "participantWhichCommittee": "",
+            "participantRoleName": "ROLE_TEAM_NJSJ"
         }
     ]
 }

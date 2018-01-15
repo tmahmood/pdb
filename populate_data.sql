@@ -39,8 +39,3 @@ insert into pdb.committees (id, extra_details, name) values
                                                     (nextval('pdb.committee_seq'), false, 'District'),
                                                     (nextval('pdb.committee_seq'), true, 'University');
 
-insert into pdb.teams (id, team_leader, team_name, role_name) values 
-                                                    (nextval('pdb.teams_seq'), 'Lipika Bishwas', 'Narir Joy e Sobar Joy', 'ROLE_TEAM_NJSJ'),
-                                                    (nextval('pdb.teams_seq'), 'Ehsan Aminul', 'Fellowship', 'ROLE_TEAM_FELLOWSHIP'), 
-                                                    (nextval('pdb.teams_seq'), 'Golam Mostofa', 'Research', 'ROLE_TEAM_MNE'),
-                                                    (nextval('pdb.teams_seq'), 'Sania Rahman', 'Political Party Training', 'ROLE_TEAM_PARTY_TRAINING');

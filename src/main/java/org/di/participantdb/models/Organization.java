@@ -37,8 +37,6 @@ public class Organization {
     @JoinColumn(name="party_id", referencedColumnName="id")
     private Party party;
 
-    @OneToMany(mappedBy="organization", targetEntity=Participant.class, cascade=CascadeType.ALL)
-    private List<Participant> participants;
 
     @Column(name="date_updated")
     @Temporal(TemporalType.TIMESTAMP)
@@ -64,13 +62,16 @@ public class Organization {
         this.party = party;
     }
 
-    public List<Participant> getParticipants() {
-        return participants;
-    }
+    // @OneToMany(mappedBy="organization", targetEntity=Participant.class, cascade=CascadeType.ALL)
+    // private List<Participant> participants;
 
-    public void setParticipants(List<Participant> participants) {
-        this.participants = participants;
-    }
+    // public List<Participant> getParticipants() {
+    //     return participants;
+    // }
+
+    // public void setParticipants(List<Participant> participants) {
+    //     this.participants = participants;
+    // }
 
     public Date getDateUpdated() {
         return dateUpdated;

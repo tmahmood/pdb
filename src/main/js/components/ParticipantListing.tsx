@@ -1,5 +1,5 @@
 import * as React from 'react';
-import {Table} from 'reactstrap';
+import {Table, Input, Label} from 'reactstrap';
 
 class ParticipantListing extends React.Component<any, any> {
 
@@ -10,6 +10,7 @@ class ParticipantListing extends React.Component<any, any> {
             participants: [],
             currentPage: 0,
             fields: [
+                [<Label><Input type="checkbox" name="chkSelectAll" /></Label>, function(e:any) { return <Input type="checkbox" name="chkSelect" /> }], 
                 ['Event Name', function(e:any) { return e.eventName }], 
                 ['Event Date', function(e:any) { 
                         var d = new Date(e.eventDate);

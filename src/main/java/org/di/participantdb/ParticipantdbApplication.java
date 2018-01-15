@@ -28,6 +28,7 @@ import org.springframework.session.data.redis.RedisFlushMode;
 import org.springframework.security.access.expression.SecurityExpressionRoot;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.data.repository.query.SecurityEvaluationContextExtension;
+import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
 
 
 @SpringBootApplication
@@ -55,6 +56,7 @@ public class ParticipantdbApplication  {
 
     @Configuration
     @Order(SecurityProperties.ACCESS_OVERRIDE_ORDER)
+    @EnableGlobalMethodSecurity(prePostEnabled=true)
     protected static class SecurityConfiguration extends WebSecurityConfigurerAdapter {
 
         @Bean

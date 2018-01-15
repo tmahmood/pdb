@@ -298,14 +298,15 @@ public class Participant {
     }
 
     
-    private String team;
     
-    public void setTeam(String team) {
-        this.team = team;
+    private String roleName;
+    
+    public void setRoleName(String roleName) {
+        this.roleName = roleName;
     }
     
-    public String getTeam() {
-        return team;
+    public String getRoleName() {
+        return roleName;
     }
 
 }

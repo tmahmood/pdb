@@ -1,7 +1,6 @@
-inotifywait --quiet --recursive --monitor --exclude bundle.js  --event modify --format "%w%f" src/ \
-| while read change; do
+inotifywait --quiet --recursive --monitor --exclude '(bundle.js|bundle.js.map)' --event modify src/ \
+| while read -r directory events filename; do
+    echo "File changed: $filename"
     webpack
     ./gradlew build
-    PGPASSWORD=postgres psql -hlocalhost -U postgres -w < populate_data.sql
-    python populate_test_data.py
 done
