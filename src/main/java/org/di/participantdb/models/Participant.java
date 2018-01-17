@@ -125,6 +125,10 @@ public class Participant {
         return id;
     }
 
+    public long getParticipantId() {
+        return id;
+    }
+
     public Date getDateUpdated() {
         return dateUpdated;
     }

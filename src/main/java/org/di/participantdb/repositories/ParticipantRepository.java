@@ -23,6 +23,8 @@ public interface ParticipantRepository extends CrudRepository<Participant, Long>
 
     List<Participant> findByRoleNameIn(Set<String> roles);
 
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_DIRECTOR')")
+    @Query("select p from Participant p where p.roleName in (?1) and 'ROLE_APPROVAL_STAGE_' || p.approvalStatus in (?1)")
+    List<Participant> findForCurrentRole(Set<String> roles);
+
     Participant findByPhoneContainingAndEvent(String phone, Event event);
 }

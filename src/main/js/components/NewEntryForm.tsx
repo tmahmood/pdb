@@ -2,7 +2,7 @@ import * as React from 'react';
 import BasicParticipantForm from './BasicParticipantForm'
 import EventDetails from './EventDetails';
 import LocationSelector from './LocationSelector';
-import OrganizationSelector from './OrganizationSelector';
+import PartyDetails from './PartyDetails';
 import {Form, Button} from 'reactstrap';
 import {Navbar, Nav} from 'reactstrap';
 
@@ -11,7 +11,7 @@ class NewEntryForm extends React.Component<any, any> {
     constructor(props:any) {
         super(props);
         console.log("New Entry form loaded");
-        this.onUpdateField = this.onUpdateField.bind(this);
+        this.updateCurrentFieldWithValue = this.updateCurrentFieldWithValue.bind(this);
         this.handleNewParticipantClick = this.handleNewParticipantClick.bind(this);
         this.state = {
             current: {
@@ -37,10 +37,11 @@ class NewEntryForm extends React.Component<any, any> {
             },
             shared: {
                 locations: this.props.locations,
-                city_corps: this.props.city_corps,
+                cityCorps: this.props.cityCorps,
                 parties: this.props.parties,
                 designations: this.props.designations,
-                teams: this.props.teams
+                teams: this.props.teams,
+                userDetails: this.props.userDetails
             }
         }
     }
@@ -58,11 +59,7 @@ class NewEntryForm extends React.Component<any, any> {
           });
     }
 
-    onUpdateInput(event:any) {
-        this.onUpdateField(event.target.name, event.target.value);
-    }
-
-    onUpdateField(field:any, val:any) {
+    updateCurrentFieldWithValue(field:any, val:any) {
         var c = this.state.current;
         c[field] = val;
         this.setState({ current: c });
@@ -71,26 +68,21 @@ class NewEntryForm extends React.Component<any, any> {
     render() {
         return (<span>
             <Form>
-                <EventDetails onUpdateField={ this.onUpdateField }
-                              onUpdateInput={this.onUpdateInput}
+                <EventDetails updateCurrentFieldWithValue={this.updateCurrentFieldWithValue}
                               current={this.state.current} 
                               apiLinks={this.props.apiLinks} 
                               {...this.state.shared} />
                 <br />
-                <BasicParticipantForm onUpdateField={ this.onUpdateField }
-                                      onUpdateInput={this.onUpdateInput}
+                <BasicParticipantForm updateCurrentFieldWithValue={this.updateCurrentFieldWithValue}
                                       current={this.state.current}
                                       apiLinks={this.props.apiLinks}
                                       {...this.state.shared} />
                 <br />
-                <OrganizationSelector onUpdateField={this.onUpdateField}
-                                      onUpdateInput={this.onUpdateInput}
+                <PartyDetails updateCurrentFieldWithValue={this.updateCurrentFieldWithValue}
                                       current={this.state.current}
                                       {...this.state.shared} 
                                       apiLinks={this.props.apiLinks} />
-
-                <LocationSelector onUpdateField={this.onUpdateField}
-                                  onUpdateInput={this.onUpdateInput}
+                <LocationSelector updateCurrentFieldWithValue={this.updateCurrentFieldWithValue}
                                   current={this.state.current}
                                   {...this.state.shared} 
                                   apiLinks={this.props.apiLinks} />

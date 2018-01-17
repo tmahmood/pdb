@@ -1,94 +1,100 @@
 import * as React from 'react';
-import {Table, Input, Label} from 'reactstrap';
+import {Table, Input, Label, Button, ButtonGroup} from 'reactstrap';
+import {Dropdown, DropdownItem, DropdownMenu, DropdownToggle} from 'reactstrap';
+import ParticipantRow from './ParticipantRow';
 
 class ParticipantListing extends React.Component<any, any> {
 
     constructor(props:any) {
         super(props);
         console.log("Loading participant list");
+        var self:any = this;
+        this.updateSelectedRows = this.updateSelectedRows.bind(this);
         this.state = {
+            dropdownOpen: false,
             participants: [],
             currentPage: 0,
             fields: [
-                [<Label><Input type="checkbox" name="chkSelectAll" /></Label>, function(e:any) { return <Input type="checkbox" name="chkSelect" /> }], 
-                ['Event Name', function(e:any) { return e.eventName }], 
-                ['Event Date', function(e:any) { 
-                        var d = new Date(e.eventDate);
-                        return d.toDateString();
-                }], 
-                ['Name', function(e:any) { return e.name }], 
-                ['Designation', function(e:any) { return e.designationName }], 
-                ['Party', function(e:any) { return e.partyName }], 
-                ['Organization', function(e: any) { return e.organizationName }], 
-                ['Committee', function(e: any) { return e.committeeName }], 
-                ['Division', function(e:any, parent:any) { 
-                    return parent.props.locations[e.divisionId].name;
-                }], 
-                ['District', function(e:any, parent:any) { 
-                    return parent.props.locations[e.divisionId].locations[e.districtId].name;
-                }], 
-                ['City Corporation', function(e:any, parent:any) { 
-                    if (e.citycorporationId === 0) {
-                        return '-';
-                    }
-                    return parent.props.city_corps[e.divisionId].citycorporations[e.citycorporationId].name;
-                 }], 
-                ['Municipality', function(e: any) { return e.municipalityName || '-' }], 
-                ['Upazila/Thana', function(e:any, parent:any) { 
-                    return parent.props.locations[e.divisionId].locations[e.districtId].locations[e.upazilaId].name;
-                 }], 
-                ['Union/Ward', function(e: any) { return e.unionWard }], 
-                ['Age', function(e: any) { return e.age }], 
-                ['Gender', function(e: any) { return e.gender }], 
-                ['Phone', function(e: any) { return e.phone }], 
-                ['Email', function(e: any) { return e.email }],
-                ['Approval Status', function(e: any) { 
-                    if(e.approvalStatus == 1) {
-                        return "New Entry";
-                    } else if (e.approvalStatus == 2) {
-                        return "WYC Approved";
-                    } else if (e.approvalStatus == 3) {
-                        return "HQ Approved";
-                    } else if (e.approvalStatus == 4) {
-                        return "Finalized";
-                    }
-                    return e.approvalStatus 
-                }],
-                ['Entered by', function(e: any) { return e.userName }],
-            ]
+                'Event Name', 'Event Date', 'Name', 'Designation', 'Party', 'Organization', 
+                'Committee', 'Division', 'District', 'City Corporation',
+                'Municipality', 'Upazila/Thana', 'Union/Ward', 'Age',
+                'Gender', 'Phone', 'Email', 'Approval Status', 'Entered by',
+            ],
+            selectedRows: []
         }
     }
 
     componentWillMount() {
-        fetch(this.props.apiLinks.allParticipants, { credentials: 'include' })
-          .then(response => response.json())
-          .then(json => {
-            this.setState({
-              participants: json._embedded.participants,
-            });
-          });
+        if (this.props.pending) {
+            fetch(this.props.apiLinks.pendingParticipants, { credentials: 'include' })
+              .then(response => response.json())
+              .then(json => {
+                this.setState({
+                  participants: json._embedded.participants,
+                });
+              });
+        } else {
+            fetch(this.props.apiLinks.allParticipants, { credentials: 'include' })
+              .then(response => response.json())
+              .then(json => {
+                this.setState({
+                  participants: json._embedded.participants,
+                });
+              });
+        }
+    }
+
+    onApproveAllClick(event:any)  {
+    }
+
+    updateSelectedRows(id:any, isSelected: boolean) {
+        var selectedRows = this.state.selectedRows;
+        if(isSelected) {
+            selectedRows.push(id)
+        } else {
+            const index = selectedRows.indexOf(id);
+            if (index !== -1) {
+                selectedRows.splice(index, 1);
+            }
+        }
+        this.setState({selectedRows: selectedRows});
     }
 
     render() {
         var parent = this;
         var fields = this.state.fields;
-        var participants = this.state.participants.map(function(e:any, i:number) {
-                        return <tr key={"tr_" + i + e}>{fields.map(function(k:any, ii:number) {
-                            return (<td key={"td_" + ii + k[0]}>{k[1](e, parent)}</td>);
-                        })}</tr>;
-                    });
         return (
             <div>
                 <h1>List of all Participants</h1>
+                {this.props.pending &&
+                <ButtonGroup>
+                  <Button color="success" title="Approve All" onClick={this.onApproveAllClick}>
+                    <i className="fas fa-check-circle"></i>
+                  </Button>{' '}
+                  <Button title="Approve selected">
+                    <i className="fas fa-tasks"></i>
+                  </Button>{' '}
+                  <Button color="danger" title="Reject Selected">
+                    <i className="fas fa-times-circle"></i>
+                  </Button>
+                </ButtonGroup>}
+                <br />
+                <br />
                 <Table bordered responsive className="smallTable">
                     <thead>
                         <tr>
                             {this.state.fields.map(function(e:any, i:number) {
-                                return (<th key={"th_" + e[0]}>{e[0]}</th>);
+                                return (<th key={"th_" + e}>{e}</th>);
                             })}
                         </tr>
                     </thead>
-                    <tbody>{participants}</tbody>
+                    <tbody>{this.state.participants.map(function(e:any, i:number) {
+                        return <ParticipantRow key={"tr_" + i + e} {...e}
+                                               locations={parent.props.locations} 
+                                               updateSelectedRows={parent.updateSelectedRows}
+                                               cityCorps={parent.props.cityCorps}
+                                            />
+                    })}</tbody>
                 </Table>
             </div>
         );

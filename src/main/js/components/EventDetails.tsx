@@ -9,7 +9,7 @@ class EventDetails extends React.Component<any, any>{
     }
 
     handleInputChange(event: any) {
-        this.props.onUpdateInput(event)
+        this.props.updateCurrentFieldWithValue(event.target.name, event.target.value);
     }
 
     render() {

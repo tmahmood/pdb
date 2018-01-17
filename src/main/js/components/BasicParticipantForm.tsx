@@ -1,35 +1,17 @@
 import * as React from 'react';
 import {Col, FormGroup, Label, Input, FormFeedback } from 'reactstrap';
 import {Row, Card, CardBody, CardHeader, FormText} from 'reactstrap';
+import PhoneEntry from './PhoneEntry';
+import TeamSelection from './TeamSelection';
 
 class BasicParticipantForm extends React.Component<any, any> {
     constructor(props: any) {
         super(props);
         this.onInputChange = this.onInputChange.bind(this);
-        this.handlePhoneChange = this.handlePhoneChange.bind(this);
-        this.state = { phoneIsValid: null,
-                       phoneInvalidMessage: "" };
-    }
-
-    handlePhoneChange(event: any) {
-        var phones = event.target.value.split(',');
-        var status = true;
-        var msg = "";
-        for (var ii in phones) {
-            var phone = phones[ii].trim();
-            if (phone.length !== 11 || isNaN(1 * phone)) {
-                status = false;
-                msg = "Invalid phone number: " + phone;
-                msg += phone.length !== 11 ? ", should have 11 digits": ", only numbers are allowed";
-                break;
-            }
-        }
-        this.setState({ phoneIsValid: status, phoneInvalidMessage: msg });
-        this.props.onUpdateInput(event);
     }
 
     onInputChange(event: any) {
-        this.props.onUpdateField(event.target.name, event.target.value);
+        this.props.updateCurrentFieldWithValue(event.target.name, event.target.value);
     }
 
     render() {
@@ -40,15 +22,7 @@ class BasicParticipantForm extends React.Component<any, any> {
                         <CardHeader><h4>Basic details</h4></CardHeader>
                         <CardBody>
                             <FormGroup>
-                                <Label for="participantRoleName">Team</Label>
-                                <Input type="select" name="participantRoleName" id="participantRoleName" 
-                                       value={this.props.current.participantRoleName || undefined}
-                                       onChange={this.onInputChange}>
-                                    <option>-- Select --</option>
-                                    {this.props.teams === [] ? '' : this.props.teams.map(function(e:any, i:any) {
-                                        return <option value={e.roleName}>{e.teamName + " - " + e.teamLeader}</option>
-                                    })}
-                                </Input>
+                                <TeamSelection {...this.props} />
                             </FormGroup>
                             <FormGroup>
                                 <Label for="participantName">Name</Label>
@@ -89,11 +63,7 @@ class BasicParticipantForm extends React.Component<any, any> {
                                            onChange={this.onInputChange} />
                                 </Col>
                                 <Col xs={12} md={6}>
-                                    <Label for="participantPhone">Phone</Label>
-                                    <Input type="text" name="participantPhone" id="participantPhone" onChange={this.handlePhoneChange}
-                                            valid={this.state.phoneIsValid} value={this.props.current.participantPhone || undefined} />
-                                    <FormFeedback>{this.state.phoneInvalidMessage}</FormFeedback>
-                                    <FormText>Enter phone number(s), use <code>,</code> (comma) to separate each number</FormText>
+                                    <PhoneEntry {...this.props} />
                                 </Col>
                             </FormGroup>
                         </CardBody>

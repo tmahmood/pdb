@@ -1,5 +1,6 @@
 import * as React from 'react';
 import {FormGroup, Label, Input} from 'reactstrap';
+import {Creatable as Creatable} from 'react-select';
 
 class PartyMemberForm extends React.Component<any, any> {
 
@@ -32,25 +33,16 @@ class PartyMemberForm extends React.Component<any, any> {
           });
     }
 
-    handleCommitteeChange(event: any) {
-        this.handleFieldChanges(event);
-        if (this.state.whichOnes.includes(event.target.value)) {
+    handleCommitteeChange(selectedOption: any) {
+        var val = selectedOption.label;
+        this.props.updateCurrentFieldWithValue('participantCommittee', val);
+        if (this.state.whichOnes.includes(val)) {
             this.setState({ showWhichInstitute: true });
         }
     }
 
     handleFieldChanges(event: any) {
-        this.props.onUpdateInput(event);
-    }
-
-    checkWhichCommittee() {
-        return (
-            <FormGroup>
-                <Label for="participantWhichCommittee">Which Committee</Label>
-                <Input type="text" name="participantWhichCommittee" id="participantWhichCommittee" onChange={this.handleFieldChanges} />
-            </FormGroup>
-        );
-
+        this.props.updateCurrentFieldWithValue(event.target.name, event.target.value);
     }
 
     render() {
@@ -58,15 +50,19 @@ class PartyMemberForm extends React.Component<any, any> {
         <span>
             <FormGroup>
                 <Label for="participantCommittee">Party Committee</Label>
-                <Input type="text" name="participantCommittee" id="participantCommittee" list="committee" 
-                        onChange={this.handleCommitteeChange} />
-                <datalist id="committee">
-                    {this.state.committee.map(function(e: any, i: number) {
-                        return (<option key={'com_' + e.id + i} value={e.name}>{e.name}</option>);
-                    })}
-                </datalist>
+                <Creatable name="participantCommittee" clearable={false}
+                        value={this.props.current.participantCommittee || undefined}
+                        onChange={this.handleCommitteeChange} options={this.state.committee.map(function(e: any, i: number) { 
+                            return { value: e.name, label: e.name }; 
+                           })
+                    }>
+                </Creatable>
             </FormGroup>
-            {this.state.showWhichInstitute && this.checkWhichCommittee()}
+            {this.state.showWhichInstitute && 
+            <FormGroup>
+                <Label for="participantWhichCommittee">Which Committee</Label>
+                <Input type="text" name="participantWhichCommittee" id="participantWhichCommittee" onChange={this.handleFieldChanges} />
+            </FormGroup>}
         </span>);
     }
 }

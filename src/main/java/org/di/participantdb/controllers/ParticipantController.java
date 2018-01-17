@@ -75,10 +75,24 @@ public class ParticipantController {
     public ResponseEntity<?> getParticipants(Principal user) {
         Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
         List<Participant> participants = null;
-        if (authorities.contains("ROLE_ADMIN") || authorities.contains("ROLE_DIRECTOR") || authorities.contains("ROLE_MANAGER")) {
+        if (authorities.contains("ROLE_ADMIN") || authorities.contains("ROLE_DIRECTOR") || authorities.contains("ROLE_MANAGER") || authorities.contains("ROLE_DATA_ENTRY")) {
             participants = participantRepository.findAll();
         } else {
             participants = participantRepository.findByRoleNameIn(AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities()));
+        }
+        Resources<Participant> resources = new Resources<>(participants);
+        resources.add(linkTo(methodOn(ParticipantController.class).getParticipants(user)).withSelfRel());
+        return ResponseEntity.ok(resources);
+    }
+
+    @GetMapping(path="/pending")
+    public ResponseEntity<?> getPendingParticipants(Principal user) {
+        Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
+        List<Participant> participants = null;
+        if (authorities.contains("ROLE_ADMIN")) {
+            participants = participantRepository.findAll();
+        } else {
+            participants = participantRepository.findForCurrentRole(AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities()));
         }
         Resources<Participant> resources = new Resources<>(participants);
         resources.add(linkTo(methodOn(ParticipantController.class).getParticipants(user)).withSelfRel());

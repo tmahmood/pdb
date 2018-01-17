@@ -10,18 +10,17 @@ class App extends React.Component<any, any> {
     constructor(props: any) {
         super(props);
         this.state = {
-            locations: {},
-            city_corps: [],
-            parties: [],
-            designations: [],
+            locations: null,
+            cityCorps: null,
+            designations: null,
             userDetails: null,
-            teams: [],
             apiLinks: {
                 logout: "/logout",
                 events: "/pdb/api/events",
                 userDetails: "/pdb/user",
                 newEvent: "/pdb/api/events/add",
                 allParticipants: "/pdb/api/participants/byrole",
+                pendingParticipants: "/pdb/api/participants/pending",
                 listing: "/pdb/api/participants/byrole",
                 saveParticipant: "/pdb/api/participants/save",
                 allDivisions: "/location/api/divisions/all",
@@ -66,48 +65,21 @@ class App extends React.Component<any, any> {
         return updatedCityCorpsTree;
     }
 
-    componentWillMount() {
+    componentDidMount() {
         fetch(this.state.apiLinks.allDivisions, { credentials: 'include' })
           .then(response => response.json())
-          .then(json => {
-            this.setState({
-              locations: this.updateLocationTree(json)
-            });
+          .then(json => { 
+              this.setState({ locations: this.updateLocationTree(json) }) 
           });
         fetch(this.state.apiLinks.cityCorporations, { credentials: 'include' })
           .then(response => response.json())
-          .then(json => {
-            this.setState({
-              city_corps: this.updateCityCorporationTree(json)
-            });
-          });
-        fetch(this.state.apiLinks.partiesWithOrgs, { credentials: 'include' })
-          .then(response => response.json())
-          .then(json => {
-            this.setState({
-              parties: json
-            });
-          });
-        fetch(this.state.apiLinks.designations, { credentials: 'include' })
-          .then(response => response.json())
-          .then(json => {
-            this.setState({
-              designations: json._embedded.designations
-            });
+          .then(json => { 
+              this.setState({ cityCorps: this.updateCityCorporationTree(json) })
           });
         fetch(this.state.apiLinks.userDetails, { credentials: 'include' })
           .then(response => response.json())
-          .then(json => {
-            this.setState({
-              userDetails: json
-            });
-          });
-        fetch(this.state.apiLinks.teams, { credentials: 'include' })
-          .then(response => response.json())
-          .then(json => {
-            this.setState({
-              teams: json
-            });
+          .then(json => { 
+              this.setState({ userDetails: json });5
           });
     }
 
@@ -118,11 +90,16 @@ class App extends React.Component<any, any> {
         })
         .then(response => response.json())
         .then(json => {
-            return <Redirect to="/pdb/all" push />
+            return <Redirect to="/" push />
          });
     }
 
+    getParticipantListing(props:any) {
+        return 
+    }
+
     render() {
+        var parent = this;
         return (
             <Router>
                 <div className="App">
@@ -131,7 +108,7 @@ class App extends React.Component<any, any> {
                         <Nav className="ml-auto">
                             <NavItem>
                                 <NavLink className="nav-link" to={this.state.apiLinks.logout} 
-                                    onClick={this.onLogout}>logout <b>[ {this.state.userDetails !== null && this.state.userDetails['name']} ]</b>
+                                    onClick={this.onLogout}>logout <b>[ {this.state.userDetails !== null ? this.state.userDetails.name : ''}]</b>
                                 </NavLink>
                             </NavItem>
                         </Nav>
@@ -143,25 +120,19 @@ class App extends React.Component<any, any> {
                                 <NavLink key="participantListing" activeClassName="active" className="nav-link" to="/pdb/all">Participants</NavLink>
                             </NavItem>
                             <NavItem>
-                                <NavLink key="newParticipantDetails" activeClassName="active" className="nav-link" to="/pdb/create">New Participant</NavLink>
+                                <NavLink key="participantListing" activeClassName="active" className="nav-link" to="/pdb/pending">Pending Participants</NavLink>
                             </NavItem>
+                            {this.state.userDetails !== null && this.state.userDetails.roles.indexOf("ROLE_DATA_ENTRY") > -1 &&
+                            <NavItem>
+                                <NavLink key="newParticipantDetails" activeClassName="active" className="nav-link" to="/pdb/create">New Participant</NavLink>
+                            </NavItem>}
                         </Nav>
                         <br />
                         <div className="Body">
-                            <Route path={"/pdb/all"} component={(props:any) => <ParticipantListing apiLinks={this.state['apiLinks']}
-                                                                                           locations={this.state['locations']}
-                                                                                           city_corps={this.state['city_corps']}
-                                                                                           parties = {this.state['parties']}
-                                                                                           designations = {this.state['designations']}
-                                                                                           {...props} />} />
-                            <Route path={"/pdb/create"} component={(props:any) => <NewEntryForm apiLinks={this.state.apiLinks} 
-                                                                                           locations={this.state.locations}
-                                                                                           city_corps={this.state.city_corps}
-                                                                                           parties = {this.state.parties}
-                                                                                           designations = {this.state.designations}
-                                                                                           teams = {this.state['teams']}
-                                                                                           {...props} /> }/>
-                            <Route path={"/logout"} component={(props:any) => <User apiLinks={this.state.apiLinks} {...props} />}/>
+                            <Route path={"/pdb/all"} component={(props:any) => <ParticipantListing {...parent.state} {...props} />} />
+                            <Route path={"/pdb/pending"} component={(props:any) => <ParticipantListing {...parent.state} {...props} pending={true} />} />
+                            <Route path={"/pdb/create"} component={(props:any) => <NewEntryForm {...parent.state} {...props} /> }/>
+                            <Route path={"/logout"} component={(props:any) => <User apiLinks={parent.state.apiLinks} {...props} />}/>
                         </div>
                     </Container>
                 </div>

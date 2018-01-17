@@ -22,15 +22,15 @@ class LocationSelector extends React.Component<any, any> {
     handleRadioBox(event: any) {
         if (event.target.value === "mp") {
             this.setState({ munacipality: "mp" });
-            this.props.onUpdateField('participantCityCorporation', null);
+            this.props.updateCurrentFieldWithValue('participantCityCorporation', null);
         } else {
             this.setState({ munacipality: "cc" });
-            this.props.onUpdateField('participantMunicipality', null);
+            this.props.updateCurrentFieldWithValue('participantMunicipality', null);
         }
     }
 
     handleFieldChanges(event: any) {
-        this.props.onUpdateField(event.target.name, event.target.value);
+        this.props.updateCurrentFieldWithValue(event.target.name, event.target.value);
     }
 
     handleUpazilaChange(event: any) {
@@ -39,19 +39,19 @@ class LocationSelector extends React.Component<any, any> {
             upazila_selected: event.target.value
         });
 
-        this.props.onUpdateField(event.target.name, upazila_id);
+        this.props.updateCurrentFieldWithValue(event.target.name, upazila_id);
     }
 
     handleDivisionChange(event: any) {
         this.setState({ division_selected: event.target.value });
         var divisionId = this.props.locations[event.target.value].id;
-        this.props.onUpdateField(event.target.name, divisionId * 1);
+        this.props.updateCurrentFieldWithValue(event.target.name, divisionId * 1);
     }
 
     handleDistrictChange(event: any) {
         this.setState({ district_selected: event.target.value });
         var districtId = this.props.locations[this.state.division_selected].locations[event.target.value].id;
-        this.props.onUpdateField(event.target.name, districtId * 1);
+        this.props.updateCurrentFieldWithValue(event.target.name, districtId * 1);
     }
 
     render() {
@@ -149,9 +149,9 @@ class LocationSelector extends React.Component<any, any> {
 
     renderCityCorpSelector() {
         var opts = [ <option>-- SELECT IF REQUIRED --</option> ]
-        for (var ii in this.props.city_corps[this.state.division_selected].citycorporations) {
-            var e = this.props.city_corps[this.state.division_selected].citycorporations[ii]
-            opts.push(<option value={e.id} key={'city_corps' + ii}>{e.name}</option>);
+        for (var ii in this.props.cityCorps[this.state.division_selected].citycorporations) {
+            var e = this.props.cityCorps[this.state.division_selected].citycorporations[ii]
+            opts.push(<option value={e.id} key={'cityCorps' + ii}>{e.name}</option>);
         }
         return opts;
     }
