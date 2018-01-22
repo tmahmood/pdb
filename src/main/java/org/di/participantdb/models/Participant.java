@@ -84,26 +84,27 @@ public class Participant {
     @Column(name="citycorporation_id")
     private long citycorporationId;
 
+    @Column(name="union_ward")
     String unionWard;
 
     @ManyToOne(optional=false)
     @JoinColumn(name="event_id", referencedColumnName="id")
     private Event event;
-
     
     @Column(name="user_name")
     private String userName;
-    
-    public void setUserName(String userName) {
-        this.userName = userName;
-    }
-    
-    public String getUserName() {
-        return userName;
-    }
+
+    @Column(name="role_name")
+    private String roleName;
     
     @Column(name="approval_status")
     private int approvalStatus = 0;
+
+
+    @OneToMany(mappedBy="participant", targetEntity=Approval.class, cascade=CascadeType.ALL)
+    private List<Approval> approval;
+    
+    private boolean deleted = false;
     
     public void setApprovalStatus(int approvalStatus) {
         this.approvalStatus = approvalStatus;
@@ -289,9 +290,6 @@ public class Participant {
     public void setEvent(Event event) {
         this.event = event;
     }
-
-    
-    private boolean deleted = false;
     
     public void setDeleted(boolean deleted) {
         this.deleted = deleted;
@@ -300,10 +298,6 @@ public class Participant {
     public boolean getDeleted() {
         return deleted;
     }
-
-    
-    
-    private String roleName;
     
     public void setRoleName(String roleName) {
         this.roleName = roleName;
@@ -313,4 +307,12 @@ public class Participant {
         return roleName;
     }
 
+    public void setUserName(String userName) {
+        this.userName = userName;
+    }
+    
+    public String getUserName() {
+        return userName;
+    }
+    
 }

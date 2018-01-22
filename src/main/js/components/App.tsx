@@ -28,7 +28,8 @@ class App extends React.Component<any, any> {
                 committee: "/pdb/api/committees",
                 partiesWithOrgs: "/pdb/api/parties/withOrgs",
                 designations: "/pdb/api/designations",
-                teams: "/teams"
+                teams: "/teams",
+                updateApprovalStatus: "/pdb/api/participants/update/approvals"
             }
         }
     }
@@ -79,7 +80,7 @@ class App extends React.Component<any, any> {
         fetch(this.state.apiLinks.userDetails, { credentials: 'include' })
           .then(response => response.json())
           .then(json => { 
-              this.setState({ userDetails: json });5
+              this.setState({ userDetails: json });
           });
     }
 

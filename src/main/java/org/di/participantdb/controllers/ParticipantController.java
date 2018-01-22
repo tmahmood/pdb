@@ -16,6 +16,7 @@ import org.di.participantdb.models.*;
 import org.di.participantdb.repositories.*;
 import java.util.Date;
 import java.util.List;
+import java.util.ArrayList;
 import java.util.Set;
 import java.util.HashMap;
 import org.di.participantdb.enums.Gender;
@@ -52,6 +53,12 @@ class NewParticipantDetails {
     public String participantRoleName;
 }
 
+@Data
+class ApprovalLogEntry {
+    public List<Integer> approve;
+    public List<Integer> reject;
+}
+
 @RepositoryRestController
 @RequestMapping(path="/api/participants")
 public class ParticipantController {
@@ -63,12 +70,42 @@ public class ParticipantController {
     private final PartyRepository partyRepository;
     private final CommitteeRepository committeeRepository;
     private final MunicipalityRepository municipalityRepository;
+    private final ApprovalRepository approvalRepository;
 
-    HashMap<String, String> buildResponse(Participant p) {
+    HashMap<String, String> buildSuccessResponse(Long id) {
         HashMap<String, String> vals = new HashMap<String, String>();
         vals.put("status", "1");
-        vals.put("participant_id", Long.toString(p.getId()));
+        vals.put("id", Long.toString(id));
         return vals;
+    }
+
+    private Long saveEntry(int status, Long item, Principal user) {
+        Participant p = participantRepository.findById(item);
+        Approval entry = new Approval();
+        entry.setUserName(user.getName());
+        entry.setNote("");
+        entry.setApprovalStatus(p.getApprovalStatus() + 1);
+        entry.setParticipant(p);
+        approvalRepository.save(entry);
+        if (status == 1) {
+            p.setApprovalStatus(p.getApprovalStatus() + 1);
+        } else {
+            p.setApprovalStatus(0);
+        }
+        participantRepository.save(p);
+        return entry.getId();
+    }
+
+    @PostMapping(path="/update/approvals")
+    public @ResponseBody List<Long> updateApprovals(@RequestBody ApprovalLogEntry approvals, Principal user) {
+        List<Long> approvalIds = new ArrayList<>();
+        approvals.approve.forEach((item) -> {
+            approvalIds.add(saveEntry(1, item.longValue(), user));
+        });
+        approvals.reject.forEach((item) -> {
+            approvalIds.add(saveEntry(0, item.longValue(), user));
+        });
+        return approvalIds;
     }
 
     @GetMapping(path="/byrole")
@@ -89,8 +126,8 @@ public class ParticipantController {
     public ResponseEntity<?> getPendingParticipants(Principal user) {
         Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
         List<Participant> participants = null;
-        if (authorities.contains("ROLE_ADMIN")) {
-            participants = participantRepository.findAll();
+        if (authorities.contains("ROLE_ADMIN") || authorities.contains("ROLE_DATA_ENTRY")) {
+            participants = participantRepository.findPendingOrRejectedForCurrentRole();
         } else {
             participants = participantRepository.findForCurrentRole(AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities()));
         }
@@ -116,7 +153,7 @@ public class ParticipantController {
                 if (p != null) {
                     p.setPhone(newParticipant.participantPhone);
                     participantRepository.save(p);
-                    return buildResponse(p);
+                    return buildSuccessResponse(p.getId());
                 }
             }
         }
@@ -147,7 +184,7 @@ public class ParticipantController {
         participant.setParty(party);
         if (newParticipant.participantPartyAffliation.equals("NonParty")) {
             participantRepository.save(participant);
-            return buildResponse(participant);
+            return buildSuccessResponse(participant.getId());
         }
         // Political Party dependant data
         participant.setUpazilaId(newParticipant.participantUpazila);
@@ -176,7 +213,7 @@ public class ParticipantController {
         participant.setRoleName(newParticipant.participantRoleName);
         participant.setApprovalStatus(1);
         participantRepository.save(participant);
-        return buildResponse(participant);
+        return buildSuccessResponse(participant.getId());
     }
 
 
@@ -184,7 +221,7 @@ public class ParticipantController {
     public ParticipantController(ParticipantRepository participantRepository, EventRepository eventRepository,
                                  DesignationRepository designationRepository, OrganizationRepository organizationRepository,
                                  PartyRepository partyRepository, CommitteeRepository committeeRepository,
-                                 MunicipalityRepository municipalityRepository) {
+                                    MunicipalityRepository municipalityRepository, ApprovalRepository approvalRepository) {
         this.participantRepository = participantRepository;
         this.eventRepository = eventRepository;
         this.designationRepository = designationRepository;
@@ -192,5 +229,6 @@ public class ParticipantController {
         this.partyRepository = partyRepository;
         this.committeeRepository = committeeRepository;
         this.municipalityRepository = municipalityRepository;
+        this.approvalRepository = approvalRepository;
     }
 }

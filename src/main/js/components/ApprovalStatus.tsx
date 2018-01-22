@@ -1,6 +1,10 @@
 import * as React from 'react';
-import {Table, Input, Label, Button, ButtonGroup} from 'reactstrap';
-import {Dropdown, DropdownItem, DropdownMenu, DropdownToggle} from 'reactstrap';
+import {Progress} from 'reactstrap';
+
+const STATUS = [ ["danger", "Rejected"],
+                 ["warning", "New"],
+                 ["info", "Team"],
+                 ["success", "Final"] ];
 
 class ApprovalStatus extends React.Component<any, any> {
     constructor(props: any) {
@@ -8,17 +12,10 @@ class ApprovalStatus extends React.Component<any, any> {
     }
 
     render() {
-        if(this.props.approvalStatus == 1) {
-            return "New Entry";
-        } else if (this.props.approvalStatus == 2) {
-            return "Team Approved";
-        } else if (this.props.approvalStatus == 3) {
-            return "Research Team Approved";
-        } else if (this.props.approvalStatus == 4) {
-            return "Finalized";
-        } else {
-            return "Unknown Status: " + this.props.approvalStatus;
-        }
+        var entry: any = STATUS[this.props.approvalStatus];
+        return <Progress striped color={entry[0]}
+                         value={(this.props.approvalStatus + 1) * 10}
+                         max="40">{entry[1]}</Progress>
     }
 }
 

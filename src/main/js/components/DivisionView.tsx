@@ -6,7 +6,9 @@ class DivisionView extends React.Component<any, any> {
     }
 
     render() {
-        return this.props.locations !== null && this.props.locations[this.props.divisionId].name
+        return this.props.divisionId !== null 
+             && this.props.locations !== null 
+             && this.props.locations[this.props.divisionId].name
     }
 }
 export default DivisionView;

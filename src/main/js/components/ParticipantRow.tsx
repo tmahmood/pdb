@@ -6,15 +6,17 @@ import DivisionView from './DivisionView';
 import DistrictView from './DistrictView';
 import UpazilaView from './UpazilaView';
 import CityCorpView from './CityCorpView';
+import ApprovalToolBox from './ApprovalToolBox';
 
 class ParticipantRow extends React.Component<any, any> {
     constructor(props: any) {
         // row, index
         super(props);
-        this.toggleSelectedState = this.toggleSelectedState.bind(this);
         this.state = {
             selected: false,
+            color: null,
         }
+        this.toggleSelection = this.toggleSelection.bind(this);
     }
 
     renderDate() {
@@ -22,19 +24,17 @@ class ParticipantRow extends React.Component<any, any> {
         return date.toDateString();
     }
     
-    toggleSelectedState(event:any) {
-        var curState = this.state.selected;
-        var parent:any = this;
+    toggleSelection(to:String, curState:boolean, color:String) {
         this.setState({
-            selected: !parent.state.selected
+            selected: curState,
+            color: color
         });
-        this.props.updateSelectedRows(this.props.participantId, !curState);
+        this.props.updateSelectedRows(this.props.participantId, curState, to);
     }
 
     render() {
         var parent: any = this;
-        return <tr onClick={this.toggleSelectedState} 
-                   className={this.state.selected ? "table-success": ""}>
+        return <tr className={this.state.selected ? this.state.color: ""}>
            <td>{this.props.eventName}</td>
            <td>{this.renderDate()}</td>
            <td>{this.props.name}</td>
@@ -54,6 +54,9 @@ class ParticipantRow extends React.Component<any, any> {
            <td>{this.props.email}</td>
            <td><ApprovalStatus approvalStatus={this.props.approvalStatus} /></td>
            <td>{this.props.userName}</td>
+           {this.props.pending && this.props.userDetails != null && <td>
+                <ApprovalToolBox {...this.props} toggleSelection={this.toggleSelection} />
+           </td>}
         </tr>
     }
 }
