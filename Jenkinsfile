@@ -5,7 +5,6 @@ pipeline {
       steps {
         sh './gradlew clean'
         sh './gradlew build'
-        sh './gradlew jar'
       }
     }
     stage('deploy') {
