@@ -3,7 +3,9 @@ pipeline {
   stages {
     stage('build') {
       steps {
-        sh './gradlew jar'
+        sh './gradlew build'
+        sh '''
+./gradlew jar'''
       }
     }
     stage('deploy') {
