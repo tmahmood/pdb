@@ -5,6 +5,7 @@ pipeline {
       steps {
         sh './gradlew clean'
         sh './gradlew build'
+        sh 'webpack'
       }
     }
     stage('deploy') {
