@@ -3,9 +3,7 @@ pipeline {
   stages {
     stage('build') {
       steps {
-        sh './gradlew clean'
-        sh './gradlew build'
-        sh 'webpack'
+        sh './gradlew clean; ./gradlew build; npm update; webpack'
       }
     }
     stage('deploy') {
