@@ -1,10 +1,16 @@
 package org.di.participantdb.repositories;
 
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.PagingAndSortingRepository;
 import org.springframework.data.repository.Repository;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.rest.core.annotation.RestResource;
+import java.security.Principal;
 
 
 import java.util.List;
+import java.util.ArrayList;
 import java.util.Set;
 import org.di.participantdb.models.Participant;
 import org.di.participantdb.models.Event;
@@ -14,23 +20,29 @@ import org.springframework.security.access.prepost.PreAuthorize;
 
 
 @PreAuthorize("hasAuthority('ROLE_USER')")
-public interface ParticipantRepository extends CrudRepository<Participant, Long> {
+public interface ParticipantRepository extends PagingAndSortingRepository<Participant, Long> {
 
     Participant findById(Long id);
 
-    List<Participant> findAllByUserName(String userName);
+    Page<Participant> findAllByUserName(String userName, Pageable page);
 
+    @RestResource(path="forCurrentUser", rel="forCurrentUser")
     @Query("select p from Participant p where p.userName = ?#{principal.username} or 1=?#{hasAuthority('ROLE_DIRECTOR') ? 1 : 0}")
-    List<Participant> findAll();
+    Page<Participant> findAllForUser(Pageable page);
 
-    List<Participant> findByRoleNameIn(Set<String> roles);
+    // TODO: Find how to make this thing work!
+    // @RestResource(path="forTeam", rel="forforTeam")
+    // @Query("SELECT p FROM Participant p where p.roleName in (?#{principal.authorities})")
+    // Page<Participant> findByUserRoles(Pageable page);
 
-
-    @Query("select p from Participant p where p.approvalStatus < 3 and (p.userName = ?#{principal.username} or 1=?#{hasAuthority('ROLE_ADMIN') ? 1 : 0})")
-    List<Participant> findPendingOrRejectedForCurrentRole();
+    Page<Participant> findByRoleNameIn(Set<String> roles, Pageable page);
 
     @Query("select p from Participant p where p.roleName in (?1) and 'ROLE_APPROVAL_STAGE_' || p.approvalStatus in (?1)")
-    List<Participant> findForCurrentRole(Set<String> roles);
+    Page<Participant> findForCurrentRole(Set<String> roles, Pageable page);
+
+    @Query("select p from Participant p where p.approvalStatus < 3 and (p.userName = ?#{principal.username} or 1=?#{hasAuthority('ROLE_ADMIN') ? 1 : 0})")
+    Page<Participant> findPendingOrRejectedForCurrentRole(Pageable page);
+
 
     Participant findByPhoneContainingAndEvent(String phone, Event event);
 }

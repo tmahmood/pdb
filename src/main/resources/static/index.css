@@ -1,5 +1,24 @@
+body {
+    font-family: 'Roboto Condensed', sans-serif !important;
+}
 
-table.smallTable {
-    font-size: .7em;
-    font-family: Consolas, monospace;
+.ReactTable {
+    font-family: 'Roboto Condensed', sans-serif !important;
+    font-size: .9em;
+}
+
+
+.header-class, .smallTable th {
+    font-family: 'Roboto Condensed', sans-serif !important;
+    text-transform: uppercase !important;
+    font-size: 1em;
+    font-weight: bold !important;
+}
+
+.smallTable th {
+    background: #eee;
+}
+
+.smallTable td.action {
+    text-align: center !important;
 }

@@ -4,62 +4,39 @@ import {Table, Input, Label, Button, ButtonGroup} from 'reactstrap';
 class ApprovalToolBox extends React.Component<any, any> {
     constructor(props: any) {
         super(props);
-        this.toggleSelectedStateGreen = this.toggleSelectedStateGreen.bind(this);
-        this.toggleSelectedStateRed = this.toggleSelectedStateRed.bind(this);
-        this.toggleSelectedStateNone = this.toggleSelectedStateNone.bind(this);
-        this.handleEditButtonClick = this.handleEditButtonClick.bind(this);
+        var rejected:boolean = false;
+        if(this.props.rejected != null) {
+            rejected = this.props.caption in this.props.rejected ? true : false;
+        }
+        this.handleRejectButtonClick = this.handleRejectButtonClick.bind(this);
         this.state = {
-            CAN_APPROVE: this.props.userDetails.roles.indexOf('ROLE_APPROVAL_STAGE_1') >= 0 
-                          || this.props.userDetails.roles.indexOf('ROLE_APPROVAL_STAGE_2') >= 0
-                          || this.props.userDetails.roles.indexOf('ROLE_APPROVAL_STAGE_3') >= 0,
-            CAN_EDIT: this.props.userDetails.roles.indexOf('ROLE_DATA_ENTRY') >= 0
+            rejected: rejected
         }
     }
 
-    toggleSelectedStateGreen(event:any) {
-        this.props.toggleSelection('approve', true, 'table-success')
-    }
-
-    toggleSelectedStateRed(event:any) {
-        this.props.toggleSelection('reject', true, 'table-danger')
-    }
-
-    toggleSelectedStateNone(event:any) {
-        this.props.toggleSelection('reject', false, null)
-    }
-       
-    renderApprovalButtons() {
-        return <ButtonGroup size="sm"> 
-                <Button color="success" title="Approve" disabled={this.props.approvalStatus >= 3}
-                        onClick={this.toggleSelectedStateGreen}>
-                    <i className="fas fa-check-circle"></i>
-                </Button>{' '}
-                <Button color="danger" title="Reject" 
-                        onClick={this.toggleSelectedStateRed}>
-                    <i className="fas fa-times-circle"></i>
-                </Button>
-                <Button color="warning" title="Undecided" 
-                        onClick={this.toggleSelectedStateNone}>
-                    <i className="fas fa-times-circle"></i>
-                </Button>
-           </ButtonGroup>
-    }
-
-    handleEditButtonClick() {
-    }
-
-    renderEditButtons() {
-        return <ButtonGroup size="sm"> 
-                <Button color="success" title="Edit" 
-                        onClick={this.handleEditButtonClick}>
-                    <i className="fas fa-edit"></i>
-                </Button>{' '}
-           </ButtonGroup>
+    handleRejectButtonClick(target:any) {
+        this.setState({ rejected: !this.state.rejected });
+        this.props.update(this.props.caption, `Check ${this.props.caption}`);
     }
 
     render(){
-        return (this.state.CAN_APPROVE && this.renderApprovalButtons())
-        || (this.state.CAN_EDIT && this.renderEditButtons());
+        var view:any = null;
+        try {
+            view = this.props.view ? this.props.view : this.props.whichField;
+        } catch(TypeError) {
+            view = this.props.whichField;
+        }
+        return <tr>
+                   <th>{this.props.caption}</th>
+                   <td>{view}</td>
+                   {this.props.withAction ? <td className="action">
+                        <Button onClick={this.handleRejectButtonClick} size="sm"
+                                color={this.state.rejected ? "danger": "success"}>
+                            <i className={this.state.rejected ? "fas fa-times" :
+                                                                "fas fa-check"}></i>
+                        </Button>
+                      </td> : <td></td>}
+               </tr>
     }
 }
 export default ApprovalToolBox;

@@ -29,10 +29,12 @@ import org.springframework.security.access.expression.SecurityExpressionRoot;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.data.repository.query.SecurityEvaluationContextExtension;
 import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
+import org.springframework.data.web.config.EnableSpringDataWebSupport;
 
 
 @SpringBootApplication
 @EnableRedisHttpSession
+@EnableSpringDataWebSupport
 @Controller
 public class ParticipantdbApplication  {
 

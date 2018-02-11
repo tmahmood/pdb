@@ -10,23 +10,25 @@
   "author": "Tarin Mahmood",
   "license": "ISC",
   "dependencies": {
-    "@types/react": "^16.0.27",
+    "@types/react": "^16.0.36",
     "@types/react-dom": "^16.0.3",
-    "@types/reactstrap": "^5.0.4",
-    "bootstrap": "^4.0.0-alpha.6",
+    "@types/react-table": "^6.7.2",
+    "@types/reactstrap": "^5.0.12",
+    "bootstrap": "^4.0.0",
     "promise": "8.0.1",
     "react": "^16.2.0",
     "react-dom": "^16.2.0",
     "react-router": "^4.2.0",
     "react-router-dom": "^4.2.2",
-    "react-select": "^1.0.1",
-    "reactstrap": "^5.0.0-alpha.4"
+    "react-select": "^1.2.1",
+    "react-table": "^6.7.6",
+    "reactstrap": "^5.0.0-beta"
   },
   "devDependencies": {
     "@types/react-router-dom": "^4.2.3",
-    "@types/react-select": "^1.0.59",
+    "@types/react-select": "^1.2.0",
     "awesome-typescript-loader": "^3.4.1",
     "source-map-loader": "^0.2.3",
-    "typescript": "^2.6.2"
+    "typescript": "^2.7.1"
   }
 }
