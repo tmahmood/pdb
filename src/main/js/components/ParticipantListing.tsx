@@ -9,6 +9,8 @@ import UpazilaView from './UpazilaView';
 import CityCorpView from './CityCorpView';
 import ButtonEditParticipant from './ButtonEditParticipant';
 import ParticipantDetails from './ParticipantDetails';
+import SimpleDate from './SimpleDate';
+import TableColumn from './TableColumn';
 
 class ParticipantListing extends React.Component<any, any> {
 
@@ -22,7 +24,6 @@ class ParticipantListing extends React.Component<any, any> {
         this.updateCurrentSelectedRow = this.updateCurrentSelectedRow.bind(this);
         this.toggleIsOpen = this.toggleIsOpen.bind(this);
         this.updateRejectedRow = this.updateRejectedRow.bind(this);
-        this.getRejectionForSelectedRow = this.getRejectionForSelectedRow.bind(this);
         this.state = {
             rowSelected: false,
             participants: [],
@@ -38,20 +39,21 @@ class ParticipantListing extends React.Component<any, any> {
         }
     }
     
-    getRejectionForSelectedRow() {
-        try {
-            return this.state.rejected[this.state.currentSelectedRow].rejected;
-        } catch(TypeError) {
-            return {};
-        }
-    }
-
-    updateRejectedRow(row:any) {
-        var rejected: any = this.state.rejected;
+    updateRejectedRow(field:string, note:string) {
+        var rejected:any = this.state.rejected;
+        var colRejected: any = {};
         var pid:number = this.state.participants[this.state.currentSelectedRow].participantId;
+        if (pid in this.state.rejected) {
+            colRejected = this.state.rejected[pid].rejected;
+        }
+        if (field in colRejected) {
+            delete colRejected[field];
+        } else {
+            colRejected[field] = note;
+        }
         rejected[pid] = {
             id: pid,
-            rejected: row
+            rejected: colRejected
         }
         this.setState({ rejected: rejected });
     }
@@ -102,7 +104,33 @@ class ParticipantListing extends React.Component<any, any> {
               pages: json.page.totalPages,
               loading: false
             });
-          }).catch( (error:any) => console.error("Failed to load data"));
+        });
+        fetch(this.props.apiLinks.approvals, {credentials: 'include'})
+            .then(response => response.json())
+            .then(json => {
+                var data = json._embedded.approvals;
+                var rejected:any = {};
+                var reviewedBy:any = [];
+                data.forEach((elm:any) => {
+                    // add user name who reviewed the data
+                    if ( reviewedBy.indexOf(elm.userName) < 0) {
+                        reviewedBy.push(elm.userName);
+                    }
+                    if (elm.participantId in rejected) {
+                        rejected[elm.participantId].rejected[elm.fieldName] = elm.note;
+                    } else {
+                        var r:any = {}
+                        r[elm.fieldName] = elm.note;
+                        rejected[elm.participantId] = {
+                            id: elm.participantId,
+                            rejected: r
+                        }
+                    }
+                });
+                this.setState({
+                    rejected: rejected
+                });
+            });
     }
 
     remove(list:any, item:any) {
@@ -144,41 +172,57 @@ class ParticipantListing extends React.Component<any, any> {
           });
     }
 
-
-    renderDate(dateStr:any) {
-        var date: any = new Date(dateStr)
-        return date.toDateString();
+    getHeader(headerName: string, accessor: any, view?:any, maxWidth?:number) {
+        var parent:any = this;
+        var d:any = {
+            Header: headerName,
+            accessor: accessor,
+            Cell: (cellInfo:any) => {
+                var vw:any = cellInfo.original[accessor];
+                if (view) {
+                    vw = view(cellInfo, parent.props);
+                }
+                return <TableColumn value={vw} fieldName={accessor}
+                                    id={cellInfo.original.participantId}
+                                    rejected={parent.state.rejected} />
+            }
+        }
+        if (maxWidth) {
+            d['maxWidth'] = maxWidth;
+        }
+        return d;
     }
-    
+
     render() {
         var parent = this;
         var columns = [
            { Header: 'Event', headerClassName:'header-class', columns: [
-               { Header: 'Name', accessor: 'eventName' },
-               { Header: 'Date', accessor:'eventDate', Cell: (props:any) =>
-                                                   parent.renderDate(props.value)},]
-           },
+               parent.getHeader('Name', 'eventName'),
+               parent.getHeader('Date', 'eventDate', (cellInfo:any, props:any) => <SimpleDate date={cellInfo.original.eventDate} />),
+           ]},
            { Header: 'Party Member Details', headerClassName:'header-class', columns: [
-               { Header: 'Name', accessor:'name'},
-               { Header: 'Designation', accessor:'designationName' },
-               { Header: 'Party', accessor:'partyName', maxWidth: 30 },
-               { Header: 'Organization', accessor:'organizationName' },
-               { Header: 'Committee', accessor:'committeeName', maxWidth: 70 },
-               { Header: 'Division', accessor: 'divisionId', Cell: (cellInfo: any) => <DivisionView {...cellInfo.original} {...parent.props} /> },
-               { Header: 'District', accessor: 'districtId', Cell: (cellInfo: any) => <DistrictView  {...cellInfo.original} {...parent.props} /> },
-               { Header: 'Upazila/Thana', accessor: 'upazilaId', Cell:(cellInfo: any) => <UpazilaView {...cellInfo.original} {...parent.props} /> },
-               { Header: 'City Corporation', accessor: 'citycorporationId', Cell: (cellInfo: any) => <CityCorpView {...cellInfo.original} {...parent.props} /> },
-               { Header: 'Municipality', accessor:'municipality' },
-               { Header: 'Union/Ward', accessor:'unionWard' },
-               { Header: 'Age', accessor:'age', maxWidth: 30 },
-               { Header: 'Gender', accessor:'gender', maxWidth: 70 },
-               { Header: 'Phone', accessor:'phone' },
-               { Header: 'Email', accessor:'email' },
+               parent.getHeader('Name', 'name'),
+               parent.getHeader('Designation','designationName'),
+               parent.getHeader('Party', 'partyName', undefined, 30),
+               parent.getHeader('Organization', 'organizationName'),
+               parent.getHeader('Committee', 'committeeName', undefined, 70),
+               parent.getHeader('Division', 'divisionId', (cellInfo: any) => <DivisionView {...cellInfo.original} {...parent.props} />),
+               parent.getHeader('District', 'districtId', (cellInfo: any) => <DistrictView  {...cellInfo.original} {...parent.props} />),
+               parent.getHeader('Upazila/Thana', 'upazilaId', (cellInfo: any) => <UpazilaView {...cellInfo.original} {...parent.props} />),
+               parent.getHeader('City Corporation', 'citycorporationId', (cellInfo: any) => <CityCorpView {...cellInfo.original} {...parent.props} />),
+               parent.getHeader('Municipality', 'municipality'),
+               parent.getHeader('Union/Ward', 'unionWard'),
+               parent.getHeader('Age', 'age', undefined, 30),
+               parent.getHeader('Gender', 'gender', undefined, 70),
+               parent.getHeader('Phone', 'phone'),
+               parent.getHeader('Email', 'email'),
            ]},
            { Header: 'Approval', headerClassName:'header-class', columns: [
                { Header: 'Entered by', accessor: 'userName' },
                { Header: 'Status', accessor:'approvalStatus', Cell:(props:any) => <ApprovalStatus approvalStatus={props.value} />},
-               { Header: 'Action', className: 'action', Cell:(cellInfo:any) => <ButtonEditParticipant index={cellInfo.index} updateCurrentSelectedRow={parent.updateCurrentSelectedRow} pending={parent.props.pending} />},
+               { Header: 'Action', className: 'action', Cell:(cellInfo:any) => <ButtonEditParticipant index={cellInfo.index}
+                                                                                           updateCurrentSelectedRow={parent.updateCurrentSelectedRow}
+                                                                                           pending={parent.props.pending} />},
            ]},
         ]
         const {pageDetails, data, ...state} = this.state;
@@ -202,7 +246,7 @@ class ParticipantListing extends React.Component<any, any> {
                                         toggleIsOpen={this.toggleIsOpen}
                                         rejected={this.state.rejected}
                                         {...this.props}
-                                        update={this.updateRejectedRow} />}
+                                        updateRejectedRow={this.updateRejectedRow} />}
             </div>
         );
     }

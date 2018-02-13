@@ -18,11 +18,14 @@ import javax.persistence.GenerationType;
 import javax.persistence.ManyToMany;
 import javax.persistence.JoinColumn;
 import static javax.persistence.GenerationType.SEQUENCE;
+import javax.persistence.UniqueConstraint;
 
 
 
 @Entity
-@Table(name="approvals")
+@Table(name="approvals",
+       uniqueConstraints=@UniqueConstraint(columnNames={"participant_id", "field_name", "user_name"})
+)
 public class Approval {
 
     @Id
@@ -39,6 +42,12 @@ public class Approval {
      */
     @Column(name="user_name")
     private String userName;
+
+    /*
+     * Which field
+     */
+    @Column(name="field_name")
+    private String fieldName;
     
     /*
      * Something to explain why it was rejected
@@ -88,6 +97,10 @@ public class Approval {
         return dateUpdated;
     }
 
+    public long getParticipantId() {
+        return participant.getId();
+    }
+
     @ManyToOne(optional=false)
     @JoinColumn(name="participant_id", referencedColumnName="id")
     private Participant participant;
@@ -98,5 +111,13 @@ public class Approval {
     
     public Participant getParticipant() {
         return participant;
+    }
+    
+    public void setFieldName(String fieldName) {
+        this.fieldName = fieldName;
+    }
+    
+    public String getFieldName() {
+        return fieldName;
     }
 }

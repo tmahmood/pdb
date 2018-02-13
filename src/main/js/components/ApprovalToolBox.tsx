@@ -4,38 +4,40 @@ import {Table, Input, Label, Button, ButtonGroup} from 'reactstrap';
 class ApprovalToolBox extends React.Component<any, any> {
     constructor(props: any) {
         super(props);
-        var rejected:boolean = false;
-        if(this.props.rejected != null) {
-            rejected = this.props.caption in this.props.rejected ? true : false;
-        }
         this.handleRejectButtonClick = this.handleRejectButtonClick.bind(this);
-        this.state = {
-            rejected: rejected
+    }
+
+    rejected() {
+        if(this.props.rejected != null) {
+            return this.props.whichField in this.props.rejected;
         }
+        return false;
     }
 
     handleRejectButtonClick(target:any) {
-        this.setState({ rejected: !this.state.rejected });
-        this.props.update(this.props.caption, `Check ${this.props.caption}`);
+        this.props.updateRejectedRow(this.props.whichField, `Check ${this.props.caption}`);
     }
 
     render(){
         var view:any = null;
-        try {
-            view = this.props.view ? this.props.view : this.props.whichField;
-        } catch(TypeError) {
-            view = this.props.whichField;
+        if (this.props.view) {
+            view = this.props.view;
+        } else {
+            view = this.props.source[this.props.whichField];
         }
+        var color:string = this.rejected() ? "danger": "success";
+        var icon:any = this.rejected() ? <i className="fas fa-times" /> : <i className="fas fa-check" />;
         return <tr>
                    <th>{this.props.caption}</th>
                    <td>{view}</td>
-                   {this.props.withAction ? <td className="action">
+                   {this.props.withAction ? 
+                   <td className="action">
                         <Button onClick={this.handleRejectButtonClick} size="sm"
-                                color={this.state.rejected ? "danger": "success"}>
-                            <i className={this.state.rejected ? "fas fa-times" :
-                                                                "fas fa-check"}></i>
+                                color={color} key={'reject_' + this.props.whichField}>
+                            {icon}
                         </Button>
-                      </td> : <td></td>}
+                   </td> : 
+                   <td></td>}
                </tr>
     }
 }

@@ -29,7 +29,8 @@ class App extends React.Component<any, any> {
                 partiesWithOrgs: "/pdb/api/parties/withOrgs",
                 designations: "/pdb/api/designations",
                 teams: "/teams",
-                updateApprovalStatus: "/pdb/api/participants/update/approvals"
+                updateApprovalStatus: "/pdb/api/participants/update/approvals",
+                approvals: "/pdb/api/approvals"
             }
         }
     }

@@ -7,13 +7,14 @@ class TableGroup extends React.Component<any, any> {
         super(props);
     }
 
-    renderApprovalToolBox(elm:any) {
-        return <ApprovalToolBox caption={elm[0]}
-                                whichField={elm[1]}
-                                withAction={elm[2]}
-                                update={this.props.handleUpdate}
+    renderApprovalToolBox(caption:any, field:any, hasAction:any, view?:any) {
+        return <ApprovalToolBox caption={caption}
+                                whichField={field}
+                                withAction={hasAction}
+                                source={this.props.source}
+                                updateRejectedRow={this.props.updateRejectedRow}
                                 rejected={this.props.getRejected()}
-                                view={elm.length > 3 ? elm[3] : null} />
+                                view={view || null} />
     }
 
     render() {
@@ -21,7 +22,7 @@ class TableGroup extends React.Component<any, any> {
                 <Table size="sm" striped bordered className="smallTable">
                     <tbody>
                     {this.props.rows.map((elm:any) => {
-                        return this.renderApprovalToolBox(elm);
+                        return this.renderApprovalToolBox(elm[0], elm[1], elm[2], elm[3] || null);
                     })}
                     </tbody>
                 </Table>

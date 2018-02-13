@@ -11,8 +11,9 @@ class TableGroups extends React.Component<any, any> {
         var parent:any = this;
         return this.props.dataGroups.map((group:any) => {
             return <Row>{group.size.map((size:number, index:number) => {
-                    return <TableGroup rows={group.rows[index]} size={size}
-                                   handleUpdate={parent.props.handleUpdate}
+                    return <TableGroup source={parent.props.source}
+                                   rows={group.rows[index]} size={size}
+                                   updateRejectedRow={parent.props.updateRejectedRow}
                                    getRejected={parent.props.getRejected} />
                     })
             }</Row>
