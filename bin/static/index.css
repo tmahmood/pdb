@@ -22,3 +22,11 @@ body {
 .smallTable td.action {
     text-align: center !important;
 }
+
+span.error {
+    color: white !important;
+    border-bottom: 1px solid red !important;
+    background: #E29FA8 !important;
+    display: block;
+    padding: .3em;
+}

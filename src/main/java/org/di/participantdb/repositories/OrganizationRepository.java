@@ -9,5 +9,6 @@ import java.util.List;
 
 public interface OrganizationRepository extends CrudRepository<Organization, Long> {
     Organization findByNameAndParty(String name, Party party);
+    Organization findById(Long id);
     List<Organization> findAll();
 }

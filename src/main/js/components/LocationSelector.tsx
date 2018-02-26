@@ -95,26 +95,8 @@ class LocationSelector extends React.Component<any, any> {
     }
 
     renderPartySpecificLocationDetails() {
-        if (this.props.current.participantPartyAffliation === null || this.props.current.participantPartyAffliation === 'NonParty') {
-            return;
-        }
-        var upazilas = [<option key="upz_sel_def" value="N/A">Not available</option>];
-        if (this.state.district_selected !== null) {
-            var lst_upazilas = this.props.locations[this.state.division_selected].locations[this.state.district_selected].locations;
-            for (var ii in lst_upazilas) {
-                var location = lst_upazilas[ii];
-                upazilas.push(<option value={ii} key={location.name + ii}>{location.name}</option>)
-            }
-        }
         return (
             <div>
-                <FormGroup>
-                    <Label for="participantUpazila">Upazila</Label>
-                    <Input type="select" name="participantUpazila" id="participantUpazila" value={this.state.upazila_selected || undefined}
-                            onChange={this.handleUpazilaChange}>
-                        {upazilas}
-                    </Input>
-                </FormGroup>
                 <FormGroup row>
                     <Col md={6}>
                         <Label check>

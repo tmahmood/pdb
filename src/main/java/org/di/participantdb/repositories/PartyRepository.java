@@ -7,4 +7,5 @@ import org.di.participantdb.models.Party;
 
 public interface PartyRepository extends CrudRepository<Party, Long> {
     Party findByName(String name);
+    Party findById(Long id);
 }

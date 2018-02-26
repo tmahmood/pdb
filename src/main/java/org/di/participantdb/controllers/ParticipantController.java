@@ -43,23 +43,18 @@ class NewParticipantDetails {
     public String participantPhone;
     public Gender participantGender;
     public int participantAge;
-    public String participantPartyAffliation;
+    public Long participantPartyId;
     public String participantOrganization;
     public String participantCommittee;
     public String participantWhichCommittee;
     public long participantDivision;
     public long participantDistrict;
     public long participantUpazila;
+    public String whichAdministration;
     public String participantMunicipality;
     public long participantCityCorporation;
     public String participantUnionWard;
     public String participantRoleName;
-}
-
-@Data
-class ApprovalLogEntry {
-    long id;
-    HashMap<String, String> rejected;
 }
 
 @RepositoryRestController
@@ -73,53 +68,12 @@ public class ParticipantController {
     private final PartyRepository partyRepository;
     private final CommitteeRepository committeeRepository;
     private final MunicipalityRepository municipalityRepository;
-    private final ApprovalRepository approvalRepository;
 
     HashMap<String, String> buildSuccessResponse(Long id) {
         HashMap<String, String> vals = new HashMap<String, String>();
         vals.put("status", "1");
         vals.put("id", Long.toString(id));
         return vals;
-    }
-
-    private Long saveEntry(boolean status, Long pId, String note, String fieldName, Principal user) {
-        try {
-            Participant p = participantRepository.findById(pId);
-            Approval entry = new Approval();
-            entry.setUserName(user.getName());
-            entry.setNote(note);
-            entry.setFieldName(fieldName);
-            entry.setApprovalStatus(p.getApprovalStatus() + 1);
-            entry.setParticipant(p);
-            approvalRepository.save(entry);
-            if (status) {
-                p.setApprovalStatus(p.getApprovalStatus() + 1);
-            } else {
-                p.setApprovalStatus(0);
-            }
-            participantRepository.save(p);
-            return entry.getId();
-        } catch(Exception e){
-            e.printStackTrace();
-            return -1l;
-        }
-    }
-
-    @PostMapping(path="/update/approvals")
-    public @ResponseBody HashMap<Long, String> updateApprovals(@RequestBody HashMap<Long, ApprovalLogEntry> approvals,
-                                                    Principal user) {
-        HashMap<Long, String> approvalIds = new HashMap<>();
-        approvals.forEach((pid, fields) -> {
-            fields.rejected.forEach((fieldName, note) -> {
-                Long l = saveEntry(!(fields.rejected.size() > 0), pid, note, fieldName, user);
-                if (l < 0) {
-                    approvalIds.put(pid, "Failed");
-                } else {
-                    approvalIds.put(pid, l.toString());
-                }
-            });
-        });
-        return approvalIds;
     }
 
     PagedResources<Participant> getPagedResourcesFromPage(Page<Participant> participants) {
@@ -190,7 +144,7 @@ public class ParticipantController {
         participant.setDesignation(designation);
         participant.setDivisionId(newParticipant.participantDivision);
         participant.setDistrictId(newParticipant.participantDistrict);
-        Party party = partyRepository.findByName(newParticipant.participantPartyAffliation);
+        Party party = partyRepository.findById(newParticipant.participantPartyId);
         Organization org = organizationRepository.findByNameAndParty(newParticipant.participantOrganization,
                                                                      party);
         if (org == null) {
@@ -202,7 +156,7 @@ public class ParticipantController {
         participant.setOrganization(org);
         participant.setUnionWard(newParticipant.participantUnionWard);
         participant.setParty(party);
-        if (newParticipant.participantPartyAffliation.equals("NonParty")) {
+        if (party.getName().equals("NonParty")) {
             participantRepository.save(participant);
             return buildSuccessResponse(participant.getId());
         }
@@ -216,10 +170,7 @@ public class ParticipantController {
             committeeRepository.save(committee);
         }
         participant.setCommittee(committee);
-        if (newParticipant.participantMunicipality == null 
-            || newParticipant.participantMunicipality.equals("")) {
-            participant.setCitycorporationId(newParticipant.participantCityCorporation);
-        } else {
+        if (newParticipant.whichAdministration.equals("Municipality")) {
             Municipality municipality = municipalityRepository.findByNameAndDivisionId(
                                     newParticipant.participantMunicipality, newParticipant.participantDivision);
             if (municipality == null) {
@@ -229,6 +180,8 @@ public class ParticipantController {
                 municipalityRepository.save(municipality);
             }
             participant.setMunicipality(municipality);
+        } else {
+            participant.setCitycorporationId(newParticipant.participantCityCorporation);
         }
         participant.setUserName(user.getName());
         participant.setRoleName(newParticipant.participantRoleName);
@@ -239,12 +192,13 @@ public class ParticipantController {
 
 
     @Autowired
-    public ParticipantController(ParticipantRepository participantRepository, EventRepository eventRepository,
+    public ParticipantController(ParticipantRepository participantRepository,
+                                 EventRepository eventRepository,
                                  DesignationRepository designationRepository,
                                  OrganizationRepository organizationRepository,
-                                 PartyRepository partyRepository, CommitteeRepository committeeRepository,
-                                 MunicipalityRepository municipalityRepository,
-                                 ApprovalRepository approvalRepository) {
+                                 PartyRepository partyRepository,
+                                 CommitteeRepository committeeRepository,
+                                 MunicipalityRepository municipalityRepository) {
         this.participantRepository = participantRepository;
         this.eventRepository = eventRepository;
         this.designationRepository = designationRepository;
@@ -252,6 +206,5 @@ public class ParticipantController {
         this.partyRepository = partyRepository;
         this.committeeRepository = committeeRepository;
         this.municipalityRepository = municipalityRepository;
-        this.approvalRepository = approvalRepository;
     }
 }

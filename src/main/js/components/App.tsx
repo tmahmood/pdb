@@ -26,58 +26,21 @@ class App extends React.Component<any, any> {
                 allDivisions: "/location/api/divisions/all",
                 cityCorporations: "/location/api/citycorporations/withdivision",
                 committee: "/pdb/api/committees",
+                parties: "/pdb/api/parties",
                 partiesWithOrgs: "/pdb/api/parties/withOrgs",
+                orgs: "/pdb/api/parties/organizations",
                 designations: "/pdb/api/designations",
-                teams: "/teams",
-                updateApprovalStatus: "/pdb/api/participants/update/approvals",
-                approvals: "/pdb/api/approvals"
+                teams: "/api/teams",
+                updateApprovalStatus: "/pdb/api/approvals/update",
+                approvals: "/pdb/api/approvals",
+                divisions: "/location/api/divisions",
+                districts: "/location/api/districts",
+                organizationUrl: '/pdb/api/parties/'
             }
         }
-    }
-
-    updateLocationTree(locations: any) {
-        var updatedLocations:any = {};
-        for (var ii in locations) {
-            var location = locations[ii]
-            var updatedLocation = {...location};
-            if (location.locations !== null) {
-                updatedLocation.locations = this.updateLocationTree(location.locations);
-            }
-            updatedLocations[location.id] = updatedLocation;
-        }
-        return updatedLocations;
-    }
-
-    updateCityCorporationTree(divisions: any) {
-        var updatedCityCorpsTree:any = {};
-        for (var ii in divisions) {
-            var division:any = divisions[ii];
-            var updatedCityCorps:any = {}
-            for (var kk in division.citycorporations) {
-                var cc = division.citycorporations[kk];
-                updatedCityCorps[cc.id] = cc;
-            }
-            updatedCityCorpsTree[division.id] = {
-                name: ii,
-                id: division.id,
-                citycorporations: updatedCityCorps
-            }
-            
-        }
-        return updatedCityCorpsTree;
     }
 
     componentDidMount() {
-        fetch(this.state.apiLinks.allDivisions, { credentials: 'include' })
-          .then(response => response.json())
-          .then(json => { 
-              this.setState({ locations: this.updateLocationTree(json) }) 
-          });
-        fetch(this.state.apiLinks.cityCorporations, { credentials: 'include' })
-          .then(response => response.json())
-          .then(json => { 
-              this.setState({ cityCorps: this.updateCityCorporationTree(json) })
-          });
         fetch(this.state.apiLinks.userDetails, { credentials: 'include' })
           .then(response => response.json())
           .then(json => { 

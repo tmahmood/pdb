@@ -36,10 +36,11 @@ public class Party {
     @Column(unique=true)
     String name;
 
-
-
-
     public long getId() {
+        return id;
+    }
+
+    public long getPartyId() {
         return id;
     }
 
@@ -59,23 +60,13 @@ public class Party {
         this.name = name;
     }
 
-    // @OneToMany(mappedBy="party", targetEntity=Participant.class, cascade=CascadeType.ALL)
-    // private List<Participant> participants;
-    // public List<Participant> getParticipants() {
-    //     return participants;
-    // }
+    @OneToMany(mappedBy="party", targetEntity=Organization.class, cascade=CascadeType.ALL)
+    private List<Organization> organizations;
+    public List<Organization> getOrganizations() {
+        return organizations;
+    }
 
-    // public void setParticipants(List<Participant> participants) {
-    //     this.participants = participants;
-    // }
-
-    // @OneToMany(mappedBy="party", targetEntity=Organization.class, cascade=CascadeType.ALL)
-    // private List<Organization> organizations;
-    // public List<Organization> getOrganizations() {
-    //     return organizations;
-    // }
-
-    // public void setOrganizations(List<Organization> organizations) {
-    //     this.organizations = organizations;
-    // }
+    public void setOrganizations(List<Organization> organizations) {
+        this.organizations = organizations;
+    }
 }

@@ -1,6 +1,5 @@
 import * as React from 'react';
-import {Col, FormGroup, Label, Input, FormFeedback } from 'reactstrap';
-import {Row, Card, CardBody, CardHeader, FormText} from 'reactstrap';
+import InputField from './InputField';
 
 class PhoneEntry extends React.Component<any, any> {
     constructor(props: any) {
@@ -24,17 +23,20 @@ class PhoneEntry extends React.Component<any, any> {
             }
         }
         this.setState({ phoneIsValid: status, phoneInvalidMessage: msg });
-        this.props.updateCurrentFieldWithValue(event);
+        this.props.update(event.target.name, status? event.target.value : '');
     }
 
     render() {
-        return <div>
-            <Label for="participantPhone">Phone</Label>
-            <Input type="text" name="participantPhone" id="participantPhone" onChange={this.handlePhoneChange}
-                    valid={this.state.phoneIsValid} value={this.props.current.participantPhone || undefined} />
-            <FormFeedback>{this.state.phoneInvalidMessage}</FormFeedback>
-            <FormText>Enter phone number(s), use <code>,</code> (comma) to separate each number</FormText>
-        </div>
+        return <InputField caption="Phone"
+                           field="participantPhone"
+                           value={this.props.value}
+                           fieldType="text"
+                           handleInputChange={this.handlePhoneChange}
+                           valid={this.state.phoneIsValid}
+                           feedback={this.state.phoneInvalidMessage}
+                           hintText={<p>Enter phone number(s), use <code>,</code> (comma) to separate each number</p>}
+                           />
+            
     }
 }
 

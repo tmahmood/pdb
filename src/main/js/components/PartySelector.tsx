@@ -1,37 +1,48 @@
 import * as React from 'react';
 import Select from 'react-select';
 import {Button, FormGroup, Label, Input, Alert} from 'reactstrap';
+import InputField from './InputField';
 
 class PartySelector extends React.Component<any, any> {
     constructor(props: any) {
         super(props);
         this.handlePartyAffliationSelected = this.handlePartyAffliationSelected.bind(this);
         this.state = {
+            parties: null
         }
     }
 
-    handlePartyAffliationSelected(selectedOption:any) {
-        var val = selectedOption.label;
-        this.props.updateCurrentFieldWithValue('participantPartyAffliation', val);
+    componentDidMount() {
+        fetch(this.props.source, { credentials: 'include' })
+          .then(response => response.json())
+          .then(json => { 
+              this.setState({
+                  parties: json._embedded.parties
+              }); 
+          });
+    }
+    
+    handlePartyAffliationSelected(field:any, value:any, opt:any) {
+        this.props.update('participantPartyId', value);
+        var whichParty: any = this.state.parties.find((party:any) => party.partyId === value)
+        this.props.updateOrganizationUrl(whichParty._links.organizations.href, 
+                                         opt.label == 'NonParty');
     }
 
     render() {
         try {
-            var optParties = Object.keys(this.props.parties).map(function(k, e) { 
-                return { value:k, label:k 
-            }; });
+            var optParties = this.state.parties.map((e:any) => { 
+                return { value:e.partyId, label: e.name };
+            });
         } catch (TypeError) {
         }
-        return <div>
-                   <Label for="participantPartyAffliation">Party Affiliation</Label>
-                   <Select name="participantPartyAffliation" clearable={false}
-                           value={this.props.current.participantPartyAffliation || undefined}
-                           onChange={this.handlePartyAffliationSelected} 
-                           options= {optParties}>
-                   </Select>
-               </div>
+        return <InputField caption="Party"
+                           field="participantPartyId"
+                           value={this.props.value}
+                           fieldType="select"
+                           handleInputChange={this.handlePartyAffliationSelected}
+                           options={optParties} />
     }
-
 }
 
 export default PartySelector;

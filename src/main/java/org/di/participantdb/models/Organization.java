@@ -46,6 +46,10 @@ public class Organization {
         return id;
     }
 
+    public long getOrganizationId() {
+        return id;
+    }
+
     public String getName() {
         return name;
     }
