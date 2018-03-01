@@ -1,40 +1,44 @@
 package org.di.participantdb.controllers;
 
-import org.springframework.security.core.Authentication;
 import java.security.Principal;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.rest.webmvc.RepositoryRestController;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.http.ResponseEntity;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import org.di.participantdb.models.Participant;
+
+import lombok.Data;
+import org.di.participantdb.enums.Gender;
 import org.di.participantdb.models.*;
 import org.di.participantdb.repositories.*;
-import java.util.Date;
-import java.util.List;
-import java.util.Collection;
-import java.util.ArrayList;
-import java.util.Set;
-import java.util.HashMap;
-import org.di.participantdb.enums.Gender;
-import lombok.Data;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.core.authority.AuthorityUtils;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import static org.springframework.hateoas.mvc.ControllerLinkBuilder.linkTo;
-import static org.springframework.hateoas.mvc.ControllerLinkBuilder.methodOn;
+import org.springframework.data.rest.webmvc.RepositoryRestController;
 import org.springframework.hateoas.PagedResources;
 import org.springframework.hateoas.PagedResources.PageMetadata;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import static java.util.stream.Collectors.toList;
+import static org.springframework.hateoas.mvc.ControllerLinkBuilder.linkTo;
+import static org.springframework.hateoas.mvc.ControllerLinkBuilder.methodOn;
 
 
 @Data
 class NewParticipantDetails {
+    public Optional<Long> participantId;
     public String eventName;
     public Date eventDate;
     public String participantName;
@@ -145,8 +149,7 @@ public class ParticipantController {
         participant.setDivisionId(newParticipant.participantDivision);
         participant.setDistrictId(newParticipant.participantDistrict);
         Party party = partyRepository.findById(newParticipant.participantPartyId);
-        Organization org = organizationRepository.findByNameAndParty(newParticipant.participantOrganization,
-                                                                     party);
+        Organization org = organizationRepository.findByNameAndParty(newParticipant.participantOrganization, party);
         if (org == null) {
             org = new Organization();
             org.setName(newParticipant.participantOrganization);

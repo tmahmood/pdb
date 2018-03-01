@@ -2,16 +2,18 @@ package org.di.participantdb.controllers;
 
 import java.security.Principal;
 import java.util.HashMap;
+import java.util.List;
+import org.di.participantdb.models.Participant;
 
+import lombok.Data;
 import org.di.participantdb.models.*;
 import org.di.participantdb.repositories.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.rest.webmvc.RepositoryRestController;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.beans.factory.annotation.Autowired;
-import lombok.Data;
 
 @Data
 class ApprovalLogEntry {
@@ -28,9 +30,9 @@ public class ApprovalController {
     private final ApprovalRepository approvalRepository;
 
 
-    private Long saveEntry(boolean status, Long pId, String note, String fieldName, Principal user) {
+    private Long saveEntry(boolean status, Long participantId, String note, String fieldName, Principal user) {
         try {
-            Participant p = participantRepository.findById(pId);
+            Participant p = participantRepository.findById(participantId);
             Approval entry = new Approval();
             entry.setUserName(user.getName());
             entry.setNote(note);
@@ -52,16 +54,19 @@ public class ApprovalController {
     }
 
     @PostMapping(path="/update")
-    public @ResponseBody HashMap<Long, String> updateApprovals(@RequestBody HashMap<Long, ApprovalLogEntry> approvals,
-                                                    Principal user) {
+    public @ResponseBody HashMap<Long, String> updateApprovals(Principal user, @RequestBody HashMap<Long, ApprovalLogEntry> approvals) {
+        System.out.println("\n\nTEST\n\n");
         HashMap<Long, String> approvalIds = new HashMap<>();
-        approvals.forEach((pid, fields) -> {
+        // go through all the approvals
+        approvals.forEach((participantId, fields) -> {
+            // get 
+            approvalRepository.deletePreviousRejectedFields(participantRepository.findById(participantId));
             fields.rejected.forEach((fieldName, note) -> {
-                Long l = saveEntry(!(fields.rejected.size() > 0), pid, note, fieldName, user);
+                Long l = saveEntry(!(fields.rejected.size() > 0), participantId, note, fieldName, user);
                 if (l < 0) {
-                    approvalIds.put(pid, "Failed");
+                    approvalIds.put(participantId, "Failed");
                 } else {
-                    approvalIds.put(pid, l.toString());
+                    approvalIds.put(participantId, l.toString());
                 }
             });
         });
