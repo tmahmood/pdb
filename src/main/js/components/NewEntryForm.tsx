@@ -1,26 +1,12 @@
 import * as React from 'react';
-import BasicParticipantForm from './BasicParticipantForm'
-import EventDetails from './EventDetails';
-import LocationSelector from './LocationSelector';
-import PartyDetails from './PartyDetails';
 import {Form, Button} from 'reactstrap';
 import {Navbar, Nav} from 'reactstrap';
 import FormFields from './FormFields';
-import TeamSelection from './TeamSelection';
 import PhoneEntry from './PhoneEntry';
-import PartySelector from './PartySelector';
-import OrganizationSelector from './OrganizationSelector';
-import DesignationSelector from './DesignationSelector';
-import PartyCommittee from './PartyCommittee';
-import CommitteeInstitute from './CommitteeInstitute';
-import DivisionField from './DivisionField';
-import DistrictField from './DistrictField';
-import LocationField from './LocationField';
-import UpazilaField from './UpazilaField';
-import CityCorporationField from './CityCorporationField';
 
 
 class NewEntryForm extends React.Component<any, any> {
+
     componentWillMount() {
         var parent:any = this;
         if(this.props.match.params.id) {
