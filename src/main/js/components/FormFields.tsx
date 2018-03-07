@@ -12,14 +12,14 @@ class FormFields extends React.Component<any, any> {
 
     render() {
         const fields = this.props.fields;
-        return fields.map((field:any) => {
+        return fields.layout.map((field:any) => {
             if(field.fields === 'br') {
                 return <br />
             } else if(field.fields === 'hr') {
                 return <hr />
             } else {
                 return <Row>
-                    <FormFieldGroups {...field} />
+                    <FormFieldGroups {...field} defaults={fields.defaults} />
                 </Row>
             }
         });

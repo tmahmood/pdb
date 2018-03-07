@@ -7,6 +7,7 @@ import DivisionView from './DivisionView';
 import DistrictView from './DistrictView';
 import UpazilaView from './UpazilaView';
 import CityCorpView from './CityCorpView';
+import ButtonReviewParticipant from './ButtonReviewParticipant';
 import ButtonEditParticipant from './ButtonEditParticipant';
 import ParticipantDetails from './ParticipantDetails';
 import SimpleDate from './SimpleDate';
@@ -30,6 +31,7 @@ class ParticipantListing extends React.Component<any, any> {
         this.updateRejectedRow = this.updateRejectedRow.bind(this);
         this.state = {
             rowSelected: false,
+            actionType: null,
             participants: [],
             pageDetails: null,
             pages: 0,
@@ -116,10 +118,11 @@ class ParticipantListing extends React.Component<any, any> {
         });
     }
 
-    updateCurrentSelectedRow(index:number) {
+    updateCurrentSelectedRow(index:number, actionType:string) {
         this.setState({
             rowSelected: true,
-            currentSelectedRow: index
+            currentSelectedRow: index,
+            actionType: actionType
         });
     }
 
@@ -274,11 +277,15 @@ class ParticipantListing extends React.Component<any, any> {
            { Header: 'Approval', headerClassName:'header-class', columns: [
                { Header: 'Entered by', accessor: 'userName' },
                { Header: 'Status', accessor:'approvalStatus', Cell:(props:any) => <ApprovalStatus approvalStatus={props.value} />},
-               { Header: 'Action', className: 'action', Cell:(cellInfo:any) => <ButtonEditParticipant index={cellInfo.index}
-                                                                                           updateCurrentSelectedRow={parent.updateCurrentSelectedRow}
-                                                                                           pending={parent.props.pending} />},
-           ]},
-        ]
+               { Header: 'Action', className: 'action', Cell:(cellInfo:any) => { return <React.Fragment>
+                                                                                            <ButtonReviewParticipant index={cellInfo.index}
+                                                                                                 updateCurrentSelectedRow={parent.updateCurrentSelectedRow}
+                                                                                                 pending={parent.props.pending} />
+                                                                                            <ButtonEditParticipant participantId={cellInfo.original.participantId}
+                                                                                                 updateCurrentSelectedRow={parent.updateCurrentSelectedRow}
+                                                                                                 pending={parent.props.pending} />
+                                                                               </React.Fragment>}}]}
+        ];
         const {pageDetails, data, ...state} = this.state;
         return (
             <div>
@@ -294,7 +301,7 @@ class ParticipantListing extends React.Component<any, any> {
                   loading={state.loading} columns={columns} pages={state.pages}
                   defaultPageSize={state.limit} onFetchData={this.fetchData}
                 />
-                {this.state.currentSelectedRow !== null &&
+                {(this.state.currentSelectedRow !== null && this.state.actionType == "review") &&
                     <ParticipantDetails {...this.state.participants[this.state.currentSelectedRow]}
                                         rowSelected={this.state.rowSelected}
                                         toggleIsOpen={this.toggleIsOpen}

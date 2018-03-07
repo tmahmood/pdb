@@ -21,20 +21,322 @@ import CityCorporationField from './CityCorporationField';
 
 
 class NewEntryForm extends React.Component<any, any> {
+    componentWillMount() {
+        var parent:any = this;
+        if(this.props.match.params.id) {
+            var url:string = this.props.apiLinks.participant + this.props.match.params.id;
+            fetch(url, { credentials: 'include',
+                method: 'get',
+                headers: { 'Content-Type': 'application/json' }
+            })
+              .then(response => response.json())
+              .then(json => {
+                  parent.setState( { current: {
+                        'participantName': json.name,
+                        'participantEmail': json.email,
+                        'participantPhone': json.phone,
+                        'participantGender': json.gender,
+                        'participantAge': json.age,
+                        'participantDistrictId': json.districtId,
+                        'participantDivisionId': json.divisionId,
+                        'participantUpazilaId': json.upazilaId,
+                        'participantCitycorporationId': json.citycorporationId,
+                        'participantUnionWard': json.unionWard,
+                        'participantUserName': json.userName,
+                        'participantRoleName': json.roleName,
+                        'participantApprovalStatus': json.approvalStatus,
+                        'participantDeleted': json.deleted,
+                        'eventName': json.eventName,
+                        'eventDate': json.eventDate,
+                        'participantParticipantId': json.participantId,
+                        'participantDesignation': json.designationName,
+                        'participantPartyId': json.partyId,
+                        'participantOrganization': json.organizationName,
+                        'participantCommittee': json.committeeName,
+                        'participantMunicipality': json.municipalityName,
+                       }
+                  });
+              });
+        }
+    }
+
+    updateRelatedListing(field:string, id:string, opt:any) {
+    }
+
+    updateShowWhichInstitute(show:boolean) {
+        this.setState({ showWhichInstitute: show });
+    }
+
+    handleNewParticipantClick() {
+        fetch(this.props.apiLinks.saveParticipant, {
+            credentials: 'include',
+            method: 'post',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(this.state.current)
+        })
+        .then(response => response.json())
+        .then(json => {
+            console.log(json);
+        });
+    }
+
+    updateCurrentFieldWithValue(field:any, val:any, opt:any, original:any) {
+        var c = this.state.current;
+        var s = this.state.selectedValues;
+        if (val === undefined) {
+            c[field.target.name] = field.target.value;
+            var whatChanged = field.target.name;
+        } else {
+            c[field] = val;
+            var whatChanged = field;
+        }
+        s[whatChanged] = opt;
+        this.setState({ current: c, whatChanged: whatChanged, selectedValues: s });
+    }
+
+    updateOrganizationUrl(url:string, nonParty: boolean) {
+        this.setState({ 
+            organizationUrl: url,
+            nonParty: nonParty
+        });
+    }
+    
+    render() {
+        var parent: any = this;
+        const props = this.props;
+        const fields = {
+            defaults: { whatChanged: this.state.whatChanged, update: this.updateCurrentFieldWithValue }, 
+            layout: [{ 
+                size: [4, 4, 4],
+                fields: [
+                    {
+                        field: 'eventName', caption: "Event Name",
+                        fieldType: 'text', value: this.state.current.eventName
+                    }, { 
+                        field: 'eventDate', caption: "Event Date", 
+                        fieldType: 'date', value:this.state.current.eventDate
+                    }, { 
+                        field: 'participantRoleName', caption: 'Team',
+                        fieldType: 'select', value: this.state.current.participantRoleName,
+                        source: props.apiLinks.teams,
+                        optionFunc: (team:any) => {
+                            return {
+                                label: team.teamName + '-' + team.teamLeader,
+                                value: team.roleName
+                            }
+                        }
+                    }
+                ], 
+            }, { fields: 'hr' }, {
+                size: [6, 6],
+                fields: [{
+                    field: 'participantName', caption: 'Name', fieldType: "text",
+                    value: this.state.current.participantName, 
+                }, {
+                    field: "participantAge", caption: "Age",
+                    value: this.state.current.participantAge, fieldType: "number"
+                }],
+            }, {
+                size: [6, 6],
+                fields: [{
+                    field: "participantGender", caption: "Gender",
+                    value: this.state.current.participantGender, fieldType: "select",
+                    options: [ { label: "Male", value: "Male" },
+                               { label: "Female", value: "Female" },]
+                }, {
+                    field: 'participantPartyId', caption: "Party",
+                    value: this.state.current.participantPartyId, fieldType: "select",
+                    source: props.apiLinks.parties,
+                    optionFunc: (party:any) => { return { label: party.name, value: party.partyId, } }
+                }],
+            }, {
+                size: [6, 6],
+                fields: [{
+                    caption: "Email", field: "participantEmail",
+                    value: this.state.current.participantEmail, fieldType: "email"
+                }, { 
+                    view: <PhoneEntry value={this.state.current.participantPhone}
+                                  update={this.updateCurrentFieldWithValue} />
+                }],
+            }, { fields: 'hr' }, {
+                size: [6, 6],
+                fields: [{
+                    field: 'participantOrganization', caption: 'Organization',
+                    value: this.state.current.participantOrganization, fieldType: 'select',
+                    source: () => { 
+                        if(parent.state.current.participantPartyId === null) {
+                            return null;
+                        }
+                        return props.apiLinks.organizationUrl.replace('__party_id__',
+                                                         parent.state.current
+                                                         .participantPartyId); },
+                    optionFunc: (org:any) => { return { label: org.name, value: org.name } }
+                }, {
+                    field: 'participantDesignation', caption: 'Designation',
+                    value: this.state.current.participantDesignation, fieldType: 'create',
+                    source: props.apiLinks.designations,
+                    optionFunc: (desig:any) => {
+                        return {
+                            label: desig.name,
+                            value: desig.name
+                        }
+                    }
+                }],
+            }, {
+                size: [6, 6],
+                fields: [ {
+                    field: 'participantCommittee', caption: 'Party Committee',
+                    value: this.state.current.participantCommittee, fieldType: 'create',
+                    visible: !this.isNonParty(), source: props.apiLinks.committee,
+                    optionFunc: (committee:any) => {
+                        return {
+                            label: committee.name,
+                            value: committee.name,
+                            extra: committee.extraDetails
+                        }
+                    }
+                }, {
+                    field: 'participantWhichCommittee', caption: 'Committee Institute',
+                    value: this.state.current.participantWhichCommittee, fieldType: 'text',
+                    visible: this.needExtraInformation()
+                } ],
+            }, { fields: 'hr'}, { fields: 'br'}, {
+                size: [6, 6],
+                fields: [{
+                    field: 'participantDivision', caption: 'Division',
+                    source: props.apiLinks.divisions, fieldType: 'select', 
+                    value: parent.state.current.participantDivision,
+                    optionFunc: (division:any) => {
+                        return {
+                            label: division.name,
+                            value: division.divisionId
+                        }
+                    }
+                }, {
+                    field: 'participantDistrict', caption: 'District', fieldType: 'select',
+                    value: parent.state.current.participantDistrict,
+                    source: () => { 
+                        if(parent.state.current.participantDivision === null) {
+                            return null;
+                        }
+                        return props.apiLinks.districtUrl
+                                                .replace('__division_id__',
+                                                         parent.state.current
+                                                         .participantDivision); },
+                    optionFunc: (district:any) => {
+                        return {
+                            label: district.name,
+                            value: district.districtId
+                        }
+                    }
+                }],
+            }, {
+                size: [6, 6],
+                fields: [{
+                    field: 'participantUpazila', caption: 'Upazila', fieldType: 'select',
+                    value: parent.state.current.participantUpazila, visible: !this.isNonParty(),
+                    source: () => { 
+                        if(parent.state.current.participantDistrict === null) {
+                            return null;
+                        }
+                        return props.apiLinks.upazilaUrl
+                                                .replace('__district_id__',
+                                                         parent.state.current
+                                                         .participantDistrict); },
+                    optionFunc: (upazila:any) => {
+                        return {
+                            label: upazila.name,
+                            value: upazila.upazilaId
+                        }
+                    }
+                }, {
+                    field: 'participantUnionWard', caption: "Union/Ward",
+                    fieldType: 'text', value: this.state.current.participantUnionWard,
+                    visible: !this.isNonParty(),
+                }]
+            }, { fields: 'br' }, {
+                size: [6],
+                fields: [{
+                    field: "whichAdministration", caption: "Administration",
+                    value: this.state.current.whichAdministration,
+                    fieldType: "select", visible: !this.isNonParty(),
+                    options: [ { label: "Municipality", value: "Municipality" },
+                               { label: "City Corporation", value: "CityCorp" },]
+                }]
+            }, {
+                size: [6],
+                fields: [{
+                    field: 'participantMunicipality', caption: "Municipality",
+                    fieldType: 'text', visible: !this.isNonParty() && this.state.current.whichAdministration == "Municipality",
+                    value: this.state.current.participantMunicipality
+                }]
+            }, {
+                size: [6],
+                fields: [{
+                    field: 'participantCityCorporation', caption: 'City Corporation', fieldType: 'select',
+                    value: this.state.current.participantCityCorporation, visible: !this.isNonParty() && this.state.current.whichAdministration == 'CityCorp',
+                    source: () => { 
+                        if(parent.state.current.participantDivision === null) {
+                            return null;
+                        }
+                        return props.apiLinks.cityCorpsUrl
+                                                .replace('__division_id__',
+                                                         parent.state.current
+                                                         .participantDivision); 
+                    },
+                    optionFunc: (cityCorp:any) => {
+                        return {
+                            label: cityCorp.name,
+                            value: cityCorp.cityCorporationId
+                        }
+                    }
+                }]
+            }]
+        };
+
+        return (<span>
+            <Form>
+                <FormFields fields={fields} />
+            </Form>
+            <hr />
+            <Button size="lg" color="success" 
+                onClick={this.handleNewParticipantClick}>
+                Save Participant
+            </Button>
+        </span>)
+    }
+
+    isNonParty() {
+        if(!('participantPartyId' in this.state.selectedValues)) {
+            return true;
+        }
+        return this.state.selectedValues.participantPartyId.label === 'NonParty';
+    }
+
+    needExtraInformation() {
+        try {
+            return this.state.selectedValues.participantCommittee.extra || false;
+        } catch(Exception) {
+            return false;
+        }
+    }
+
     constructor(props:any) {
         super(props);
-        console.log("New Entry form loaded");
+        console.log("New Entry form loaded " + props.match.params.id);
         this.updateCurrentFieldWithValue = this.updateCurrentFieldWithValue.bind(this);
         this.handleNewParticipantClick = this.handleNewParticipantClick.bind(this);
         this.updateOrganizationUrl = this.updateOrganizationUrl.bind(this);
         this.updateShowWhichInstitute = this.updateShowWhichInstitute.bind(this);
-        this.updateListingSource = this.updateListingSource.bind(this);
+        this.updateRelatedListing = this.updateRelatedListing.bind(this);
         this.state = {
+            selectedValues: {},
             organizationUrl: null,
             nonParty: true,
             showWhichInstitute: false,
             districtUrl: null,
             upazilaUrl: null,
+            whatChanged: null,
             current: {
                 eventName: null,
                 eventDate: null,
@@ -67,197 +369,6 @@ class NewEntryForm extends React.Component<any, any> {
         }
     }
 
-    updateListingSource(field:string, id:string) {
-        if(field == 'divisions') {
-            this.setState({
-                      districtUrl: this.props.apiLinks.divisions + '/' + id + '/districts/',
-                      cityCorporationUrl: this.props.apiLinks.divisions + '/' + id + '/citycorporations/'
-            });
-        } else if(field == 'districts') {
-            this.setState({ upazilaUrl: this.props.apiLinks.districts + '/' + id + '/upazilas/' });
-        }
-    }
-
-    updateShowWhichInstitute(show:boolean) {
-        this.setState({ showWhichInstitute: show });
-    }
-
-    handleNewParticipantClick() {
-        fetch(this.props.apiLinks.saveParticipant, {
-            credentials: 'include',
-            method: 'post',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(this.state.current)
-        })
-          .then(response => response.json())
-          .then(json => {
-              console.log(json);
-          });
-    }
-
-    updateCurrentFieldWithValue(field:any, val:any) {
-        var c = this.state.current;
-        if ( val === undefined) {
-            c[field.target.name] = field.target.value;
-        } else {
-            c[field] = val;
-        }
-        this.setState({ current: c });
-    }
-
-    updateOrganizationUrl(url:string, nonParty: boolean) {
-        this.setState({ 
-            organizationUrl: url,
-            nonParty: nonParty
-        });
-    }
-    
-    render() {
-        var parent: any = this;
-        const fields = [
-            { 
-                size: [4, 4, 4],
-                fields: [
-                    {
-                        field: 'eventName', caption: "Event Name",
-                        fieldType: 'text', update: this.updateCurrentFieldWithValue,
-                        value: this.state.current.eventName
-                    }, { 
-                        field: 'eventDate', caption: "Event Date", 
-                        fieldType: 'date', update: this.updateCurrentFieldWithValue,
-                        value:this.state.current.eventDate
-                    }, { 
-                        view: <TeamSelection value={this.state.current.participantRoleName}
-                                             update={this.updateCurrentFieldWithValue}
-                                             source={this.props.apiLinks.teams} /> }
-                    ], 
-            }, { fields: 'hr' }, {
-                size: [6, 6],
-                fields: [{
-                    field: 'participantName', caption: 'Name',
-                    value: this.state.current.participantName, 
-                    fieldType: "text", update: this.updateCurrentFieldWithValue
-                }, {
-                    field: "participantAge", caption: "Age",
-                    value: this.state.current.participantAge, fieldType: "number",
-                    update: this.updateCurrentFieldWithValue
-                }],
-            }, {
-                size: [6, 6],
-                fields: [{
-                    field: "participantGender", caption: "Gender",
-                    value: this.state.current.participantGender,
-                    fieldType: "select", update: this.updateCurrentFieldWithValue,
-                    options: [ { label: "Male", value: "Male" },
-                               { label: "Female", value: "Female" },]
-                }, {
-                    view: <PartySelector source={this.props.apiLinks.parties}
-                                         value={this.state.current.participantPartyId}
-                                         update={this.updateCurrentFieldWithValue}
-                                         updateOrganizationUrl={this.updateOrganizationUrl} />
-                }],
-            }, {
-                size: [6, 6],
-                fields: [{
-                    caption: "Email", field: "participantEmail",
-                    value: this.state.current.participantEmail, fieldType: "email",
-                    update: this.updateCurrentFieldWithValue
-                }, { 
-                    view: <PhoneEntry value={this.state.current.participantPhone}
-                                  update={this.updateCurrentFieldWithValue} />
-                }],
-            }, { fields: 'hr' }, {
-                size: [6, 6],
-                fields: [{
-                    view: <OrganizationSelector source={this.state.organizationUrl}
-                                                update={this.updateCurrentFieldWithValue}
-                                                value={this.state.current.participantOrganization} />
-                }, {
-                    view: <DesignationSelector source={this.props.apiLinks.designations}
-                                           update={this.updateCurrentFieldWithValue}
-                                           value={this.state.current.participantDesignation} />
-                }],
-            },
-            {
-                size: [6, 6],
-                fields: [ {
-                    view: <PartyCommittee source={this.props.apiLinks.committee}
-                                      showWhichInstitute={this.updateShowWhichInstitute}
-                                      value={this.state.current.participantCommittee}
-                                      update={this.updateCurrentFieldWithValue}
-                                      visible={!this.state.nonParty} />
-                }, {
-                view: <CommitteeInstitute update={this.updateCurrentFieldWithValue}
-                                          visible={this.state.showWhichInstitute}
-                                          value={this.state.participantWhichCommittee} />
-                } ],
-            }, { fields: 'hr'}, { fields: 'br'}, {
-                size: [6, 6],
-                fields: [{
-                    view: <DivisionField update={this.updateCurrentFieldWithValue}
-                                         updateListing={this.updateListingSource}
-                                         value={this.state.current.participantDivision}
-                                         source={this.props.apiLinks.divisions} />
-                }, {
-                    view: <DistrictField update={this.updateCurrentFieldWithValue}
-                                         updateListing={this.updateListingSource}
-                                         value={this.state.current.participantDistrict}
-                                         source={this.state.districtUrl}
-                                     />
-                }],
-            }, {
-                size: [6, 6],
-                fields: [{
-                    view: <UpazilaField update={this.updateCurrentFieldWithValue}
-                                    value={this.state.current.participantUpazila}
-                                    source={this.state.upazilaUrl}
-                                    visible={!this.state.nonParty}
-                                 />
-                }, {
-                    field: 'participantUnionWard', caption: "Union/Ward",
-                    fieldType: 'text', update: this.updateCurrentFieldWithValue,
-                    value: this.state.current.participantUnionWard,
-                    visible: !this.state.nonParty,
-                }]
-            }, { fields: 'br' }, {
-                size: [6],
-                fields: [{
-                    field: "whichAdministration", caption: "Administration",
-                    value: this.state.current.whichAdministration,
-                    fieldType: "select", update: this.updateCurrentFieldWithValue,
-                    visible: !this.state.nonParty,
-                    options: [ { label: "Municipality", value: "Municipality" },
-                               { label: "City Corporation", value: "CityCorp" },]
-                }]
-            }, {
-                size: [6],
-                fields: [{
-                    field: 'participantMunicipality', caption: "Municipality",
-                    fieldType: 'text', update: this.updateCurrentFieldWithValue,
-                    visible: !this.state.nonParty && this.state.current.whichAdministration == "Municipality",
-                    value: this.state.current.participantMunicipality
-                }]
-            }, {
-                size: [6],
-                fields: [{
-                    view: <CityCorporationField update={this.updateCurrentFieldWithValue}
-                                            value={this.state.current.participantCityCorporation}
-                                            source={this.state.cityCorporationUrl}
-                                            visible={!this.state.nonParty && this.state.current.whichAdministration == "CityCorp"} />
-                }]
-            }
-        ]
-        return (<span>
-            <Form>
-                <FormFields fields={fields} />
-            </Form>
-            <hr />
-            <Button size="lg" color="success" 
-                onClick={this.handleNewParticipantClick}>
-                Save Participant
-            </Button>
-        </span>)
-    }
 }
 
 export default NewEntryForm;

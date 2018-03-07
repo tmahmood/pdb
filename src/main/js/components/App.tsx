@@ -20,6 +20,7 @@ class App extends React.Component<any, any> {
                 userDetails: "/pdb/user",
                 newEvent: "/pdb/api/events/add",
                 allParticipants: "/pdb/api/participants/byrole",
+                participant: "/pdb/api/participants/",
                 pendingParticipants: "/pdb/api/participants/pending",
                 listing: "/pdb/api/participants/byrole",
                 saveParticipant: "/pdb/api/participants/save",
@@ -35,7 +36,10 @@ class App extends React.Component<any, any> {
                 approvals: "/pdb/api/approvals",
                 divisions: "/location/api/divisions",
                 districts: "/location/api/districts",
-                organizationUrl: '/pdb/api/parties/'
+                organizationUrl: '/pdb/api/parties/__party_id__/organizations',
+                districtUrl: "/location/api/divisions/__division_id__/districts",
+                upazilaUrl: "/location/api/districts/__district_id__/upazilas",
+                cityCorpsUrl: '/location/api/divisions/__division_id__/citycorporations'
             }
         }
     }
@@ -94,10 +98,11 @@ class App extends React.Component<any, any> {
                         </Nav>
                         <br />
                         <div className="Body">
-                            <Route path={"/pdb/all"} component={(props:any) => <ParticipantListing {...parent.state} {...props} />} />
-                            <Route path={"/pdb/pending"} component={(props:any) => <ParticipantListing {...parent.state} {...props} pending={true} />} />
-                            <Route path={"/pdb/create"} component={(props:any) => <NewEntryForm {...parent.state} {...props} /> }/>
-                            <Route path={"/logout"} component={(props:any) => <User apiLinks={parent.state.apiLinks} {...props} />}/>
+                            <Route path={"/pdb/all"} render={(props:any) => <ParticipantListing {...parent.state} {...props} />} />
+                            <Route path={"/pdb/pending"} render={(props:any) => <ParticipantListing {...parent.state} {...props} pending={true} />} />
+                            <Route path={"/pdb/create"} render={(props:any) => <NewEntryForm {...parent.state} {...props} /> }/>
+                            <Route path={"/logout"} render={(props:any) => <User apiLinks={parent.state.apiLinks} {...props} />}/>
+                            <Route path={"/pdb/edit/:id"} render={(props:any) => <NewEntryForm {...parent.state} {...props} /> }/>
                         </div>
                     </Container>
                 </div>

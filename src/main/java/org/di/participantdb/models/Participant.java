@@ -202,6 +202,10 @@ public class Participant {
         return party.getName();
     }
 
+    public long getPartyId() {
+        return party.getId();
+    }
+
     public Organization getOrganization() {
         return organization;
     }

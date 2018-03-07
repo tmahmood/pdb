@@ -9,13 +9,11 @@ class OrganizationSelector extends React.Component<any, any> {
 
 
     render() {
-        return <LocationField update={this.props.update}
-                              source={this.props.source}
+        return <LocationField {...this.props}
                               field="participantOrganization"
                               caption="Party Organization"
                               locationType="organizations"
                               idKey="name"
-                              value={this.props.value}
                               canCreate={true}
                           />
     }

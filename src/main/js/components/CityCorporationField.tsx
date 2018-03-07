@@ -7,15 +7,11 @@ class CityCorporationField extends React.Component<any, any> {
     }
 
     render() {
-       return <LocationField update={this.props.update}
-                             updateListing={this.props.updateListing}
-                             value={this.props.value}
+       return <LocationField {...this.props}
                              field="participantCityCorporation"
                              caption="City Corporation"
                              locationType='citycorporations'
                              idKey='cityCorporationId'
-                             source={this.props.source}
-                             visible={this.props.visible}
                              clearable={true}
                          />
     }

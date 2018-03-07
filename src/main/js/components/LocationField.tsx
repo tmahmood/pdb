@@ -10,16 +10,16 @@ class LocationField extends React.Component<any, any> {
 
     updateLocationTree(key: string, val: number) {
         this.props.update(key, val);
-        if(this.props.updateListing) {
-            this.props.updateListing(this.props.locationType, val, this.state.items);
+        if(this.props.updateRelatedListing) {
+            this.props.updateRelatedListing(this.props.locationType, val, this.state.items);
         }
     }
 
     componentDidMount() {
-        this.updateListing(this.props.source);
+        this.loadSelectOptions(this.props.source);
     }
 
-    updateListing(url:string) {
+    loadSelectOptions(url:string) {
         if(url) {
             var parent: any = this;
             fetch(url, { credentials: 'include' })
@@ -31,7 +31,7 @@ class LocationField extends React.Component<any, any> {
     }
 
     componentWillReceiveProps(nextProps: any) {
-        this.updateListing(nextProps.source);
+        this.loadSelectOptions(nextProps.source);
     }
 
     render() {

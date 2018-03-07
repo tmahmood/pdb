@@ -8,14 +8,12 @@ class DesignationSelector extends React.Component<any, any> {
     }
 
     render() {
-        return <LocationField update={this.props.update}
-                              source={this.props.source}
-                              field="participantDesignation"
+        return <LocationField field="participantDesignation"
                               caption="Party Designation"
                               locationType="designations"
                               canCreate={true}
                               idKey="name"
-                              value={this.props.value}
+                              {...this.props}
                           />
     }
 

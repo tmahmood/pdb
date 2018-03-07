@@ -14,10 +14,16 @@ class FormFieldGroups extends React.Component<any, any> {
         // sizes and fields
         const props = this.props;
         return props.size.map((size: number, index:number) => { 
-                        return <Col md={size} sm={12} xs={12}>
-                            <FormFieldGroup details={props.fields[index]} />
-                        </Col>
-                    })
+            var details = props.fields[index];
+            for(var k in props.defaults) {
+                if (!(k in details)) {
+                    details[k] = props.defaults[k];
+                }
+            }
+            return <Col md={size} sm={12} xs={12}>
+                <FormFieldGroup details={props.fields[index]} />
+            </Col>
+        })
     }
 }
 

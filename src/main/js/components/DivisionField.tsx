@@ -7,10 +7,7 @@ class DivisionField extends React.Component<any, any> {
     }
 
     render() {
-       return <LocationField update={this.props.update}
-                             updateListing={this.props.updateListing}
-                             value={this.props.value}
-                             source={this.props.source}
+       return <LocationField {...this.props}
                              field="participantDivision"
                              caption="Division"
                              locationType='divisions'

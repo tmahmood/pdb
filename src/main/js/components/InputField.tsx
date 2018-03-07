@@ -9,6 +9,42 @@ import {AsyncCreatable as AsyncCreatable} from 'react-select';
 class InputField extends React.Component<any, any> {
     constructor(props: any) {
         super(props);
+        this.state = {
+            options: []
+        };
+        this.onInputChange = this.onInputChange.bind(this);
+        this.onSelectChange = this.onSelectChange.bind(this);
+    }
+
+    onInputChange(event: any) {
+        this.props.update(event.name, event.value);
+    }
+
+    onSelectChange(sopt:any) {
+        this.props.update(this.props.field, sopt.value, sopt);
+    }
+
+    componentWillReceiveProps(nextProps: any) {
+        if(nextProps.source) {
+            var src:string = '';
+            if(typeof nextProps.source === 'function') {
+                src = nextProps.source();
+                if(src == null) {
+                    return;
+                }
+            } else {
+                src = nextProps.source;
+            }
+            fetch(src, { credentials: 'include' })
+              .then(response => response.json())
+              .then(json => { 
+                  var ky = Object.keys(json._embedded)[0];
+                  var items:any = json._embedded[ky].map((item: any) => {
+                      return nextProps.optionFunc(item);
+                  });
+                  this.setState({ items: items, original: json._embedded[ky] }) 
+              });
+        }
     }
 
     render() {
@@ -19,36 +55,33 @@ class InputField extends React.Component<any, any> {
             }
         }
         var parent: any = this;
+        var inputProps = {
+            name: props.field, 
+            id: props.field,
+            value: props.value || undefined,
+            key: 'key_' + props.field
+        };
         var selectProps = {
-                    name: props.field, 
-                    id: props.field,
                     clearable: props.clearable || false,
-                    value: props.value || undefined,
-                    onChange: (sopt:any) => {
-                        props.handleInputChange(props.field, sopt.value, sopt);
-                    },
-                    options: props.options,
+                    onChange: parent.onSelectChange,
+                    options: props.source ? this.state.items : props.options,
                     loadOptions: props.loadOptions
             };
         if(props.fieldType == 'select') {
-            var field:any = <Select {...selectProps} />;
+            var field:any = <Select {...inputProps} {...selectProps} />;
         } else if(props.fieldType == 'async') {
-            var field:any = <Async {...selectProps} />;
+            var field:any = <Async {...inputProps} {...selectProps} />;
         } else if(props.fieldType == 'asyncCreate') {
-            var field:any = <AsyncCreatable {...selectProps} />
+            var field:any = <AsyncCreatable {...inputProps} {...selectProps} />
         } else if(this.props.fieldType == 'create') {
-            var field:any = <Creatable {...selectProps} />
+            var field:any = <Creatable {...inputProps} {...selectProps} />
         } else {
             var valid:any = {};
             if (props.valid != undefined) {
                 valid.valid = props.valid;
             }
-            var field:any = <Input 
-                               type={props.fieldType}
-                               name={props.field}
-                               id={props.field} 
-                               onChange={props.handleInputChange}
-                               value={props.value || undefined} 
+            var field:any = <Input type={props.fieldType} onChange={props.handleInputChange}
+                               {...inputProps}
                                {...valid} />
         }
 
