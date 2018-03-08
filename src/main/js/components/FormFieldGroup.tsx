@@ -12,9 +12,11 @@ class FormFieldGroup extends React.Component<any, any> {
     render() {
         var details: any = this.props.details;
         if (details.view) {
-            return <Row>{details.view}</Row>;
+            return <Row key={"key_ffg_d" + details.field} >{details.view}</Row>;
         } else {
-            return <Row><InputField {...details} handleInputChange={details.update} /></Row>
+            return <Row key={"key_ffg_d" + details.field} >
+                    <InputField {...details} />
+                   </Row>
         }
     }
 }

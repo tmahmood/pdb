@@ -10,14 +10,10 @@ class InputField extends React.Component<any, any> {
     constructor(props: any) {
         super(props);
         this.state = {
-            options: []
+            options: [],
+            value: this.props.value
         };
-        this.onInputChange = this.onInputChange.bind(this);
         this.onSelectChange = this.onSelectChange.bind(this);
-    }
-
-    onInputChange(event: any) {
-        this.props.update(event.name, event.value);
     }
 
     onSelectChange(sopt:any) {
@@ -58,12 +54,12 @@ class InputField extends React.Component<any, any> {
         var inputProps = {
             name: props.field, 
             id: props.field,
-            value: props.value || undefined,
-            key: 'key_' + props.field
+            key: 'input_key_' + props.field
         };
         var selectProps = {
                     clearable: props.clearable || false,
                     onChange: parent.onSelectChange,
+                    value: props.value || undefined,
                     options: props.source ? this.state.items : props.options,
                     loadOptions: props.loadOptions
             };
@@ -80,9 +76,11 @@ class InputField extends React.Component<any, any> {
             if (props.valid != undefined) {
                 valid.valid = props.valid;
             }
-            var field:any = <Input type={props.fieldType} onChange={props.handleInputChange}
-                               {...inputProps}
-                               {...valid} />
+            var field:any = <Input type={props.fieldType}
+                                   onChange={props.update}
+                                   value={this.state.value || undefined}
+                                   {...inputProps}
+                                   {...valid} />
         }
 
         return <React.Fragment>

@@ -91,6 +91,7 @@ class NewEntryForm extends React.Component<any, any> {
         var parent: any = this;
         const props = this.props;
         const fields = {
+            name: "NewParticipantForm",
             defaults: { whatChanged: this.state.whatChanged, update: this.updateCurrentFieldWithValue }, 
             layout: [{ 
                 size: [4, 4, 4],
@@ -281,8 +282,8 @@ class NewEntryForm extends React.Component<any, any> {
         };
 
         return (<span>
-            <Form>
-                <FormFields fields={fields} />
+            <Form key="ParticipantInputForm">
+                <FormFields fields={fields} key="whateverItWas" />
             </Form>
             <hr />
             <Button size="lg" color="success" 

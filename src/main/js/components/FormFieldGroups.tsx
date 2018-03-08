@@ -10,17 +10,22 @@ class FormFieldGroups extends React.Component<any, any> {
         super(props);
     }
 
+    mergeDefaults(props:any, index:number) {
+        var details:any = props.fields[index];
+        for(var k in props.defaults) {
+            if (!(k in details)) {
+                details[k] = props.defaults[k];
+            }
+        }
+        return details;
+    }
+
     render() {
         // sizes and fields
         const props = this.props;
         return props.size.map((size: number, index:number) => { 
-            var details = props.fields[index];
-            for(var k in props.defaults) {
-                if (!(k in details)) {
-                    details[k] = props.defaults[k];
-                }
-            }
-            return <Col md={size} sm={12} xs={12}>
+            var details:any = this.mergeDefaults(props, index);
+            return <Col md={size} sm={12} xs={12} key={'form_field_groups_' + index} >
                 <FormFieldGroup details={props.fields[index]} />
             </Col>
         })

@@ -31,7 +31,7 @@ class PhoneEntry extends React.Component<any, any> {
                            field="participantPhone"
                            value={this.props.value}
                            fieldType="text"
-                           handleInputChange={this.handlePhoneChange}
+                           update={this.handlePhoneChange}
                            valid={this.state.phoneIsValid}
                            feedback={this.state.phoneInvalidMessage}
                            hintText={<p>Enter phone number(s), use <code>,</code> (comma) to separate each number</p>}
