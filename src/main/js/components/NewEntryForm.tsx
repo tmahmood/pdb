@@ -46,6 +46,10 @@ class NewEntryForm extends React.Component<any, any> {
         }
     }
 
+    checkForChange(fields: string[]) {
+        return fields.indexOf(this.state.whatChanged) >= 0;
+    }
+
     updateRelatedListing(field:string, id:string, opt:any) {
     }
 
@@ -111,7 +115,7 @@ class NewEntryForm extends React.Component<any, any> {
                                 label: team.teamName + '-' + team.teamLeader,
                                 value: team.roleName
                             }
-                        }
+                        }, changeCondition: () => { return [null].indexOf(parent.state.whatChanged) >= 0; }
                     }
                 ], 
             }, { fields: 'hr' }, {
@@ -134,7 +138,8 @@ class NewEntryForm extends React.Component<any, any> {
                     field: 'participantPartyId', caption: "Party",
                     value: this.state.current.participantPartyId, fieldType: "select",
                     source: props.apiLinks.parties,
-                    optionFunc: (party:any) => { return { label: party.name, value: party.partyId, } }
+                    optionFunc: (party:any) => { return { label: party.name, value: party.partyId, } }, 
+                    changeCondition: () => { return [null].indexOf(parent.state.whatChanged) >= 0; }
                 }],
             }, {
                 size: [6, 6],
@@ -157,7 +162,8 @@ class NewEntryForm extends React.Component<any, any> {
                         return props.apiLinks.organizationUrl.replace('__party_id__',
                                                          parent.state.current
                                                          .participantPartyId); },
-                    optionFunc: (org:any) => { return { label: org.name, value: org.name } }
+                    optionFunc: (org:any) => { return { label: org.name, value: org.name } },
+                    changeCondition: () => { return ["participantPartyId"].indexOf(parent.state.whatChanged) >= 0; }
                 }, {
                     field: 'participantDesignation', caption: 'Designation',
                     value: this.state.current.participantDesignation, fieldType: 'create',
@@ -167,7 +173,7 @@ class NewEntryForm extends React.Component<any, any> {
                             label: desig.name,
                             value: desig.name
                         }
-                    }
+                    }, changeCondition: () => { return ["participantPartyId", "participantOrganization"].indexOf(parent.state.whatChanged) >= 0; }
                 }],
             }, {
                 size: [6, 6],
@@ -181,7 +187,7 @@ class NewEntryForm extends React.Component<any, any> {
                             value: committee.name,
                             extra: committee.extraDetails
                         }
-                    }
+                    }, changeCondition: () => { return ["participantPartyId", "participantOrganization"].indexOf(parent.state.whatChanged) >= 0; }
                 }, {
                     field: 'participantWhichCommittee', caption: 'Committee Institute',
                     value: this.state.current.participantWhichCommittee, fieldType: 'text',
@@ -198,7 +204,8 @@ class NewEntryForm extends React.Component<any, any> {
                             label: division.name,
                             value: division.divisionId
                         }
-                    }
+                    }, changeCondition: () => { return [ null ].indexOf(parent.state.whatChanged) >= 0; }
+
                 }, {
                     field: 'participantDistrict', caption: 'District', fieldType: 'select',
                     value: parent.state.current.participantDistrict,
@@ -215,7 +222,8 @@ class NewEntryForm extends React.Component<any, any> {
                             label: district.name,
                             value: district.districtId
                         }
-                    }
+                    }, changeCondition: () => { return ["participantDivision"].indexOf(parent.state.whatChanged) >= 0; }
+
                 }],
             }, {
                 size: [6, 6],
@@ -235,7 +243,8 @@ class NewEntryForm extends React.Component<any, any> {
                             label: upazila.name,
                             value: upazila.upazilaId
                         }
-                    }
+                    }, changeCondition: () => { return ["participantDivision", "participantDistrict"].indexOf(parent.state.whatChanged) >= 0; }
+
                 }, {
                     field: 'participantUnionWard', caption: "Union/Ward",
                     fieldType: 'text', value: this.state.current.participantUnionWard,
@@ -276,7 +285,7 @@ class NewEntryForm extends React.Component<any, any> {
                             label: cityCorp.name,
                             value: cityCorp.cityCorporationId
                         }
-                    }
+                    }, changeCondition: () => { return ["participantDivision"].indexOf(parent.state.whatChanged) >= 0; }
                 }]
             }]
         };

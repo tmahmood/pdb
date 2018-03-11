@@ -20,27 +20,38 @@ class InputField extends React.Component<any, any> {
         this.props.update(this.props.field, sopt.value, sopt);
     }
 
+    componentDidCatch(error:any, info:any) {
+        // Display fallback UI
+        this.setState({ hasError: true });
+        // You can also log the error to an error reporting service
+        console.log(error, info);
+    }
+
     componentWillReceiveProps(nextProps: any) {
-        if(nextProps.source) {
-            var src:string = '';
-            if(typeof nextProps.source === 'function') {
-                src = nextProps.source();
-                if(src == null) {
-                    return;
-                }
-            } else {
-                src = nextProps.source;
-            }
-            fetch(src, { credentials: 'include' })
-              .then(response => response.json())
-              .then(json => { 
-                  var ky = Object.keys(json._embedded)[0];
-                  var items:any = json._embedded[ky].map((item: any) => {
-                      return nextProps.optionFunc(item);
-                  });
-                  this.setState({ items: items, original: json._embedded[ky] }) 
-              });
+        if(!nextProps.source) {
+            return;
         }
+        if(typeof this.props.changeCondition === 'function' && !this.props.changeCondition()) {
+            return;
+        }
+        var src:string = '';
+        if(typeof nextProps.source === 'function') {
+            src = nextProps.source();
+            if(src == null) {
+                return;
+            }
+        } else {
+            src = nextProps.source;
+        }
+        fetch(src, { credentials: 'include' })
+          .then(response => response.json())
+          .then(json => { 
+              var ky = Object.keys(json._embedded)[0];
+              var items:any = json._embedded[ky].map((item: any) => {
+                  return nextProps.optionFunc(item);
+              });
+              this.setState({ items: items, original: json._embedded[ky] }) 
+          });
     }
 
     render() {
