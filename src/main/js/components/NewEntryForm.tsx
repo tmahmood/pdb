@@ -7,7 +7,7 @@ import PhoneEntry from './PhoneEntry';
 
 class NewEntryForm extends React.Component<any, any> {
 
-    componentWillMount() {
+    componentDidMount() {
         var parent:any = this;
         if(this.props.match.params.id) {
             var url:string = this.props.apiLinks.participant + this.props.match.params.id;
@@ -17,30 +17,40 @@ class NewEntryForm extends React.Component<any, any> {
             })
               .then(response => response.json())
               .then(json => {
-                  parent.setState( { current: {
-                        'participantName': json.name,
-                        'participantEmail': json.email,
-                        'participantPhone': json.phone,
-                        'participantGender': json.gender,
-                        'participantAge': json.age,
-                        'participantDistrictId': json.districtId,
-                        'participantDivisionId': json.divisionId,
-                        'participantUpazilaId': json.upazilaId,
-                        'participantCitycorporationId': json.citycorporationId,
-                        'participantUnionWard': json.unionWard,
-                        'participantUserName': json.userName,
-                        'participantRoleName': json.roleName,
-                        'participantApprovalStatus': json.approvalStatus,
-                        'participantDeleted': json.deleted,
-                        'eventName': json.eventName,
-                        'eventDate': json.eventDate,
-                        'participantParticipantId': json.participantId,
-                        'participantDesignation': json.designationName,
-                        'participantPartyId': json.partyId,
-                        'participantOrganization': json.organizationName,
-                        'participantCommittee': json.committeeName,
-                        'participantMunicipality': json.municipalityName,
-                       }
+                  var d = new Date(Date.parse(json.eventDate));
+                  var nonParty:boolean = json.partyName == "NonParty";
+                  if (!nonParty) {
+                      var whichAdministration: string = json.citycorporationId == 0 ? "Municipality" : "CityCorp";
+                  }
+                  parent.setState({
+                      editingParticipant: true,
+                      updatePending: true,
+                      nonParty: nonParty,
+                      current: {
+                        participantName: json.name,
+                        participantEmail: json.email,
+                        participantPhone: json.phone,
+                        participantGender: json.gender,
+                        participantAge: json.age,
+                        participantDistrict: json.districtId,
+                        participantDivision: json.divisionId,
+                        participantUpazila: json.upazilaId,
+                        participantCityCorporation: json.citycorporationId,
+                        participantUnionWard: json.unionWard,
+                        participantUserName: json.userName,
+                        participantRoleName: json.roleName,
+                        participantApprovalStatus: json.approvalStatus,
+                        participantDeleted: json.deleted,
+                        eventName: json.eventName,
+                        eventDate: `${d.getMonth()}/${d.getDate()}/${d.getFullYear()}` ,
+                        participantParticipantId: json.participantId,
+                        participantDesignation: json.designationName,
+                        participantPartyId: json.partyId,
+                        participantOrganization: json.organizationName,
+                        participantCommittee: json.committeeName,
+                        participantMunicipality: json.municipalityName,
+                        whichAdministration: whichAdministration
+                      }
                   });
               });
         }
@@ -115,7 +125,7 @@ class NewEntryForm extends React.Component<any, any> {
                                 label: team.teamName + '-' + team.teamLeader,
                                 value: team.roleName
                             }
-                        }, changeCondition: () => { return [null].indexOf(parent.state.whatChanged) >= 0; }
+                        }, changeCondition: () => { return [null, 'all'].indexOf(parent.state.whatChanged) >= 0; }
                     }
                 ], 
             }, { fields: 'hr' }, {
@@ -139,7 +149,7 @@ class NewEntryForm extends React.Component<any, any> {
                     value: this.state.current.participantPartyId, fieldType: "select",
                     source: props.apiLinks.parties,
                     optionFunc: (party:any) => { return { label: party.name, value: party.partyId, } }, 
-                    changeCondition: () => { return [null].indexOf(parent.state.whatChanged) >= 0; }
+                    changeCondition: () => { return ['all', null].indexOf(parent.state.whatChanged) >= 0; }
                 }],
             }, {
                 size: [6, 6],
@@ -163,7 +173,7 @@ class NewEntryForm extends React.Component<any, any> {
                                                          parent.state.current
                                                          .participantPartyId); },
                     optionFunc: (org:any) => { return { label: org.name, value: org.name } },
-                    changeCondition: () => { return ["participantPartyId"].indexOf(parent.state.whatChanged) >= 0; }
+                    changeCondition: () => { return ['all', "participantPartyId"].indexOf(parent.state.whatChanged) >= 0; }
                 }, {
                     field: 'participantDesignation', caption: 'Designation',
                     value: this.state.current.participantDesignation, fieldType: 'create',
@@ -173,7 +183,7 @@ class NewEntryForm extends React.Component<any, any> {
                             label: desig.name,
                             value: desig.name
                         }
-                    }, changeCondition: () => { return ["participantPartyId", "participantOrganization"].indexOf(parent.state.whatChanged) >= 0; }
+                    }, changeCondition: () => { return ['all', "participantPartyId", "participantOrganization"].indexOf(parent.state.whatChanged) >= 0; }
                 }],
             }, {
                 size: [6, 6],
@@ -187,7 +197,7 @@ class NewEntryForm extends React.Component<any, any> {
                             value: committee.name,
                             extra: committee.extraDetails
                         }
-                    }, changeCondition: () => { return ["participantPartyId", "participantOrganization"].indexOf(parent.state.whatChanged) >= 0; }
+                    }, changeCondition: () => { return ['all', "participantPartyId", "participantOrganization"].indexOf(parent.state.whatChanged) >= 0; }
                 }, {
                     field: 'participantWhichCommittee', caption: 'Committee Institute',
                     value: this.state.current.participantWhichCommittee, fieldType: 'text',
@@ -204,7 +214,7 @@ class NewEntryForm extends React.Component<any, any> {
                             label: division.name,
                             value: division.divisionId
                         }
-                    }, changeCondition: () => { return [ null ].indexOf(parent.state.whatChanged) >= 0; }
+                    }, changeCondition: () => { return ['all',  null ].indexOf(parent.state.whatChanged) >= 0; }
 
                 }, {
                     field: 'participantDistrict', caption: 'District', fieldType: 'select',
@@ -222,7 +232,7 @@ class NewEntryForm extends React.Component<any, any> {
                             label: district.name,
                             value: district.districtId
                         }
-                    }, changeCondition: () => { return ["participantDivision"].indexOf(parent.state.whatChanged) >= 0; }
+                    }, changeCondition: () => { return ['all', "participantDivision"].indexOf(parent.state.whatChanged) >= 0; }
 
                 }],
             }, {
@@ -243,7 +253,7 @@ class NewEntryForm extends React.Component<any, any> {
                             label: upazila.name,
                             value: upazila.upazilaId
                         }
-                    }, changeCondition: () => { return ["participantDivision", "participantDistrict"].indexOf(parent.state.whatChanged) >= 0; }
+                    }, changeCondition: () => { return ['all', "participantDivision", "participantDistrict"].indexOf(parent.state.whatChanged) >= 0; }
 
                 }, {
                     field: 'participantUnionWard', caption: "Union/Ward",
@@ -257,7 +267,8 @@ class NewEntryForm extends React.Component<any, any> {
                     value: this.state.current.whichAdministration,
                     fieldType: "select", visible: !this.isNonParty(),
                     options: [ { label: "Municipality", value: "Municipality" },
-                               { label: "City Corporation", value: "CityCorp" },]
+                               { label: "City Corporation", value: "CityCorp" },],
+                    changeCondition: () => { return ['all'].indexOf(parent.state.whatChanged) >= 0; }
                 }]
             }, {
                 size: [6],
@@ -285,7 +296,7 @@ class NewEntryForm extends React.Component<any, any> {
                             label: cityCorp.name,
                             value: cityCorp.cityCorporationId
                         }
-                    }, changeCondition: () => { return ["participantDivision"].indexOf(parent.state.whatChanged) >= 0; }
+                    }, changeCondition: () => { return ['all', "participantDivision"].indexOf(parent.state.whatChanged) >= 0; }
                 }]
             }]
         };
@@ -303,6 +314,10 @@ class NewEntryForm extends React.Component<any, any> {
     }
 
     isNonParty() {
+        // if we are editing and have not made changes to form
+        if(this.props.match.params.id && !('participantPartyId' in this.state.selectedValues)) {
+            return this.state.nonParty;
+        }
         if(!('participantPartyId' in this.state.selectedValues)) {
             return true;
         }
@@ -332,7 +347,8 @@ class NewEntryForm extends React.Component<any, any> {
             showWhichInstitute: false,
             districtUrl: null,
             upazilaUrl: null,
-            whatChanged: null,
+            whatChanged: 'all',
+            editingParticipant: false,
             current: {
                 eventName: null,
                 eventDate: null,

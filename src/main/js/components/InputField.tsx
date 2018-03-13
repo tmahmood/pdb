@@ -11,7 +11,8 @@ class InputField extends React.Component<any, any> {
         super(props);
         this.state = {
             options: [],
-            value: this.props.value
+            value: this.props.value,
+            doUpdate: false,
         };
         this.onSelectChange = this.onSelectChange.bind(this);
     }
@@ -27,8 +28,16 @@ class InputField extends React.Component<any, any> {
         console.log(error, info);
     }
 
+
+
     componentWillReceiveProps(nextProps: any) {
         if(!nextProps.source) {
+            if(nextProps.value != this.props.value) {
+                this.setState({
+                    doUpdate: true,
+                    value: nextProps.value
+                });
+            }
             return;
         }
         if(typeof this.props.changeCondition === 'function' && !this.props.changeCondition()) {
@@ -89,21 +98,21 @@ class InputField extends React.Component<any, any> {
             }
             var field:any = <Input type={props.fieldType}
                                    onChange={props.update}
-                                   value={this.state.value || undefined}
+                                   value={props.value || undefined}
                                    {...inputProps}
                                    {...valid} />
         }
 
         return <React.Fragment>
                 <Col md={4} className="formLabel" xs={12}>
-                    <Label for={this.props.field}>{this.props.caption}</Label>
+                    <Label for={props.field}>{props.caption}</Label>
                 </Col>
                 <Col md={8} xs={12}>
                         {field}
-                        {this.props.feedback || 
-                            <FormFeedback>{this.props.feedback}</FormFeedback>}
-                        {this.props.hintText || 
-                            <FormText>{this.props.hintText}</FormText>}
+                        {props.feedback || 
+                            <FormFeedback>{props.feedback}</FormFeedback>}
+                        {props.hintText || 
+                            <FormText>{props.hintText}</FormText>}
                </Col>
                </React.Fragment>
     }

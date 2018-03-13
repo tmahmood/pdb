@@ -228,7 +228,11 @@ public class Participant {
     }
 
     public String getCommitteeName() {
-        return committee.getName();
+        try {
+            return committee.getName();
+        } catch(NullPointerException e){
+            return "";
+        }
     }
 
     public long getDistrictId() {
