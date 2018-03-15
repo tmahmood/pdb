@@ -21,6 +21,7 @@ class App extends React.Component<any, any> {
                 newEvent: "/pdb/api/events/add",
                 allParticipants: "/pdb/api/participants/byrole",
                 participant: "/pdb/api/participants/",
+                participantEdit: "/pdb/edit/",
                 pendingParticipants: "/pdb/api/participants/pending",
                 listing: "/pdb/api/participants/byrole",
                 saveParticipant: "/pdb/api/participants/save",

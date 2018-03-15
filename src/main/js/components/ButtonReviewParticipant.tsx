@@ -9,14 +9,14 @@ class ButtonReviewParticipant extends React.Component<any, any> {
     }
 
     handleRowDetailsClick(event:any) {
-        this.props.updateCurrentSelectedRow(this.props.index, "review");
+        this.props.updateCurrentSelectedRow(this.props.index, this.props.action, this.props.extra);
 
     }
 
     render() {
         if(this.props.pending) {
             return <Button color="primary" onClick={this.handleRowDetailsClick} size="sm">
-                    <i className="fas fa-info"></i>
+                    <i className={this.props.icon}></i>
                </Button>
         } else {
             return <span> - </span>;

@@ -118,12 +118,18 @@ class ParticipantListing extends React.Component<any, any> {
         });
     }
 
-    updateCurrentSelectedRow(index:number, actionType:string) {
-        this.setState({
-            rowSelected: true,
-            currentSelectedRow: index,
-            actionType: actionType
-        });
+    updateCurrentSelectedRow(index:number, actionType:string, extra:any) {
+        if(actionType == 'review') {
+            this.setState({
+                rowSelected: true,
+                currentSelectedRow: index,
+                actionType: actionType
+            });
+        } else {
+            console.log(extra);
+            this.props.history.push(this.props.apiLinks.participantEdit + extra);
+
+        }
     }
 
     fetchData(state:any, instance:any) {
@@ -278,12 +284,13 @@ class ParticipantListing extends React.Component<any, any> {
                { Header: 'Entered by', accessor: 'userName' },
                { Header: 'Status', accessor:'approvalStatus', Cell:(props:any) => <ApprovalStatus approvalStatus={props.value} />},
                { Header: 'Action', className: 'action', Cell:(cellInfo:any) => { return <React.Fragment>
-                                                                                            <ButtonReviewParticipant index={cellInfo.index}
+                                                                                            <ButtonReviewParticipant index={cellInfo.index} action="review"
                                                                                                  updateCurrentSelectedRow={parent.updateCurrentSelectedRow}
-                                                                                                 pending={parent.props.pending} />
-                                                                                            <ButtonEditParticipant participantId={cellInfo.original.participantId}
+                                                                                                 pending={parent.props.pending} icon="fas fa-search" />{' '}
+                                                                                            <ButtonReviewParticipant index={cellInfo.index} action="edit"
                                                                                                  updateCurrentSelectedRow={parent.updateCurrentSelectedRow}
-                                                                                                 pending={parent.props.pending} />
+                                                                                                 pending={parent.props.pending} icon="fas fa-edit"
+                                                                                                 extra={cellInfo.original.participantId} />
                                                                                </React.Fragment>}}]}
         ];
         const {pageDetails, data, ...state} = this.state;

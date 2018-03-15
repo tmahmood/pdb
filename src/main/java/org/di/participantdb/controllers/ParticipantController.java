@@ -38,7 +38,6 @@ import static org.springframework.hateoas.mvc.ControllerLinkBuilder.methodOn;
 
 @Data
 class NewParticipantDetails {
-    public Optional<Long> participantId;
     public String eventName;
     public Date eventDate;
     public String participantName;
@@ -73,9 +72,9 @@ public class ParticipantController {
     private final CommitteeRepository committeeRepository;
     private final MunicipalityRepository municipalityRepository;
 
-    HashMap<String, String> buildSuccessResponse(Long id) {
+    HashMap<String, String> buildSuccessResponse(Long id, String status) {
         HashMap<String, String> vals = new HashMap<String, String>();
-        vals.put("status", "1");
+        vals.put("status", status);
         vals.put("id", Long.toString(id));
         return vals;
     }
@@ -114,26 +113,30 @@ public class ParticipantController {
     }
 
     @PostMapping(path="/save")
-    public @ResponseBody HashMap<String, String> add(@RequestBody NewParticipantDetails newParticipant, Principal user) {
+    public @ResponseBody HashMap<String, String> add(@RequestBody NewParticipantDetails newParticipant,
+                                                     @RequestParam(name="participantId", required=false) Long participantId,
+                                                     Principal user) {
         Event event = eventRepository.findByEventNameAndEventDate(newParticipant.eventName, newParticipant.eventDate);
-        Participant participant = new Participant();
         boolean newEvent = false;
         if (event == null) {
             newEvent = true;
             event = new Event(newParticipant.eventName, newParticipant.eventDate);
             eventRepository.save(event);
         }
-        if (!newEvent) {
+        Participant participant = new Participant();
+        if(participantId != null) {
+            participant = participantRepository.findById(participantId); 
+        } else {
             String[] phones = newParticipant.participantPhone.split(",");
             for (String phone : phones) {
                 Participant p = participantRepository.findByPhoneContainingAndEvent(phone, event);
                 if (p != null) {
-                    p.setPhone(newParticipant.participantPhone);
-                    participantRepository.save(p);
-                    return buildSuccessResponse(p.getId());
+                    participant = p;
+                    break;
                 }
             }
         }
+        participant.setPhone(newParticipant.participantPhone);
         participant.setName(newParticipant.participantName);
         participant.setEvent(event);
         participant.setAge(newParticipant.participantAge);
@@ -161,8 +164,9 @@ public class ParticipantController {
         participant.setParty(party);
         if (party.getName().equals("NonParty")) {
             participantRepository.save(participant);
-            return buildSuccessResponse(participant.getId());
+            return buildSuccessResponse(participant.getId(), "2");
         }
+        System.out.println("UPDATED!");
         // Political Party dependant data
         participant.setUpazilaId(newParticipant.participantUpazila);
         Committee committee = committeeRepository.findByName(newParticipant.participantCommittee);
@@ -190,7 +194,7 @@ public class ParticipantController {
         participant.setRoleName(newParticipant.participantRoleName);
         participant.setApprovalStatus(1);
         participantRepository.save(participant);
-        return buildSuccessResponse(participant.getId());
+        return buildSuccessResponse(participant.getId(), "1");
     }
 
 
