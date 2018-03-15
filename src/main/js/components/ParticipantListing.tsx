@@ -21,7 +21,7 @@ class ParticipantListing extends React.Component<any, any> {
 
     constructor(props:any) {
         super(props);
-        console.log("Loading participant list");
+        //console.log("Loading participant list");
         var self:any = this;
         this.fetchData = this.fetchData.bind(this);
         this.handleApprovalStatusSaveButton = this.handleApprovalStatusSaveButton.bind(this);
@@ -256,6 +256,7 @@ class ParticipantListing extends React.Component<any, any> {
 
     render() {
         var parent = this;
+        const props = this.props;
         var columns = [
            { Header: 'Event', headerClassName:'header-class', columns: [
                parent.getHeader('Name', 'eventName'),
@@ -267,10 +268,10 @@ class ParticipantListing extends React.Component<any, any> {
                parent.getHeader('Party', 'partyName', undefined, 30),
                parent.getHeader('Organization', 'organizationName'),
                parent.getHeader('Committee', 'committeeName', undefined, 70),
-               parent.getHeader('Division', 'divisionId', (cellInfo: any) => <DivisionView {...cellInfo.original} {...parent.props} locations={this.state.locations} />),
-               parent.getHeader('District', 'districtId', (cellInfo: any) => <DistrictView  {...cellInfo.original} {...parent.props} locations={this.state.locations} />),
-               parent.getHeader('Upazila/Thana', 'upazilaId', (cellInfo: any) => <UpazilaView {...cellInfo.original} {...parent.props} locations={this.state.locations} />),
-               parent.getHeader('City Corporation', 'citycorporationId', (cellInfo: any) => <CityCorpView {...cellInfo.original} {...parent.props} 
+               parent.getHeader('Division', 'divisionId', (cellInfo: any) => <DivisionView {...cellInfo.original} {...props} locations={this.state.locations} />),
+               parent.getHeader('District', 'districtId', (cellInfo: any) => <DistrictView  {...cellInfo.original} {...props} locations={this.state.locations} />),
+               parent.getHeader('Upazila/Thana', 'upazilaId', (cellInfo: any) => <UpazilaView {...cellInfo.original} {...props} locations={this.state.locations} />),
+               parent.getHeader('City Corporation', 'citycorporationId', (cellInfo: any) => <CityCorpView {...cellInfo.original} {...props} 
                                                                                                           locations={this.state.locations}
                                                                                                           cityCorps={this.state.cityCorps} />),
                parent.getHeader('Municipality', 'municipalityName'),
@@ -286,10 +287,10 @@ class ParticipantListing extends React.Component<any, any> {
                { Header: 'Action', className: 'action', Cell:(cellInfo:any) => { return <React.Fragment>
                                                                                             <ButtonReviewParticipant index={cellInfo.index} action="review"
                                                                                                  updateCurrentSelectedRow={parent.updateCurrentSelectedRow}
-                                                                                                 pending={parent.props.pending} icon="fas fa-search" />{' '}
+                                                                                                 pending={props.pending} icon="fas fa-search" />{' '}
                                                                                             <ButtonReviewParticipant index={cellInfo.index} action="edit"
                                                                                                  updateCurrentSelectedRow={parent.updateCurrentSelectedRow}
-                                                                                                 pending={parent.props.pending} icon="fas fa-edit"
+                                                                                                 pending={props.pending} icon="fas fa-edit"
                                                                                                  extra={cellInfo.original.participantId} />
                                                                                </React.Fragment>}}]}
         ];
