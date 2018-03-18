@@ -35,7 +35,6 @@ import static java.util.stream.Collectors.toList;
 import static org.springframework.hateoas.mvc.ControllerLinkBuilder.linkTo;
 import static org.springframework.hateoas.mvc.ControllerLinkBuilder.methodOn;
 
-
 @Data
 class NewParticipantDetails {
     public String eventName;
@@ -112,6 +111,7 @@ public class ParticipantController {
         return ResponseEntity.ok(resources);
     }
 
+
     @PostMapping(path="/save")
     public @ResponseBody HashMap<String, String> add(@RequestBody NewParticipantDetails newParticipant,
                                                      @RequestParam(name="participantId", required=false) Long participantId,
@@ -135,6 +135,8 @@ public class ParticipantController {
                     break;
                 }
             }
+            // only set user name if new entry
+            participant.setUserName(user.getName());
         }
         participant.setPhone(newParticipant.participantPhone);
         participant.setName(newParticipant.participantName);
@@ -166,7 +168,6 @@ public class ParticipantController {
             participantRepository.save(participant);
             return buildSuccessResponse(participant.getId(), "2");
         }
-        System.out.println("UPDATED!");
         // Political Party dependant data
         participant.setUpazilaId(newParticipant.participantUpazila);
         Committee committee = committeeRepository.findByName(newParticipant.participantCommittee);
@@ -190,7 +191,6 @@ public class ParticipantController {
         } else {
             participant.setCitycorporationId(newParticipant.participantCityCorporation);
         }
-        participant.setUserName(user.getName());
         participant.setRoleName(newParticipant.participantRoleName);
         participant.setApprovalStatus(1);
         participantRepository.save(participant);

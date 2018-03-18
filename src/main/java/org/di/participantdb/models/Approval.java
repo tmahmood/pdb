@@ -120,4 +120,15 @@ public class Approval {
     public String getFieldName() {
         return fieldName;
     }
+
+    public Approval(String userName, String note, String fieldName, Participant p) {
+        this.userName = userName;
+        this.note = note;
+        this.fieldName = fieldName;
+        this.approvalStatus = p.getApprovalStatus() + 1;
+        this.participant = p;
+    }
+    
+    public Approval() {
+    }
 }

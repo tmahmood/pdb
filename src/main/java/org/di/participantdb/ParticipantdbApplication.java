@@ -69,11 +69,17 @@ public class ParticipantdbApplication  {
         @Override
         protected void configure(HttpSecurity http) throws Exception {
             http
-                .csrf().disable()
-                .httpBasic().and()
+                .formLogin()
+                    .and()
+                .csrf()
+                    .disable()
+                .logout()
+                    .logoutSuccessUrl("/login")
+                    .and()
                 .authorizeRequests()
                     .antMatchers("/index.html", "/", "/dist/bundle.js.map").permitAll()
                     .anyRequest().hasAuthority("ROLE_USER");
+
         }
     }
 }

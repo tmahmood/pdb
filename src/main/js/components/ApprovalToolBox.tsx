@@ -18,6 +18,14 @@ class ApprovalToolBox extends React.Component<any, any> {
         this.props.updateRejectedRow(this.props.whichField, `Check ${this.props.caption}`);
     }
 
+    actionButtonDisabled() {
+        const source = this.props.source;
+        if (source.userDetails.roles.indexOf(source.roleName) >= 0) {
+            return false;
+        } 
+        return true;
+    }
+
     render(){
         var view:any = null;
         if (this.props.view) {
@@ -32,7 +40,7 @@ class ApprovalToolBox extends React.Component<any, any> {
                    <td>{view}</td>
                    {this.props.withAction ? 
                    <td className="action">
-                        <Button onClick={this.handleRejectButtonClick} size="sm"
+                        <Button onClick={this.handleRejectButtonClick} size="sm" disabled={this.actionButtonDisabled()}
                                 color={color} key={'reject_' + this.props.whichField}>
                             {icon}
                         </Button>

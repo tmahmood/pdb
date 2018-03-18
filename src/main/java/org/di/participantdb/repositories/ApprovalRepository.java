@@ -11,8 +11,10 @@ import org.di.participantdb.models.Approval;
 import org.di.participantdb.models.Participant;
 
 public interface ApprovalRepository extends CrudRepository<Approval, Long> {
+
     List<Approval> findAll();
     List<Approval> findByParticipant(Participant participant);
+
     @Modifying
     @Transactional
     @Query("delete from Approval u where u.participant=?1")

@@ -21,7 +21,7 @@ class ParticipantListing extends React.Component<any, any> {
 
     constructor(props:any) {
         super(props);
-        //console.log("Loading participant list");
+        console.log("Loading participant list");
         var self:any = this;
         this.fetchData = this.fetchData.bind(this);
         this.handleApprovalStatusSaveButton = this.handleApprovalStatusSaveButton.bind(this);
@@ -288,10 +288,11 @@ class ParticipantListing extends React.Component<any, any> {
                                                                                             <ButtonReviewParticipant index={cellInfo.index} action="review"
                                                                                                  updateCurrentSelectedRow={parent.updateCurrentSelectedRow}
                                                                                                  pending={props.pending} icon="fas fa-search" />{' '}
+                                                                                            {props.userDetails && props.userDetails.roles.indexOf("ROLE_DATA_ENTRY") > -1 &&
                                                                                             <ButtonReviewParticipant index={cellInfo.index} action="edit"
                                                                                                  updateCurrentSelectedRow={parent.updateCurrentSelectedRow}
                                                                                                  pending={props.pending} icon="fas fa-edit"
-                                                                                                 extra={cellInfo.original.participantId} />
+                                                                                                 extra={cellInfo.original.participantId} />}
                                                                                </React.Fragment>}}]}
         ];
         const {pageDetails, data, ...state} = this.state;

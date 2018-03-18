@@ -37,6 +37,7 @@ class ParticipantDetails extends React.Component<any, any> {
 
     render() {
         var parent: any = this;
+        const props = this.props;
         const dataGroups = [
             {
                 size: [8],
@@ -85,7 +86,7 @@ class ParticipantDetails extends React.Component<any, any> {
                                  getRejected={this.getRejected} />
                   </ModalBody>
                   <ModalFooter>
-                    <Button color="success" onClick={this.handleMarkedAsApproved}>
+                    <Button color="success" onClick={this.handleMarkedAsApproved} disabled={props.userDetails.roles.indexOf(props.roleName) < 0}>
                       Mark as <b>Approved</b></Button>
                   </ModalFooter>
                </Modal>

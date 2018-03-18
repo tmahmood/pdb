@@ -4,6 +4,37 @@ import {Navbar, Nav} from 'reactstrap';
 import FormFields from './FormFields';
 import PhoneEntry from './PhoneEntry';
 
+const DEFAULT:{} = {
+    selectedValues: {},
+    organizationUrl: null,
+    nonParty: true,
+    showWhichInstitute: false,
+    districtUrl: null,
+    upazilaUrl: null,
+    whatChanged: 'all',
+    editingParticipant: false,
+    current: {
+        eventName: null,
+        eventDate: null,
+        participantName: null,
+        participantDesignation: null,
+        participantEmail: null,
+        participantPhone: null,
+        participantGender: null,
+        participantAge: null,
+        participantPartyId: null,
+        participantOrganization: null,
+        participantCommittee: null,
+        participantWhichCommittee: null,
+        participantDivision: null,
+        participantDistrict: null,
+        participantUpazila: null,
+        participantMunicipality: null,
+        participantCityCorporation: null,
+        participantUnionWard: null,
+        participantRoleName: null
+    }
+};
 
 class NewEntryForm extends React.Component<any, any> {
 
@@ -370,14 +401,6 @@ class NewEntryForm extends React.Component<any, any> {
                 participantUnionWard: null,
                 participantRoleName: null
             },
-            shared: {
-                locations: this.props.locations,
-                cityCorps: this.props.cityCorps,
-                parties: this.props.parties,
-                designations: this.props.designations,
-                teams: this.props.teams,
-                userDetails: this.props.userDetails
-            }
         }
     }
 

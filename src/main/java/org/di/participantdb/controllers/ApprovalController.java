@@ -30,23 +30,18 @@ public class ApprovalController {
     private final ApprovalRepository approvalRepository;
 
 
-    private Long saveEntry(boolean status, Long participantId, String note, String fieldName, Principal user) {
+    private Long saveApproval(boolean status, Long participantId, String note, String fieldName, Principal user) {
         try {
             Participant p = participantRepository.findById(participantId);
-            Approval entry = new Approval();
-            entry.setUserName(user.getName());
-            entry.setNote(note);
-            entry.setFieldName(fieldName);
-            entry.setApprovalStatus(p.getApprovalStatus() + 1);
-            entry.setParticipant(p);
-            approvalRepository.save(entry);
+            Approval approval = new Approval(user.getName(), note, fieldName, p);
+            approvalRepository.save(approval);
             if (status) {
-                p.setApprovalStatus(p.getApprovalStatus() + 1);
+                p.setApprovalStatus(approval.getApprovalStatus());
             } else {
                 p.setApprovalStatus(0);
             }
             participantRepository.save(p);
-            return entry.getId();
+            return approval.getId();
         } catch(Exception e){
             e.printStackTrace();
             return -1l;
@@ -55,14 +50,13 @@ public class ApprovalController {
 
     @PostMapping(path="/update")
     public @ResponseBody HashMap<Long, String> updateApprovals(Principal user, @RequestBody HashMap<Long, ApprovalLogEntry> approvals) {
-        System.out.println("\n\nTEST\n\n");
         HashMap<Long, String> approvalIds = new HashMap<>();
         // go through all the approvals
         approvals.forEach((participantId, fields) -> {
             // get 
             approvalRepository.deletePreviousRejectedFields(participantRepository.findById(participantId));
             fields.rejected.forEach((fieldName, note) -> {
-                Long l = saveEntry(!(fields.rejected.size() > 0), participantId, note, fieldName, user);
+                Long l = saveApproval(!(fields.rejected.size() > 0), participantId, note, fieldName, user);
                 if (l < 0) {
                     approvalIds.put(participantId, "Failed");
                 } else {
@@ -74,8 +68,7 @@ public class ApprovalController {
     }
 
     @Autowired
-    public ApprovalController(ParticipantRepository participantRepository,
-                                 ApprovalRepository approvalRepository) {
+    public ApprovalController(ParticipantRepository participantRepository, ApprovalRepository approvalRepository) {
         this.participantRepository = participantRepository;
         this.approvalRepository = approvalRepository;
     }
