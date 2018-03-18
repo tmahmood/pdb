@@ -77,6 +77,8 @@ public class Participant {
     @Column(name="upazila_id")
     long upazilaId;
 
+    String thana;
+
     @ManyToOne(optional=true)
     @JoinColumn(name="municipality_id", referencedColumnName="id")
     private Municipality municipality;
@@ -321,6 +323,14 @@ public class Participant {
     
     public String getUserName() {
         return userName;
+    }
+    
+    public void setThana(String thana) {
+        this.thana = thana;
+    }
+    
+    public String getThana() {
+        return thana;
     }
     
 }

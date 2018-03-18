@@ -57,6 +57,7 @@ class NewParticipantDetails {
     public long participantCityCorporation;
     public String participantUnionWard;
     public String participantRoleName;
+    public String participantThana;
 }
 
 @RepositoryRestController
@@ -162,6 +163,7 @@ public class ParticipantController {
             organizationRepository.save(org);
         }
         participant.setOrganization(org);
+        participant.setThana(newParticipant.participantThana);
         participant.setUnionWard(newParticipant.participantUnionWard);
         participant.setParty(party);
         if (party.getName().equals("NonParty")) {

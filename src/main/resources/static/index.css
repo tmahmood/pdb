@@ -1,15 +1,19 @@
 body {
-    font-family: 'Roboto Condensed', sans-serif !important;
+    font-family: 'Roboto', sans-serif !important;
 }
 
 .ReactTable {
-    font-family: 'Roboto Condensed', sans-serif !important;
-    font-size: .9em;
+    font-family: 'Roboto Mono', sans-serif !important;
+    font-size: .8em;
 }
 
+.ReactTable span {
+    white-space: normal !important;
+
+}
 
 .header-class, .smallTable th {
-    font-family: 'Roboto Condensed', sans-serif !important;
+    font-family: 'Bitter', sans-serif !important;
     text-transform: uppercase !important;
     font-size: 1em;
     font-weight: bold !important;
@@ -29,6 +33,7 @@ span.error {
     background: #E29FA8 !important;
     display: block;
     padding: .3em;
+    text-align: center !important;
 }
 
 .formLabel * {

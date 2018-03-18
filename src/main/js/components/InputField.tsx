@@ -73,6 +73,7 @@ class InputField extends React.Component<any, any> {
         var parent: any = this;
         var inputProps = {
             name: props.field, 
+            required: props.required ? true : false,
             id: props.field,
             key: 'input_key_' + props.field
         };

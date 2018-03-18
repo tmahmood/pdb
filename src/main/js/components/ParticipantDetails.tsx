@@ -20,6 +20,7 @@ class ParticipantDetails extends React.Component<any, any> {
     }
 
     handleMarkedAsApproved() {
+        this.props.markAsApproved(this.props.participantId);
         this.toggle();
     }
 
@@ -70,6 +71,7 @@ class ParticipantDetails extends React.Component<any, any> {
                         ['Division', 'divisionId', true, <DivisionView {...this.props} />], 
                         ['District', 'districtId', true, <DistrictView {...this.props} />], 
                         ['Upazila',  'upazilaId',  true, <UpazilaView  {...this.props} />], 
+                        ['Thana',  'thana',  true], 
                     ], [
                         ['City Corporation', 'citiCorp', true, <CityCorpView {...this.props} />],
                         ['Municipality', 'municipalityName', true], 
@@ -86,7 +88,8 @@ class ParticipantDetails extends React.Component<any, any> {
                                  getRejected={this.getRejected} />
                   </ModalBody>
                   <ModalFooter>
-                    <Button color="success" onClick={this.handleMarkedAsApproved} disabled={props.userDetails.roles.indexOf(props.roleName) < 0}>
+                    <Button color="success" onClick={this.handleMarkedAsApproved} 
+                            disabled={props.userDetails.roles.indexOf(props.roleName) < 0}>
                       Mark as <b>Approved</b></Button>
                   </ModalFooter>
                </Modal>

@@ -1,6 +1,6 @@
 import * as React from 'react';
 import {Form, Button} from 'reactstrap';
-import {Navbar, Nav} from 'reactstrap';
+import {Alert, Navbar, Nav} from 'reactstrap';
 import FormFields from './FormFields';
 import PhoneEntry from './PhoneEntry';
 
@@ -29,6 +29,7 @@ const DEFAULT:{} = {
         participantDivision: null,
         participantDistrict: null,
         participantUpazila: null,
+        participantThana: null,
         participantMunicipality: null,
         participantCityCorporation: null,
         participantUnionWard: null,
@@ -36,8 +37,8 @@ const DEFAULT:{} = {
     }
 };
 
-class NewEntryForm extends React.Component<any, any> {
 
+class NewEntryForm extends React.Component<any, any> {
     componentDidMount() {
         var parent:any = this;
         if(this.props.match.params.id) {
@@ -99,6 +100,27 @@ class NewEntryForm extends React.Component<any, any> {
     }
 
     handleNewParticipantClick() {
+
+        if(this.state.unionRequired && this.state.current.participantUnionWard == null) {
+            this.setState({ hasError: true, message: "Union not selected" });
+            return;
+        }
+        if(this.state.upazilaRequired && this.state.current.participantUpazila == null) {
+            this.setState({ hasError: true, message: "Upazila not selected" });
+            return;
+        }
+        if(this.state.thanaRequired && this.state.current.participantThana == null) {
+            this.setState({ hasError: true, message: "Thana not selected" });
+            return;
+        }
+        if(this.state.municipalityRequired && this.state.current.participantMunicipality == null) {
+            this.setState({ hasError: true, message: "Municipality not selected" });
+            return;
+        }
+        if(this.state.cityCorporationRequired && this.state.current.participantCityCorporation == null) {
+            this.setState({ hasError: true,  message: "City Corporation not selected" });
+            return;
+        }
         fetch(this.props.apiLinks.saveParticipant, {
             credentials: 'include',
             method: 'post',
@@ -122,6 +144,20 @@ class NewEntryForm extends React.Component<any, any> {
             var whatChanged = field;
         }
         s[whatChanged] = opt;
+        if(whatChanged == 'participantCommittee') {
+            this.setState({
+                unionRequired: val == 'Union',
+                upazilaRequired: val == 'Upazila',
+                thanaRequired: val == 'Thana' || val == 'City Corporation',
+                cityCorporationRequired: val == 'City Corporation',
+                municipalityRequired: val == 'Municipality'
+            });
+            if(val == 'Municipality') {
+                c.whichAdministration = 'Municipality';
+            } else if (val == 'City Corporation') {
+                c.whichAdministration = 'CityCorp';
+            }
+        }
         this.setState({ current: c, whatChanged: whatChanged, selectedValues: s });
     }
 
@@ -267,10 +303,15 @@ class NewEntryForm extends React.Component<any, any> {
 
                 }],
             }, {
-                size: [6, 6],
+                size: [4, 4, 4],
                 fields: [{
+                    field: 'participantThana', caption: 'Thana', fieldType: 'text',
+                    value: parent.state.current.participantThana, visible: !this.isNonParty(),
+                    required: parent.state.thanaRequired,
+                }, {
                     field: 'participantUpazila', caption: 'Upazila', fieldType: 'select',
                     value: parent.state.current.participantUpazila, visible: !this.isNonParty(),
+                    required: parent.state.upazilaRequired,
                     source: () => { 
                         if(parent.state.current.participantDistrict === null) {
                             return null;
@@ -289,6 +330,7 @@ class NewEntryForm extends React.Component<any, any> {
                 }, {
                     field: 'participantUnionWard', caption: "Union/Ward",
                     fieldType: 'text', value: this.state.current.participantUnionWard,
+                    required: this.state.unionRequired,
                     visible: !this.isNonParty(),
                 }]
             }, { fields: 'br' }, {
@@ -306,6 +348,7 @@ class NewEntryForm extends React.Component<any, any> {
                 fields: [{
                     field: 'participantMunicipality', caption: "Municipality",
                     fieldType: 'text', visible: !this.isNonParty() && this.state.current.whichAdministration == "Municipality",
+                    required: parent.state.municipalityRequired,
                     value: this.state.current.participantMunicipality
                 }]
             }, {
@@ -313,6 +356,7 @@ class NewEntryForm extends React.Component<any, any> {
                 fields: [{
                     field: 'participantCityCorporation', caption: 'City Corporation', fieldType: 'select',
                     value: this.state.current.participantCityCorporation, visible: !this.isNonParty() && this.state.current.whichAdministration == 'CityCorp',
+                    required: parent.state.cityCorporationRequired,
                     source: () => { 
                         if(parent.state.current.participantDivision === null) {
                             return null;
@@ -337,8 +381,12 @@ class NewEntryForm extends React.Component<any, any> {
                 <FormFields fields={fields} key="whateverItWas" />
             </Form>
             <hr />
+            {this.state.hasError &&
+            <Alert color="danger">
+                {this.state.message}
+            </Alert>}
             <Button size="lg" color="success" 
-                onClick={this.handleNewParticipantClick}>
+                onClick={this.handleNewParticipantClick} >
                 Save Participant
             </Button>
         </span>)
@@ -372,6 +420,7 @@ class NewEntryForm extends React.Component<any, any> {
         this.updateShowWhichInstitute = this.updateShowWhichInstitute.bind(this);
         this.updateRelatedListing = this.updateRelatedListing.bind(this);
         this.state = {
+            hasError: false,
             selectedValues: {},
             organizationUrl: null,
             nonParty: true,
@@ -380,6 +429,11 @@ class NewEntryForm extends React.Component<any, any> {
             upazilaUrl: null,
             whatChanged: 'all',
             editingParticipant: false,
+            unionRequired: false,
+            upazilaRequired: false,
+            cityCorporationRequired: false,
+            municipalityRequired: false,
+            thanaRequired: false,
             current: {
                 eventName: null,
                 eventDate: null,
@@ -396,6 +450,7 @@ class NewEntryForm extends React.Component<any, any> {
                 participantDivision: null,
                 participantDistrict: null,
                 participantUpazila: null,
+                participantThana: null,
                 participantMunicipality: null,
                 participantCityCorporation: null,
                 participantUnionWard: null,
@@ -403,7 +458,6 @@ class NewEntryForm extends React.Component<any, any> {
             },
         }
     }
-
 }
 
 export default NewEntryForm;

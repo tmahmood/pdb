@@ -43,10 +43,16 @@ class ParticipantListing extends React.Component<any, any> {
                 'approve': [],
                 'reject': []
             },
-            rejected: {}
+            rejected: {},
+            approved: []
         }
     }
 
+    markAsApproved(participantId:number) {
+        let approved:any = this.state.approved;
+        approved.push(participantId);
+        this.setState(approved);
+    }
 
     updateLocationTree(locations: any) {
         var updatedLocations:any = {};
@@ -270,7 +276,8 @@ class ParticipantListing extends React.Component<any, any> {
                parent.getHeader('Committee', 'committeeName', undefined, 70),
                parent.getHeader('Division', 'divisionId', (cellInfo: any) => <DivisionView {...cellInfo.original} {...props} locations={this.state.locations} />),
                parent.getHeader('District', 'districtId', (cellInfo: any) => <DistrictView  {...cellInfo.original} {...props} locations={this.state.locations} />),
-               parent.getHeader('Upazila/Thana', 'upazilaId', (cellInfo: any) => <UpazilaView {...cellInfo.original} {...props} locations={this.state.locations} />),
+               parent.getHeader('Upazila', 'upazilaId', (cellInfo: any) => <UpazilaView {...cellInfo.original} {...props} locations={this.state.locations} />),
+               parent.getHeader('Thana', 'thana'),
                parent.getHeader('City Corporation', 'citycorporationId', (cellInfo: any) => <CityCorpView {...cellInfo.original} {...props} 
                                                                                                           locations={this.state.locations}
                                                                                                           cityCorps={this.state.cityCorps} />),
