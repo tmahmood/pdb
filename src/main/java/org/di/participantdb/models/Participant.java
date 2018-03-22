@@ -77,6 +77,7 @@ public class Participant {
     @Column(name="upazila_id")
     long upazilaId;
 
+    @Column(name="thana")
     String thana;
 
     @ManyToOne(optional=true)
