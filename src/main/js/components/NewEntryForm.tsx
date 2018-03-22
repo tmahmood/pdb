@@ -37,6 +37,13 @@ const DEFAULT:{} = {
     }
 };
 
+const FIELDS = {
+
+};
+
+const CONDITIONS = {
+};
+
 
 class NewEntryForm extends React.Component<any, any> {
     componentDidMount() {
