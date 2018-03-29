@@ -53,7 +53,7 @@ class NewParticipantDetails {
     public long participantDistrict;
     public long participantUpazila;
     public String whichAdministration;
-    public String participantMunicipality;
+    public long participantMunicipality;
     public long participantCityCorporation;
     public String participantUnionWard;
     public String participantRoleName;
@@ -70,7 +70,6 @@ public class ParticipantController {
     private final OrganizationRepository organizationRepository;
     private final PartyRepository partyRepository;
     private final CommitteeRepository committeeRepository;
-    private final MunicipalityRepository municipalityRepository;
 
     HashMap<String, String> buildSuccessResponse(Long id, String status) {
         HashMap<String, String> vals = new HashMap<String, String>();
@@ -181,15 +180,7 @@ public class ParticipantController {
         }
         participant.setCommittee(committee);
         if (newParticipant.whichAdministration.equals("Municipality")) {
-            Municipality municipality = municipalityRepository.findByNameAndDivisionId(
-                                    newParticipant.participantMunicipality, newParticipant.participantDivision);
-            if (municipality == null) {
-                municipality = new Municipality();
-                municipality.setName(newParticipant.participantMunicipality);
-                municipality.setDivisionId(newParticipant.participantDivision);
-                municipalityRepository.save(municipality);
-            }
-            participant.setMunicipality(municipality);
+            participant.setMunicipalityId(newParticipant.participantMunicipality);
         } else {
             participant.setCitycorporationId(newParticipant.participantCityCorporation);
         }
@@ -206,14 +197,12 @@ public class ParticipantController {
                                  DesignationRepository designationRepository,
                                  OrganizationRepository organizationRepository,
                                  PartyRepository partyRepository,
-                                 CommitteeRepository committeeRepository,
-                                 MunicipalityRepository municipalityRepository) {
+                                 CommitteeRepository committeeRepository) {
         this.participantRepository = participantRepository;
         this.eventRepository = eventRepository;
         this.designationRepository = designationRepository;
         this.organizationRepository = organizationRepository;
         this.partyRepository = partyRepository;
         this.committeeRepository = committeeRepository;
-        this.municipalityRepository = municipalityRepository;
     }
 }

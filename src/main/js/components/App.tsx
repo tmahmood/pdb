@@ -40,6 +40,7 @@ class App extends React.Component<any, any> {
                 organizationUrl: '/pdb/api/parties/__party_id__/organizations',
                 districtUrl: "/location/api/divisions/__division_id__/districts",
                 upazilaUrl: "/location/api/districts/__district_id__/upazilas",
+                municipalityUrl: "/location/api/districts/__district_id__/municipalities",
                 cityCorpsUrl: '/location/api/divisions/__division_id__/citycorporations'
             }
         }

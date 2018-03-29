@@ -37,13 +37,23 @@ const DEFAULT:{} = {
     }
 };
 
-const FIELDS = {
-
-
-};
-
-const CONDITIONS = {
-};
+// const FIELDS = {
+//     DIVISION:        1,
+//     DISTRICT:        2,
+//     UPAZILA:         4,
+//     UNION:           8,
+//     WARD:            16,
+//     MUNICIPALITY:    32,
+//     CITYCORPORATION: 64,
+//     THANA:           128,
+//     INSTITUTE:       256,
+//     WHICHADMIN:      512,
+// };
+// 
+// const CONDITIONS = {
+//     UPAZILA: FIELDS.DIVISION | FIELDS.DISTRICT | FIELDS.UPAZILA | FIELDS.WHICHADMIN,
+//     THANA: FIELDS.DIVISION | FIELDS.DISTRICT | FIELDS.UPAZILA | FIELDS.WHICHADMIN,
+// };
 
 
 class NewEntryForm extends React.Component<any, any> {
@@ -88,7 +98,7 @@ class NewEntryForm extends React.Component<any, any> {
                         participantPartyId: json.partyId,
                         participantOrganization: json.organizationName,
                         participantCommittee: json.committeeName,
-                        participantMunicipality: json.municipalityName,
+                        participantMunicipality: json.municipalityId,
                         whichAdministration: whichAdministration
                       }
                   });
@@ -107,26 +117,33 @@ class NewEntryForm extends React.Component<any, any> {
         this.setState({ showWhichInstitute: show });
     }
 
-    handleNewParticipantClick() {
-
+    validEntries() {
         if(this.state.unionRequired && this.state.current.participantUnionWard == null) {
             this.setState({ hasError: true, message: "Union not selected" });
-            return;
+            return false;
         }
         if(this.state.upazilaRequired && this.state.current.participantUpazila == null) {
             this.setState({ hasError: true, message: "Upazila not selected" });
-            return;
+            return false;
         }
         if(this.state.thanaRequired && this.state.current.participantThana == null) {
             this.setState({ hasError: true, message: "Thana not selected" });
-            return;
+            return false;
         }
         if(this.state.municipalityRequired && this.state.current.participantMunicipality == null) {
             this.setState({ hasError: true, message: "Municipality not selected" });
-            return;
+            return false;
         }
         if(this.state.cityCorporationRequired && this.state.current.participantCityCorporation == null) {
             this.setState({ hasError: true,  message: "City Corporation not selected" });
+            return false;
+        }
+        return true;
+    }
+
+    handleNewParticipantClick() {
+
+        if(!this.validEntries()) {
             return;
         }
         fetch(this.props.apiLinks.saveParticipant, {
@@ -354,10 +371,21 @@ class NewEntryForm extends React.Component<any, any> {
             }, {
                 size: [6],
                 fields: [{
-                    field: 'participantMunicipality', caption: "Municipality",
-                    fieldType: 'text', visible: !this.isNonParty() && this.state.current.whichAdministration == "Municipality",
-                    required: parent.state.municipalityRequired,
-                    value: this.state.current.participantMunicipality
+                    field: 'participantMunicipality', caption: "Municipality", fieldType: 'select',
+                    visible: !this.isNonParty() && this.state.current.whichAdministration == "Municipality",
+                    required: parent.state.municipalityRequired, value: parent.state.current.participantMunicipality, 
+                    source: () => {
+                        if (parent.state.current.participantDistrict === null) {
+                            return null;
+                        }
+                        return props.apiLinks.municipalityUrl.replace('__district_id__',
+                                                                      parent.state.current.participantDistrict); },
+                        optionFunc: (municipality:any) => {
+                            return {
+                                label: municipality.name,
+                                value: municipality.municipalityId
+                            }
+                        }, changeCondition: () => { return ['all', "participantDistrict", "participantDistrict"].indexOf(parent.state.whatChanged) >= 0; }
                 }]
             }, {
                 size: [6],
@@ -402,7 +430,8 @@ class NewEntryForm extends React.Component<any, any> {
 
     isNonParty() {
         // if we are editing and have not made changes to form
-        if(this.props.match.params.id && !('participantPartyId' in this.state.selectedValues)) {
+        if(this.props.match.params.id &&
+            !('participantPartyId' in this.state.selectedValues)) {
             return this.state.nonParty;
         }
         if(!('participantPartyId' in this.state.selectedValues)) {

@@ -80,9 +80,8 @@ public class Participant {
     @Column(name="thana")
     String thana;
 
-    @ManyToOne(optional=true)
-    @JoinColumn(name="municipality_id", referencedColumnName="id")
-    private Municipality municipality;
+    @Column(name="municipality_id")
+    long municipalityId;
 
     @Column(name="citycorporation_id")
     private long citycorporationId;
@@ -262,20 +261,12 @@ public class Participant {
         this.upazilaId = upazilaId;
     }
 
-    public Municipality getMunicipality() {
-        return municipality;
+    public long getMunicipalityId() {
+        return municipalityId;
     }
 
-    public String getMunicipalityName() {
-        try {
-            return municipality.getName();
-        } catch(NullPointerException e){
-            return "";
-        }
-    }
-
-    public void setMunicipality(Municipality municipality) {
-        this.municipality = municipality;
+    public void setMunicipalityId(long municipality) {
+        this.municipalityId = municipalityId;
     }
 
     public long getCitycorporationId() {
