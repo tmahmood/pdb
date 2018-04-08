@@ -81,7 +81,7 @@ public class Participant {
     String thana;
 
     @Column(name="municipality_id")
-    long municipalityId;
+    Long municipalityId;
 
     @Column(name="citycorporation_id")
     private long citycorporationId;
@@ -261,11 +261,11 @@ public class Participant {
         this.upazilaId = upazilaId;
     }
 
-    public long getMunicipalityId() {
+    public Long getMunicipalityId() {
         return municipalityId;
     }
 
-    public void setMunicipalityId(long municipality) {
+    public void setMunicipalityId(long municipalityId) {
         this.municipalityId = municipalityId;
     }
 

@@ -116,8 +116,12 @@ public class ParticipantController {
     public @ResponseBody HashMap<String, String> add(@RequestBody NewParticipantDetails newParticipant,
                                                      @RequestParam(name="participantId", required=false) Long participantId,
                                                      Principal user) {
+        System.out.println(newParticipant);
+        // find event name and date from given event information, names are supposed
+        // to be unique and of similar format
         Event event = eventRepository.findByEventNameAndEventDate(newParticipant.eventName, newParticipant.eventDate);
         boolean newEvent = false;
+        // create the event if does not exist in the database
         if (event == null) {
             newEvent = true;
             event = new Event(newParticipant.eventName, newParticipant.eventDate);
@@ -127,6 +131,9 @@ public class ParticipantController {
         if(participantId != null) {
             participant = participantRepository.findById(participantId); 
         } else {
+            // find Participant by phone, we don't want multiple Participant to have
+            // same phone number, we go through the phone numbers and try to update
+            // existing participant if needed
             String[] phones = newParticipant.participantPhone.split(",");
             for (String phone : phones) {
                 Participant p = participantRepository.findByPhoneContainingAndEvent(phone, event);
@@ -135,7 +142,9 @@ public class ParticipantController {
                     break;
                 }
             }
-            // only set user name if new entry
+            // only set user name if new entry, so original owner does not get
+            // replaced by admin user
+            // TODO we need to log all the changes
             participant.setUserName(user.getName());
         }
         participant.setPhone(newParticipant.participantPhone);
@@ -145,15 +154,20 @@ public class ParticipantController {
         participant.setGender(newParticipant.participantGender);
         participant.setEmail(newParticipant.participantEmail);
         participant.setPhone(newParticipant.participantPhone);
+        // Designation can be created on the fly, so we check if the Designation
+        // exist in the database or not. Create if it does not exists
         Designation designation = designationRepository.findByName(newParticipant.participantDesignation);
         if (designation == null) {
             designation = new Designation(newParticipant.participantDesignation);
             designationRepository.save(designation);
         }
         participant.setDesignation(designation);
+        // division, districts are fetched from location server, so only ID is
+        // saved, we link them in JS code through API calls
         participant.setDivisionId(newParticipant.participantDivision);
         participant.setDistrictId(newParticipant.participantDistrict);
         Party party = partyRepository.findById(newParticipant.participantPartyId);
+        // Organization can be created as same as Designation
         Organization org = organizationRepository.findByNameAndParty(newParticipant.participantOrganization, party);
         if (org == null) {
             org = new Organization();
@@ -165,6 +179,7 @@ public class ParticipantController {
         participant.setThana(newParticipant.participantThana);
         participant.setUnionWard(newParticipant.participantUnionWard);
         participant.setParty(party);
+        // if Participant is non-party, no need to go through rest of the process
         if (party.getName().equals("NonParty")) {
             participantRepository.save(participant);
             return buildSuccessResponse(participant.getId(), "2");
@@ -180,13 +195,18 @@ public class ParticipantController {
         }
         participant.setCommittee(committee);
         if (newParticipant.whichAdministration.equals("Municipality")) {
+            System.out.printf("[%s]#\n", newParticipant.participantMunicipality);
             participant.setMunicipalityId(newParticipant.participantMunicipality);
+            participant.setCitycorporationId(0l);
         } else {
+            System.out.printf("[%s]$\n", newParticipant.participantMunicipality);
             participant.setCitycorporationId(newParticipant.participantCityCorporation);
+            participant.setMunicipalityId(0l);
         }
         participant.setRoleName(newParticipant.participantRoleName);
         participant.setApprovalStatus(1);
         participantRepository.save(participant);
+        System.out.println(participant.getMunicipalityId());
         return buildSuccessResponse(participant.getId(), "1");
     }
 

@@ -10,17 +10,10 @@ class App extends React.Component<any, any> {
     constructor(props: any) {
         super(props);
         this.state = {
-            locations: null,
-            cityCorps: null,
-            designations: null,
             userDetails: null,
             apiLinks: {
                 logout: "/logout",
-                events: "/pdb/api/events",
                 userDetails: "/pdb/user",
-                newEvent: "/pdb/api/events/add",
-                allParticipants: "/pdb/api/participants/byrole",
-                participant: "/pdb/api/participants/",
                 participantEdit: "/pdb/edit/",
                 pendingParticipants: "/pdb/api/participants/pending",
                 listing: "/pdb/api/participants/byrole",
@@ -37,6 +30,7 @@ class App extends React.Component<any, any> {
                 approvals: "/pdb/api/approvals",
                 divisions: "/location/api/divisions",
                 districts: "/location/api/districts",
+                municipalities: '/location/api/municipalities',
                 organizationUrl: '/pdb/api/parties/__party_id__/organizations',
                 districtUrl: "/location/api/divisions/__division_id__/districts",
                 upazilaUrl: "/location/api/districts/__district_id__/upazilas",
@@ -88,23 +82,41 @@ class App extends React.Component<any, any> {
                     <Container fluid>
                         <Nav className="ml-center justify-content-center" tabs>
                             <NavItem>
-                                <NavLink key="participantListing" activeClassName="active" className="nav-link" to="/pdb/all">Participants</NavLink>
+                                <NavLink key="participantListing" activeClassName="active"
+                                         className="nav-link" to="/pdb/all">Participants</NavLink>
                             </NavItem>
                             <NavItem>
-                                <NavLink key="participantListing" activeClassName="active" className="nav-link" to="/pdb/pending">Pending Participants</NavLink>
+                                <NavLink key="participantListing" activeClassName="active"
+                                         className="nav-link"
+                                         to="/pdb/pending">Pending Participants</NavLink>
                             </NavItem>
-                            {this.state.userDetails !== null && this.state.userDetails.roles.indexOf("ROLE_DATA_ENTRY") > -1 &&
+                            {this.state.userDetails !== null &&
+                                this.state.userDetails.roles.indexOf("ROLE_DATA_ENTRY") > -1 &&
                             <NavItem>
-                                <NavLink key="newParticipantDetails" activeClassName="active" className="nav-link" to="/pdb/create">New Participant</NavLink>
+                                <NavLink key="newParticipantDetails"
+                                         activeClassName="active"
+                                         className="nav-link"
+                                         to="/pdb/create">New Participant
+                                </NavLink>
                             </NavItem>}
                         </Nav>
                         <br />
                         <div className="Body">
-                            <Route path={"/pdb/all"} render={(props:any) => <ParticipantListing {...parent.state} {...props} />} />
-                            <Route path={"/pdb/pending"} render={(props:any) => <ParticipantListing {...parent.state} {...props} pending={true} />} />
-                            <Route path={"/pdb/create"} render={(props:any) => <NewEntryForm {...parent.state} {...props} /> }/>
-                            <Route path={"/logout"} render={(props:any) => <User apiLinks={parent.state.apiLinks} {...props} />}/>
-                            <Route path={"/pdb/edit/:id"} render={(props:any) => <NewEntryForm {...parent.state} {...props} /> }/>
+                            <Route path={"/pdb/all"}
+                                   render={(props:any) => <ParticipantListing {...parent.state}
+                                                               {...props} />} />
+                            <Route path={"/pdb/pending"}
+                                   render={(props:any) => <ParticipantListing {...parent.state}
+                                                               {...props} pending={true} />} />
+                            <Route path={"/pdb/create"}
+                                    render={(props:any) => <NewEntryForm {...parent.state}
+                                                                {...props} /> }/>
+                            <Route path={"/logout"}
+                                    render={(props:any) => <User apiLinks={parent.state.apiLinks}
+                                                                {...props} />}/>
+                            <Route path={"/pdb/edit/:id"}
+                                    render={(props:any) => <NewEntryForm {...parent.state}
+                                                                {...props} /> }/>
                         </div>
                     </Container>
                 </div>

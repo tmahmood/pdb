@@ -6,18 +6,36 @@ import ApprovalStatus from './ApprovalStatus';
 import DivisionView from './DivisionView';
 import DistrictView from './DistrictView';
 import UpazilaView from './UpazilaView';
+import MunicipalityView from './MunicipalityView';
 import CityCorpView from './CityCorpView';
 import ButtonReviewParticipant from './ButtonReviewParticipant';
 import ButtonEditParticipant from './ButtonEditParticipant';
 import ParticipantDetails from './ParticipantDetails';
 import SimpleDate from './SimpleDate';
 import TableColumn from './TableColumn';
+import ErrorBoundary from './ErrorBoundary';
 
 
 const REL_FIELDS = ['eventName', 'eventDate', 'designationName', 'organizationName', 'partyName', 'committeeName'];
+const ALL_PARTICIPANTS = "/pdb/api/participants/byrole";
+
+const DIV_LOADED = 0 << 1;
+const DIS_LOADED = 1 << 1;
+const MUN_LOADED = 2 << 1;
+const ALL_REMOTE_LOADED = DIV_LOADED | DIS_LOADED | MUN_LOADED;
 
 
 class ParticipantListing extends React.Component<any, any> {
+
+    componentDidCatch(error:any, errorInfo:any) {
+        // Catch errors in any components below and re-render with error message
+        this.setState({
+            hasError: true,
+            error: error,
+            errorInfo: errorInfo
+        });
+        // You can also log error messages to an error reporting service here
+    }
 
     constructor(props:any) {
         super(props);
@@ -30,6 +48,9 @@ class ParticipantListing extends React.Component<any, any> {
         this.toggleIsOpen = this.toggleIsOpen.bind(this);
         this.updateRejectedRow = this.updateRejectedRow.bind(this);
         this.state = {
+            hasError: false,
+            doneLoading: false,
+            all_loaded: 0,
             rowSelected: false,
             actionType: null,
             participants: [],
@@ -39,6 +60,7 @@ class ParticipantListing extends React.Component<any, any> {
             currentSelectedRow: null,
             locations: null,
             cityCorps: null,
+            municipalities: null,
             selectedRows: {
                 'approve': [],
                 'reject': []
@@ -54,20 +76,20 @@ class ParticipantListing extends React.Component<any, any> {
         this.setState(approved);
     }
 
-    updateLocationTree(locations: any) {
+    buildLocationTree(locations: any) {
         var updatedLocations:any = {};
         for (var ii in locations) {
             var location = locations[ii]
             var updatedLocation = {...location};
             if (location.locations !== null) {
-                updatedLocation.locations = this.updateLocationTree(location.locations);
+                updatedLocation.locations = this.buildLocationTree(location.locations);
             }
             updatedLocations[location.id] = updatedLocation;
         }
         return updatedLocations;
     }
 
-    updateCityCorporationTree(divisions: any) {
+    buildCityCorporationTreeByDivisions(divisions: any) {
         var updatedCityCorpsTree:any = {};
         for (var ii in divisions) {
             var division:any = divisions[ii];
@@ -81,21 +103,67 @@ class ParticipantListing extends React.Component<any, any> {
                 id: division.id,
                 citycorporations: updatedCityCorps
             }
-            
         }
         return updatedCityCorpsTree;
     }
 
-    componentDidMount() {
+    buildMunicipalityTreeByDistricts(municipalities:any) {
+        var updatedMunicipalityTree:any = {};
+        for (var ii in municipalities) {
+            var municipality:any = municipalities[ii];
+            var currentMunicipality:any = {
+                name: municipality.name,
+                municipalityId: municipality.id,
+            };
+            var districtId:number = municipality.districtId;
+            var municipalityId:number = municipality.municipalityId;
+            if (!(districtId in updatedMunicipalityTree)) {
+                updatedMunicipalityTree[districtId] = {};
+            }
+            updatedMunicipalityTree[districtId][municipalityId] = municipality;
+        }
+        return updatedMunicipalityTree;
+    }
+
+    componentWillMount() {
+        this.update();
+    }
+
+    update() {
+        var parent:any = this;
+        this.setState({
+            loading: {
+                divisions: true
+                citycorps: true
+                municipality: true
+            }
+        });
         fetch(this.props.apiLinks.allDivisions, { credentials: 'include' })
           .then(response => response.json())
           .then(json => { 
-              this.setState({ locations: this.updateLocationTree(json) }) 
+              this.setState({ 
+                   locations: this.buildLocationTree(json),
+                   all_loaded: this.state.all_loaded | DIV_LOADED,
+                   loading: { divisions: false }
+              }) 
           });
         fetch(this.props.apiLinks.cityCorporations, { credentials: 'include' })
           .then(response => response.json())
           .then(json => { 
-              this.setState({ cityCorps: this.updateCityCorporationTree(json) })
+              this.setState({ 
+                  cityCorps: this.buildCityCorporationTreeByDivisions(json), 
+                  all_loaded: this.state.all_loaded | DIS_LOADED,
+                  loading: { citycorps: false },
+              })
+          });
+        fetch(this.props.apiLinks.municipalities, { credentials: 'include' })
+          .then(response => response.json())
+          .then(json => { 
+              this.setState({
+                   municipalities: this.buildMunicipalityTreeByDistricts(json._embedded.municipalities),
+                   all_loaded: this.state.all_loaded | MUN_LOADED,
+                   loading: { municipalities: false },
+              })
           });
     }
     
@@ -134,7 +202,6 @@ class ParticipantListing extends React.Component<any, any> {
         } else {
             console.log(extra);
             this.props.history.push(this.props.apiLinks.participantEdit + extra);
-
         }
     }
 
@@ -160,7 +227,7 @@ class ParticipantListing extends React.Component<any, any> {
         if (this.props.pending) {
             var url:string = `${this.props.apiLinks.pendingParticipants}?page=${state.page}&size=${state.pageSize}&${sorting}`;
         } else {
-            var url:string = `${this.props.apiLinks.allParticipants}?page=${state.page}&size=${state.pageSize}&${sorting}`;
+            var url:string = `${ALL_PARTICIPANTS}?page=${state.page}&size=${state.pageSize}&${sorting}`;
         }
         fetch(url, { credentials: 'include' })
           .then(response => response.json())
@@ -180,7 +247,7 @@ class ParticipantListing extends React.Component<any, any> {
                 var reviewedBy:any = [];
                 data.forEach((elm:any) => {
                     // add user name who reviewed the data
-                    if ( reviewedBy.indexOf(elm.userName) < 0) {
+                    if (reviewedBy.indexOf(elm.userName) < 0) {
                         reviewedBy.push(elm.userName);
                     }
                     if (elm.participantId in rejected) {
@@ -261,6 +328,9 @@ class ParticipantListing extends React.Component<any, any> {
     }
 
     render() {
+        if(this.state.hasError) {
+            return <div>Failed to load table</div>
+        }
         var parent = this;
         const props = this.props;
         var columns = [
@@ -275,13 +345,20 @@ class ParticipantListing extends React.Component<any, any> {
                parent.getHeader('Organization', 'organizationName'),
                parent.getHeader('Committee', 'committeeName', undefined, 70),
                parent.getHeader('Division', 'divisionId', (cellInfo: any) => <DivisionView {...cellInfo.original} {...props} locations={this.state.locations} />),
-               parent.getHeader('District', 'districtId', (cellInfo: any) => <DistrictView  {...cellInfo.original} {...props} locations={this.state.locations} />),
-               parent.getHeader('Upazila', 'upazilaId', (cellInfo: any) => <UpazilaView {...cellInfo.original} {...props} locations={this.state.locations} />),
+               parent.getHeader('District', 'districtId', (cellInfo: any) => <DistrictView {...cellInfo.original} {...props} locations={this.state.locations} />),
+               parent.getHeader('Upazila', 'upazilaId', (cellInfo: any)   => <UpazilaView  {...cellInfo.original} {...props} locations={this.state.locations} />),
                parent.getHeader('Thana', 'thana'),
-               parent.getHeader('City Corporation', 'citycorporationId', (cellInfo: any) => <CityCorpView {...cellInfo.original} {...props} 
+               parent.getHeader('City Corporation', 'citycorporationId', (cellInfo: any) => <ErrorBoundary>
+                                                                                            <CityCorpView {...cellInfo.original} {...props} 
                                                                                                           locations={this.state.locations}
-                                                                                                          cityCorps={this.state.cityCorps} />),
-               parent.getHeader('Municipality', 'municipalityName'),
+                                                                                                          cityCorps={this.state.cityCorps} />
+                                                                                            </ErrorBoundary>),
+               parent.getHeader('Municipality', 'municipalityId', (cellInfo: any) => <ErrorBoundary>
+                                                                                            <MunicipalityView
+                                                                                                       municipalities={parent.state.municipalities}
+                                                                                                       {...cellInfo.original} {...props}
+                                                                                                       locations={parent.state.locations} />
+                                                                                     </ErrorBoundary>),
                parent.getHeader('Union/Ward', 'unionWard'),
                parent.getHeader('Age', 'age', undefined, 30),
                parent.getHeader('Gender', 'gender', undefined, 70),

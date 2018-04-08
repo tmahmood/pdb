@@ -4,7 +4,10 @@ import {Alert, Navbar, Nav} from 'reactstrap';
 import FormFields from './FormFields';
 import PhoneEntry from './PhoneEntry';
 
+const PARTICIPANT = "/pdb/api/participants/";
+
 const DEFAULT:{} = {
+    hasError: false,
     selectedValues: {},
     organizationUrl: null,
     nonParty: true,
@@ -13,6 +16,11 @@ const DEFAULT:{} = {
     upazilaUrl: null,
     whatChanged: 'all',
     editingParticipant: false,
+    unionRequired: false,
+    upazilaRequired: false,
+    cityCorporationRequired: false,
+    municipalityRequired: false,
+    thanaRequired: false,
     current: {
         eventName: null,
         eventDate: null,
@@ -34,7 +42,7 @@ const DEFAULT:{} = {
         participantCityCorporation: null,
         participantUnionWard: null,
         participantRoleName: null
-    }
+    },
 };
 
 // const FIELDS = {
@@ -57,10 +65,10 @@ const DEFAULT:{} = {
 
 
 class NewEntryForm extends React.Component<any, any> {
-    componentDidMount() {
+    componentWillMount() {
         var parent:any = this;
         if(this.props.match.params.id) {
-            var url:string = this.props.apiLinks.participant + this.props.match.params.id;
+            var url:string = PARTICIPANT + this.props.match.params.id;
             fetch(url, { credentials: 'include',
                 method: 'get',
                 headers: { 'Content-Type': 'application/json' }
@@ -142,7 +150,6 @@ class NewEntryForm extends React.Component<any, any> {
     }
 
     handleNewParticipantClick() {
-
         if(!this.validEntries()) {
             return;
         }
@@ -155,6 +162,7 @@ class NewEntryForm extends React.Component<any, any> {
         .then(response => response.json())
         .then(json => {
             console.log(json);
+            this.setState(this.setDefaultState());
         });
     }
 
@@ -456,7 +464,11 @@ class NewEntryForm extends React.Component<any, any> {
         this.updateOrganizationUrl = this.updateOrganizationUrl.bind(this);
         this.updateShowWhichInstitute = this.updateShowWhichInstitute.bind(this);
         this.updateRelatedListing = this.updateRelatedListing.bind(this);
-        this.state = {
+        this.state = this.setDefaultState();
+    }
+
+    setDefaultState(){
+        var state:any = {
             hasError: false,
             selectedValues: {},
             organizationUrl: null,
@@ -494,6 +506,7 @@ class NewEntryForm extends React.Component<any, any> {
                 participantRoleName: null
             },
         }
+        return state;
     }
 }
 

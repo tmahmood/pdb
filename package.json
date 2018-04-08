@@ -10,25 +10,26 @@
   "author": "Tarin Mahmood",
   "license": "ISC",
   "dependencies": {
-    "@types/react": "^16.0.36",
-    "@types/react-dom": "^16.0.3",
-    "@types/react-table": "^6.7.2",
-    "@types/reactstrap": "^5.0.12",
+    "@types/react": "^16.3.5",
+    "@types/react-dom": "^16.0.4",
+    "@types/react-table": "^6.7.8",
+    "@types/reactstrap": "^5.0.20",
     "bootstrap": "^4.0.0",
     "promise": "8.0.1",
-    "react": "^16.2.0",
-    "react-dom": "^16.2.0",
+    "react": "^16.3.1",
+    "react-dom": "^16.3.1",
     "react-router": "^4.2.0",
     "react-router-dom": "^4.2.2",
     "react-select": "^1.2.1",
-    "react-table": "^6.7.6",
-    "reactstrap": "^5.0.0-beta"
+    "react-table": "^6.8.0",
+    "reactstrap": "^5.0.0"
   },
   "devDependencies": {
-    "@types/react-router-dom": "^4.2.3",
-    "@types/react-select": "^1.2.0",
-    "awesome-typescript-loader": "^3.4.1",
+    "@types/react-router-dom": "^4.2.6",
+    "@types/react-select": "^1.2.6",
+    "awesome-typescript-loader": "^3.5.0",
     "source-map-loader": "^0.2.3",
-    "typescript": "^2.7.1"
+    "typescript": "^2.8.1",
+    "@types/aws-lambda": "0.0.9"
   }
 }

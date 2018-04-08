@@ -1,0 +1,17 @@
+import * as React from 'react';
+
+class MunicipalityView extends React.Component<any, any> {
+    constructor(props: any) {
+        super(props);
+    }
+
+    render() {
+        if (this.props.municipalityId === null || this.props.municipalityId === undefined) {
+            return "-";
+        }
+        return this.props.municipalities[this.props.districtId][this.props.municipalityId].name;
+    }
+}
+
+export default MunicipalityView;
+
