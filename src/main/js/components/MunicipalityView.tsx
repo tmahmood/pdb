@@ -6,7 +6,10 @@ class MunicipalityView extends React.Component<any, any> {
     }
 
     render() {
-        if (this.props.municipalityId === null || this.props.municipalityId === undefined) {
+        if (this.props.municipalities == null) {
+            return '-';
+        }
+        if (this.props.municipalityId === 0 || this.props.municipalityId === null || this.props.municipalityId === undefined) {
             return "-";
         }
         return this.props.municipalities[this.props.districtId][this.props.municipalityId].name;

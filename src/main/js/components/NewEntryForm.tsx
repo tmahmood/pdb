@@ -7,6 +7,7 @@ import PhoneEntry from './PhoneEntry';
 const PARTICIPANT = "/pdb/api/participants/";
 
 const DEFAULT:{} = {
+    loaded: false,
     hasError: false,
     selectedValues: {},
     organizationUrl: null,
@@ -45,40 +46,22 @@ const DEFAULT:{} = {
     },
 };
 
-// const FIELDS = {
-//     DIVISION:        1,
-//     DISTRICT:        2,
-//     UPAZILA:         4,
-//     UNION:           8,
-//     WARD:            16,
-//     MUNICIPALITY:    32,
-//     CITYCORPORATION: 64,
-//     THANA:           128,
-//     INSTITUTE:       256,
-//     WHICHADMIN:      512,
-// };
-// 
-// const CONDITIONS = {
-//     UPAZILA: FIELDS.DIVISION | FIELDS.DISTRICT | FIELDS.UPAZILA | FIELDS.WHICHADMIN,
-//     THANA: FIELDS.DIVISION | FIELDS.DISTRICT | FIELDS.UPAZILA | FIELDS.WHICHADMIN,
-// };
-
-
 class NewEntryForm extends React.Component<any, any> {
-    componentWillMount() {
+
+    componentDidMount() {
         var parent:any = this;
         if(this.props.match.params.id) {
             var url:string = PARTICIPANT + this.props.match.params.id;
             fetch(url, { credentials: 'include',
                 method: 'get',
                 headers: { 'Content-Type': 'application/json' }
-            })
-              .then(response => response.json())
+            }).then(response => response.json())
               .then(json => {
                   var d = new Date(Date.parse(json.eventDate));
                   var nonParty:boolean = json.partyName == "NonParty";
                   if (!nonParty) {
-                      var whichAdministration: string = json.citycorporationId == 0 ? "Municipality" : "CityCorp";
+                      var whichAdministration: string = json.citycorporationId == 0 ?
+                                                        "Municipality" : "CityCorp";
                   }
                   parent.setState({
                       editingParticipant: true,
@@ -111,6 +94,12 @@ class NewEntryForm extends React.Component<any, any> {
                       }
                   });
               });
+        }
+        if(!this.state.loaded) {
+            this.forceUpdate();
+            this.setState({
+                loaded: true
+            });
         }
     }
 
@@ -204,7 +193,7 @@ class NewEntryForm extends React.Component<any, any> {
     render() {
         var parent: any = this;
         const props = this.props;
-        const fields = {
+        var fields = {
             name: "NewParticipantForm",
             defaults: { whatChanged: this.state.whatChanged, update: this.updateCurrentFieldWithValue }, 
             layout: [{ 
@@ -420,7 +409,10 @@ class NewEntryForm extends React.Component<any, any> {
             }]
         };
 
-        return (<span>
+        return <React.Fragment>
+            <Alert color="warning">
+                {"This is a very indev project, please report problems to Tarin. Sorry about that!"}
+            </Alert>
             <Form key="ParticipantInputForm">
                 <FormFields fields={fields} key="whateverItWas" />
             </Form>
@@ -433,7 +425,7 @@ class NewEntryForm extends React.Component<any, any> {
                 onClick={this.handleNewParticipantClick} >
                 Save Participant
             </Button>
-        </span>)
+        </React.Fragment>
     }
 
     isNonParty() {

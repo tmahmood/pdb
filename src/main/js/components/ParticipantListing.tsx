@@ -19,22 +19,15 @@ import ErrorBoundary from './ErrorBoundary';
 const REL_FIELDS = ['eventName', 'eventDate', 'designationName', 'organizationName', 'partyName', 'committeeName'];
 const ALL_PARTICIPANTS = "/pdb/api/participants/byrole";
 
-const DIV_LOADED = 0 << 1;
-const DIS_LOADED = 1 << 1;
-const MUN_LOADED = 2 << 1;
-const ALL_REMOTE_LOADED = DIV_LOADED | DIS_LOADED | MUN_LOADED;
-
-
 class ParticipantListing extends React.Component<any, any> {
 
     componentDidCatch(error:any, errorInfo:any) {
-        // Catch errors in any components below and re-render with error message
         this.setState({
             hasError: true,
+            doneLoading: false,
             error: error,
             errorInfo: errorInfo
         });
-        // You can also log error messages to an error reporting service here
     }
 
     constructor(props:any) {
@@ -50,7 +43,6 @@ class ParticipantListing extends React.Component<any, any> {
         this.state = {
             hasError: false,
             doneLoading: false,
-            all_loaded: 0,
             rowSelected: false,
             actionType: null,
             participants: [],
@@ -131,20 +123,11 @@ class ParticipantListing extends React.Component<any, any> {
 
     update() {
         var parent:any = this;
-        this.setState({
-            loading: {
-                divisions: true
-                citycorps: true
-                municipality: true
-            }
-        });
         fetch(this.props.apiLinks.allDivisions, { credentials: 'include' })
           .then(response => response.json())
           .then(json => { 
               this.setState({ 
                    locations: this.buildLocationTree(json),
-                   all_loaded: this.state.all_loaded | DIV_LOADED,
-                   loading: { divisions: false }
               }) 
           });
         fetch(this.props.apiLinks.cityCorporations, { credentials: 'include' })
@@ -152,8 +135,6 @@ class ParticipantListing extends React.Component<any, any> {
           .then(json => { 
               this.setState({ 
                   cityCorps: this.buildCityCorporationTreeByDivisions(json), 
-                  all_loaded: this.state.all_loaded | DIS_LOADED,
-                  loading: { citycorps: false },
               })
           });
         fetch(this.props.apiLinks.municipalities, { credentials: 'include' })
@@ -161,8 +142,6 @@ class ParticipantListing extends React.Component<any, any> {
           .then(json => { 
               this.setState({
                    municipalities: this.buildMunicipalityTreeByDistricts(json._embedded.municipalities),
-                   all_loaded: this.state.all_loaded | MUN_LOADED,
-                   loading: { municipalities: false },
               })
           });
     }
