@@ -113,7 +113,7 @@ class ParticipantListing extends React.Component<any, any> {
             var municipality:any = municipalities[ii];
             var currentMunicipality:any = {
                 name: municipality.name,
-                municipalityId: municipality.id,
+                municipalityId: municipality.municipalityId,
             };
             var districtId:number = municipality.districtId;
             var municipalityId:number = municipality.municipalityId;
