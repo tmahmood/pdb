@@ -86,8 +86,8 @@ public class Participant {
     @Column(name="citycorporation_id")
     private long citycorporationId;
 
-    @Column(name="union_ward")
-    String unionWard;
+    @Column(name="union_id")
+    long unionId;
 
     @ManyToOne(optional=false)
     @JoinColumn(name="event_id", referencedColumnName="id")
@@ -277,12 +277,12 @@ public class Participant {
         this.citycorporationId = citycorporationId;
     }
 
-    public String getUnionWard() {
-        return unionWard;
+    public long getUnionId() {
+        return unionId;
     }
 
-    public void setUnionWard(String unionWard) {
-        this.unionWard = unionWard;
+    public void setUnionId(long unionId) {
+        this.unionId = unionId;
     }
 
     public Event getEvent() {

@@ -55,7 +55,7 @@ class NewParticipantDetails {
     public String whichAdministration;
     public long participantMunicipality;
     public long participantCityCorporation;
-    public String participantUnionWard;
+    public long participantUnion;
     public String participantRoleName;
     public String participantThana;
 }
@@ -177,7 +177,7 @@ public class ParticipantController {
         }
         participant.setOrganization(org);
         participant.setThana(newParticipant.participantThana);
-        participant.setUnionWard(newParticipant.participantUnionWard);
+        participant.setUnionId(newParticipant.participantUnion);
         participant.setParty(party);
         // if Participant is non-party, no need to go through rest of the process
         if (party.getName().equals("NonParty")) {

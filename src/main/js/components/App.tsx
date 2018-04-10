@@ -36,6 +36,7 @@ class App extends React.Component<any, any> {
                 upazilaUrl: "/location/api/districts/__district_id__/upazilas",
                 municipalityUrl: "/location/api/districts/__district_id__/municipalities",
                 cityCorpsUrl: '/location/api/divisions/__division_id__/citycorporations'
+                unionUrl: '/location/api/upazilas/__upazila_id__/unions'
             }
         }
     }

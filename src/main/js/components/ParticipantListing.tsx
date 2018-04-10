@@ -8,6 +8,7 @@ import DistrictView from './DistrictView';
 import UpazilaView from './UpazilaView';
 import MunicipalityView from './MunicipalityView';
 import CityCorpView from './CityCorpView';
+import UnionView from './UnionView';
 import ButtonReviewParticipant from './ButtonReviewParticipant';
 import ButtonEditParticipant from './ButtonEditParticipant';
 import ParticipantDetails from './ParticipantDetails';
@@ -117,6 +118,24 @@ class ParticipantListing extends React.Component<any, any> {
         return updatedMunicipalityTree;
     }
 
+    buildUnionTreeByUpazila(unions:any) {
+        var updatedUnionTree:any = {};
+        for (var ii in unions) {
+            var union:any = unions[ii];
+            var currentUnion:any = {
+                name: union.name,
+                unionId: union.unionId,
+            };
+            var upazilaId:number = union.upazilaId;
+            var unionId:number = union.unionId;
+            if (!(upazilaId in updatedUnionTree)) {
+                updatedUnionTree[upazilaId] = {};
+            }
+            updatedUnionTree[upazilaId][unionId] = union;
+        }
+        return updatedUnionTree;
+    }
+
     componentWillMount() {
         this.update();
     }
@@ -142,6 +161,13 @@ class ParticipantListing extends React.Component<any, any> {
           .then(json => { 
               this.setState({
                    municipalities: this.buildMunicipalityTreeByDistricts(json._embedded.municipalities),
+              })
+          });
+        fetch(this.props.apiLinks.unions, { credentials: 'include' })
+          .then(response => response.json())
+          .then(json => { 
+              this.setState({
+                   unions: this.buildUnionTreeByUpazila(json._embedded.unions),
               })
           });
     }
@@ -338,7 +364,12 @@ class ParticipantListing extends React.Component<any, any> {
                                                                                                        {...cellInfo.original} {...props}
                                                                                                        locations={parent.state.locations} />
                                                                                      </ErrorBoundary>),
-               parent.getHeader('Union/Ward', 'unionWard'),
+               parent.getHeader('Union', 'unionId', (cellInfo: any) => <ErrorBoundary>
+                                                                                    <UnionView
+                                                                                               unions={parent.state.unions}
+                                                                                               {...cellInfo.original} {...props}
+                                                                                               locations={parent.state.locations} />
+                                                                      </ErrorBoundary>),
                parent.getHeader('Age', 'age', undefined, 30),
                parent.getHeader('Gender', 'gender', undefined, 70),
                parent.getHeader('Phone', 'phone'),
