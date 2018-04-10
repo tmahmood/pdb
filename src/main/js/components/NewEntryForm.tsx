@@ -90,6 +90,7 @@ class NewEntryForm extends React.Component<any, any> {
                         participantOrganization: json.organizationName,
                         participantCommittee: json.committeeName,
                         participantMunicipality: json.municipalityId,
+                        participantUnion: json.unionId,
                         whichAdministration: whichAdministration
                       }
                   });
@@ -335,6 +336,8 @@ class NewEntryForm extends React.Component<any, any> {
                     value: parent.state.current.participantUpazila, visible: !this.isNonParty(),
                     required: parent.state.upazilaRequired,
                     source: () => { 
+                        // if district is null, we don't need to look of upazila, so
+                        // leave early
                         if(parent.state.current.participantDistrict === null) {
                             return null;
                         }
@@ -347,26 +350,27 @@ class NewEntryForm extends React.Component<any, any> {
                             label: upazila.name,
                             value: upazila.upazilaId
                         }
-                    }, changeCondition: () => { return ['all', "participantDivision", "participantDistrict"].indexOf(parent.state.whatChanged) >= 0; }
+                    }, changeCondition: () => { return ['all', "participantDistrict"].indexOf(parent.state.whatChanged) >= 0; }
 
                 }, {
                     field: 'participantUnion', caption: 'Union', fieldType: 'select',
                     value: parent.state.current.participantUnion, visible: !this.isNonParty(),
                     required: parent.state.unionRequired,
                     source: () => { 
-                        if(parent.state.current.participantUnion === null) {
+                        // if upazila is null, we don't need to look of union
+                        if(parent.state.current.participantUpazila === null) {
                             return null;
                         }
                         return props.apiLinks.unionUrl
                                                 .replace('__upazila_id__',
                                                          parent.state.current
                                                          .participantUpazila); },
-                    optionFunc: (upazila:any) => {
+                    optionFunc: (union:any) => {
                         return {
-                            label: upazila.name,
-                            value: upazila.upazilaId
+                            label: union.name,
+                            value: union.unionId
                         }
-                    }, changeCondition: () => { return ['all', "participantDivision", "participantDistrict"].indexOf(parent.state.whatChanged) >= 0; }
+                    }, changeCondition: () => { return ['all', "participantUpazila"].indexOf(parent.state.whatChanged) >= 0; }
 
 
                 }]

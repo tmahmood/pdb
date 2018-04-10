@@ -87,7 +87,7 @@ public class Participant {
     private long citycorporationId;
 
     @Column(name="union_id")
-    long unionId;
+    private Long unionId;
 
     @ManyToOne(optional=false)
     @JoinColumn(name="event_id", referencedColumnName="id")
@@ -101,7 +101,6 @@ public class Participant {
     
     @Column(name="approval_status")
     private int approvalStatus = 0;
-
 
     @OneToMany(mappedBy="participant", targetEntity=Approval.class, cascade=CascadeType.ALL)
     private List<Approval> approval;
@@ -220,7 +219,6 @@ public class Participant {
         return this.organization.getName();
     }
 
-
     public Committee getCommittee() {
         return committee;
     }
@@ -277,7 +275,7 @@ public class Participant {
         this.citycorporationId = citycorporationId;
     }
 
-    public long getUnionId() {
+    public Long getUnionId() {
         return unionId;
     }
 

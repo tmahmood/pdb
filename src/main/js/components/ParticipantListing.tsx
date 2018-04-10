@@ -52,6 +52,7 @@ class ParticipantListing extends React.Component<any, any> {
             limit: 20,
             currentSelectedRow: null,
             locations: null,
+            unions: null,
             cityCorps: null,
             municipalities: null,
             selectedRows: {
