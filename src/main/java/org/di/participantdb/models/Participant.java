@@ -323,4 +323,13 @@ public class Participant {
         return thana;
     }
     
+    private String ward;
+    
+    public void setWard(String ward) {
+        this.ward = ward;
+    }
+    
+    public String getWard() {
+        return ward;
+    }
 }

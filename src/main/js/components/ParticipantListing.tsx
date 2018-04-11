@@ -371,6 +371,7 @@ class ParticipantListing extends React.Component<any, any> {
                                                                                                {...cellInfo.original} {...props}
                                                                                                locations={parent.state.locations} />
                                                                       </ErrorBoundary>),
+               parent.getHeader('Ward', 'ward', undefined, 30),
                parent.getHeader('Age', 'age', undefined, 30),
                parent.getHeader('Gender', 'gender', undefined, 70),
                parent.getHeader('Phone', 'phone'),
@@ -391,8 +392,7 @@ class ParticipantListing extends React.Component<any, any> {
                                                                                </React.Fragment>}}]}
         ];
         const {pageDetails, data, ...state} = this.state;
-        return (
-            <div>
+        return <React.Fragment>
                 <h2>List of {this.props.pending ? "pending" : "all"} Participants</h2>
                 {this.props.pending && <div><br />
                   <Button color="success" onClick={this.handleApprovalStatusSaveButton}>
@@ -401,7 +401,7 @@ class ParticipantListing extends React.Component<any, any> {
                 </div>}
                 <br />
                 <ReactTable data={state.participants} manual
-                  style={{ height: "500px" }} className="-striped -highlight"
+                  style={{ height: "400px" }} className="-striped -highlight"
                   loading={state.loading} columns={columns} pages={state.pages}
                   defaultPageSize={state.limit} onFetchData={this.fetchData}
                 />
@@ -413,8 +413,7 @@ class ParticipantListing extends React.Component<any, any> {
                                         {...this.props}
                                         locations={this.state.locations}
                                         updateRejectedRow={this.updateRejectedRow} />}
-            </div>
-        );
+            </React.Fragment>
     }
 }
 

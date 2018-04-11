@@ -42,7 +42,8 @@ const DEFAULT:{} = {
         participantMunicipality: null,
         participantCityCorporation: null,
         participantUnion: null,
-        participantRoleName: null
+        participantRoleName: null,
+        participantWard: null,
     },
 };
 
@@ -91,7 +92,8 @@ class NewEntryForm extends React.Component<any, any> {
                         participantCommittee: json.committeeName,
                         participantMunicipality: json.municipalityId,
                         participantUnion: json.unionId,
-                        whichAdministration: whichAdministration
+                        whichAdministration: whichAdministration,
+                        participantWard: json.ward,
                       }
                   });
               });
@@ -116,7 +118,7 @@ class NewEntryForm extends React.Component<any, any> {
     }
 
     validEntries() {
-        if(this.state.unionRequired && this.state.current.participantUnionWard == null) {
+        if(this.state.unionRequired && this.state.current.participantUnion == null) {
             this.setState({ hasError: true, message: "Union not selected" });
             return false;
         }
@@ -153,6 +155,7 @@ class NewEntryForm extends React.Component<any, any> {
         .then(json => {
             console.log(json);
             this.setState(this.setDefaultState());
+            this.forceUpdate();
         });
     }
 
@@ -254,7 +257,7 @@ class NewEntryForm extends React.Component<any, any> {
                 size: [6, 6],
                 fields: [{
                     field: 'participantOrganization', caption: 'Organization',
-                    value: this.state.current.participantOrganization, fieldType: 'select',
+                    value: this.state.current.participantOrganization, fieldType: 'create',
                     source: () => { 
                         if(parent.state.current.participantPartyId === null) {
                             return null;
@@ -294,7 +297,7 @@ class NewEntryForm extends React.Component<any, any> {
                     visible: this.needExtraInformation()
                 } ],
             }, { fields: 'hr'}, { fields: 'br'}, {
-                size: [6, 6],
+                size: [4, 4, 4],
                 fields: [{
                     field: 'participantDivision', caption: 'Division',
                     source: props.apiLinks.divisions, fieldType: 'select', 
@@ -324,13 +327,6 @@ class NewEntryForm extends React.Component<any, any> {
                         }
                     }, changeCondition: () => { return ['all', "participantDivision"].indexOf(parent.state.whatChanged) >= 0; }
 
-                }],
-            }, {
-                size: [4, 4, 4],
-                fields: [{
-                    field: 'participantThana', caption: 'Thana', fieldType: 'text',
-                    value: parent.state.current.participantThana, visible: !this.isNonParty(),
-                    required: parent.state.thanaRequired,
                 }, {
                     field: 'participantUpazila', caption: 'Upazila', fieldType: 'select',
                     value: parent.state.current.participantUpazila, visible: !this.isNonParty(),
@@ -352,7 +348,10 @@ class NewEntryForm extends React.Component<any, any> {
                         }
                     }, changeCondition: () => { return ['all', "participantDistrict"].indexOf(parent.state.whatChanged) >= 0; }
 
-                }, {
+                }],
+            }, {
+                size: [4, 4, 4],
+                fields: [{
                     field: 'participantUnion', caption: 'Union', fieldType: 'select',
                     value: parent.state.current.participantUnion, visible: !this.isNonParty(),
                     required: parent.state.unionRequired,
@@ -361,8 +360,7 @@ class NewEntryForm extends React.Component<any, any> {
                         if(parent.state.current.participantUpazila === null) {
                             return null;
                         }
-                        return props.apiLinks.unionUrl
-                                                .replace('__upazila_id__',
+                        return props.apiLinks.unionUrl.replace('__upazila_id__',
                                                          parent.state.current
                                                          .participantUpazila); },
                     optionFunc: (union:any) => {
@@ -371,8 +369,14 @@ class NewEntryForm extends React.Component<any, any> {
                             value: union.unionId
                         }
                     }, changeCondition: () => { return ['all', "participantUpazila"].indexOf(parent.state.whatChanged) >= 0; }
-
-
+                }, {
+                    field: 'participantThana', caption: 'Thana', fieldType: 'text',
+                    value: parent.state.current.participantThana, visible: !this.isNonParty(),
+                    required: parent.state.thanaRequired,
+                }, {
+                    field: 'participantWard', caption: 'Ward', fieldType: 'text',
+                    value: parent.state.current.participantWard, visible: !this.isNonParty(),
+                    required: parent.state.wardRequired,
                 }]
             }, { fields: 'br' }, {
                 size: [6],
@@ -513,7 +517,8 @@ class NewEntryForm extends React.Component<any, any> {
                 participantThana: null,
                 participantMunicipality: null,
                 participantCityCorporation: null,
-                participantUnionWard: null,
+                participantUnion: null,
+                participantWard: null,
                 participantRoleName: null
             },
         }

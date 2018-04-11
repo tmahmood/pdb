@@ -58,6 +58,7 @@ class NewParticipantDetails {
     public long participantUnion;
     public String participantRoleName;
     public String participantThana;
+    public String participantWard;
 }
 
 @RepositoryRestController
