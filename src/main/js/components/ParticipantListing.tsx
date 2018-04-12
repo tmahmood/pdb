@@ -412,6 +412,9 @@ class ParticipantListing extends React.Component<any, any> {
                                         rejected={this.state.rejected}
                                         {...this.props}
                                         locations={this.state.locations}
+                                        cityCorps={this.state.cityCorps}
+                                        municipalities={this.state.municipalities}
+                                        unions={this.state.unions}
                                         updateRejectedRow={this.updateRejectedRow} />}
             </React.Fragment>
     }

@@ -6,6 +6,7 @@ import DivisionView from './DivisionView';
 import DistrictView from './DistrictView';
 import UpazilaView from './UpazilaView';
 import CityCorpView from './CityCorpView';
+import MunicipalityView from './MunicipalityView';
 import ApprovalToolBox from './ApprovalToolBox';
 import TableGroups from './TableGroups';
 import SimpleDate from './SimpleDate';
@@ -71,10 +72,10 @@ class ParticipantDetails extends React.Component<any, any> {
                         ['Division', 'divisionId', true, <DivisionView {...this.props} />], 
                         ['District', 'districtId', true, <DistrictView {...this.props} />], 
                         ['Upazila',  'upazilaId',  true, <UpazilaView  {...this.props} />], 
-                        ['Thana',  'thana',  true], 
                     ], [
-                        ['City Corporation', 'citiCorp', true, <CityCorpView {...this.props} />],
-                        ['Municipality', 'municipalityName', true], 
+                        ['City Corporation', 'cityCorps', true, <CityCorpView {...this.props} />],
+                        ['Municipality',  'municipalityId',  true, <MunicipalityView  {...this.props} />], 
+                        ['Thana',  'thana',  true], 
                         ['Union/Ward', 'unionWard', true], 
                     ]
                 ]

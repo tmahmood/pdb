@@ -153,7 +153,6 @@ class NewEntryForm extends React.Component<any, any> {
         })
         .then(response => response.json())
         .then(json => {
-            console.log(json);
             this.setState(this.setDefaultState());
             this.forceUpdate();
         });
