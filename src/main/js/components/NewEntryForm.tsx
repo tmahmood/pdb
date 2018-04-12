@@ -6,6 +6,28 @@ import PhoneEntry from './PhoneEntry';
 
 const PARTICIPANT = "/pdb/api/participants/";
 
+///////////////////////////////////////////////////
+//      | DV | DI | UP | UN | MU | CC | TH | WR |//
+//      | 1  | 2  | 4  | 8  | 16 | 32 | 64 | 128|//
+// -----|----|----|----|----|----|----|----|----|//
+// DVC  | 1  | 0  | 0  | 0  | 0  | 0  | 0  | 0  |//
+// -----|----|----|----|----|----|----|----|----|//
+// DC   | 1  | 1  | 0  | 0  | 0  | 0  | 0  | 0  |//
+// -----|----|----|----|----|----|----|----|----|//
+// UzC  | 1  | 1  | 1  | 0  | 0  | 0  | 0  | 0  |//
+// -----|----|----|----|----|----|----|----|----|//
+// UnC  | 1  | 1  | 1  | 1  | 1  | 1  | 0  | 0  |//
+// -----|----|----|----|----|----|----|----|----|//
+// TC   | 1  | 1  | 0  | 0  | 1  | 1  | 0  | 0  |//
+// -----|----|----|----|----|----|----|----|----|//
+// WC   | 1  | 1  | 1  | 0  | 1  | 1  | 0  | 1  |//
+// -----|----|----|----|----|----|----|----|----|//
+// CC   | 1  | 1  | 0  | 0  | 0  | 1  | 1  | 1  |//
+// -----|----|----|----|----|----|----|----|----|//
+// MC   | 1  | 1  | 0  | 0  | 1  | 0  | 1  | 1  |//
+// -----|----|----|----|----|----|----|----|----|//
+///////////////////////////////////////////////////
+
 const DEFAULT:{} = {
     loaded: false,
     hasError: false,
@@ -17,11 +39,13 @@ const DEFAULT:{} = {
     upazilaUrl: null,
     whatChanged: 'all',
     editingParticipant: false,
-    unionRequired: false,
-    upazilaRequired: false,
-    cityCorporationRequired: false,
-    municipalityRequired: false,
-    thanaRequired: false,
+    requiredFields: {
+        unionRequired: false,
+        upazilaRequired: false,
+        cityCorporationRequired: false,
+        municipalityRequired: false,
+        thanaRequired: false,
+    },
     current: {
         eventName: null,
         eventDate: null,
@@ -118,24 +142,28 @@ class NewEntryForm extends React.Component<any, any> {
     }
 
     validEntries() {
-        if(this.state.unionRequired && this.state.current.participantUnion == null) {
+        if(this.state.requiredFields.unionRequired && this.state.current.participantUnion == null) {
             this.setState({ hasError: true, message: "Union not selected" });
             return false;
         }
-        if(this.state.upazilaRequired && this.state.current.participantUpazila == null) {
+        if(this.state.requiredFields.upazilaRequired && this.state.current.participantUpazila == null) {
             this.setState({ hasError: true, message: "Upazila not selected" });
             return false;
         }
-        if(this.state.thanaRequired && this.state.current.participantThana == null) {
+        if(this.state.requiredFields.thanaRequired && this.state.current.participantThana == null) {
             this.setState({ hasError: true, message: "Thana not selected" });
             return false;
         }
-        if(this.state.municipalityRequired && this.state.current.participantMunicipality == null) {
+        if(this.state.requiredFields.municipalityRequired && this.state.current.participantMunicipality == null) {
             this.setState({ hasError: true, message: "Municipality not selected" });
             return false;
         }
-        if(this.state.cityCorporationRequired && this.state.current.participantCityCorporation == null) {
+        if(this.state.requiredFields.cityCorporationRequired && this.state.current.participantCityCorporation == null) {
             this.setState({ hasError: true,  message: "City Corporation not selected" });
+            return false;
+        }
+        if(this.state.requiredFields.wardRequired && this.state.current.participantWard == null) {
+            this.setState({ hasError: true,  message: "Warrd is required" });
             return false;
         }
         return true;
@@ -171,11 +199,13 @@ class NewEntryForm extends React.Component<any, any> {
         s[whatChanged] = opt;
         if(whatChanged == 'participantCommittee') {
             this.setState({
-                unionRequired: val == 'Union',
-                upazilaRequired: val == 'Upazila',
-                thanaRequired: val == 'Thana' || val == 'City Corporation',
-                cityCorporationRequired: val == 'City Corporation',
-                municipalityRequired: val == 'Municipality'
+                requiredFields: {
+                    unionRequired: val == 'Union',
+                    upazilaRequired: val == 'Upazila',
+                    thanaRequired: val == 'Thana' || val == 'City Corporation',
+                    cityCorporationRequired: val == 'City Corporation',
+                    municipalityRequired: val == 'Municipality'
+                }
             });
             if(val == 'Municipality') {
                 c.whichAdministration = 'Municipality';
@@ -353,7 +383,7 @@ class NewEntryForm extends React.Component<any, any> {
                 fields: [{
                     field: 'participantUnion', caption: 'Union', fieldType: 'select',
                     value: parent.state.current.participantUnion, visible: !this.isNonParty(),
-                    required: parent.state.unionRequired,
+                    required: parent.state.requiredFields.unionRequired,
                     source: () => { 
                         // if upazila is null, we don't need to look of union
                         if(parent.state.current.participantUpazila === null) {
@@ -371,11 +401,11 @@ class NewEntryForm extends React.Component<any, any> {
                 }, {
                     field: 'participantThana', caption: 'Thana', fieldType: 'text',
                     value: parent.state.current.participantThana, visible: !this.isNonParty(),
-                    required: parent.state.thanaRequired,
+                    required: parent.state.requiredFields.thanaRequired,
                 }, {
                     field: 'participantWard', caption: 'Ward', fieldType: 'text',
                     value: parent.state.current.participantWard, visible: !this.isNonParty(),
-                    required: parent.state.wardRequired,
+                    required: parent.state.requiredFields.wardRequired,
                 }]
             }, { fields: 'br' }, {
                 size: [6],
@@ -392,7 +422,7 @@ class NewEntryForm extends React.Component<any, any> {
                 fields: [{
                     field: 'participantMunicipality', caption: "Municipality", fieldType: 'select',
                     visible: !this.isNonParty() && this.state.current.whichAdministration == "Municipality",
-                    required: parent.state.municipalityRequired, value: parent.state.current.participantMunicipality, 
+                    required: parent.state.requiredFields.municipalityRequired, value: parent.state.current.participantMunicipality, 
                     source: () => {
                         if (parent.state.current.participantDistrict === null) {
                             return null;
@@ -411,7 +441,7 @@ class NewEntryForm extends React.Component<any, any> {
                 fields: [{
                     field: 'participantCityCorporation', caption: 'City Corporation', fieldType: 'select',
                     value: this.state.current.participantCityCorporation, visible: !this.isNonParty() && this.state.current.whichAdministration == 'CityCorp',
-                    required: parent.state.cityCorporationRequired,
+                    required: parent.state.requiredFields.cityCorporationRequired,
                     source: () => { 
                         if(parent.state.current.participantDivision === null) {
                             return null;
@@ -492,11 +522,13 @@ class NewEntryForm extends React.Component<any, any> {
             upazilaUrl: null,
             whatChanged: 'all',
             editingParticipant: false,
-            unionRequired: false,
-            upazilaRequired: false,
-            cityCorporationRequired: false,
-            municipalityRequired: false,
-            thanaRequired: false,
+            requiredFields: {
+                unionRequired: false,
+                upazilaRequired: false,
+                cityCorporationRequired: false,
+                municipalityRequired: false,
+                thanaRequired: false,
+            },
             current: {
                 eventName: null,
                 eventDate: null,
