@@ -6,69 +6,47 @@ import PhoneEntry from './PhoneEntry';
 
 const PARTICIPANT = "/pdb/api/participants/";
 
-///////////////////////////////////////////////////
-//      | DV | DI | UP | UN | MU | CC | TH | WR |//
-//      | 1  | 2  | 4  | 8  | 16 | 32 | 64 | 128|//
-// -----|----|----|----|----|----|----|----|----|//
-// DVC  | 1  | 0  | 0  | 0  | 0  | 0  | 0  | 0  |//
-// -----|----|----|----|----|----|----|----|----|//
-// DC   | 1  | 1  | 0  | 0  | 0  | 0  | 0  | 0  |//
-// -----|----|----|----|----|----|----|----|----|//
-// UzC  | 1  | 1  | 1  | 0  | 0  | 0  | 0  | 0  |//
-// -----|----|----|----|----|----|----|----|----|//
-// UnC  | 1  | 1  | 1  | 1  | 1  | 1  | 0  | 0  |//
-// -----|----|----|----|----|----|----|----|----|//
-// TC   | 1  | 1  | 0  | 0  | 1  | 1  | 0  | 0  |//
-// -----|----|----|----|----|----|----|----|----|//
-// WC   | 1  | 1  | 1  | 0  | 1  | 1  | 0  | 1  |//
-// -----|----|----|----|----|----|----|----|----|//
-// CC   | 1  | 1  | 0  | 0  | 0  | 1  | 1  | 1  |//
-// -----|----|----|----|----|----|----|----|----|//
-// MC   | 1  | 1  | 0  | 0  | 1  | 0  | 1  | 1  |//
-// -----|----|----|----|----|----|----|----|----|//
-///////////////////////////////////////////////////
+////////////////////////////////////////////////////////
+//      | DV | DI | UP | UN | MU | CC | TH | WR | WA |//
+//      | 1  | 2  | 4  | 8  | 16 | 32 | 64 | 128| 256|//
+// -----|----|----|----|----|----|----|----|----|----|//
+// DVC  | 1  | 0  | 0  | 0  | 0  | 0  | 0  | 0  | 1  |//
+// -----|----|----|----|----|----|----|----|----|----|//
+// DIC  | 1  | 1  | 0  | 0  | 0  | 0  | 0  | 0  | 1  |//
+// -----|----|----|----|----|----|----|----|----|----|//
+// UZC  | 1  | 1  | 1  | 0  | 0  | 0  | 0  | 0  | 1  |//
+// -----|----|----|----|----|----|----|----|----|----|//
+// UNC  | 1  | 1  | 1  | 1  | 1  | 1  | 0  | 0  | 1  |//
+// -----|----|----|----|----|----|----|----|----|----|//
+// THC  | 1  | 1  | 0  | 0  | 1  | 1  | 0  | 0  | 1  |//
+// -----|----|----|----|----|----|----|----|----|----|//
+// WRC  | 1  | 1  | 1  | 0  | 1  | 1  | 0  | 1  | 1  |//
+// -----|----|----|----|----|----|----|----|----|----|//
+// CCC  | 1  | 1  | 0  | 0  | 0  | 1  | 1  | 1  | 1  |//
+// -----|----|----|----|----|----|----|----|----|----|//
+// MUC  | 1  | 1  | 0  | 0  | 1  | 0  | 1  | 1  | 1  |//
+// -----|----|----|----|----|----|----|----|----|----|//
+//      | DV | DI | UP | UN | MU | CC | TH | WR | WA |//
+//      | 1  | 2  | 4  | 8  | 16 | 32 | 64 | 128| 256|//
+////////////////////////////////////////////////////////
 
-const DEFAULT:{} = {
-    loaded: false,
-    hasError: false,
-    selectedValues: {},
-    organizationUrl: null,
-    nonParty: true,
-    showWhichInstitute: false,
-    districtUrl: null,
-    upazilaUrl: null,
-    whatChanged: 'all',
-    editingParticipant: false,
-    requiredFields: {
-        unionRequired: false,
-        upazilaRequired: false,
-        cityCorporationRequired: false,
-        municipalityRequired: false,
-        thanaRequired: false,
-    },
-    current: {
-        eventName: null,
-        eventDate: null,
-        participantName: null,
-        participantDesignation: null,
-        participantEmail: null,
-        participantPhone: null,
-        participantGender: null,
-        participantAge: null,
-        participantPartyId: null,
-        participantOrganization: null,
-        participantCommittee: null,
-        participantWhichCommittee: null,
-        participantDivision: null,
-        participantDistrict: null,
-        participantUpazila: null,
-        participantThana: null,
-        participantMunicipality: null,
-        participantCityCorporation: null,
-        participantUnion: null,
-        participantRoleName: null,
-        participantWard: null,
-    },
+const SHOW_DIVISION = 1;
+const SHOW_DISTRICT = 2;
+const SHOW_UPAZILA = 4;
+const SHOW_UNION = 8;
+const SHOW_MUNICIPALITY = 16;
+const SHOW_CITYCORPORATION = 32;
+const SHOW_THANA = 64;
+const SHOW_WARD = 128;
+const SHOW_ADMINISTRATION = 256;
+
+const COMMITTEE:any = {
+    'Upazila': 263,
+    'Thana': 323,
+    'Union': 271,
+    'Ward': 391,
+    'City Corporation': 231,
+    'Municipality': 215
 };
 
 class NewEntryForm extends React.Component<any, any> {
@@ -88,9 +66,11 @@ class NewEntryForm extends React.Component<any, any> {
                       var whichAdministration: string = json.citycorporationId == 0 ?
                                                         "Municipality" : "CityCorp";
                   }
+                  var whatToShow = this.whichFieldsToDisplay(json.committeeName);
                   parent.setState({
                       editingParticipant: true,
                       updatePending: true,
+                      whatToShow: whatToShow,
                       nonParty: nonParty,
                       current: {
                         participantName: json.name,
@@ -134,8 +114,6 @@ class NewEntryForm extends React.Component<any, any> {
         return fields.indexOf(this.state.whatChanged) >= 0;
     }
 
-    updateRelatedListing(field:string, id:string, opt:any) {
-    }
 
     updateShowWhichInstitute(show:boolean) {
         this.setState({ showWhichInstitute: show });
@@ -163,7 +141,7 @@ class NewEntryForm extends React.Component<any, any> {
             return false;
         }
         if(this.state.requiredFields.wardRequired && this.state.current.participantWard == null) {
-            this.setState({ hasError: true,  message: "Warrd is required" });
+            this.setState({ hasError: true,  message: "Ward is required" });
             return false;
         }
         return true;
@@ -186,11 +164,22 @@ class NewEntryForm extends React.Component<any, any> {
         });
     }
 
-    updateCurrentFieldWithValue(field:any, val:any, opt:any, original:any) {
+    whichFieldsToDisplay(currentCommittee:string) {
+        if (currentCommittee in COMMITTEE) {
+            return COMMITTEE[currentCommittee];
+        }
+        return SHOW_DIVISION | SHOW_DISTRICT;
+    }
+
+    updateCurrentFieldWithValue(field:any, _val:any, opt:any, original:any) {
+        var val = _val;
         var c = this.state.current;
         var s = this.state.selectedValues;
+        // check if val is undefined, if it is we will consider it a 
+        // event object and extract the field name and value from it
         if (val === undefined) {
             c[field.target.name] = field.target.value;
+            val = field.target.value;
             var whatChanged = field.target.name;
         } else {
             c[field] = val;
@@ -199,6 +188,7 @@ class NewEntryForm extends React.Component<any, any> {
         s[whatChanged] = opt;
         if(whatChanged == 'participantCommittee') {
             this.setState({
+                whatToShow: this.whichFieldsToDisplay(val),
                 requiredFields: {
                     unionRequired: val == 'Union',
                     upazilaRequired: val == 'Upazila',
@@ -211,6 +201,8 @@ class NewEntryForm extends React.Component<any, any> {
                 c.whichAdministration = 'Municipality';
             } else if (val == 'City Corporation') {
                 c.whichAdministration = 'CityCorp';
+            } else {
+                c.whichAdministration = '';
             }
         }
         this.setState({ current: c, whatChanged: whatChanged, selectedValues: s });
@@ -305,7 +297,8 @@ class NewEntryForm extends React.Component<any, any> {
                             label: desig.name,
                             value: desig.name
                         }
-                    }, changeCondition: () => { return ['all', "participantPartyId", "participantOrganization"].indexOf(parent.state.whatChanged) >= 0; }
+                    }, changeCondition: () => { return ['all', "participantPartyId", "participantOrganization"]
+                                        .indexOf(parent.state.whatChanged) >= 0; }
                 }],
             }, {
                 size: [6, 6],
@@ -354,11 +347,12 @@ class NewEntryForm extends React.Component<any, any> {
                             label: district.name,
                             value: district.districtId
                         }
-                    }, changeCondition: () => { return ['all', "participantDivision"].indexOf(parent.state.whatChanged) >= 0; }
-
+                    }, changeCondition: () => { return ['all', "participantDivision"]
+                                .indexOf(parent.state.whatChanged) >= 0; }
                 }, {
                     field: 'participantUpazila', caption: 'Upazila', fieldType: 'select',
-                    value: parent.state.current.participantUpazila, visible: !this.isNonParty(),
+                    value: parent.state.current.participantUpazila,
+                    visible: (this.state.whatToShow & SHOW_UPAZILA) == SHOW_UPAZILA,
                     required: parent.state.upazilaRequired,
                     source: () => { 
                         // if district is null, we don't need to look of upazila, so
@@ -375,14 +369,16 @@ class NewEntryForm extends React.Component<any, any> {
                             label: upazila.name,
                             value: upazila.upazilaId
                         }
-                    }, changeCondition: () => { return ['all', "participantDistrict"].indexOf(parent.state.whatChanged) >= 0; }
+                    }, changeCondition: () => { return ['all', "participantDistrict"]
+                                .indexOf(parent.state.whatChanged) >= 0; }
 
                 }],
             }, {
                 size: [4, 4, 4],
                 fields: [{
                     field: 'participantUnion', caption: 'Union', fieldType: 'select',
-                    value: parent.state.current.participantUnion, visible: !this.isNonParty(),
+                    value: parent.state.current.participantUnion, 
+                    visible: (this.state.whatToShow & SHOW_UNION) == SHOW_UNION,
                     required: parent.state.requiredFields.unionRequired,
                     source: () => { 
                         // if upazila is null, we don't need to look of union
@@ -397,14 +393,17 @@ class NewEntryForm extends React.Component<any, any> {
                             label: union.name,
                             value: union.unionId
                         }
-                    }, changeCondition: () => { return ['all', "participantUpazila"].indexOf(parent.state.whatChanged) >= 0; }
+                    }, changeCondition: () => { return ['all', "participantUpazila"]
+                                .indexOf(parent.state.whatChanged) >= 0; }
                 }, {
                     field: 'participantThana', caption: 'Thana', fieldType: 'text',
-                    value: parent.state.current.participantThana, visible: !this.isNonParty(),
+                    value: parent.state.current.participantThana, 
+                    visible: (this.state.whatToShow & SHOW_THANA) == SHOW_THANA,
                     required: parent.state.requiredFields.thanaRequired,
                 }, {
                     field: 'participantWard', caption: 'Ward', fieldType: 'text',
-                    value: parent.state.current.participantWard, visible: !this.isNonParty(),
+                    value: parent.state.current.participantWard,
+                    visible: (this.state.whatToShow & SHOW_WARD) == SHOW_WARD,
                     required: parent.state.requiredFields.wardRequired,
                 }]
             }, { fields: 'br' }, {
@@ -412,7 +411,8 @@ class NewEntryForm extends React.Component<any, any> {
                 fields: [{
                     field: "whichAdministration", caption: "Administration",
                     value: this.state.current.whichAdministration,
-                    fieldType: "select", visible: !this.isNonParty(),
+                    fieldType: "select",
+                    visible: (this.state.whatToShow & SHOW_ADMINISTRATION) == SHOW_ADMINISTRATION,
                     options: [ { label: "Municipality", value: "Municipality" },
                                { label: "City Corporation", value: "CityCorp" },],
                     changeCondition: () => { return ['all'].indexOf(parent.state.whatChanged) >= 0; }
@@ -421,26 +421,30 @@ class NewEntryForm extends React.Component<any, any> {
                 size: [6],
                 fields: [{
                     field: 'participantMunicipality', caption: "Municipality", fieldType: 'select',
-                    visible: !this.isNonParty() && this.state.current.whichAdministration == "Municipality",
-                    required: parent.state.requiredFields.municipalityRequired, value: parent.state.current.participantMunicipality, 
+                    visible: (this.state.whatToShow & SHOW_MUNICIPALITY) == SHOW_MUNICIPALITY || this.state.current.whichAdministration == "Municipality",
+                    required: parent.state.requiredFields.municipalityRequired,
+                    value: parent.state.current.participantMunicipality, 
                     source: () => {
                         if (parent.state.current.participantDistrict === null) {
                             return null;
                         }
                         return props.apiLinks.municipalityUrl.replace('__district_id__',
-                                                                      parent.state.current.participantDistrict); },
+                                                      parent.state.current.participantDistrict); },
                         optionFunc: (municipality:any) => {
                             return {
                                 label: municipality.name,
                                 value: municipality.municipalityId
                             }
-                        }, changeCondition: () => { return ['all', "participantDistrict", "participantDistrict"].indexOf(parent.state.whatChanged) >= 0; }
+                        }, changeCondition: () => { 
+                            return ['all', "participantDistrict", "participantDistrict"]
+                                .indexOf(parent.state.whatChanged) >= 0; }
                 }]
             }, {
                 size: [6],
                 fields: [{
                     field: 'participantCityCorporation', caption: 'City Corporation', fieldType: 'select',
-                    value: this.state.current.participantCityCorporation, visible: !this.isNonParty() && this.state.current.whichAdministration == 'CityCorp',
+                    value: this.state.current.participantCityCorporation,
+                    visible: (this.state.whatToShow & SHOW_CITYCORPORATION) == SHOW_CITYCORPORATION || this.state.current.whichAdministration == "CityCorp",
                     required: parent.state.requiredFields.cityCorporationRequired,
                     source: () => { 
                         if(parent.state.current.participantDivision === null) {
@@ -456,7 +460,8 @@ class NewEntryForm extends React.Component<any, any> {
                             label: cityCorp.name,
                             value: cityCorp.cityCorporationId
                         }
-                    }, changeCondition: () => { return ['all', "participantDivision"].indexOf(parent.state.whatChanged) >= 0; }
+                    }, changeCondition: () => { return ['all', "participantDivision"]
+                                .indexOf(parent.state.whatChanged) >= 0; }
                 }]
             }]
         };
@@ -486,9 +491,11 @@ class NewEntryForm extends React.Component<any, any> {
             !('participantPartyId' in this.state.selectedValues)) {
             return this.state.nonParty;
         }
+        // have we made any changes
         if(!('participantPartyId' in this.state.selectedValues)) {
             return true;
         }
+        // finally check if actually non party or not
         return this.state.selectedValues.participantPartyId.label === 'NonParty';
     }
 
@@ -507,7 +514,6 @@ class NewEntryForm extends React.Component<any, any> {
         this.handleNewParticipantClick = this.handleNewParticipantClick.bind(this);
         this.updateOrganizationUrl = this.updateOrganizationUrl.bind(this);
         this.updateShowWhichInstitute = this.updateShowWhichInstitute.bind(this);
-        this.updateRelatedListing = this.updateRelatedListing.bind(this);
         this.state = this.setDefaultState();
     }
 

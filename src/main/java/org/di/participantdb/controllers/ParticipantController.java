@@ -195,14 +195,16 @@ public class ParticipantController {
             committeeRepository.save(committee);
         }
         participant.setCommittee(committee);
-        if (newParticipant.whichAdministration.equals("Municipality")) {
-            System.out.printf("[%s]#\n", newParticipant.participantMunicipality);
-            participant.setMunicipalityId(newParticipant.participantMunicipality);
-            participant.setCitycorporationId(0l);
-        } else {
-            System.out.printf("[%s]$\n", newParticipant.participantMunicipality);
-            participant.setCitycorporationId(newParticipant.participantCityCorporation);
-            participant.setMunicipalityId(0l);
+        if (newParticipant.whichAdministration != null) {
+            if (newParticipant.whichAdministration.equals("Municipality")) {
+                System.out.printf("[%s]#\n", newParticipant.participantMunicipality);
+                participant.setMunicipalityId(newParticipant.participantMunicipality);
+                participant.setCitycorporationId(0l);
+            } else {
+                System.out.printf("[%s]$\n", newParticipant.participantMunicipality);
+                participant.setCitycorporationId(newParticipant.participantCityCorporation);
+                participant.setMunicipalityId(0l);
+            }
         }
         participant.setRoleName(newParticipant.participantRoleName);
         participant.setApprovalStatus(1);

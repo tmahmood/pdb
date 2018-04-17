@@ -354,23 +354,19 @@ class ParticipantListing extends React.Component<any, any> {
                parent.getHeader('District', 'districtId', (cellInfo: any) => <DistrictView {...cellInfo.original} {...props} locations={this.state.locations} />),
                parent.getHeader('Upazila', 'upazilaId', (cellInfo: any)   => <UpazilaView  {...cellInfo.original} {...props} locations={this.state.locations} />),
                parent.getHeader('Thana', 'thana'),
-               parent.getHeader('City Corporation', 'citycorporationId', (cellInfo: any) => <ErrorBoundary>
-                                                                                            <CityCorpView {...cellInfo.original} {...props} 
-                                                                                                          locations={this.state.locations}
-                                                                                                          cityCorps={this.state.cityCorps} />
+               parent.getHeader('City Corporation', 'citycorporationId', (cellInfo: any) => <ErrorBoundary><CityCorpView
+                                                                                                {...cellInfo.original} {...props} 
+                                                                                                locations={this.state.locations}
+                                                                                                cityCorps={this.state.cityCorps} />
                                                                                             </ErrorBoundary>),
-               parent.getHeader('Municipality', 'municipalityId', (cellInfo: any) => <ErrorBoundary>
-                                                                                            <MunicipalityView
-                                                                                                       municipalities={parent.state.municipalities}
-                                                                                                       {...cellInfo.original} {...props}
-                                                                                                       locations={parent.state.locations} />
+               parent.getHeader('Municipality', 'municipalityId', (cellInfo: any) => <ErrorBoundary><MunicipalityView
+                                                                                       municipalities={parent.state.municipalities}
+                                                                                       {...cellInfo.original} {...props}
+                                                                                       locations={parent.state.locations} />
                                                                                      </ErrorBoundary>),
-               parent.getHeader('Union', 'unionId', (cellInfo: any) => <ErrorBoundary>
-                                                                                    <UnionView
-                                                                                               unions={parent.state.unions}
-                                                                                               {...cellInfo.original} {...props}
-                                                                                               locations={parent.state.locations} />
-                                                                      </ErrorBoundary>),
+               parent.getHeader('Union', 'unionId', (cellInfo: any) => <ErrorBoundary><UnionView unions={parent.state.unions}
+                                                                                       {...cellInfo.original} {...props}
+                                                                                       locations={parent.state.locations} /></ErrorBoundary>),
                parent.getHeader('Ward', 'ward', undefined, 30),
                parent.getHeader('Age', 'age', undefined, 30),
                parent.getHeader('Gender', 'gender', undefined, 70),
@@ -380,16 +376,14 @@ class ParticipantListing extends React.Component<any, any> {
            { Header: 'Approval', headerClassName:'header-class', columns: [
                { Header: 'Entered by', accessor: 'userName' },
                { Header: 'Status', accessor:'approvalStatus', Cell:(props:any) => <ApprovalStatus approvalStatus={props.value} />},
-               { Header: 'Action', className: 'action', Cell:(cellInfo:any) => { return <React.Fragment>
-                                                                                            <ButtonReviewParticipant index={cellInfo.index} action="review"
+               { Header: 'Action', className: 'action', Cell:(cellInfo:any) => { return <React.Fragment><ButtonReviewParticipant index={cellInfo.index} action="review"
                                                                                                  updateCurrentSelectedRow={parent.updateCurrentSelectedRow}
                                                                                                  pending={props.pending} icon="fas fa-search" />{' '}
                                                                                             {props.userDetails && props.userDetails.roles.indexOf("ROLE_DATA_ENTRY") > -1 &&
                                                                                             <ButtonReviewParticipant index={cellInfo.index} action="edit"
                                                                                                  updateCurrentSelectedRow={parent.updateCurrentSelectedRow}
                                                                                                  pending={props.pending} icon="fas fa-edit"
-                                                                                                 extra={cellInfo.original.participantId} />}
-                                                                               </React.Fragment>}}]}
+                                                                                                 extra={cellInfo.original.participantId} />}</React.Fragment>}}]}
         ];
         const {pageDetails, data, ...state} = this.state;
         return <React.Fragment>
@@ -400,8 +394,7 @@ class ParticipantListing extends React.Component<any, any> {
                   </Button>
                 </div>}
                 <br />
-                <ReactTable data={state.participants} manual
-                  style={{ height: "400px" }} className="-striped -highlight"
+                <ReactTable data={state.participants} className="-striped -highlight"
                   loading={state.loading} columns={columns} pages={state.pages}
                   defaultPageSize={state.limit} onFetchData={this.fetchData}
                 />
