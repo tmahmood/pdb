@@ -1,8 +1,7 @@
 import * as React from 'react';
-import {Form, Button} from 'reactstrap';
-import {Alert, Navbar, Nav} from 'reactstrap';
-import FormFields from './FormFields';
-import PhoneEntry from './PhoneEntry';
+import {Form, Button, Col, Row} from 'reactstrap';
+import {Alert, Navbar, Nav, Tooltip} from 'reactstrap';
+import FormFields from 'reactjs_dynamic_form';
 
 const PARTICIPANT = "/pdb/api/participants/";
 
@@ -51,6 +50,32 @@ const COMMITTEE:any = {
 
 class NewEntryForm extends React.Component<any, any> {
 
+    handlePhoneChange(event: any) {
+        var phones = event.target.value.split(',');
+        var status = true;
+        var msg = "";
+        for (var ii in phones) {
+            var phone = phones[ii].trim();
+            if (phone.length !== 11 || isNaN(1 * phone)) {
+                status = false;
+                msg = "Invalid phone number: " + phone;
+                msg += phone.length !== 11 ? ", should have 11 digits": ", only numbers are allowed";
+                break;
+            }
+        }
+        var c = this.state.current;
+        c.participantPhone =  status ? event.target.value : '';
+        var s = this.state.selectedValues;
+        s['participantPhone'] = c.participantPhone;
+        this.setState({ current: c,
+                        whatChanged: 'participantPhone',
+                        selectedValues: s,
+                        hasError: !status,
+                        message: msg  
+                    });
+    }
+
+
     componentDidMount() {
         var parent:any = this;
         if(this.props.match.params.id) {
@@ -72,6 +97,7 @@ class NewEntryForm extends React.Component<any, any> {
                       updatePending: true,
                       whatToShow: whatToShow,
                       nonParty: nonParty,
+                      phoneIsValid: true,
                       current: {
                         participantName: json.name,
                         participantEmail: json.email,
@@ -218,20 +244,29 @@ class NewEntryForm extends React.Component<any, any> {
     render() {
         var parent: any = this;
         const props = this.props;
+        const current = this.state.current;
         var fields = {
             name: "NewParticipantForm",
-            defaults: { whatChanged: this.state.whatChanged, update: this.updateCurrentFieldWithValue }, 
+            defaults: {
+                headers: { credentials: "include" },
+                whatChanged: this.state.whatChanged,
+                update: this.updateCurrentFieldWithValue, 
+                listing: (json:any) => {
+                    var ky = Object.keys(json._embedded)[0];
+                    return json._embedded[ky];
+                },
+            }, 
             layout: [{ 
                 size: [4, 4, 4],
                 fields: [
                     {
-                        field: 'eventName', caption: "Event Name",
+                        field: 'eventName', caption: "Event Name *",
                         fieldType: 'text', value: this.state.current.eventName
                     }, { 
-                        field: 'eventDate', caption: "Event Date", 
+                        field: 'eventDate', caption: "Event Date *", 
                         fieldType: 'date', value:this.state.current.eventDate
                     }, { 
-                        field: 'participantRoleName', caption: 'Team',
+                        field: 'participantRoleName', caption: 'Team *',
                         fieldType: 'select', value: this.state.current.participantRoleName,
                         source: props.apiLinks.teams,
                         optionFunc: (team:any) => {
@@ -245,21 +280,21 @@ class NewEntryForm extends React.Component<any, any> {
             }, { fields: 'hr' }, {
                 size: [6, 6],
                 fields: [{
-                    field: 'participantName', caption: 'Name', fieldType: "text",
+                    field: 'participantName', caption: 'Name *', fieldType: "text",
                     value: this.state.current.participantName, 
                 }, {
-                    field: "participantAge", caption: "Age",
+                    field: "participantAge", caption: "Age *",
                     value: this.state.current.participantAge, fieldType: "number"
                 }],
             }, {
                 size: [6, 6],
                 fields: [{
-                    field: "participantGender", caption: "Gender",
+                    field: "participantGender", caption: "Gender *",
                     value: this.state.current.participantGender, fieldType: "select",
                     options: [ { label: "Male", value: "Male" },
                                { label: "Female", value: "Female" },]
                 }, {
-                    field: 'participantPartyId', caption: "Party",
+                    field: 'participantPartyId', caption: "Party *",
                     value: this.state.current.participantPartyId, fieldType: "select",
                     source: props.apiLinks.parties,
                     optionFunc: (party:any) => { return { label: party.name, value: party.partyId, } }, 
@@ -271,13 +306,14 @@ class NewEntryForm extends React.Component<any, any> {
                     caption: "Email", field: "participantEmail",
                     value: this.state.current.participantEmail, fieldType: "email"
                 }, { 
-                    view: <PhoneEntry value={this.state.current.participantPhone}
-                                  update={this.updateCurrentFieldWithValue} />
+                    field: 'participantPhone', caption: "Phone *",
+                    value: this.state.current.participantPhone, fieldType: "text",
+                    update: this.handlePhoneChange
                 }],
             }, { fields: 'hr' }, {
                 size: [6, 6],
                 fields: [{
-                    field: 'participantOrganization', caption: 'Organization',
+                    field: 'participantOrganization', caption: 'Organization *',
                     value: this.state.current.participantOrganization, fieldType: 'create',
                     source: () => { 
                         if(parent.state.current.participantPartyId === null) {
@@ -289,7 +325,7 @@ class NewEntryForm extends React.Component<any, any> {
                     optionFunc: (org:any) => { return { label: org.name, value: org.name } },
                     changeCondition: () => { return ['all', "participantPartyId"].indexOf(parent.state.whatChanged) >= 0; }
                 }, {
-                    field: 'participantDesignation', caption: 'Designation',
+                    field: 'participantDesignation', caption: 'Designation *',
                     value: this.state.current.participantDesignation, fieldType: 'create',
                     source: props.apiLinks.designations,
                     optionFunc: (desig:any) => {
@@ -303,7 +339,7 @@ class NewEntryForm extends React.Component<any, any> {
             }, {
                 size: [6, 6],
                 fields: [ {
-                    field: 'participantCommittee', caption: 'Party Committee',
+                    field: 'participantCommittee', caption: 'Party Committee *',
                     value: this.state.current.participantCommittee, fieldType: 'create',
                     visible: !this.isNonParty(), source: props.apiLinks.committee,
                     optionFunc: (committee:any) => {
@@ -321,7 +357,8 @@ class NewEntryForm extends React.Component<any, any> {
             }, { fields: 'hr'}, { fields: 'br'}, {
                 size: [4, 4, 4],
                 fields: [{
-                    field: 'participantDivision', caption: 'Division',
+                    field: 'participantDivision', 
+                    caption: 'Division *',
                     source: props.apiLinks.divisions, fieldType: 'select', 
                     value: parent.state.current.participantDivision,
                     optionFunc: (division:any) => {
@@ -332,7 +369,9 @@ class NewEntryForm extends React.Component<any, any> {
                     }, changeCondition: () => { return ['all',  null ].indexOf(parent.state.whatChanged) >= 0; }
 
                 }, {
-                    field: 'participantDistrict', caption: 'District', fieldType: 'select',
+                    field: 'participantDistrict',
+                    caption: 'District *',
+                    fieldType: 'select',
                     value: parent.state.current.participantDistrict,
                     source: () => { 
                         if(parent.state.current.participantDivision === null) {
@@ -514,6 +553,7 @@ class NewEntryForm extends React.Component<any, any> {
         this.handleNewParticipantClick = this.handleNewParticipantClick.bind(this);
         this.updateOrganizationUrl = this.updateOrganizationUrl.bind(this);
         this.updateShowWhichInstitute = this.updateShowWhichInstitute.bind(this);
+        this.handlePhoneChange = this.handlePhoneChange.bind(this);
         this.state = this.setDefaultState();
     }
 
@@ -528,6 +568,7 @@ class NewEntryForm extends React.Component<any, any> {
             upazilaUrl: null,
             whatChanged: 'all',
             editingParticipant: false,
+            phoneIsValid: true,
             requiredFields: {
                 unionRequired: false,
                 upazilaRequired: false,

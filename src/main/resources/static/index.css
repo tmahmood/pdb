@@ -33,7 +33,6 @@ span.error {
     background: #E29FA8 !important;
     display: block;
     padding: .3em;
-    text-align: center !important;
 }
 
 .formLabel * {
@@ -48,6 +47,11 @@ span.error {
     display: block;
     background: #eee !important;
     padding: .5em 1em;
+}
+
+.formLabel label.error {
+    background: red !important;
+    color: #fff;
 }
 
 .formTable td {
