@@ -7,6 +7,7 @@ import DivisionView from './DivisionView';
 import DistrictView from './DistrictView';
 import UpazilaView from './UpazilaView';
 import MunicipalityView from './MunicipalityView';
+import ThanaView from './ThanaView';
 import CityCorpView from './CityCorpView';
 import UnionView from './UnionView';
 import ButtonReviewParticipant from './ButtonReviewParticipant';
@@ -53,6 +54,7 @@ class ParticipantListing extends React.Component<any, any> {
             currentSelectedRow: null,
             locations: null,
             unions: null,
+            thanas: null,
             cityCorps: null,
             municipalities: null,
             selectedRows: {
@@ -105,10 +107,6 @@ class ParticipantListing extends React.Component<any, any> {
         var updatedMunicipalityTree:any = {};
         for (var ii in municipalities) {
             var municipality:any = municipalities[ii];
-            var currentMunicipality:any = {
-                name: municipality.name,
-                municipalityId: municipality.municipalityId,
-            };
             var districtId:number = municipality.districtId;
             var municipalityId:number = municipality.municipalityId;
             if (!(districtId in updatedMunicipalityTree)) {
@@ -117,6 +115,20 @@ class ParticipantListing extends React.Component<any, any> {
             updatedMunicipalityTree[districtId][municipalityId] = municipality;
         }
         return updatedMunicipalityTree;
+    }
+
+    buildThanaTreeByDistricts(thanas:any) {
+        var updatedThanaTree:any = {};
+        for (var ii in thanas) {
+            var thana:any = thanas[ii];
+            var districtId:number = thana.districtId;
+            var thanaId:number = thana.thanaId;
+            if (!(districtId in updatedThanaTree)) {
+                updatedThanaTree[districtId] = {};
+            }
+            updatedThanaTree[districtId][thanaId] = thana;
+        }
+        return updatedThanaTree;
     }
 
     buildUnionTreeByUpazila(unions:any) {
@@ -169,6 +181,13 @@ class ParticipantListing extends React.Component<any, any> {
           .then(json => { 
               this.setState({
                    unions: this.buildUnionTreeByUpazila(json._embedded.unions),
+              })
+          });
+        fetch(this.props.apiLinks.thanas, { credentials: 'include' })
+          .then(response => response.json())
+          .then(json => { 
+              this.setState({
+                   thanas: this.buildThanaTreeByDistricts(json._embedded.thanas),
               })
           });
     }
@@ -353,7 +372,11 @@ class ParticipantListing extends React.Component<any, any> {
                parent.getHeader('Division', 'divisionId', (cellInfo: any) => <DivisionView {...cellInfo.original} {...props} locations={this.state.locations} />),
                parent.getHeader('District', 'districtId', (cellInfo: any) => <DistrictView {...cellInfo.original} {...props} locations={this.state.locations} />),
                parent.getHeader('Upazila', 'upazilaId', (cellInfo: any)   => <UpazilaView  {...cellInfo.original} {...props} locations={this.state.locations} />),
-               parent.getHeader('Thana', 'thana'),
+               parent.getHeader('Thana', 'thanaId', (cellInfo: any) => <ErrorBoundary><ThanaView
+                                                                                       thanas={parent.state.thanas}
+                                                                                       {...cellInfo.original} {...props}
+                                                                                       locations={parent.state.locations} />
+                                                                                     </ErrorBoundary>),
                parent.getHeader('City Corporation', 'citycorporationId', (cellInfo: any) => <ErrorBoundary><CityCorpView
                                                                                                 {...cellInfo.original} {...props} 
                                                                                                 locations={this.state.locations}

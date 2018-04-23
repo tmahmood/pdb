@@ -57,7 +57,7 @@ class NewParticipantDetails {
     public long participantCityCorporation;
     public long participantUnion;
     public String participantRoleName;
-    public String participantThana;
+    public long participantThana;
     public String participantWard;
 }
 
@@ -177,7 +177,7 @@ public class ParticipantController {
             organizationRepository.save(org);
         }
         participant.setOrganization(org);
-        participant.setThana(newParticipant.participantThana);
+        participant.setThanaId(newParticipant.participantThana);
         participant.setUnionId(newParticipant.participantUnion);
         participant.setParty(party);
         // if Participant is non-party, no need to go through rest of the process

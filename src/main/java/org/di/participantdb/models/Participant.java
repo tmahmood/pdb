@@ -77,8 +77,8 @@ public class Participant {
     @Column(name="upazila_id")
     long upazilaId;
 
-    @Column(name="thana")
-    String thana;
+    @Column(name="thana_id")
+    private Long thanaId;
 
     @Column(name="municipality_id")
     Long municipalityId;
@@ -315,12 +315,12 @@ public class Participant {
         return userName;
     }
     
-    public void setThana(String thana) {
-        this.thana = thana;
+    public void setThanaId(Long thanaId) {
+        this.thanaId = thanaId;
     }
     
-    public String getThana() {
-        return thana;
+    public Long getThanaId() {
+        return thanaId;
     }
     
     private String ward;

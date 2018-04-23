@@ -75,8 +75,8 @@ const REQUIRED:any = {
         SHOW_DIV | SHOW_DIS | SHOW_CCP,
     ],
     'Thana': [
-        SHOW_DIV | SHOW_DIS | SHOW_THA,
-        SHOW_DIV | SHOW_DIS | SHOW_THA,
+        SHOW_DIV | SHOW_DIS | SHOW_THA | SHOW_ADM | SHOW_MUN,
+        SHOW_DIV | SHOW_DIS | SHOW_THA | SHOW_ADM | SHOW_CCP,
     ],
     'Union': [
         DEF_UPZ | SHOW_UNI | SHOW_ADM | SHOW_MUN,
@@ -508,9 +508,24 @@ class NewEntryForm extends React.Component<any, any> {
                     }, changeCondition: () => { return ['all', "participantUpazila"]
                                 .indexOf(parent.state.whatChanged) >= 0; }
                 }, {
-                    field: 'participantThana', caption: 'Thana', fieldType: 'text',
+                    field: 'participantThana', caption: 'Thana', fieldType: 'select',
                     value: parent.state.current.participantThana, 
                     visible: (this.state.whatToShow & SHOW_THA) == SHOW_THA,
+                    source: () => { 
+                        // if district is null, we don't need to look of thana
+                        if(parent.state.current.participantDistrict === null) {
+                            return null;
+                        }
+                        return props.apiLinks.thanaUrl.replace('__district_id__',
+                                                         parent.state.current
+                                                         .participantDistrict); },
+                    optionFunc: (thana:any) => {
+                        return {
+                            label: thana.name,
+                            value: thana.thanaId
+                        }
+                    }, changeCondition: () => { return ['all', "participantDistrict"]
+                                .indexOf(parent.state.whatChanged) >= 0; }
                 }, {
                     field: 'participantWard', caption: 'Ward', fieldType: 'text',
                     value: parent.state.current.participantWard,
