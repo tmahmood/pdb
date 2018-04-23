@@ -396,7 +396,7 @@ class ParticipantListing extends React.Component<any, any> {
                 <br />
                 <ReactTable data={state.participants} className="-striped -highlight"
                   loading={state.loading} columns={columns} pages={state.pages}
-                  defaultPageSize={state.limit} onFetchData={this.fetchData}
+                  defaultPageSize={state.limit} onFetchData={this.fetchData} manual
                 />
                 {(this.state.currentSelectedRow !== null && this.state.actionType == "review") &&
                     <ParticipantDetails {...this.state.participants[this.state.currentSelectedRow]}
