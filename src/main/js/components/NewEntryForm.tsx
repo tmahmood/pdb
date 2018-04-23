@@ -137,6 +137,9 @@ class NewEntryForm extends React.Component<any, any> {
             }).then(response => response.json())
               .then(json => {
                   var d = new Date(Date.parse(json.eventDate));
+                  var month:any= d.getMonth() >= 10 ? d.getMonth() : "0" + d.getMonth();
+                  var day:any= d.getDay() >= 10 ? d.getDay() : "0" + d.getDay();
+                  var dateAsString = d.getFullYear() + "-" + month + "-" + day;
                   var nonParty:boolean = json.partyName == "NonParty";
                   if (!nonParty) {
                       var whichAdministration: string = json.citycorporationId == 0 ?
@@ -165,7 +168,7 @@ class NewEntryForm extends React.Component<any, any> {
                         participantApprovalStatus: json.approvalStatus,
                         participantDeleted: json.deleted,
                         eventName: json.eventName,
-                        eventDate: d,
+                        eventDate: dateAsString,
                         participantId: json.participantId,
                         participantDesignation: json.designationName,
                         participantPartyId: json.partyId,
@@ -386,7 +389,9 @@ class NewEntryForm extends React.Component<any, any> {
                 }, { 
                     field: 'participantPhone', caption: "Phone *",
                     value: this.state.current.participantPhone, fieldType: "text",
-                    update: this.handlePhoneChange
+                    update: this.handlePhoneChange,
+                    feedback: <small>Phone number should be <b>11</b> digits, no need to include country code.
+                                    Multiple phone numbers should be separated by <code>,</code></small>
                 }],
             }, { fields: 'hr' }, {
                 size: [6, 6],
