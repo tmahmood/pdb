@@ -61,7 +61,7 @@ const COMMITTEE:any = {
     'Union':        DEF_UPZ | SHOW_ADM | SHOW_UNI | SHOW_WRD,
     'Ward':         DEF_UPZ | SHOW_ADM | SHOW_WRD,
     'Thana':        DEFAULT | SHOW_ADM | SHOW_THA,
-    'City':         DEF_UPZ | SHOW_CCP | SHOW_THA | SHOW_WRD,
+    'City':         DEFAULT | SHOW_CCP | SHOW_THA | SHOW_WRD,
     'Municipality': DEF_UPZ | SHOW_MUN | SHOW_THA | SHOW_WRD,
     'University':   DEFAULT | SHOW_INS
 };
@@ -89,7 +89,8 @@ const REQUIRED:any = {
         SHOW_DIV | SHOW_DIS | SHOW_CCP | SHOW_THA | SHOW_UNI,
     ],
     'City': [
-        SHOW_DIV | SHOW_DIS | SHOW_CCP | SHOW_THA | SHOW_WRD,
+        SHOW_DIV | SHOW_DIS | SHOW_CCP | SHOW_THA,
+        SHOW_DIV | SHOW_DIS | SHOW_CCP | SHOW_WRD,
     ],
     'Municipality': [
         SHOW_DIV | SHOW_DIS | SHOW_MUN | SHOW_THA | SHOW_WRD,

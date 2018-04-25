@@ -37,10 +37,10 @@ public interface ParticipantRepository extends PagingAndSortingRepository<Partic
 
     Page<Participant> findByRoleNameIn(Set<String> roles, Pageable page);
 
-    @Query("select p from Participant p where p.roleName in (?1) and 'ROLE_APPROVAL_STAGE_' || p.approvalStatus in (?1)")
+    @Query("select p from Participant p where p.roleName in (?1) and 'ROLE_APPROVAL_STAGE_' || p.approvalStatus in (?1) order by id")
     Page<Participant> findForCurrentRole(Set<String> roles, Pageable page);
 
-    @Query("select p from Participant p where p.approvalStatus < 3 and (p.userName = ?#{principal.username} or 1=?#{hasAuthority('ROLE_ADMIN') ? 1 : 0})")
+    @Query("select p from Participant p where p.approvalStatus < 3 and (p.userName = ?#{principal.username} or 1=?#{hasAuthority('ROLE_ADMIN') ? 1 : 0}) order by id")
     Page<Participant> findPendingOrRejectedForCurrentRole(Pageable page);
 
 
