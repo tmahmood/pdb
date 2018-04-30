@@ -13,9 +13,9 @@ body {
 }
 
 .header-class, .smallTable th {
-    font-family: 'Bitter', sans-serif !important;
+    font-family: 'Roboto', sans-serif !important;
     text-transform: uppercase !important;
-    font-size: 1em;
+    font-size: .9em;
     font-weight: bold !important;
 }
 

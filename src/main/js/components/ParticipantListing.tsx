@@ -1,5 +1,6 @@
+// {{{ imports and consts
 import * as React from 'react';
-import {Table, Input, Label, Button, ButtonGroup} from 'reactstrap';
+import {Row, Col, Table, Input, Label, Button, ButtonGroup} from 'reactstrap';
 import {Dropdown, DropdownItem, DropdownMenu, DropdownToggle} from 'reactstrap';
 import ReactTable from 'react-table';
 import ApprovalStatus from './ApprovalStatus';
@@ -16,25 +17,42 @@ import ParticipantDetails from './ParticipantDetails';
 import SimpleDate from './SimpleDate';
 import TableColumn from './TableColumn';
 import ErrorBoundary from './ErrorBoundary';
+import ConfirmAction from './ConfirmAction';
 
+const TEAM = 1;
+const STAT = 2;
+const ACTN = 4;
+const ENAM = 8;
+const EDAT = 16;
+const NAME = 32;
+const DESG = 64;
+const PRTY = 128;
+const ORGN = 256;
+const COMT = 512;
+const DIVS = 1024;
+const DIST = 1 << 11;
+const UPZL = 1 << 12;
+const THAN = 1 << 13;
+const CICR = 1 << 14;
+const MUNC = 1 << 15;
+const UNIN = 1 << 16;
+const WARD = 1 << 17;
+const AGE_ = 1 << 18;
+const GEND = 1 << 19;
+const PHON = 1 << 20;
+const EMAL = 1 << 21;
 
-const REL_FIELDS = ['eventName', 'eventDate', 'designationName', 'organizationName', 'partyName', 'committeeName'];
+const REL_FIELDS = ['eventName', 'eventDate',
+                    'designationName', 'organizationName',
+                    'partyName', 'committeeName'];
 const ALL_PARTICIPANTS = "/pdb/api/participants/byrole";
+// }}}
 
 class ParticipantListing extends React.Component<any, any> {
 
-    componentDidCatch(error:any, errorInfo:any) {
-        this.setState({
-            hasError: true,
-            doneLoading: false,
-            error: error,
-            errorInfo: errorInfo
-        });
-    }
-
+    // {{{ lifecycle
     constructor(props:any) {
         super(props);
-        console.log("Loading participant list");
         var self:any = this;
         this.fetchData = this.fetchData.bind(this);
         this.handleApprovalStatusSaveButton = this.handleApprovalStatusSaveButton.bind(this);
@@ -42,15 +60,20 @@ class ParticipantListing extends React.Component<any, any> {
         this.updateCurrentSelectedRow = this.updateCurrentSelectedRow.bind(this);
         this.toggleIsOpen = this.toggleIsOpen.bind(this);
         this.updateRejectedRow = this.updateRejectedRow.bind(this);
+        this.getActions = this.getActions.bind(this);
+        this.getActionColumns = this.getActionColumns.bind(this);
+        this.onHideColumnClick = this.onHideColumnClick.bind(this);
         this.state = {
             hasError: false,
             doneLoading: false,
             rowSelected: false,
+            showColumns: localStorage.getItem('showColumns') == null ? 4194303 : localStorage.getItem('showColumns'),
+            cSelected: [],
             actionType: null,
             participants: [],
             pageDetails: null,
             pages: 0,
-            limit: 20,
+            limit: localStorage.getItem('pageSize') == null ? 20 : localStorage.getItem('pageSize'),
             currentSelectedRow: null,
             locations: null,
             unions: null,
@@ -62,16 +85,465 @@ class ParticipantListing extends React.Component<any, any> {
                 'reject': []
             },
             rejected: {},
-            approved: []
         }
     }
 
-    markAsApproved(participantId:number) {
-        let approved:any = this.state.approved;
-        approved.push(participantId);
-        this.setState(approved);
+    componentDidCatch(error:any, errorInfo:any) {
+        this.setState({
+            hasError: true,
+            doneLoading: false,
+            error: error,
+            errorInfo: errorInfo
+        });
     }
 
+    onHideColumnClick(item:number) {
+        var showColumns: number = this.state.showColumns;
+        showColumns ^= item;
+        localStorage.setItem('showColumns', String(showColumns));
+        this.setState({ showColumns: showColumns });
+    }
+
+    componentWillMount() {
+        this.update();
+    }
+
+    // }}}
+    // {{{ updating
+    update() {
+        var parent:any = this;
+        fetch(this.props.apiLinks.allDivisions, { credentials: 'include' })
+          .then(response => response.json())
+          .then(json => { 
+              this.setState({ 
+                   locations: this.buildLocationTree(json),
+              }) 
+          });
+        fetch(this.props.apiLinks.cityCorporations, { credentials: 'include' })
+          .then(response => response.json())
+          .then(json => { 
+              this.setState({ 
+                  cityCorps: this.buildCityCorporationTreeByDivisions(json), 
+              })
+          });
+        fetch(this.props.apiLinks.municipalities, { credentials: 'include' })
+          .then(response => response.json())
+          .then(json => { 
+              this.setState({
+                   municipalities: this.buildMunicipalityTreeByDistricts(json._embedded.municipalities),
+              })
+          });
+        fetch(this.props.apiLinks.unions, { credentials: 'include' })
+          .then(response => response.json())
+          .then(json => { 
+              this.setState({
+                   unions: this.buildUnionTreeByUpazila(json._embedded.unions),
+              })
+          });
+        fetch(this.props.apiLinks.thanas, { credentials: 'include' })
+          .then(response => response.json())
+          .then(json => { 
+              this.setState({
+                   thanas: this.buildThanaTreeByDistricts(json._embedded.thanas),
+              })
+          });
+    }
+    
+    updateRejectedRow(field:string, note:string) {
+        var rejected:any = this.state.rejected;
+        var colRejected: any = {};
+        var pid:number = this.state.participants[this.state.currentSelectedRow].participantId;
+        // already rejected?
+        if (pid in this.state.rejected) {
+            colRejected = this.state.rejected[pid].rejected;
+        }
+        // remove if removed
+        if (field in colRejected) {
+            delete colRejected[field];
+        } else {
+            // add this as rejected
+            colRejected[field] = note;
+        }
+        rejected[pid] = {
+            id: pid,
+            rejected: colRejected
+        }
+        this.setState({ rejected: rejected });
+    }
+
+    updateCurrentSelectedRow(index:number, actionType:string, extra:any) {
+        if(actionType == 'review') {
+            this.setState({
+                rowSelected: true,
+                currentSelectedRow: index,
+                actionType: actionType
+            });
+        } else if(actionType == 'delete') {
+            localStorage.setItem('usePreviousUrl', 'no');
+            var parent = this;
+            var url = this.props.apiLinks.participantDelete + extra;
+            fetch(url, { credentials: 'include', method: 'DELETE' })
+                    .then(response => {
+                        window.location.reload();
+                    })
+        } else {
+            this.props.history.push(this.props.apiLinks.participantEdit + extra);
+        }
+    }
+
+    fetchData(state:any, instance:any) {
+        this.setState({loading: true})
+        var pageSize:string = state.pageSize;
+        var page:string = state.page;
+        var sorting:string = null;
+        // check if we are coming back from edit page, if yes then we need to reload
+        // the page where we were last time.
+        if (localStorage.getItem('usePreviousUrl') !== 'yes') {
+            var sortlist:string[] = [];
+            const related:any = {
+                eventName: 'event.eventName',
+                eventDate: 'event.eventDate',
+                designationName: 'designation.name',
+                organizationName: 'organization.name',
+                partyName: 'party.name',
+                committeeName: 'committee.name',
+            }
+            state.sorted.map((elm:any) => {
+                var s:string = elm.id;
+                if (REL_FIELDS.indexOf(elm.id) >= 0) {
+                    var s:string = related[elm.id];
+                }
+                sortlist.push(`sort=${s},${!elm.desc ? "asc":"desc"}`);
+            });
+            var sorting:string = sortlist.join("&");
+            // setter
+            localStorage.setItem('pageSize', state.pageSize);
+            localStorage.setItem('sorting', sorting);
+            localStorage.setItem('page', state.page);
+        } else {
+            localStorage.setItem('usePreviousUrl', 'no');
+            sorting = localStorage.getItem('sorting');
+            pageSize = localStorage.getItem('pageSize');
+            page = localStorage.getItem('page');
+            instance.setState({'page': page});
+        }
+        var url:string = null;
+        if (this.props.pending) { url = `${this.props.apiLinks.pendingParticipants}?page=${page}&size=${pageSize}&${sorting}`;
+        } else {
+            url = `${ALL_PARTICIPANTS}?page=${page}&size=${pageSize}&${sorting}`;
+        }
+        // first load participants
+        fetch(url, { credentials: 'include' })
+          .then(response => response.json())
+          .then(json => {
+            // we populate rejected dict with all participants, rejected or not
+            var rejected:any = {};
+            json._embedded.participants.map((pa: any) => {
+                rejected[pa.participantId] = {
+                    id: pa.participantId,
+                    rejected: {}
+                };
+            });
+            this.setState({
+              participants: json._embedded.participants,
+              pageDetails: json.page,
+              pages: json.page.totalPages,
+              loading: false,
+              rejected: rejected
+            });
+        }).catch((error)=> {
+            this.setState({ loading: false });
+        });
+        // find the rejected ones and highlight the rejected fields
+        fetch(this.props.apiLinks.approvals, {credentials: 'include'})
+            .then(response => response.json())
+            .then(json => {
+                var data = json._embedded.approvals;
+                var rejected:any = this.state.rejected;
+                var reviewedBy:any = [];
+                data.forEach((elm:any) => {
+                    // add user name who reviewed the data
+                    if (reviewedBy.indexOf(elm.userName) < 0) {
+                        reviewedBy.push(elm.userName);
+                    }
+                    if (elm.participantId in rejected) {
+                        rejected[elm.participantId].rejected[elm.fieldName] = elm.note;
+                    } else {
+                        var r:any = {}
+                        r[elm.fieldName] = elm.note;
+                        rejected[elm.participantId] = {
+                            id: elm.participantId,
+                            rejected: r
+                        }
+                    }
+                });
+                this.setState({
+                    rejected: rejected
+                });
+            });
+    }
+
+    updateSelectedRows(id:any, isSelected: boolean, to:string) {
+        var selectedRows = this.state.selectedRows;
+        this.remove(selectedRows.approve, id);
+        this.remove(selectedRows.reject, id);
+        if(isSelected) {
+            if(to == 'approve') {
+                if (selectedRows.approve.indexOf(id) < 0) {
+                    selectedRows.approve.push(id);
+                }
+            } else {
+                if (selectedRows.reject.indexOf(id) < 0) {
+                    selectedRows.reject.push(id);
+                }
+            }
+        }
+        this.setState({selectedRows: selectedRows});
+    }
+
+    /// }}}
+    // {{{ states
+    markAsApproved(participantId:number) {
+        let rejected:any = this.state.rejected;
+        delete rejected[participantId];
+        this.setState(rejected);
+    }
+
+    toggleIsOpen() {
+        this.setState({
+            rowSelected: !this.state.rowSelected,
+        });
+    }
+
+    // }}}
+    // {{{ others
+    remove(list:any, item:any) {
+        const index = list.indexOf(item);
+        if (index !== -1) {
+            list.splice(index, 1);
+        }
+        return list;
+    }
+
+    handleApprovalStatusSaveButton() {
+        fetch(this.props.apiLinks.updateApprovalStatus, {
+            credentials: 'include',
+            method: 'post',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(this.state.rejected)
+        })
+          .then(response => response.json())
+          .then(json => {
+              console.log(json);
+          });
+    }
+
+    // }}}
+    // {{{ table view processing
+    getHeader(headerName: string, accessor: any, view?:any, width?:number) {
+        var parent:any = this;
+        var d:any = {
+            Header: headerName,
+            accessor: accessor,
+            Cell: (cellInfo:any) => {
+                var vw:any = cellInfo.original[accessor];
+                if (view) {
+                    vw = view(cellInfo, parent.props);
+                }
+                return <TableColumn value={vw} fieldName={accessor}
+                                    id={cellInfo.original.participantId}
+                                    rejected={parent.state.rejected} />
+            }
+        }
+        if (width) {
+            d['width'] = width;
+        }
+        return d;
+    }
+
+    getActions(cellInfo: any) {
+        var parent = this;
+        const props = this.props;
+        if(!props.pending) {
+            return <span>{' - '}</span>
+        }
+        return <ButtonGroup>
+                <ButtonReviewParticipant index={cellInfo.index} action="review"
+                     updateCurrentSelectedRow={parent.updateCurrentSelectedRow}
+                     pending={props.pending} icon="fas fa-search" />{' '}
+                {props.userDetails && props.userDetails.roles.indexOf("ROLE_DATA_ENTRY") > -1 &&
+                <ButtonReviewParticipant index={cellInfo.index} action="edit" color="success"
+                     updateCurrentSelectedRow={parent.updateCurrentSelectedRow}
+                     pending={props.pending} icon="fas fa-edit"
+                     extra={cellInfo.original.participantId} />}
+                <ConfirmAction elmId={"deleteConfirm" + cellInfo.index}
+                    title={<i className="fas fa-trash"></i>}
+                    header="Delete Participant" body="Are you sure want to delete this entry?"
+                    btnConfirm='Delete Participant'
+                    index={cellInfo.index} action="delete"
+                    confirmAction={parent.updateCurrentSelectedRow}
+                    extra={cellInfo.original.participantId} />
+           </ButtonGroup>
+    }
+
+    checkField(whichField: number) {
+        return (whichField & this.state.showColumns) == whichField;
+    }
+
+    getActionColumns() {
+        var parent = this;
+        var cols = [];
+        this.checkField(TEAM) && cols.push({ Header: 'Team', width: 60, accessor: 'roleName', Cell:(cellInfo:any) => { return cellInfo.value.replace("ROLE_TEAM_", ''); } });
+        this.checkField(STAT) && cols.push({ Header: 'Status', accessor:'approvalStatus', width: 80, Cell:(props:any) => <ApprovalStatus approvalStatus={props.value} />});
+        (this.checkField(ACTN) && this.props.pending) && cols.push({ Header: 'Action', className: 'action', width: 120, Cell: parent.getActions});
+        return cols;
+    }
+
+    getEventColumns() {
+        var cols = []
+        this.checkField(ENAM) && cols.push(this.getHeader('Event Name', 'eventName'));
+        this.checkField(EDAT) && cols.push(this.getHeader('Event Date', 'eventDate', (cellInfo:any, props:any) => <SimpleDate date={cellInfo.original.eventDate} />, 100));
+        return cols;
+    }
+
+    getThanaView(cellInfo:any){
+        var parent = this;
+        return <ErrorBoundary><ThanaView thanas={parent.state.thanas}
+                   {...cellInfo.original}
+                   {...parent.props}
+                   locations={parent.state.locations} />
+       </ErrorBoundary>
+    }
+
+    getCityCorpView(cellInfo: any) {
+        var parent = this;
+        return <ErrorBoundary>
+        <CityCorpView {...cellInfo.original} {...parent.props} 
+            locations={parent.state.locations}
+            cityCorps={parent.state.cityCorps} />
+        </ErrorBoundary>
+    }
+    getMunicipalityView(cellInfo: any) {
+        var parent = this;
+        return <ErrorBoundary><MunicipalityView
+                municipalities={parent.state.municipalities}
+                {...cellInfo.original} {...parent.props}
+                locations={parent.state.locations} />
+                </ErrorBoundary>
+    }
+
+    getUnionView(cellInfo: any) {
+        var parent = this;
+        return <ErrorBoundary><UnionView unions={parent.state.unions}
+                {...cellInfo.original} {...parent.props}
+                locations={parent.state.locations} /></ErrorBoundary>
+    }
+
+    getParticipantColumns() {
+        var parent = this;
+        var props = parent.props;
+        var cols = [];
+        this.checkField(NAME) && cols.push(parent.getHeader('Name', 'name'));
+        this.checkField(DESG) && cols.push(parent.getHeader('Designation','designationName'));
+        this.checkField(PRTY) && cols.push(parent.getHeader('Party', 'partyName', undefined, 30));
+        this.checkField(ORGN) && cols.push(parent.getHeader('Organization', 'organizationName'));
+        this.checkField(COMT) && cols.push(parent.getHeader('Committee', 'committeeName', undefined, 70));
+        this.checkField(DIVS) && cols.push(parent.getHeader('Division', 'divisionId', (cellInfo: any) => <DivisionView {...cellInfo.original} {...props} locations={this.state.locations} />));
+        this.checkField(DIST) && cols.push(parent.getHeader('District', 'districtId', (cellInfo: any) => <DistrictView {...cellInfo.original} {...props} locations={this.state.locations} />));
+        this.checkField(UPZL) && cols.push(parent.getHeader('Upazila', 'upazilaId', (cellInfo: any)   => <UpazilaView  {...cellInfo.original} {...props} locations={this.state.locations} />));
+        this.checkField(THAN) && cols.push(parent.getHeader('Thana', 'thanaId', (cellInfo: any) => parent.getThanaView(cellInfo)));
+        this.checkField(CICR) && cols.push(parent.getHeader('City Corporation', 'citycorporationId', (cellInfo: any) => parent.getCityCorpView(cellInfo)));
+        this.checkField(MUNC) && cols.push(parent.getHeader('Municipality', 'municipalityId', (cellInfo: any) => parent.getMunicipalityView(cellInfo))),
+        this.checkField(UNIN) && cols.push(parent.getHeader('Union', 'unionId', (cellInfo: any) => parent.getUnionView(cellInfo)));
+        this.checkField(WARD) && cols.push(parent.getHeader('Ward', 'ward', undefined, 30));
+        this.checkField(AGE_) && cols.push(parent.getHeader('Age', 'age', undefined, 30));
+        this.checkField(GEND) && cols.push(parent.getHeader('Gender', 'gender', undefined, 70));
+        this.checkField(PHON) && cols.push(parent.getHeader('Phone', 'phone'));
+        this.checkField(EMAL) && cols.push(parent.getHeader('Email', 'email'));
+        return cols;
+    }
+    /// }}}
+    // {{{ rendering
+    render() {
+        // failed to load table
+        if(this.state.hasError) {
+            return <div>Failed to load table</div>
+        }
+        var parent = this;
+        const props = this.props;
+        // prepare table and columns
+        var columns = [
+           { Header: 'Approval', headerClassName:'header-class', columns: parent.getActionColumns() },
+           { Header: 'Event', headerClassName:'header-class', columns: parent.getEventColumns() },
+           { Header: 'Party Member Details', headerClassName:'header-class', columns: parent.getParticipantColumns() },
+        ];
+        const {pageDetails, data, ...state} = this.state;
+        return <React.Fragment>
+                <h2>List of {this.props.pending ? "pending" : "all"} Participants</h2>
+                {this.props.pending && <div><br />
+                  <Button color="success" onClick={this.handleApprovalStatusSaveButton}>
+                    <i className="fas fa-save"></i>{' Save Changes'}
+                  </Button>
+                </div>}
+                <hr />
+                <Row>
+                    <Col sm="12" md={{size: 10, offset: 1}}>
+                    <ButtonGroup>
+                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(TEAM)} active={parent.checkField(TEAM)}>Team</Button>
+                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(STAT)} active={parent.checkField(STAT)}>Status</Button>
+                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(ACTN)} active={parent.checkField(ACTN)}>Action</Button> 
+                    </ButtonGroup>{' '}
+                    <ButtonGroup>
+                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(ENAM)} active={parent.checkField(ENAM)}>Event</Button>
+                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(EDAT)} active={parent.checkField(EDAT)}>Date</Button>
+                    </ButtonGroup>{' '}
+                    <ButtonGroup>
+                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(NAME)} active={parent.checkField(NAME)}>Name</Button>
+                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(DESG)} active={parent.checkField(DESG)}>Designation</Button>
+                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(PRTY)} active={parent.checkField(PRTY)}>Party</Button>
+                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(ORGN)} active={parent.checkField(ORGN)}>Organization</Button>
+                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(COMT)} active={parent.checkField(COMT)}>Committee</Button>
+                    </ButtonGroup>{' '}
+                    <ButtonGroup>
+                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(DIVS)} active={parent.checkField(DIVS)}>Division</Button>
+                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(NAME)} active={parent.checkField(NAME)}>District</Button>
+                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(UPZL)} active={parent.checkField(UPZL)}>Upazila</Button>
+                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(THAN)} active={parent.checkField(THAN)}>Thana</Button>
+                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(CICR)} active={parent.checkField(CICR)}>City Corporation</Button>
+                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(MUNC)} active={parent.checkField(MUNC)}>Municipality</Button>
+                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(UNIN)} active={parent.checkField(UNIN)}>Union</Button>
+                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(WARD)} active={parent.checkField(WARD)}>Ward</Button>
+                    </ButtonGroup>{' '}
+                    <ButtonGroup>
+                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(AGE_)} active={parent.checkField(AGE_)}>Age</Button>
+                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(GEND)} active={parent.checkField(GEND)}>Gender</Button>
+                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(PHON)} active={parent.checkField(PHON)}>Phone</Button>
+                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(EMAL)} active={parent.checkField(EMAL)}>Email</Button>
+                    </ButtonGroup>
+                    </Col>
+                </Row>
+                <br />
+                <br />
+                <ReactTable data={state.participants} className="-striped -highlight"
+                  loading={state.loading} columns={columns} pages={state.pages}
+                  defaultPageSize={state.limit} onFetchData={this.fetchData} manual
+                />
+                {(this.state.currentSelectedRow !== null && this.state.actionType == "review") &&
+                    <ParticipantDetails {...this.state.participants[this.state.currentSelectedRow]}
+                                        rowSelected={this.state.rowSelected}
+                                        toggleIsOpen={this.toggleIsOpen}
+                                        rejected={this.state.rejected}
+                                        {...this.props}
+                                        locations={this.state.locations}
+                                        cityCorps={this.state.cityCorps}
+                                        municipalities={this.state.municipalities}
+                                        unions={this.state.unions}
+                                        updateRejectedRow={this.updateRejectedRow} />}
+            </React.Fragment>
+    }
+
+    // }}}
+    // {{{ building data
     buildLocationTree(locations: any) {
         var updatedLocations:any = {};
         for (var ii in locations) {
@@ -148,292 +620,7 @@ class ParticipantListing extends React.Component<any, any> {
         }
         return updatedUnionTree;
     }
-
-    componentWillMount() {
-        this.update();
-    }
-
-    update() {
-        var parent:any = this;
-        fetch(this.props.apiLinks.allDivisions, { credentials: 'include' })
-          .then(response => response.json())
-          .then(json => { 
-              this.setState({ 
-                   locations: this.buildLocationTree(json),
-              }) 
-          });
-        fetch(this.props.apiLinks.cityCorporations, { credentials: 'include' })
-          .then(response => response.json())
-          .then(json => { 
-              this.setState({ 
-                  cityCorps: this.buildCityCorporationTreeByDivisions(json), 
-              })
-          });
-        fetch(this.props.apiLinks.municipalities, { credentials: 'include' })
-          .then(response => response.json())
-          .then(json => { 
-              this.setState({
-                   municipalities: this.buildMunicipalityTreeByDistricts(json._embedded.municipalities),
-              })
-          });
-        fetch(this.props.apiLinks.unions, { credentials: 'include' })
-          .then(response => response.json())
-          .then(json => { 
-              this.setState({
-                   unions: this.buildUnionTreeByUpazila(json._embedded.unions),
-              })
-          });
-        fetch(this.props.apiLinks.thanas, { credentials: 'include' })
-          .then(response => response.json())
-          .then(json => { 
-              this.setState({
-                   thanas: this.buildThanaTreeByDistricts(json._embedded.thanas),
-              })
-          });
-    }
-    
-    updateRejectedRow(field:string, note:string) {
-        var rejected:any = this.state.rejected;
-        var colRejected: any = {};
-        var pid:number = this.state.participants[this.state.currentSelectedRow].participantId;
-        if (pid in this.state.rejected) {
-            colRejected = this.state.rejected[pid].rejected;
-        }
-        if (field in colRejected) {
-            delete colRejected[field];
-        } else {
-            colRejected[field] = note;
-        }
-        rejected[pid] = {
-            id: pid,
-            rejected: colRejected
-        }
-        this.setState({ rejected: rejected });
-    }
-
-    toggleIsOpen() {
-        this.setState({
-            rowSelected: !this.state.rowSelected,
-        });
-    }
-
-    updateCurrentSelectedRow(index:number, actionType:string, extra:any) {
-        if(actionType == 'review') {
-            this.setState({
-                rowSelected: true,
-                currentSelectedRow: index,
-                actionType: actionType
-            });
-        } else {
-            console.log(extra);
-            this.props.history.push(this.props.apiLinks.participantEdit + extra);
-        }
-    }
-
-    fetchData(state:any, instance:any) {
-        this.setState({loading: true})
-        var sortlist:string[] = [];
-        const related:any = {
-            eventName: 'event.eventName',
-            eventDate: 'event.eventDate',
-            designationName: 'designation.name',
-            organizationName: 'organization.name',
-            partyName: 'party.name',
-            committeeName: 'committee.name',
-        }
-        state.sorted.map((elm:any) => {
-            var s:string = elm.id;
-            if (REL_FIELDS.indexOf(elm.id) >= 0) {
-                var s:string = related[elm.id];
-            }
-            sortlist.push(`sort=${s},${!elm.desc ? "asc":"desc"}`);
-        });
-        var sorting:string = sortlist.join("&");
-        if (this.props.pending) {
-            var url:string = `${this.props.apiLinks.pendingParticipants}?page=${state.page}&size=${state.pageSize}&${sorting}`;
-        } else {
-            var url:string = `${ALL_PARTICIPANTS}?page=${state.page}&size=${state.pageSize}&${sorting}`;
-        }
-        fetch(url, { credentials: 'include' })
-          .then(response => response.json())
-          .then(json => {
-            this.setState({
-              participants: json._embedded.participants,
-              pageDetails: json.page,
-              pages: json.page.totalPages,
-              loading: false
-            });
-        });
-        fetch(this.props.apiLinks.approvals, {credentials: 'include'})
-            .then(response => response.json())
-            .then(json => {
-                var data = json._embedded.approvals;
-                var rejected:any = {};
-                var reviewedBy:any = [];
-                data.forEach((elm:any) => {
-                    // add user name who reviewed the data
-                    if (reviewedBy.indexOf(elm.userName) < 0) {
-                        reviewedBy.push(elm.userName);
-                    }
-                    if (elm.participantId in rejected) {
-                        rejected[elm.participantId].rejected[elm.fieldName] = elm.note;
-                    } else {
-                        var r:any = {}
-                        r[elm.fieldName] = elm.note;
-                        rejected[elm.participantId] = {
-                            id: elm.participantId,
-                            rejected: r
-                        }
-                    }
-                });
-                this.setState({
-                    rejected: rejected
-                });
-            });
-    }
-
-    remove(list:any, item:any) {
-        const index = list.indexOf(item);
-        if (index !== -1) {
-            list.splice(index, 1);
-        }
-        return list;
-    }
-
-    updateSelectedRows(id:any, isSelected: boolean, to:string) {
-        var selectedRows = this.state.selectedRows;
-        this.remove(selectedRows.approve, id);
-        this.remove(selectedRows.reject, id);
-        if(isSelected) {
-            if(to == 'approve') {
-                if (selectedRows.approve.indexOf(id) < 0) {
-                    selectedRows.approve.push(id);
-                }
-            } else {
-                if (selectedRows.reject.indexOf(id) < 0) {
-                    selectedRows.reject.push(id);
-                }
-            }
-        }
-        this.setState({selectedRows: selectedRows});
-    }
-
-    handleApprovalStatusSaveButton() {
-        fetch(this.props.apiLinks.updateApprovalStatus, {
-            credentials: 'include',
-            method: 'post',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(this.state.rejected)
-        })
-          .then(response => response.json())
-          .then(json => {
-              console.log(json);
-          });
-    }
-
-    getHeader(headerName: string, accessor: any, view?:any, maxWidth?:number) {
-        var parent:any = this;
-        var d:any = {
-            Header: headerName,
-            accessor: accessor,
-            Cell: (cellInfo:any) => {
-                var vw:any = cellInfo.original[accessor];
-                if (view) {
-                    vw = view(cellInfo, parent.props);
-                }
-                return <TableColumn value={vw} fieldName={accessor}
-                                    id={cellInfo.original.participantId}
-                                    rejected={parent.state.rejected} />
-            }
-        }
-        if (maxWidth) {
-            d['maxWidth'] = maxWidth;
-        }
-        return d;
-    }
-
-    render() {
-        if(this.state.hasError) {
-            return <div>Failed to load table</div>
-        }
-        var parent = this;
-        const props = this.props;
-        var columns = [
-           { Header: 'Event', headerClassName:'header-class', columns: [
-               parent.getHeader('Name', 'eventName'),
-               parent.getHeader('Date', 'eventDate', (cellInfo:any, props:any) => <SimpleDate date={cellInfo.original.eventDate} />),
-           ]},
-           { Header: 'Party Member Details', headerClassName:'header-class', columns: [
-               parent.getHeader('Name', 'name'),
-               parent.getHeader('Designation','designationName'),
-               parent.getHeader('Party', 'partyName', undefined, 30),
-               parent.getHeader('Organization', 'organizationName'),
-               parent.getHeader('Committee', 'committeeName', undefined, 70),
-               parent.getHeader('Division', 'divisionId', (cellInfo: any) => <DivisionView {...cellInfo.original} {...props} locations={this.state.locations} />),
-               parent.getHeader('District', 'districtId', (cellInfo: any) => <DistrictView {...cellInfo.original} {...props} locations={this.state.locations} />),
-               parent.getHeader('Upazila', 'upazilaId', (cellInfo: any)   => <UpazilaView  {...cellInfo.original} {...props} locations={this.state.locations} />),
-               parent.getHeader('Thana', 'thanaId', (cellInfo: any) => <ErrorBoundary><ThanaView
-                                                                                       thanas={parent.state.thanas}
-                                                                                       {...cellInfo.original} {...props}
-                                                                                       locations={parent.state.locations} />
-                                                                                     </ErrorBoundary>),
-               parent.getHeader('City Corporation', 'citycorporationId', (cellInfo: any) => <ErrorBoundary><CityCorpView
-                                                                                                {...cellInfo.original} {...props} 
-                                                                                                locations={this.state.locations}
-                                                                                                cityCorps={this.state.cityCorps} />
-                                                                                            </ErrorBoundary>),
-               parent.getHeader('Municipality', 'municipalityId', (cellInfo: any) => <ErrorBoundary><MunicipalityView
-                                                                                       municipalities={parent.state.municipalities}
-                                                                                       {...cellInfo.original} {...props}
-                                                                                       locations={parent.state.locations} />
-                                                                                     </ErrorBoundary>),
-               parent.getHeader('Union', 'unionId', (cellInfo: any) => <ErrorBoundary><UnionView unions={parent.state.unions}
-                                                                                       {...cellInfo.original} {...props}
-                                                                                       locations={parent.state.locations} /></ErrorBoundary>),
-               parent.getHeader('Ward', 'ward', undefined, 30),
-               parent.getHeader('Age', 'age', undefined, 30),
-               parent.getHeader('Gender', 'gender', undefined, 70),
-               parent.getHeader('Phone', 'phone'),
-               parent.getHeader('Email', 'email'),
-           ]},
-           { Header: 'Approval', headerClassName:'header-class', columns: [
-               { Header: 'Entered by', accessor: 'userName' },
-               { Header: 'Status', accessor:'approvalStatus', Cell:(props:any) => <ApprovalStatus approvalStatus={props.value} />},
-               { Header: 'Action', className: 'action', Cell:(cellInfo:any) => { return <React.Fragment><ButtonReviewParticipant index={cellInfo.index} action="review"
-                                                                                                 updateCurrentSelectedRow={parent.updateCurrentSelectedRow}
-                                                                                                 pending={props.pending} icon="fas fa-search" />{' '}
-                                                                                            {props.userDetails && props.userDetails.roles.indexOf("ROLE_DATA_ENTRY") > -1 &&
-                                                                                            <ButtonReviewParticipant index={cellInfo.index} action="edit"
-                                                                                                 updateCurrentSelectedRow={parent.updateCurrentSelectedRow}
-                                                                                                 pending={props.pending} icon="fas fa-edit"
-                                                                                                 extra={cellInfo.original.participantId} />}</React.Fragment>}}]}
-        ];
-        const {pageDetails, data, ...state} = this.state;
-        return <React.Fragment>
-                <h2>List of {this.props.pending ? "pending" : "all"} Participants</h2>
-                {this.props.pending && <div><br />
-                  <Button color="success" onClick={this.handleApprovalStatusSaveButton}>
-                    <i className="fas fa-save"></i>{' Save Changes'}
-                  </Button>
-                </div>}
-                <br />
-                <ReactTable data={state.participants} className="-striped -highlight"
-                  loading={state.loading} columns={columns} pages={state.pages}
-                  defaultPageSize={state.limit} onFetchData={this.fetchData} manual
-                />
-                {(this.state.currentSelectedRow !== null && this.state.actionType == "review") &&
-                    <ParticipantDetails {...this.state.participants[this.state.currentSelectedRow]}
-                                        rowSelected={this.state.rowSelected}
-                                        toggleIsOpen={this.toggleIsOpen}
-                                        rejected={this.state.rejected}
-                                        {...this.props}
-                                        locations={this.state.locations}
-                                        cityCorps={this.state.cityCorps}
-                                        municipalities={this.state.municipalities}
-                                        unions={this.state.unions}
-                                        updateRejectedRow={this.updateRejectedRow} />}
-            </React.Fragment>
-    }
+    // }}}
 }
 
 export default ParticipantListing;

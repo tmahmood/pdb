@@ -21,7 +21,7 @@ class UpazilaView extends React.Component<any, any> {
                        .locations[this.props.upazilaId]
                        .name;
         } catch (TypeError) {
-            return <b>[N/A]</b>
+            return '-'
         }
     }
 }

@@ -129,8 +129,11 @@ public class ParticipantController {
             eventRepository.save(event);
         }
         Participant participant = new Participant();
+        int approvalStatus = 1;
         if(participantId != null) {
             participant = participantRepository.findById(participantId); 
+            approvalStatus = participant.getApprovalStatus();
+            participant.setEvent(event);
         } else {
             // find Participant by phone, we don't want multiple Participant to have
             // same phone number, we go through the phone numbers and try to update
@@ -207,9 +210,14 @@ public class ParticipantController {
             }
         }
         participant.setRoleName(newParticipant.participantRoleName);
-        participant.setApprovalStatus(1);
+        System.out.println(participant.getApprovalStatus());
+        if (approvalStatus == 0) {
+            participant.setApprovalStatus(2);
+        } else {
+            participant.setApprovalStatus(1);
+        }
         participantRepository.save(participant);
-        System.out.println(participant.getMunicipalityId());
+        System.out.println(participant);
         return buildSuccessResponse(participant.getId(), "1");
     }
 

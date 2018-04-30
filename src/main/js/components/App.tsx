@@ -39,7 +39,9 @@ class App extends React.Component<any, any> {
                 unions: '/location/api/unions/',
                 unionUrl: '/location/api/upazilas/__upazila_id__/unions',
                 thanaUrl: '/location/api/districts/__district_id__/thanas',
-                thanas: '/location/api/thanas'
+                thanas: '/location/api/thanas',
+                participantDelete: '/pdb/api/participants/',
+                requiredConditions: '/pdb/api/requiredConditions/',
             }
         }
     }
@@ -77,7 +79,7 @@ class App extends React.Component<any, any> {
                         <Nav className="ml-auto">
                             <NavItem>
                                 <NavLink className="nav-link" to={this.state.apiLinks.logout} 
-                                    onClick={this.onLogout}>logout <b>[ {this.state.userDetails !== null ? this.state.userDetails.name : ''}]</b>
+                                    onClick={this.onLogout}>logout <b>[ {this.state.userDetails !== null ? this.state.userDetails.name : ''} ]</b>
                                 </NavLink>
                             </NavItem>
                         </Nav>

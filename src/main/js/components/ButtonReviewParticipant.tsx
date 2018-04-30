@@ -14,13 +14,10 @@ class ButtonReviewParticipant extends React.Component<any, any> {
     }
 
     render() {
-        if(this.props.pending) {
-            return <Button color="primary" onClick={this.handleRowDetailsClick} size="sm">
-                    <i className={this.props.icon}></i>
-               </Button>
-        } else {
-            return <span> - </span>;
-        }
+        return <Button color={this.props.color || 'primary'}
+                onClick={this.handleRowDetailsClick} size="sm">
+                <i className={this.props.icon}></i>
+           </Button>
     }
 }
 export default ButtonReviewParticipant;

@@ -57,12 +57,13 @@ const DEF_UPZ:any =  DEFAULT | SHOW_UPZ;
 
 const COMMITTEE:any = {
     'DEFAULT':      DEFAULT,
+    'District':     DEFAULT,
     'Upazila':      DEF_UPZ | SHOW_ADM,
     'Union':        DEF_UPZ | SHOW_ADM | SHOW_UNI | SHOW_WRD,
     'Ward':         DEF_UPZ | SHOW_ADM | SHOW_WRD,
     'Thana':        DEFAULT | SHOW_ADM | SHOW_THA,
     'City':         DEFAULT | SHOW_CCP | SHOW_THA | SHOW_WRD,
-    'Municipality': DEF_UPZ | SHOW_MUN | SHOW_THA | SHOW_WRD,
+    'Municipality': DEFAULT | SHOW_MUN | SHOW_THA | SHOW_WRD,
     'University':   DEFAULT | SHOW_INS
 };
 
@@ -70,33 +71,36 @@ const REQUIRED:any = {
     'DEFAULT': [
         DEFAULT
     ],
+    'District': [
+        SHOW_DIV | SHOW_DIS
+    ],
     'Upazila': [
-        SHOW_DIV | SHOW_DIS | SHOW_MUN,
-        SHOW_DIV | SHOW_DIS | SHOW_CCP,
+        SHOW_UPZ | SHOW_ADM | SHOW_MUN,
+        SHOW_UPZ | SHOW_ADM | SHOW_CCP,
     ],
     'Thana': [
-        SHOW_DIV | SHOW_DIS | SHOW_THA | SHOW_ADM | SHOW_MUN,
-        SHOW_DIV | SHOW_DIS | SHOW_THA | SHOW_ADM | SHOW_CCP,
+        SHOW_THA | SHOW_ADM | SHOW_MUN,
+        SHOW_THA | SHOW_ADM | SHOW_CCP,
     ],
     'Union': [
-        DEF_UPZ | SHOW_UNI | SHOW_ADM | SHOW_MUN,
-        DEF_UPZ | SHOW_UNI | SHOW_ADM | SHOW_CCP,
-        DEF_UPZ | SHOW_UNI | SHOW_ADM | SHOW_MUN | SHOW_WRD,
-        DEF_UPZ | SHOW_UNI | SHOW_ADM | SHOW_CCP | SHOW_WRD,
+        SHOW_UPZ | SHOW_UNI | SHOW_ADM | SHOW_MUN,
+        SHOW_UPZ | SHOW_UNI | SHOW_ADM | SHOW_CCP,
+        SHOW_UPZ | SHOW_UNI | SHOW_ADM | SHOW_MUN | SHOW_WRD,
+        SHOW_UPZ | SHOW_UNI | SHOW_ADM | SHOW_CCP | SHOW_WRD,
     ],
     'Ward': [
-        SHOW_DIV | SHOW_DIS | SHOW_MUN | SHOW_THA | SHOW_UNI,
-        SHOW_DIV | SHOW_DIS | SHOW_CCP | SHOW_THA | SHOW_UNI,
+        SHOW_ADM | SHOW_MUN | SHOW_WRD | SHOW_UPZ,
+        SHOW_ADM | SHOW_CCP | SHOW_WRD | SHOW_UPZ,
     ],
     'City': [
-        SHOW_DIV | SHOW_DIS | SHOW_CCP | SHOW_THA,
-        SHOW_DIV | SHOW_DIS | SHOW_CCP | SHOW_WRD,
+        SHOW_CCP | SHOW_THA,
+        SHOW_CCP | SHOW_WRD,
     ],
     'Municipality': [
-        SHOW_DIV | SHOW_DIS | SHOW_MUN | SHOW_THA | SHOW_WRD,
+        SHOW_MUN | SHOW_THA | SHOW_WRD,
     ],
     'University': [
-        SHOW_DIV | SHOW_DIS | SHOW_INS,
+        SHOW_INS,
     ]
 };
 
@@ -130,6 +134,22 @@ class NewEntryForm extends React.Component<any, any> {
 
     componentDidMount() {
         var parent:any = this;
+        fetch(this.props.apiLinks.requiredConditions, { credentials: 'include' })
+            .then(response => response.json())
+            .then(json => {
+                var reqConds:any = json._embedded.requiredConditions;
+                var rq:any = {};
+                for(var ii in reqConds) {
+                    var reqCond: any = reqConds[ii];
+                    if (!(reqCond.keyword in rq)) {
+                        rq[reqCond.keyword] = [];
+                    }
+                    rq[reqCond.keyword].push(reqCond.condition);
+                }
+                this.setState({
+                    requiredConditions: rq
+                });
+            });
         if(this.props.match.params.id) {
             var url:string = PARTICIPANT + this.props.match.params.id;
             fetch(url, { credentials: 'include',
@@ -221,23 +241,20 @@ class NewEntryForm extends React.Component<any, any> {
         }
         var fields:number = 0;
         var party_fields_flag: any = [
-            current.participantDivision         != null ? SHOW_DIV : 0,
-            current.participantDistrict         != null ? SHOW_DIS : 0,
-            current.participantUpazila          != null ? SHOW_UPZ : 0,
-            current.participantUnion            != null ? SHOW_UNI : 0,
-            current.participantCityCorporation  != null ? SHOW_CCP : 0,
-            current.participantMunicipality     != null ? SHOW_MUN : 0,
-            current.participantThana            != null ? SHOW_THA : 0,
-            current.participantWard             != null ? SHOW_WRD : 0,
-            current.whichAdministration         != null ? SHOW_ADM : 0,
-            current.participantWhichCommittee   != null ? SHOW_INS : 0,
+            [null, undefined, 0].indexOf(current.participantUpazila          ) < 0 ? SHOW_UPZ : 0,
+            [null, undefined, 0].indexOf(current.participantUnion            ) < 0 ? SHOW_UNI : 0,
+            [null, undefined, 0].indexOf(current.participantCityCorporation  ) < 0 ? SHOW_CCP : 0,
+            [null, undefined, 0].indexOf(current.participantMunicipality     ) < 0 ? SHOW_MUN : 0,
+            [null, undefined, 0].indexOf(current.participantThana            ) < 0 ? SHOW_THA : 0,
+            [null, undefined, 0, ""].indexOf(current.participantWard         ) < 0 ? SHOW_WRD : 0,
+            [null, undefined, 0].indexOf(current.whichAdministration         ) < 0 ? SHOW_ADM : 0,
+            [null, undefined, 0].indexOf(current.participantWhichCommittee   ) < 0 ? SHOW_INS : 0,
         ];
         party_fields_flag.map((e:any) => fields = fields | e);
         console.log(fields);
-        if(current.participantCommittee in REQUIRED) {
-            var requiredList:any = REQUIRED[current.participantCommittee];
+        if(current.participantCommittee in this.state.requiredConditions) {
+            var requiredList:any = this.state.requiredConditions[current.participantCommittee];
             var missing:any = [];
-            console.log(requiredList);
             for(let ii in requiredList) {
                 var num = requiredList[ii]
                 if(fields === num) {
@@ -245,7 +262,10 @@ class NewEntryForm extends React.Component<any, any> {
                 }
                 missing.push(fields ^ num);
             }
-            this.setState({ hasError: true, message: "Not all required party specific fields entered" });
+            this.setState({
+                hasError: true, 
+                message: "Not all required party specific fields entered." 
+            });
             console.log(missing);
             return false;
         } else {
@@ -257,6 +277,7 @@ class NewEntryForm extends React.Component<any, any> {
         if(!this.validEntries()) {
             return;
         }
+        var parent = this;
         fetch(this.props.apiLinks.saveParticipant, {
             credentials: 'include',
             method: 'post',
@@ -265,8 +286,9 @@ class NewEntryForm extends React.Component<any, any> {
         })
         .then(response => response.json())
         .then(json => {
-            this.setState(this.setDefaultState());
-            this.forceUpdate();
+            localStorage.setItem('lastEventName', parent.state.current.eventName);
+            localStorage.setItem('lastEventDate', parent.state.current.eventDate);
+            window.location.reload();
         });
     }
 
@@ -447,7 +469,6 @@ class NewEntryForm extends React.Component<any, any> {
                             value: division.divisionId
                         }
                     }, changeCondition: () => { return ['all',  null ].indexOf(parent.state.whatChanged) >= 0; }
-
                 }, {
                     field: 'participantDistrict',
                     caption: 'District *',
@@ -643,6 +664,9 @@ class NewEntryForm extends React.Component<any, any> {
     constructor(props:any) {
         super(props);
         console.log("New Entry form loaded " + props.match.params.id);
+        if(props.match.params.id) {
+            localStorage.setItem('usePreviousUrl', 'yes');
+        }
         this.updateCurrentFieldWithValue = this.updateCurrentFieldWithValue.bind(this);
         this.handleNewParticipantClick = this.handleNewParticipantClick.bind(this);
         this.updateOrganizationUrl = this.updateOrganizationUrl.bind(this);
@@ -663,8 +687,8 @@ class NewEntryForm extends React.Component<any, any> {
             editingParticipant: false,
             phoneIsValid: true,
             current: {
-                eventName: null,
-                eventDate: null,
+                eventName: localStorage.getItem('lastEventName') == null ? null : localStorage.getItem('lastEventName'),
+                eventDate: localStorage.getItem('lastEventDate') == null ? null : localStorage.getItem('lastEventDate'),
                 participantName: null,
                 participantDesignation: null,
                 participantEmail: null,

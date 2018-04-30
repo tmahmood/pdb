@@ -3,10 +3,11 @@ package org.di.participantdb.controllers;
 import java.security.Principal;
 import java.util.HashMap;
 import java.util.List;
-import org.di.participantdb.models.Participant;
+import java.util.Set;
 
 import lombok.Data;
 import org.di.participantdb.models.*;
+import org.di.participantdb.models.Participant;
 import org.di.participantdb.repositories.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.rest.webmvc.RepositoryRestController;
@@ -14,6 +15,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.authority.AuthorityUtils;
 
 @Data
 class ApprovalLogEntry {
@@ -48,21 +52,37 @@ public class ApprovalController {
         }
     }
 
+    // we receive HashMap of participants, if 
+    // 
     @PostMapping(path="/update")
     public @ResponseBody HashMap<Long, String> updateApprovals(Principal user, @RequestBody HashMap<Long, ApprovalLogEntry> approvals) {
         HashMap<Long, String> approvalIds = new HashMap<>();
+        Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
         // go through all the approvals
         approvals.forEach((participantId, fields) -> {
-            // get 
-            approvalRepository.deletePreviousRejectedFields(participantRepository.findById(participantId));
-            fields.rejected.forEach((fieldName, note) -> {
-                Long l = saveApproval(!(fields.rejected.size() > 0), participantId, note, fieldName, user);
-                if (l < 0) {
-                    approvalIds.put(participantId, "Failed");
+            // delete previous entries
+            Participant participant = participantRepository.findById(participantId);
+            approvalRepository.deletePreviousRejectedFields(participant);
+            System.out.println(fields.rejected.size());
+            if (fields.rejected.size() == 0) {
+                if (authorities.contains(participant.getRoleName()) && participant.getApprovalStatus() <= 3) {
+                    participant.setApprovalStatus(3);
                 } else {
-                    approvalIds.put(participantId, l.toString());
+                    participant.setApprovalStatus(4);
                 }
-            });
+                participantRepository.save(participant);
+                approvalIds.put(participantId, "approved");
+            } else {
+                // go through rejected fields
+                fields.rejected.forEach((fieldName, note) -> {
+                    Long l = saveApproval(!(fields.rejected.size() > 0), participantId, note, fieldName, user);
+                    if (l < 0) {
+                        approvalIds.put(participantId, "Failed");
+                    } else {
+                        approvalIds.put(participantId, l.toString());
+                    }
+                });
+            }
         });
         return approvalIds;
     }
