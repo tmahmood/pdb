@@ -479,50 +479,48 @@ class ParticipantListing extends React.Component<any, any> {
         ];
         const {pageDetails, data, ...state} = this.state;
         return <React.Fragment>
-                <h2>List of {this.props.pending ? "pending" : "all"} Participants</h2>
-                {this.props.pending && <div><br />
-                  <Button color="success" onClick={this.handleApprovalStatusSaveButton}>
+                {this.props.pending && <div>
+                  <Button color="success" onClick={this.handleApprovalStatusSaveButton} size="sm">
                     <i className="fas fa-save"></i>{' Save Changes'}
                   </Button>
+                  <hr />
                 </div>}
-                <hr />
                 <Row>
                     <Col sm="12" md={{size: 10, offset: 1}}>
-                    <ButtonGroup>
-                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(TEAM)} active={parent.checkField(TEAM)}>Team</Button>
-                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(STAT)} active={parent.checkField(STAT)}>Status</Button>
-                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(ACTN)} active={parent.checkField(ACTN)}>Action</Button> 
-                    </ButtonGroup>{' '}
-                    <ButtonGroup>
-                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(ENAM)} active={parent.checkField(ENAM)}>Event</Button>
-                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(EDAT)} active={parent.checkField(EDAT)}>Date</Button>
-                    </ButtonGroup>{' '}
-                    <ButtonGroup>
-                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(NAME)} active={parent.checkField(NAME)}>Name</Button>
-                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(DESG)} active={parent.checkField(DESG)}>Designation</Button>
-                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(PRTY)} active={parent.checkField(PRTY)}>Party</Button>
-                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(ORGN)} active={parent.checkField(ORGN)}>Organization</Button>
-                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(COMT)} active={parent.checkField(COMT)}>Committee</Button>
-                    </ButtonGroup>{' '}
-                    <ButtonGroup>
-                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(DIVS)} active={parent.checkField(DIVS)}>Division</Button>
-                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(NAME)} active={parent.checkField(NAME)}>District</Button>
-                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(UPZL)} active={parent.checkField(UPZL)}>Upazila</Button>
-                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(THAN)} active={parent.checkField(THAN)}>Thana</Button>
-                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(CICR)} active={parent.checkField(CICR)}>City Corporation</Button>
-                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(MUNC)} active={parent.checkField(MUNC)}>Municipality</Button>
-                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(UNIN)} active={parent.checkField(UNIN)}>Union</Button>
-                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(WARD)} active={parent.checkField(WARD)}>Ward</Button>
-                    </ButtonGroup>{' '}
-                    <ButtonGroup>
-                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(AGE_)} active={parent.checkField(AGE_)}>Age</Button>
-                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(GEND)} active={parent.checkField(GEND)}>Gender</Button>
-                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(PHON)} active={parent.checkField(PHON)}>Phone</Button>
-                          <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(EMAL)} active={parent.checkField(EMAL)}>Email</Button>
-                    </ButtonGroup>
+                        <ButtonGroup>
+                              <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(TEAM)} active={parent.checkField(TEAM)}>Team</Button>
+                              <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(STAT)} active={parent.checkField(STAT)}>Status</Button>
+                              <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(ACTN)} active={parent.checkField(ACTN)}>Action</Button> 
+                        </ButtonGroup>{' '}
+                        <ButtonGroup>
+                              <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(ENAM)} active={parent.checkField(ENAM)}>Event</Button>
+                              <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(EDAT)} active={parent.checkField(EDAT)}>Date</Button>
+                        </ButtonGroup>{' '}
+                        <ButtonGroup>
+                              <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(NAME)} active={parent.checkField(NAME)}>Name</Button>
+                              <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(DESG)} active={parent.checkField(DESG)}>Designation</Button>
+                              <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(PRTY)} active={parent.checkField(PRTY)}>Party</Button>
+                              <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(ORGN)} active={parent.checkField(ORGN)}>Organization</Button>
+                              <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(COMT)} active={parent.checkField(COMT)}>Committee</Button>
+                        </ButtonGroup>{' '}
+                        <ButtonGroup>
+                              <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(DIVS)} active={parent.checkField(DIVS)}>Division</Button>
+                              <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(NAME)} active={parent.checkField(NAME)}>District</Button>
+                              <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(UPZL)} active={parent.checkField(UPZL)}>Upazila</Button>
+                              <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(THAN)} active={parent.checkField(THAN)}>Thana</Button>
+                              <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(CICR)} active={parent.checkField(CICR)}>City Corporation</Button>
+                              <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(MUNC)} active={parent.checkField(MUNC)}>Municipality</Button>
+                              <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(UNIN)} active={parent.checkField(UNIN)}>Union</Button>
+                              <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(WARD)} active={parent.checkField(WARD)}>Ward</Button>
+                        </ButtonGroup>{' '}
+                        <ButtonGroup>
+                              <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(AGE_)} active={parent.checkField(AGE_)}>Age</Button>
+                              <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(GEND)} active={parent.checkField(GEND)}>Gender</Button>
+                              <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(PHON)} active={parent.checkField(PHON)}>Phone</Button>
+                              <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(EMAL)} active={parent.checkField(EMAL)}>Email</Button>
+                        </ButtonGroup>
                     </Col>
                 </Row>
-                <br />
                 <br />
                 <ReactTable data={state.participants} className="-striped -highlight"
                   loading={state.loading} columns={columns} pages={state.pages}

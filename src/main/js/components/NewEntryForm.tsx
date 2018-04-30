@@ -68,12 +68,6 @@ const COMMITTEE:any = {
 };
 
 const REQUIRED:any = {
-    'DEFAULT': [
-        DEFAULT
-    ],
-    'District': [
-        SHOW_DIV | SHOW_DIS
-    ],
     'Upazila': [
         SHOW_UPZ | SHOW_ADM | SHOW_MUN,
         SHOW_UPZ | SHOW_ADM | SHOW_CCP,
@@ -131,6 +125,13 @@ class NewEntryForm extends React.Component<any, any> {
                     });
     }
 
+    procDate(d:Date) {
+        var mt = d.getMonth() + 1;
+        var dy = d.getDate();
+        var month:any= mt >= 10 ? mt : "0" + mt;
+        var day:any= dy >= 10 ? dy : "0" + dy;
+        return d.getFullYear() + "-" + month + "-" + day;
+    }
 
     componentDidMount() {
         var parent:any = this;
@@ -158,13 +159,16 @@ class NewEntryForm extends React.Component<any, any> {
             }).then(response => response.json())
               .then(json => {
                   var d = new Date(Date.parse(json.eventDate));
-                  var month:any= d.getMonth() >= 10 ? d.getMonth() : "0" + d.getMonth();
-                  var day:any= d.getDay() >= 10 ? d.getDay() : "0" + d.getDay();
-                  var dateAsString = d.getFullYear() + "-" + month + "-" + day;
+                  var dateAsString = this.procDate(d);
                   var nonParty:boolean = json.partyName == "NonParty";
                   if (!nonParty) {
-                      var whichAdministration: string = json.citycorporationId == 0 ?
+                      var whichAdministration: string = null;
+                      if(json.committeeName in COMMITTEE) {
+                          if((COMMITTEE[json.committeeName] & SHOW_ADM) == SHOW_ADM){
+                              whichAdministration = json.citycorporationId == 0 ?
                                                         "Municipality" : "CityCorp";
+                          }
+                      }
                   }
                   var whatToShow = this.whichFieldsToDisplay(json.committeeName);
                   parent.setState({
@@ -251,7 +255,6 @@ class NewEntryForm extends React.Component<any, any> {
             [null, undefined, 0].indexOf(current.participantWhichCommittee   ) < 0 ? SHOW_INS : 0,
         ];
         party_fields_flag.map((e:any) => fields = fields | e);
-        console.log(fields);
         if(current.participantCommittee in this.state.requiredConditions) {
             var requiredList:any = this.state.requiredConditions[current.participantCommittee];
             var missing:any = [];
