@@ -20,6 +20,9 @@ class ApprovalToolBox extends React.Component<any, any> {
 
     actionButtonDisabled() {
         const source = this.props.source;
+        if(source.userDetails.roles.indexOf("ROLE_MANAGER") >= 0) {
+            return false;
+        }
         if (source.userDetails.roles.indexOf(source.roleName) >= 0) {
             return false;
         } 

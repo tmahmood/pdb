@@ -281,7 +281,11 @@ class NewEntryForm extends React.Component<any, any> {
             return;
         }
         var parent = this;
-        fetch(this.props.apiLinks.saveParticipant, {
+        var url = this.props.apiLinks.saveParticipant;
+        if(this.state.current.participantId != null) {
+            url += '?participantId=' + this.state.current.participantId
+        }
+        fetch(url, {
             credentials: 'include',
             method: 'post',
             headers: { 'Content-Type': 'application/json' },
@@ -291,7 +295,11 @@ class NewEntryForm extends React.Component<any, any> {
         .then(json => {
             localStorage.setItem('lastEventName', parent.state.current.eventName);
             localStorage.setItem('lastEventDate', parent.state.current.eventDate);
-            window.location.reload();
+            // if(parent.state.current.participantId) {
+            //     window.location.href = parent.props.apiLinks.participantCreate;
+            // } else {
+            //     window.location.reload();
+            // }
         });
     }
 
@@ -424,6 +432,7 @@ class NewEntryForm extends React.Component<any, any> {
                 fields: [{
                     field: 'participantOrganization', caption: 'Organization *',
                     value: this.state.current.participantOrganization, fieldType: 'create',
+                    feedback: <small>{"If you don't find Organization, Designation, Committee in the list, type it and click 'Create Option'"}</small>,
                     source: () => { 
                         if(parent.state.current.participantPartyId === null) {
                             return null;

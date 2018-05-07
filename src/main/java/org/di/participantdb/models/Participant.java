@@ -28,18 +28,19 @@ import static javax.persistence.GenerationType.SEQUENCE;
 @Entity
 @Table(name="participants")
 public class Participant {
+
     @Id
-    @GeneratedValue(strategy = SEQUENCE, generator = "participant_generator")
-    @SequenceGenerator(name="participant_generator", sequenceName = "participant_seq", allocationSize=50)
-    @Column(name = "id", updatable = false, nullable = false)
-    
+    @Column(name = "id", updatable = false, columnDefinition="BIGSERIAL")
     private long id;
 
-    @Column(name="date_updated")
+    @Column(name="date_updated", insertable = false, updatable = true, columnDefinition="TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
     @Temporal(TemporalType.TIMESTAMP)
     private Date dateUpdated;
 
-    
+    @Column(name="date_created", insertable = false, updatable = false, columnDefinition="TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date dateCreated;
+
     private String name;
 
     @ManyToOne(optional=false)

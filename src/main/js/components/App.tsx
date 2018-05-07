@@ -41,6 +41,7 @@ class App extends React.Component<any, any> {
                 thanaUrl: '/location/api/districts/__district_id__/thanas',
                 thanas: '/location/api/thanas',
                 participantDelete: '/pdb/api/participants/',
+                participantCreate: '/pdb/create',
                 requiredConditions: '/pdb/api/requiredConditions/',
             }
         }

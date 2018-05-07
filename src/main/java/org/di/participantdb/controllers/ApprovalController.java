@@ -52,8 +52,15 @@ public class ApprovalController {
         }
     }
 
-    // we receive HashMap of participants, if 
-    // 
+    // we receive HashMap of participants with rejected fields. If no rejected
+    // fields, it means we can consider the participante as approved. Validate if
+    // current user is allowed to make this change, detect it's level and update
+    // accordingly.
+    // 0 - Rejected
+    // 1 - New
+    // 2 - Revised
+    // 3 - Team
+    // 4 - Final
     @PostMapping(path="/update")
     public @ResponseBody HashMap<Long, String> updateApprovals(Principal user, @RequestBody HashMap<Long, ApprovalLogEntry> approvals) {
         HashMap<Long, String> approvalIds = new HashMap<>();
@@ -65,13 +72,24 @@ public class ApprovalController {
             approvalRepository.deletePreviousRejectedFields(participant);
             System.out.println(fields.rejected.size());
             if (fields.rejected.size() == 0) {
+                // is it being approved by team? or research. If participant role
+                // and current user's role are same we can consider it's team level
+                // approval. Only managers can approve to final, otherwise we
+                // consider it as a problem
+                boolean save = true;
                 if (authorities.contains(participant.getRoleName()) && participant.getApprovalStatus() <= 3) {
                     participant.setApprovalStatus(3);
-                } else {
+                } else if(authorities.contains("ROLE_MANAGER")) {
                     participant.setApprovalStatus(4);
+                } else {
+                    // user do not have permission to make change, Set it as error
+                    approvalIds.put(-1l, "Error");
+                    save = false;
                 }
-                participantRepository.save(participant);
-                approvalIds.put(participantId, "approved");
+                if(save) {
+                    participantRepository.save(participant);
+                    approvalIds.put(participantId, "approved");
+                }
             } else {
                 // go through rejected fields
                 fields.rejected.forEach((fieldName, note) -> {

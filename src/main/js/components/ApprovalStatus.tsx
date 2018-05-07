@@ -3,7 +3,7 @@ import {Badge} from 'reactstrap';
 
 const STATUS = [ ["danger", "Rejected"],
                  ["warning", "New"],
-                 ["warning", "Revised"],
+                 ["secondary", "Revised"],
                  ["info", "Team"],
                  ["success", "Final"], ];
 

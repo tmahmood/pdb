@@ -41,6 +41,17 @@ const AGE_ = 1 << 18;
 const GEND = 1 << 19;
 const PHON = 1 << 20;
 const EMAL = 1 << 21;
+const USER = 1 << 22;
+
+const TEAM_ROLES = [
+    "ROLE_MANAGER",
+    "ROLE_STAGE_1",
+    "ROLE_STAGE_2",
+    'ROLE_TEAM_NJSJ',
+    'ROLE_TEAM_FELLOWSHIP',
+    'ROLE_TEAM_PARTY_TRAINING',
+    'ROLE_TEAM_MNE',
+];
 
 const REL_FIELDS = ['eventName', 'eventDate',
                     'designationName', 'organizationName',
@@ -63,6 +74,7 @@ class ParticipantListing extends React.Component<any, any> {
         this.getActions = this.getActions.bind(this);
         this.getActionColumns = this.getActionColumns.bind(this);
         this.onHideColumnClick = this.onHideColumnClick.bind(this);
+        this.onMarkAsApprovedClick = this.onMarkAsApprovedClick.bind(this);
         this.state = {
             hasError: false,
             doneLoading: false,
@@ -113,7 +125,12 @@ class ParticipantListing extends React.Component<any, any> {
     update() {
         var parent:any = this;
         fetch(this.props.apiLinks.allDivisions, { credentials: 'include' })
-          .then(response => response.json())
+          .then((response: any) => {
+              if(response.url.endsWith('login')) {
+                  var win = window.open(response.url, '_blank');
+              }
+              return response.json();
+          })
           .then(json => { 
               this.setState({ 
                    locations: this.buildLocationTree(json),
@@ -303,9 +320,9 @@ class ParticipantListing extends React.Component<any, any> {
 
     /// }}}
     // {{{ states
-    markAsApproved(participantId:number) {
+    onMarkAsApprovedClick(participantId:number) {
         let rejected:any = this.state.rejected;
-        delete rejected[participantId];
+        rejected[participantId].rejected = {};
         this.setState(rejected);
     }
 
@@ -396,6 +413,7 @@ class ParticipantListing extends React.Component<any, any> {
         this.checkField(TEAM) && cols.push({ Header: 'Team', width: 60, accessor: 'roleName', Cell:(cellInfo:any) => { return cellInfo.value.replace("ROLE_TEAM_", ''); } });
         this.checkField(STAT) && cols.push({ Header: 'Status', accessor:'approvalStatus', width: 80, Cell:(props:any) => <ApprovalStatus approvalStatus={props.value} />});
         (this.checkField(ACTN) && this.props.pending) && cols.push({ Header: 'Action', className: 'action', width: 120, Cell: parent.getActions});
+        this.checkField(USER) && cols.push({ Header: 'User', accessor:'userName', width: 80});
         return cols;
     }
 
@@ -423,6 +441,7 @@ class ParticipantListing extends React.Component<any, any> {
             cityCorps={parent.state.cityCorps} />
         </ErrorBoundary>
     }
+
     getMunicipalityView(cellInfo: any) {
         var parent = this;
         return <ErrorBoundary><MunicipalityView
@@ -462,6 +481,16 @@ class ParticipantListing extends React.Component<any, any> {
         this.checkField(EMAL) && cols.push(parent.getHeader('Email', 'email'));
         return cols;
     }
+
+    showSaveChangesButton(props: any) {
+        if(!props.pending || !props.userDetails) {
+            return false;
+        }
+        // check if user have the roles that allows approval
+        return TEAM_ROLES.map(
+            (role: string) => props.userDetails.roles.indexOf(role) > -1
+        ).some((elm: boolean) => elm)
+    }
     /// }}}
     // {{{ rendering
     render() {
@@ -479,7 +508,7 @@ class ParticipantListing extends React.Component<any, any> {
         ];
         const {pageDetails, data, ...state} = this.state;
         return <React.Fragment>
-                {this.props.pending && <div>
+                {parent.showSaveChangesButton(props) && <div>
                   <Button color="success" onClick={this.handleApprovalStatusSaveButton} size="sm">
                     <i className="fas fa-save"></i>{' Save Changes'}
                   </Button>
@@ -491,6 +520,7 @@ class ParticipantListing extends React.Component<any, any> {
                               <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(TEAM)} active={parent.checkField(TEAM)}>Team</Button>
                               <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(STAT)} active={parent.checkField(STAT)}>Status</Button>
                               <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(ACTN)} active={parent.checkField(ACTN)}>Action</Button> 
+                              <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(USER)} active={parent.checkField(USER)}>User</Button> 
                         </ButtonGroup>{' '}
                         <ButtonGroup>
                               <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(ENAM)} active={parent.checkField(ENAM)}>Event</Button>
@@ -536,6 +566,7 @@ class ParticipantListing extends React.Component<any, any> {
                                         cityCorps={this.state.cityCorps}
                                         municipalities={this.state.municipalities}
                                         unions={this.state.unions}
+                                        onMarkAsApprovedClick={this.onMarkAsApprovedClick}
                                         updateRejectedRow={this.updateRejectedRow} />}
             </React.Fragment>
     }

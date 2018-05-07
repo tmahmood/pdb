@@ -25,16 +25,16 @@ import static javax.persistence.GenerationType.SEQUENCE;
 public class Committee {
 
     @Id
-    @GeneratedValue(strategy = SEQUENCE, generator = "committee_generator")
-    @SequenceGenerator(name="committee_generator", sequenceName = "committee_seq", allocationSize=50)
-    @Column(name = "id", updatable = false, nullable = false)
-    
+    @Column(name = "id", updatable = false, columnDefinition="BIGSERIAL")
     private long id;
 
-    @Column(name="date_updated")
+    @Column(name="date_updated", insertable = false, updatable = true, columnDefinition="TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
     @Temporal(TemporalType.TIMESTAMP)
     private Date dateUpdated;
 
+    @Column(name="date_created", insertable = false, updatable = false, columnDefinition="TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date dateCreated;
     @Column(unique=true)
     String name;
 

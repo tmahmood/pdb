@@ -21,7 +21,7 @@ class ParticipantDetails extends React.Component<any, any> {
     }
 
     handleMarkedAsApproved() {
-        this.props.markAsApproved(this.props.participantId);
+        this.props.onMarkAsApprovedClick(this.props.participantId);
         this.toggle();
     }
 
@@ -90,10 +90,17 @@ class ParticipantDetails extends React.Component<any, any> {
                   </ModalBody>
                   <ModalFooter>
                     <Button color="success" onClick={this.handleMarkedAsApproved} 
-                            disabled={props.userDetails.roles.indexOf(props.roleName) < 0}>
+                            disabled={this.showBeDisabled()}>
                       Mark as <b>Approved</b></Button>
                   </ModalFooter>
                </Modal>
+    }
+
+    showBeDisabled() {
+        if(this.props.userDetails.roles.indexOf("ROLE_MANAGER") < 0) {
+            return true;
+        }
+        return this.props.userDetails.roles.indexOf(this.props.roleName) < 0
     }
 }
 

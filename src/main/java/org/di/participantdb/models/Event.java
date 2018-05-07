@@ -26,9 +26,7 @@ import static javax.persistence.GenerationType.SEQUENCE;
 public class Event {
 
     @Id
-    @GeneratedValue(strategy = SEQUENCE, generator = "event_generator")
-    @SequenceGenerator(name="event_generator", sequenceName = "event_seq", allocationSize=50)
-    @Column(name = "id", updatable = false, nullable = false)
+    @Column(name = "id", updatable = false, columnDefinition="BIGSERIAL")
     private long id;
 
     public Event(String eventName, Date eventDate) {
@@ -36,17 +34,19 @@ public class Event {
         this.eventDate = eventDate;
     }
 
-    @Column(name="date_updated")
+    @Column(name="date_updated", insertable = false, updatable = true, columnDefinition="TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
     @Temporal(TemporalType.TIMESTAMP)
     private Date dateUpdated;
+
+    @Column(name="date_created", insertable = false, updatable = false, columnDefinition="TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date dateCreated;
 
     @Column(name="event_name")
     String eventName;
 
-
     @Column(name="event_date")
     Date eventDate;
-
 
     public Event() {
     }

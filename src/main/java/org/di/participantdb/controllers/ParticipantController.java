@@ -88,7 +88,9 @@ public class ParticipantController {
     public ResponseEntity<?> getParticipants(Principal user, Pageable page) {
         Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
         Page<Participant> participants = null;
-        if (authorities.contains("ROLE_ADMIN") || authorities.contains("ROLE_DIRECTOR") || authorities.contains("ROLE_MANAGER") || authorities.contains("ROLE_DATA_ENTRY")) {
+        if (authorities.contains("ROLE_MANAGER")) {
+            participants = participantRepository.findAll(page);
+        } else if (authorities.contains("ROLE_ADMIN") || authorities.contains("ROLE_DIRECTOR") || authorities.contains("ROLE_MANAGER") || authorities.contains("ROLE_DATA_ENTRY")) {
             participants = participantRepository.findAllForUser(page);
         } else {
             participants = participantRepository.findByRoleNameIn(AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities()), page);
@@ -102,8 +104,10 @@ public class ParticipantController {
     public ResponseEntity<?> getPendingParticipants(Principal user, Pageable page) {
         Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
         Page<Participant> participants = null;
-        if (authorities.contains("ROLE_ADMIN") || authorities.contains("ROLE_DATA_ENTRY")) {
-            participants = participantRepository.findPendingOrRejectedForCurrentRole(page);
+        if (authorities.contains("ROLE_MANAGER")) {
+            participants = participantRepository.findByApprovalStatus(3, page);
+        } else if (authorities.contains("ROLE_ADMIN") || authorities.contains("ROLE_DATA_ENTRY")) {
+            participants = participantRepository.findPendingOrRejectedOrRevisedForCurrentRole(page);
         } else {
             participants = participantRepository.findForCurrentRole(AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities()), page);
         }
@@ -130,6 +134,7 @@ public class ParticipantController {
         }
         Participant participant = new Participant();
         int approvalStatus = 1;
+        System.out.println(participantId);
         if(participantId != null) {
             participant = participantRepository.findById(participantId); 
             approvalStatus = participant.getApprovalStatus();
@@ -210,14 +215,12 @@ public class ParticipantController {
             }
         }
         participant.setRoleName(newParticipant.participantRoleName);
-        System.out.println(participant.getApprovalStatus());
-        if (approvalStatus == 0) {
+        if (approvalStatus == 0 || approvalStatus == 1 || approvalStatus == 2) {
             participant.setApprovalStatus(2);
         } else {
             participant.setApprovalStatus(1);
         }
         participantRepository.save(participant);
-        System.out.println(participant);
         return buildSuccessResponse(participant.getId(), "1");
     }
 
