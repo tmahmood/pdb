@@ -2,6 +2,7 @@ import * as React from 'react';
 import {Form, Button, Col, Row} from 'reactstrap';
 import {Alert, Navbar, Nav, Tooltip} from 'reactstrap';
 import FormFields from 'reactjs_dynamic_form';
+import ServerStatus from './ServerStatus'
 
 const PARTICIPANT = "/pdb/api/participants/";
 
@@ -295,11 +296,11 @@ class NewEntryForm extends React.Component<any, any> {
         .then(json => {
             localStorage.setItem('lastEventName', parent.state.current.eventName);
             localStorage.setItem('lastEventDate', parent.state.current.eventDate);
-            // if(parent.state.current.participantId) {
-            //     window.location.href = parent.props.apiLinks.participantCreate;
-            // } else {
-            //     window.location.reload();
-            // }
+            if(parent.state.current.participantId) {
+                window.location.href = parent.props.apiLinks.participantCreate;
+            } else {
+                window.location.reload();
+            }
         });
     }
 

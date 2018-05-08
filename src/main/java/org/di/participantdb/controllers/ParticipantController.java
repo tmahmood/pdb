@@ -121,7 +121,6 @@ public class ParticipantController {
     public @ResponseBody HashMap<String, String> add(@RequestBody NewParticipantDetails newParticipant,
                                                      @RequestParam(name="participantId", required=false) Long participantId,
                                                      Principal user) {
-        System.out.println(newParticipant);
         // find event name and date from given event information, names are supposed
         // to be unique and of similar format
         Event event = eventRepository.findByEventNameAndEventDate(newParticipant.eventName, newParticipant.eventDate);
@@ -134,8 +133,8 @@ public class ParticipantController {
         }
         Participant participant = new Participant();
         int approvalStatus = 1;
-        System.out.println(participantId);
-        if(participantId != null) {
+        if(participantId != 0 && participantId != null) {
+            System.out.println(participantId);
             participant = participantRepository.findById(participantId); 
             approvalStatus = participant.getApprovalStatus();
             participant.setEvent(event);

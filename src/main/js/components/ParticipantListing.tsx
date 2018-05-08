@@ -352,6 +352,7 @@ class ParticipantListing extends React.Component<any, any> {
           .then(response => response.json())
           .then(json => {
               console.log(json);
+              window.location.reload();
           });
     }
 
