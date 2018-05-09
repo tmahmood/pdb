@@ -30,7 +30,9 @@ import static javax.persistence.GenerationType.SEQUENCE;
 public class Participant {
 
     @Id
-    @Column(name = "id", updatable = false, columnDefinition="BIGSERIAL")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "GEN_PARTICIPANT")
+    @SequenceGenerator(name = "GEN_PARTICIPANT", sequenceName = "participant_seq")
+    @Column(name = "id", insertable=false, updatable = false, columnDefinition="BIGSERIAL")
     private long id;
 
     @Column(name="date_updated", insertable = false, updatable = true, columnDefinition="TIMESTAMP DEFAULT CURRENT_TIMESTAMP")

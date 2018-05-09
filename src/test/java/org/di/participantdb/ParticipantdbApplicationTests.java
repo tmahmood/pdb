@@ -2,24 +2,33 @@ package org.di.participantdb;
 
 
 
-import org.junit.Test;
-import org.springframework.web.context.WebApplicationContext;
-import org.springframework.mock.http.MockHttpOutputMessage;
+import io.restassured.RestAssured;
+import io.restassured.authentication.CertificateAuthSettings;
+import io.restassured.authentication.FormAuthConfig;
+import io.restassured.builder.RequestSpecBuilder;
+import io.restassured.builder.ResponseSpecBuilder;
+import io.restassured.config.RestAssuredConfig;
+import io.restassured.config.SSLConfig;
+import io.restassured.filter.session.SessionFilter;
+import io.restassured.response.Response;
+import io.restassured.specification.RequestSpecification;
+import io.restassured.specification.ResponseSpecification;
 import org.junit.Before;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.mock.http.MockHttpOutputMessage;
 import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.context.WebApplicationContext;
+import static org.hamcrest.Matchers.*;
 import static org.junit.Assert.*;
 import static org.junit.Assert.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.springframework.test.web.servlet.setup.MockMvcBuilders.*;
-import static org.hamcrest.Matchers.*;
 
-import io.restassured.RestAssured;
-import io.restassured.response.Response;
 
 
 
@@ -44,10 +53,27 @@ public class ParticipantdbApplicationTests {
 	public void contextLoads() {
 	}
     
-    @Test
-    public void storeInformation() throws Exception {
-        Response response = RestAssured.get("https://localhost:8094/pdb/user");
-        assertEqueals(200, response.getStatusCode());
-    }
-
+    //@Test
+    //public void storeInformation() throws Exception {
+    //    RestAssured.baseURI = "https://localhost:8094/";
+    //    RestAssured.useRelaxedHTTPSValidation();
+    //    SessionFilter sessionFilter = new SessionFilter();
+    //    RestAssured.enableLoggingOfRequestAndResponseIfValidationFails();
+    //    RestAssured.given()
+    //           .log().all()
+    //           .filter(sessionFilter)
+    //           .formParam("username", "admin")
+    //           .formParam("password", "admin")
+    //           .formParam("submit", "Login")
+    //       .when()
+    //           .post("/login")
+    //       .then()
+    //           .statusCode(302);
+    //    RestAssured.given()
+    //        .log().all()
+    //        .filter(sessionFilter)
+    //        .get("/pdb/user")
+    //        .then()
+    //        .body("name", equalTo("admin"));
+    //}
 }

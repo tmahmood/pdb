@@ -24,9 +24,19 @@ repositories {
 	mavenCentral()
 }
 
+task webpack(type: Exec) {
+    inputs.file("package-lock.json")
+    inputs.dir('src/main/js/')
+    commandLine "webpack"
+}
+
 jar {
     baseName = 'pdb'
     version =  '0.1.6'
+}
+
+task doTest(type: Exec) {
+    commandLine 'python', 'test.py'
 }
 
 dependencies {
@@ -45,4 +55,5 @@ dependencies {
 	testCompile('org.springframework.boot:spring-boot-starter-test')
     testCompile 'io.rest-assured:rest-assured:3.1.0'
     testCompile 'io.rest-assured:spring-mock-mvc:3.1.0'
+    testCompile 'org.hamcrest:hamcrest-library:1.3'
 }

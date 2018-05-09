@@ -26,7 +26,9 @@ import static javax.persistence.GenerationType.SEQUENCE;
 public class Event {
 
     @Id
-    @Column(name = "id", updatable = false, columnDefinition="BIGSERIAL")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "GEN_EVENT")
+    @SequenceGenerator(name = "GEN_EVENT", sequenceName = "event_seq")
+    @Column(name = "id", insertable=false, updatable = false, columnDefinition="BIGSERIAL")
     private long id;
 
     public Event(String eventName, Date eventDate) {

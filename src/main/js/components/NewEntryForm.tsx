@@ -292,15 +292,26 @@ class NewEntryForm extends React.Component<any, any> {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(this.state.current)
         })
-        .then(response => response.json())
+        .then((response:any) => {
+            if(response.url.endsWith('login')) {
+                var win = window.open(response.url, '_blank');
+                parent.setState({
+                    hasError: true,
+                    message: "You've been logged out, please relogin in another window and try to save again"
+                });
+                throw "Logged out";
+            } else {
+                return response.json();
+            }
+        })
         .then(json => {
             localStorage.setItem('lastEventName', parent.state.current.eventName);
             localStorage.setItem('lastEventDate', parent.state.current.eventDate);
-            if(parent.state.current.participantId) {
-                window.location.href = parent.props.apiLinks.participantCreate;
-            } else {
-                window.location.reload();
-            }
+            // if(parent.state.current.participantId) {
+            //     window.location.href = parent.props.apiLinks.participantCreate;
+            // } else {
+            //     window.location.reload();
+            // }
         });
     }
 
