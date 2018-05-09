@@ -38,7 +38,7 @@ public class Organization {
     @Column(unique=true)
     String name;
 
-    @ManyToOne(optional=false)
+    @ManyToOne(optional=true)
     @JoinColumn(name="party_id", referencedColumnName="id")
     private Party party;
 

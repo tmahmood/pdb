@@ -7,41 +7,33 @@ import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToMany;
 import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
+import javax.persistence.SequenceGenerator;
+import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 import org.di.participantdb.enums.Gender;
-import javax.persistence.SequenceGenerator;
-import javax.persistence.GeneratedValue;
-import javax.persistence.SequenceGenerator;
-import javax.persistence.GenerationType;
 import static javax.persistence.GenerationType.SEQUENCE;
 
 
 
 @Entity
 @Table(name="participants")
-public class Participant {
+public class Participant extends AuditModel {
 
     @Id
     @GeneratedValue(strategy = SEQUENCE, generator = "participant_generator")
     @SequenceGenerator(name="participant_generator", sequenceName = "participant_seq", allocationSize=1)
     @Column(name = "id", updatable = false, nullable = false)
     private long id;
-
-    @Column(name="date_updated", insertable = false, updatable = true, columnDefinition="TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
-    @Temporal(TemporalType.TIMESTAMP)
-    private Date dateUpdated;
-
-    @Column(name="date_created", insertable = false, updatable = false, columnDefinition="TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
-    @Temporal(TemporalType.TIMESTAMP)
-    private Date dateCreated;
 
     private String name;
 
@@ -132,14 +124,6 @@ public class Participant {
 
     public long getParticipantId() {
         return id;
-    }
-
-    public Date getDateUpdated() {
-        return dateUpdated;
-    }
-
-    public void setDateUpdated(Date dateUpdated) {
-        this.dateUpdated = dateUpdated;
     }
 
     public String getName() {

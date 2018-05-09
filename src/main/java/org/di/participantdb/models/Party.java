@@ -64,7 +64,11 @@ public class Party {
         this.name = name;
     }
 
-    @OneToMany(mappedBy="party", targetEntity=Organization.class, cascade=CascadeType.ALL)
+    @OneToMany(
+        mappedBy="party",
+        targetEntity=Organization.class,
+        cascade=CascadeType.ALL,
+        orphanRemoval = true)
     private List<Organization> organizations;
     public List<Organization> getOrganizations() {
         return organizations;

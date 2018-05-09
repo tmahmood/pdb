@@ -7,7 +7,7 @@ import datetime
 from dateutil import parser
 
 
-BASE_URL = 'https://106.187.49.19:8094/'
+BASE_URL = 'https://localhost:8094/'
 
 
 class EditingParticipant(object):
@@ -138,26 +138,23 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         assert loaded["phone"] == participant.data["participantPhone"]
         assert loaded["approvalStatus"] == 2
 
-    #def test_creating_organization(self):
-    #    """check if we are creating organization properly
-    #    :returns: @todo
-    #    """
-    #    fake = faker.Faker()
-    #    data = {
-    #        "name": fake.company(),
-    #        '_links': {
-    #            "party": {
-    #                'href': 'https://localhost:8094/pdb/api/parties/%s' % fake.random_element([1201, 1251, 1301])
-    #            }
-    #        }
-    #    }
-    #    print(data)
-    #    response = self.session.post(
-    #        'https://localhost:8094/pdb/api/organizations',
-    #        json=data
-    #    )
-    #    assert response.status_code == 200
-    #    print(response.text)
+    def test_creating_organization(self):
+        """check if we are creating organization properly
+        :returns: @todo
+        """
+        fake = faker.Faker()
+        data = {
+            "name": fake.company(),
+            "party": {
+                "_href": 'https://localhost:8094/pdb/api/party/1201'
+            }
+        }
+        response = self.session.post(
+            BASE_URL + 'pdb/api/organizations',
+            json=data
+        )
+        assert response.status_code == 200
+        print(response.text)
 
 
 unittest.main()

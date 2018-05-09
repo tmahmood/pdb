@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 
 
 @SpringBootApplication
@@ -53,6 +54,7 @@ public class ParticipantdbApplication  {
 	}
 
     @Configuration
+    @EnableJpaAuditing
     @Order(SecurityProperties.ACCESS_OVERRIDE_ORDER)
     @EnableGlobalMethodSecurity(prePostEnabled=true)
     protected static class SecurityConfiguration extends WebSecurityConfigurerAdapter {
