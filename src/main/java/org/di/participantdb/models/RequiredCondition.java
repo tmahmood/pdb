@@ -25,8 +25,10 @@ import static javax.persistence.GenerationType.SEQUENCE;
 public class RequiredCondition {
 
     @Id
-    @Column(name = "id", updatable = false, columnDefinition="BIGSERIAL")
-    private Long id;
+    @GeneratedValue(strategy = SEQUENCE, generator = "required_condition_generator")
+    @SequenceGenerator(name="required_condition_generator", sequenceName = "required_condition_seq", allocationSize=1)
+    @Column(name = "id", updatable = false, nullable = false)
+    private long id;
 
     @Column(name="date_updated")
     @Temporal(TemporalType.TIMESTAMP)

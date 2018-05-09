@@ -30,7 +30,7 @@ public class Approval {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "approvals_generator")
-    @SequenceGenerator(name="approvals_generator", sequenceName = "approvals_seq", allocationSize=50)
+    @SequenceGenerator(name="approvals_generator", sequenceName = "approvals_seq", allocationSize=1)
     @Column(name = "id", updatable = false, nullable = false)
     private long id;
 

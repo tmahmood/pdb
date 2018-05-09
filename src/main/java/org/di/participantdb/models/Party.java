@@ -23,7 +23,9 @@ import static javax.persistence.GenerationType.SEQUENCE;
 public class Party {
 
     @Id
-    @Column(name = "id", updatable = false, columnDefinition="BIGSERIAL")
+    @GeneratedValue(strategy = SEQUENCE, generator = "party_generator")
+    @SequenceGenerator(name="party_generator", sequenceName = "party_seq", allocationSize=1)
+    @Column(name = "id", updatable = false, nullable = false)
     private long id;
 
     @Column(name="date_updated", insertable = false, updatable = true, columnDefinition="TIMESTAMP DEFAULT CURRENT_TIMESTAMP")

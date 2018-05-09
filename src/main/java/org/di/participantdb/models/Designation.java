@@ -23,16 +23,14 @@ import static javax.persistence.GenerationType.SEQUENCE;
 public class Designation {
 
     @Id
-    @Column(name = "id", updatable = false, columnDefinition="BIGSERIAL")
+    @GeneratedValue(strategy = SEQUENCE, generator = "designation_generator")
+    @SequenceGenerator(name="designation_generator", sequenceName = "designation_seq", allocationSize=1)
+    @Column(name = "id", updatable = false, nullable = false)
     private long id;
 
-    @Column(name="date_updated", insertable = false, updatable = true, columnDefinition="TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
+    @Column(name="date_updated")
     @Temporal(TemporalType.TIMESTAMP)
     private Date dateUpdated;
-
-    @Column(name="date_created", insertable = false, updatable = false, columnDefinition="TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
-    @Temporal(TemporalType.TIMESTAMP)
-    private Date dateCreated;
 
     @Column(unique=true)
     String name;

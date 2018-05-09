@@ -133,7 +133,6 @@ public class ParticipantController {
         }
         Participant participant = new Participant();
         int approvalStatus = 1;
-        System.out.println(participantId);
         if(participantId != null) {
             participant = participantRepository.findById(participantId); 
             approvalStatus = participant.getApprovalStatus();
@@ -214,24 +213,12 @@ public class ParticipantController {
             }
         }
         participant.setRoleName(newParticipant.participantRoleName);
-        if (approvalStatus == 0 || approvalStatus == 1 || approvalStatus == 2) {
+        if (participantId != null && (approvalStatus == 0 || approvalStatus == 1 || approvalStatus == 2)) {
             participant.setApprovalStatus(2);
         } else {
             participant.setApprovalStatus(1);
         }
-        boolean found_an_empty_id = false;
-        int tries = 0;
-        while (!found_an_empty_id) {
-            try {
-                participantRepository.save(participant);
-                found_an_empty_id = true;
-            } catch(Exception e){
-                if(tries > 100) {
-                    throw e;
-                }
-                continue;
-            }
-        }
+        participantRepository.save(participant);
         return buildSuccessResponse(participant.getId(), "1");
     }
 
