@@ -300,39 +300,37 @@ class NewEntryForm extends React.Component<any, any> {
                     message: "You've been logged out, please relogin in another window and try to save again"
                 });
                 throw "Logged out";
-            } else if(response.url.status == 500) {
-                parent.setState({
-                    hasError: true,
-                    message: (<div>
-                                <b>{'Failed to save data!'}</b>
-                                <p>{'Looks like something went wrong with the server. Please wait for a while and try again later. Or make the phone call!'}</p>
-                             </div>)
-                });
-                throw "Server error!";
-            } else {
+            } else{
                 return response.json();
             }
         })
         .then(json => {
             localStorage.setItem('lastEventName', parent.state.current.eventName);
             localStorage.setItem('lastEventDate', parent.state.current.eventDate);
-            localStorage.setItem('lastEnteredData', JSON.stringify(parent.state.eventName));
-            parent.setState(parent.setDefaultState());
-            parent.setState({
-                hasError: false,
-                message: null,
-                notice: {
-                    message: "Participant Saved. Will reload page in 4 seconds",
-                    color: "success"
-                }
-            });
-            setTimeout(() => {
-                if(parent.state.current.participantId) {
-                            window.location.href = parent.props.apiLinks.participantCreate;
-                } else {
-                    window.location.reload();
-                }
-            }, 4000)
+            if(json.id) {
+                parent.setState({
+                    hasError: false,
+                    message: null,
+                    notice: {
+                        message: "Participant Saved. Will reload page in 4 seconds",
+                        color: "success"
+                    }
+                });
+                setTimeout(() => {
+                    if(parent.state.current.participantId) {
+                        parent.setState(parent.setDefaultState());
+                        window.location.href = parent.props.apiLinks.participantCreate;
+                    } else {
+                        window.location.reload();
+                    }
+                }, 4000)
+            } else {
+                localStorage.setItem('lastEnteredData', JSON.stringify(parent.state.current));
+                parent.setState({
+                    hasError: true,
+                    message: "Failed to save"
+                });
+            }
         });
     }
 
