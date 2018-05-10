@@ -138,23 +138,33 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         assert loaded["phone"] == participant.data["participantPhone"]
         assert loaded["approvalStatus"] == 2
 
-    def test_creating_organization(self):
-        """check if we are creating organization properly
-        :returns: @todo
+    
+    def test_with_city_corporation(self):
+        """data entry with extra information
         """
-        fake = faker.Faker()
-        data = {
-            "name": fake.company(),
-            "party": {
-                "_href": 'https://localhost:8094/pdb/api/party/1201'
-            }
-        }
+        participant = NewParticipantDistrictCommittee()
+        participant.data['participantCommittee'] = "Union"
+        participant.data['participantDesignation'] = "Organizing Secretary"
+        participant.data['participantDistrict'] = 1
+        participant.data['participantDivision'] = 1
+        participant.data['participantMunicipality'] = 18
+        participant.data['participantOrganization'] = "Bangladesh Awami League"
+        participant.data['participantUnion'] = 1
+        participant.data['participantUpazila'] = 1
+        participant.data['participantWard'] = "32"
+        participant.data['whichAdministration'] = "Municipality"
+        json = participant.data
         response = self.session.post(
-            BASE_URL + 'pdb/api/organizations',
-            json=data
+            BASE_URL + 'pdb/api/participants/save',
+            json=json
         )
         assert response.status_code == 200
-        print(response.text)
+        response = self.session.get(
+            BASE_URL + 'pdb/api/participants/' + response.json()["id"],
+        )
+        loaded = response.json()
+        assert loaded["phone"] == json["participantPhone"]
+        assert loaded["approvalStatus"] == 1
 
 
 unittest.main()

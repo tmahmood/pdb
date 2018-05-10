@@ -300,6 +300,15 @@ class NewEntryForm extends React.Component<any, any> {
                     message: "You've been logged out, please relogin in another window and try to save again"
                 });
                 throw "Logged out";
+            } else if(response.url.status == 500) {
+                parent.setState({
+                    hasError: true,
+                    message: (<div>
+                                <b>{'Failed to save data!'}</b>
+                                <p>{'Looks like something went wrong with the server. Please wait for a while and try again later. Or make the phone call!'}</p>
+                             </div>)
+                });
+                throw "Server error!";
             } else {
                 return response.json();
             }
@@ -307,11 +316,23 @@ class NewEntryForm extends React.Component<any, any> {
         .then(json => {
             localStorage.setItem('lastEventName', parent.state.current.eventName);
             localStorage.setItem('lastEventDate', parent.state.current.eventDate);
-            // if(parent.state.current.participantId) {
-            //     window.location.href = parent.props.apiLinks.participantCreate;
-            // } else {
-            //     window.location.reload();
-            // }
+            localStorage.setItem('lastEnteredData', JSON.stringify(parent.state.eventName));
+            parent.setState(parent.setDefaultState());
+            parent.setState({
+                hasError: false,
+                message: null,
+                notice: {
+                    message: "Participant Saved. Will reload page in 4 seconds",
+                    color: "success"
+                }
+            });
+            setTimeout(() => {
+                if(parent.state.current.participantId) {
+                            window.location.href = parent.props.apiLinks.participantCreate;
+                } else {
+                    window.location.reload();
+                }
+            }, 4000)
         });
     }
 
@@ -648,6 +669,10 @@ class NewEntryForm extends React.Component<any, any> {
             <Alert color="warning">
                 {"This is a very indev project, please report problems to Tarin. Sorry about that!"}
             </Alert>
+            {this.state.notice.message != null &&
+            <Alert color={this.state.notice.color}>
+                {this.state.notice.message}
+            </Alert>}
             <Form key="ParticipantInputForm">
                 <FormFields fields={fields} key="whateverItWas" />
             </Form>
@@ -701,6 +726,10 @@ class NewEntryForm extends React.Component<any, any> {
     setDefaultState(){
         var state:any = {
             hasError: false,
+            notice: {
+                color: "secendary",
+                message: null
+            },
             selectedValues: {},
             organizationUrl: null,
             nonParty: true,
@@ -713,12 +742,12 @@ class NewEntryForm extends React.Component<any, any> {
             current: {
                 eventName: localStorage.getItem('lastEventName') == null ? null : localStorage.getItem('lastEventName'),
                 eventDate: localStorage.getItem('lastEventDate') == null ? null : localStorage.getItem('lastEventDate'),
-                participantName: null,
+                participantName: '',
                 participantDesignation: null,
-                participantEmail: null,
-                participantPhone: null,
-                participantGender: null,
-                participantAge: null,
+                participantEmail: '',
+                participantPhone: '',
+                participantGender: '',
+                participantAge: '',
                 participantPartyId: null,
                 participantOrganization: null,
                 participantCommittee: null,
@@ -730,7 +759,7 @@ class NewEntryForm extends React.Component<any, any> {
                 participantMunicipality: null,
                 participantCityCorporation: null,
                 participantUnion: null,
-                participantWard: null,
+                participantWard: '',
                 participantRoleName: null
             },
         }
