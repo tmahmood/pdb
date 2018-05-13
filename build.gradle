@@ -1,3 +1,5 @@
+defaultTasks 'webpack', 'build', 'doTest'
+
 buildscript {
 	ext {
         springBootVersion = '1.5.9.RELEASE'
@@ -25,9 +27,10 @@ repositories {
 }
 
 task webpack(type: Exec) {
+    inputs.file("src/main/js/")
     inputs.file("package-lock.json")
-    inputs.dir('src/main/js/')
-    commandLine "webpack"
+    outputs.dir('build/resources/main/static/dist/')
+    commandLine "webpack", "src/main/js/index.tsx"
 }
 
 jar {
@@ -36,6 +39,9 @@ jar {
 }
 
 task doTest(type: Exec) {
+    inputs.dir("src/main/")
+    inputs.file("test.py")
+    outputs.dir('build/')
     commandLine 'python', 'test.py'
 }
 

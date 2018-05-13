@@ -176,6 +176,7 @@ public class ParticipantController {
         Party party = partyRepository.findById(newParticipant.participantPartyId);
         // Organization can be created as same as Designation
         Organization org = organizationRepository.findByNameAndParty(newParticipant.participantOrganization, party);
+        System.out.println(org);
         if (org == null) {
             org = new Organization();
             org.setName(newParticipant.participantOrganization);
@@ -203,11 +204,9 @@ public class ParticipantController {
         participant.setCommittee(committee);
         if (newParticipant.whichAdministration != null) {
             if (newParticipant.whichAdministration.equals("Municipality")) {
-                System.out.printf("[%s]#\n", newParticipant.participantMunicipality);
                 participant.setMunicipalityId(newParticipant.participantMunicipality);
                 participant.setCitycorporationId(0l);
             } else {
-                System.out.printf("[%s]$\n", newParticipant.participantMunicipality);
                 participant.setCitycorporationId(newParticipant.participantCityCorporation);
                 participant.setMunicipalityId(0l);
             }

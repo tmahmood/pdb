@@ -73,11 +73,11 @@ class NewParticipantDistrictCommittee:
         self.data['participantRoleName'] = 'ROLE_TEAM_NJSJ'
         self.data['participantThana'] = None
         self.data['participantWard'] = None
+        self.faker = fake
 
 
 class TestParticipantDatabaseSystems(unittest.TestCase):
     """do some testing now"""
-    
     def setUp(self):
         urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
         self.session = requests.Session()
@@ -127,7 +127,8 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         assert participant.data["userName"] == 'entry_raj'
         assert participant.id == participant.json["participantId"]
         response = self.session.post(
-            BASE_URL + 'pdb/api/participants/save?participantId=%s' % participant.id,
+            BASE_URL + 'pdb/api/participants/save?participantId=%s'
+            % participant.id,
             json=participant.data
         )
         assert response.status_code == 200
@@ -138,7 +139,6 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         assert loaded["phone"] == participant.data["participantPhone"]
         assert loaded["approvalStatus"] == 2
 
-    
     def test_with_city_corporation(self):
         """data entry with extra information
         """
@@ -148,7 +148,7 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         participant.data['participantDistrict'] = 1
         participant.data['participantDivision'] = 1
         participant.data['participantMunicipality'] = 18
-        participant.data['participantOrganization'] = "Bangladesh Awami League"
+        participant.data['participantOrganization'] = participant.faker.company()
         participant.data['participantUnion'] = 1
         participant.data['participantUpazila'] = 1
         participant.data['participantWard'] = "32"

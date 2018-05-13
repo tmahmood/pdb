@@ -41,6 +41,13 @@ const SHOW_WRD = 128;
 const SHOW_ADM = 256;
 const SHOW_INS = 512;
 
+const SHOW_VALS = [
+    SHOW_DIV, SHOW_DIS, SHOW_UPZ,
+    SHOW_UNI, SHOW_MUN, SHOW_CCP,
+    SHOW_THA, SHOW_WRD, SHOW_ADM,
+    SHOW_INS,
+];
+
 const D_EV_NAME = 1;
 const D_EV_DATE = 2;
 const D_EV_TEAM = 4;
@@ -57,45 +64,48 @@ const DEFAULT:any =  SHOW_DIV | SHOW_DIS;
 const DEF_UPZ:any =  DEFAULT | SHOW_UPZ;
 
 const COMMITTEE:any = {
-    'DEFAULT':      DEFAULT,
-    'District':     DEFAULT,
-    'Upazila':      DEF_UPZ | SHOW_ADM,
-    'Union':        DEF_UPZ | SHOW_ADM | SHOW_UNI | SHOW_WRD,
-    'Ward':         DEF_UPZ | SHOW_ADM | SHOW_WRD,
-    'Thana':        DEFAULT | SHOW_ADM | SHOW_THA,
-    'City':         DEFAULT | SHOW_CCP | SHOW_THA | SHOW_WRD,
-    'Municipality': DEFAULT | SHOW_MUN | SHOW_THA | SHOW_WRD,
-    'University':   DEFAULT | SHOW_INS
+    'DEFAULT':                      DEFAULT,
+    'District':                     DEFAULT,
+    'Upazila':                      DEF_UPZ | SHOW_ADM | SHOW_THA | SHOW_WRD,
+    'Union':                        DEF_UPZ | SHOW_ADM | SHOW_THA | SHOW_WRD | SHOW_UNI ,
+    'Ward':                         DEF_UPZ | SHOW_ADM | SHOW_THA | SHOW_WRD ,
+    'Thana':                        DEFAULT | SHOW_ADM | SHOW_THA | SHOW_WRD,
+    'City':                         DEFAULT | SHOW_CCP | SHOW_THA | SHOW_WRD,
+    'Municipality':                 DEFAULT | SHOW_MUN | SHOW_THA | SHOW_WRD,
+    'University':                   DEFAULT | SHOW_INS,
+    'College':                      DEFAULT | SHOW_INS,
+    'University hall committee':    DEFAULT | SHOW_INS,
+    'College hall committee':       DEFAULT | SHOW_INS,
 };
 
 const REQUIRED:any = {
     'Upazila': [
-        SHOW_UPZ | SHOW_ADM | SHOW_MUN,
-        SHOW_UPZ | SHOW_ADM | SHOW_CCP,
+        [SHOW_UPZ, SHOW_ADM, SHOW_MUN,],
+        [SHOW_UPZ, SHOW_ADM, SHOW_CCP,]
     ],
     'Thana': [
-        SHOW_THA | SHOW_ADM | SHOW_MUN,
-        SHOW_THA | SHOW_ADM | SHOW_CCP,
+        [SHOW_THA, SHOW_ADM, SHOW_MUN,],
+        [SHOW_THA, SHOW_ADM, SHOW_CCP,],
     ],
     'Union': [
-        SHOW_UPZ | SHOW_UNI | SHOW_ADM | SHOW_MUN,
-        SHOW_UPZ | SHOW_UNI | SHOW_ADM | SHOW_CCP,
-        SHOW_UPZ | SHOW_UNI | SHOW_ADM | SHOW_MUN | SHOW_WRD,
-        SHOW_UPZ | SHOW_UNI | SHOW_ADM | SHOW_CCP | SHOW_WRD,
+        [SHOW_UPZ, SHOW_UNI, SHOW_ADM, SHOW_MUN,],
+        [SHOW_UPZ, SHOW_UNI, SHOW_ADM, SHOW_CCP,],
+        [SHOW_UPZ, SHOW_UNI, SHOW_ADM, SHOW_MUN, SHOW_WRD,],
+        [SHOW_UPZ, SHOW_UNI, SHOW_ADM, SHOW_CCP, SHOW_WRD,],
     ],
     'Ward': [
-        SHOW_ADM | SHOW_MUN | SHOW_WRD | SHOW_UPZ,
-        SHOW_ADM | SHOW_CCP | SHOW_WRD | SHOW_UPZ,
+        [SHOW_ADM, SHOW_MUN, SHOW_WRD, SHOW_UPZ,],
+        [SHOW_ADM, SHOW_CCP, SHOW_WRD, SHOW_UPZ,],
     ],
     'City': [
-        SHOW_CCP | SHOW_THA,
-        SHOW_CCP | SHOW_WRD,
+        [SHOW_CCP, SHOW_THA],
+        [SHOW_CCP, SHOW_WRD],
     ],
     'Municipality': [
-        SHOW_MUN | SHOW_THA | SHOW_WRD,
+        [SHOW_MUN, SHOW_THA, SHOW_WRD,]
     ],
     'University': [
-        SHOW_INS,
+        [SHOW_INS]
     ]
 };
 
@@ -152,6 +162,7 @@ class NewEntryForm extends React.Component<any, any> {
                     requiredConditions: rq
                 });
             });
+        // loading participant for editing
         if(this.props.match.params.id) {
             var url:string = PARTICIPANT + this.props.match.params.id;
             fetch(url, { credentials: 'include',
@@ -159,11 +170,13 @@ class NewEntryForm extends React.Component<any, any> {
                 headers: { 'Content-Type': 'application/json' }
             }).then(response => response.json())
               .then(json => {
+                  // set date correctly
                   var d = new Date(Date.parse(json.eventDate));
                   var dateAsString = this.procDate(d);
                   var nonParty:boolean = json.partyName == "NonParty";
                   if (!nonParty) {
                       var whichAdministration: string = null;
+                      // make sure set Administration correctly
                       if(json.committeeName in COMMITTEE) {
                           if((COMMITTEE[json.committeeName] & SHOW_ADM) == SHOW_ADM){
                               whichAdministration = json.citycorporationId == 0 ?
@@ -334,6 +347,9 @@ class NewEntryForm extends React.Component<any, any> {
         });
     }
 
+    // display fields according to a set of rules.
+    // we'll display all the fields anyway. So this will be removed
+    // TODO: remove hiding of fields
     whichFieldsToDisplay(currentCommittee:string) {
         if (currentCommittee in COMMITTEE) {
             return COMMITTEE[currentCommittee];
