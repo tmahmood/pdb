@@ -30,6 +30,17 @@ const PARTICIPANT = "/pdb/api/participants/";
 //      | DV | DI | UP | UN | MU | CC | TH | WR | WA |//
 //      | 1  | 2  | 4  | 8  | 16 | 32 | 64 | 128| 256|//
 ////////////////////////////////////////////////////////
+//
+
+const GENDER =  [
+    { label: "Male", value: "Male" },
+    { label: "Female", value: "Female" }
+];
+
+const ADMINISTRATION = [
+    { label: "Municipality", value: "Municipality" },
+    { label: "City Corporation", value: "CityCorp" },
+];
 
 const SHOW_DIV = 1;
 const SHOW_DIS = 2;
@@ -119,28 +130,34 @@ class NewEntryForm extends React.Component<any, any> {
     }
 
     handlePhoneChange(event: any) {
-        var phones = event.target.value.split(',');
-        var status = true;
+        this.checkPhone(event.target.value);
+
+    }
+
+    checkPhone(phonesStr:string) {
+        var phones = phonesStr.split(',');
+        var validNumbers = true;
         var msg = "";
         for (var ii in phones) {
-            var phone = phones[ii].trim();
+            var phone:any = phones[ii].trim();
             if (phone.length !== 11 || isNaN(1 * phone)) {
-                status = false;
+                validNumbers = false;
                 msg = "Invalid phone number: " + phone;
                 msg += phone.length !== 11 ? ", should have 11 digits": ", only numbers are allowed";
                 break;
             }
         }
         var c = this.state.current;
-        c.participantPhone =  status ? event.target.value : '';
+        c.participantPhone = phonesStr;
         var s = this.state.selectedValues;
         s['participantPhone'] = c.participantPhone;
         this.setState({ current: c,
                         whatChanged: 'participantPhone',
                         selectedValues: s,
-                        hasError: !status,
+                        hasError: !validNumbers,
                         message: msg  
                     });
+        return validNumbers;
     }
 
     procDate(d:Date) {
@@ -199,31 +216,31 @@ class NewEntryForm extends React.Component<any, any> {
                       nonParty: nonParty,
                       phoneIsValid: true,
                       current: {
-                        participantName: json.name,
-                        participantEmail: json.email,
-                        participantPhone: json.phone,
-                        participantGender: json.gender,
-                        participantAge: json.age,
-                        participantDistrict: json.districtId,
-                        participantDivision: json.divisionId,
-                        participantUpazila: json.upazilaId,
-                        participantCityCorporation: json.citycorporationId,
-                        participantUnionWard: json.unionWard,
-                        participantUserName: json.userName,
-                        participantRoleName: json.roleName,
-                        participantApprovalStatus: json.approvalStatus,
+                        participantName: json.name || '',
+                        participantEmail: json.email || '',
+                        participantPhone: json.phone || '',
+                        participantGender: json.gender || '',
+                        participantAge: json.age || '',
+                        participantDistrict: json.districtId || '',
+                        participantDivision: json.divisionId || '',
+                        participantUpazila: json.upazilaId || '',
+                        participantCityCorporation: json.citycorporationId || '',
+                        participantUnionWard: json.unionWard || '',
+                        participantUserName: json.userName || '',
+                        participantRoleName: json.roleName || '',
+                        participantApprovalStatus: json.approvalStatus || '',
                         participantDeleted: json.deleted,
-                        eventName: json.eventName,
-                        eventDate: dateAsString,
-                        participantId: json.participantId,
-                        participantDesignation: json.designationName,
-                        participantPartyId: json.partyId,
-                        participantOrganization: json.organizationName,
-                        participantCommittee: json.committeeName,
-                        participantMunicipality: json.municipalityId,
-                        participantUnion: json.unionId,
-                        whichAdministration: whichAdministration,
-                        participantWard: json.ward,
+                        eventName: json.eventName || '',
+                        eventDate: dateAsString || '',
+                        participantId: json.participantId || '',
+                        participantDesignation: json.designationName || '',
+                        participantPartyId: json.partyId || '',
+                        participantOrganization: json.organizationName || '',
+                        participantCommittee: json.committeeName || '',
+                        participantMunicipality: json.municipalityId || '',
+                        participantUnion: json.unionId || '',
+                        whichAdministration: whichAdministration || '',
+                        participantWard: json.ward || '',
                       }
                   });
               });
@@ -242,6 +259,9 @@ class NewEntryForm extends React.Component<any, any> {
 
     validEntries() {
         const current = this.state.current;
+        if(!this.checkPhone(this.state.current.participantPhone)) {
+            return false;
+        }
         if (
          current.participantName == null ||
          current.eventName == null ||
@@ -356,7 +376,6 @@ class NewEntryForm extends React.Component<any, any> {
 
     // display fields according to a set of rules.
     // we'll display all the fields anyway. So this will be removed
-    // TODO: remove hiding of fields
     whichFieldsToDisplay(currentCommittee:string) {
         if (currentCommittee in COMMITTEE) {
             return COMMITTEE[currentCommittee];
@@ -458,10 +477,10 @@ class NewEntryForm extends React.Component<any, any> {
             }, {
                 size: [6, 6],
                 fields: [{
-                    field: "participantGender", caption: "Gender *",
-                    value: this.state.current.participantGender, fieldType: "select",
-                    options: [ { label: "Male", value: "Male" },
-                               { label: "Female", value: "Female" },]
+                    field: "participantGender", caption: "Gender*",
+                    value: GENDER.find(x => x.value === this.state.current.participantGender), 
+                    fieldType: "select",
+                    options: GENDER
                 }, {
                     field: 'participantPartyId', caption: "Party *",
                     value: this.state.current.participantPartyId, fieldType: "select",
@@ -559,7 +578,7 @@ class NewEntryForm extends React.Component<any, any> {
                     field: 'participantUpazila', caption: parent.isRequiredField(SHOW_UPZ) ? "Upazila *" : "Upazila",
                     value: parent.state.current.participantUpazila, // this value!
                     visible: (this.state.whatToShow & SHOW_UPZ) == SHOW_UPZ,
-                    required: parent.state.upazilaRequired,
+                    required: parent.state.upazilaRequired, fieldType: 'select',
                     source: () => { 
                         // if district is null, we don't need to look of upazila, so
                         // leave early
@@ -583,7 +602,7 @@ class NewEntryForm extends React.Component<any, any> {
                 size: [4, 4, 4],
                 fields: [{
                     field: 'participantUnion', caption: parent.isRequiredField(SHOW_UNI) ? "Union *" : "Union",
-                    value: parent.state.current.participantUnion, 
+                    value: parent.state.current.participantUnion, fieldType: "select",
                     visible: (this.state.whatToShow & SHOW_UNI) == SHOW_UNI,
                     source: () => { 
                         // if upazila is null, we don't need to look of union
@@ -633,11 +652,10 @@ class NewEntryForm extends React.Component<any, any> {
                     visible: (this.state.whatToShow & SHOW_INS) == SHOW_INS,
                 }, {
                     field: "whichAdministration", caption: "Administration",
-                    value: this.state.current.whichAdministration,
+                    value: ADMINISTRATION.find(x => x.value === this.state.current.whichAdministration), 
                     fieldType: "select",
                     visible: (this.state.whatToShow & SHOW_ADM) == SHOW_ADM,
-                    options: [ { label: "Municipality", value: "Municipality" },
-                               { label: "City Corporation", value: "CityCorp" },],
+                    options: ADMINISTRATION,
                     changeCondition: () => { return ['all'].indexOf(parent.state.whatChanged) >= 0; }
                 }]
             }, {
