@@ -42,6 +42,7 @@ const ADMINISTRATION = [
     { label: "City Corporation", value: "CityCorp" },
 ];
 
+
 const SHOW_DIV = 1;
 const SHOW_DIS = 2;
 const SHOW_UPZ = 4;
@@ -54,10 +55,16 @@ const SHOW_ADM = 256;
 const SHOW_INS = 512;
 
 const SHOW_VALS = [
-    SHOW_DIV, SHOW_DIS, SHOW_UPZ,
-    SHOW_UNI, SHOW_MUN, SHOW_CCP,
-    SHOW_THA, SHOW_WRD, SHOW_ADM,
-    SHOW_INS,
+    [SHOW_DIV, 'Division'],
+    [SHOW_DIS, 'District'],
+    [SHOW_UPZ, 'Upazila'],
+    [SHOW_UNI, 'Union'],
+    [SHOW_MUN, 'Municipality'],
+    [SHOW_CCP, 'City Corporation'],
+    [SHOW_THA, 'Thana'],
+    [SHOW_WRD, 'Ward'],
+    [SHOW_ADM, 'Administration'],
+    [SHOW_INS, 'Institute'],
 ];
 
 const D_EV_NAME = 1;
@@ -259,22 +266,25 @@ class NewEntryForm extends React.Component<any, any> {
 
     validEntries() {
         const current = this.state.current;
-        if(!this.checkPhone(this.state.current.participantPhone)) {
-            return false;
+        // cheching the basic ones
+        var basicDetailsStatus = [
+            { status: [null, ''].indexOf(current.participantName)           < 0,  msg: "Participant Name" },
+            { status: [null, ''].indexOf(current.eventName)                 < 0,  msg: "Event Name" },
+            { status: [null, ''].indexOf(current.eventDate)                 < 0,  msg: "Event Date" },
+            { status: [null, ''].indexOf(current.participantRoleName)       < 0,  msg: "Team" },
+            { status: [null, ''].indexOf(current.participantPhone)          < 0,  msg: "Phone" },
+            { status: [null, ''].indexOf(current.participantGender)         < 0,  msg: "Gender" },
+            { status: [null, ''].indexOf(current.participantOrganization)   < 0,  msg: "Organization" },
+            { status: [null, ''].indexOf(current.participantDesignation)    < 0,  msg: "Designation" },
+            { status: [null, ''].indexOf(current.participantDivision)       < 0,  msg: "Division" },
+            { status: [null, ''].indexOf(current.participantDistrict)       < 0,  msg: "District" },
+        ];
+        var errors = basicDetailsStatus.filter(x => x.status === false).map(x => x.msg).join(", ");
+        if(errors.length != 0) {
+            this.setState({ hasError: true, message: "Missing following fields: " + errors});
+            return;
         }
-        if (
-         current.participantName == null ||
-         current.eventName == null ||
-         current.eventDate == null ||
-         current.participantRoleName == null || 
-         current.participantPhone == null ||
-         current.participantGender == null ||
-         current.participantOrganization == null ||
-         current.participantDesignation == null ||
-         current.participantDivision == null ||
-         current.participantDistrict == null
-        ) {
-            this.setState({ hasError: true, message: "Missing participante details" });
+        if(!this.checkPhone(this.state.current.participantPhone)) {
             return false;
         }
         if (this.isNonParty()) {
@@ -295,22 +305,32 @@ class NewEntryForm extends React.Component<any, any> {
             [null, undefined, 0].indexOf(current.whichAdministration         ) < 0 ? SHOW_ADM : 0,
             [null, undefined, 0].indexOf(current.participantWhichCommittee   ) < 0 ? SHOW_INS : 0,
         ];
+        // get value of filled up fields
         party_fields_flag.map((e:any) => fields = fields | e);
+        // check if required fields are available in it
         if(current.participantCommittee in this.state.requiredConditions) {
             var requiredList:any = this.state.requiredConditions[current.participantCommittee];
             var missing:any = [];
             for(let ii in requiredList) {
                 var num = requiredList[ii]
-                if(fields === num) {
+                if((fields & num) === num) {
                     return true;
                 }
-                missing.push(fields ^ num);
+                for(let v in SHOW_VALS) {
+                    var fieldBit = SHOW_VALS[v];
+                    var bval:any = fieldBit[0];
+                    if((num & bval) === bval) {
+                        if((fields & bval) !== bval) {
+                            missing.push(fieldBit[1]);
+                        }
+                    }
+                }
             }
+            let uniq = Array.from(new Set(missing));
             this.setState({
                 hasError: true, 
-                message: "Not all required party specific fields entered." 
+                message: "Not all required party specific fields entered. " + uniq.join(", ")
             });
-            console.log(missing);
             return false;
         } else {
             return fields == DEFAULT;
