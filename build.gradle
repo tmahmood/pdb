@@ -30,7 +30,7 @@ task webpack(type: Exec) {
     inputs.file("src/main/js/")
     inputs.file("package-lock.json")
     outputs.dir('build/resources/main/static/dist/')
-    commandLine "webpack", "src/main/js/index.tsx"
+    commandLine "node_modules/webpack-cli/bin/webpack.js", "src/main/js/index.tsx"
 }
 
 jar {

@@ -4,6 +4,7 @@ import {Alert, Navbar, Nav, Tooltip} from 'reactstrap';
 import FormFields from 'reactjs_dynamic_form';
 import ServerStatus from './ServerStatus'
 
+
 const PARTICIPANT = "/pdb/api/participants/";
 
 ////////////////////////////////////////////////////////
@@ -63,6 +64,8 @@ const D_PT_DESG = 512;
 const DEFAULT:any =  SHOW_DIV | SHOW_DIS;
 const DEF_UPZ:any =  DEFAULT | SHOW_UPZ;
 
+// this DOES NOT detarmines if the field is required or not, it's only to determine
+// which fields to be display.
 const COMMITTEE:any = {
     'DEFAULT':                      DEFAULT,
     'District':                     DEFAULT,
@@ -110,6 +113,10 @@ const REQUIRED:any = {
 };
 
 class NewEntryForm extends React.Component<any, any> {
+
+    isRequiredField(field: any) {
+        return (this.state.requiredConditions & field) == field;
+    }
 
     handlePhoneChange(event: any) {
         var phones = event.target.value.split(',');
@@ -549,8 +556,8 @@ class NewEntryForm extends React.Component<any, any> {
                     }, changeCondition: () => { return ['all', "participantDivision"]
                                 .indexOf(parent.state.whatChanged) >= 0; }
                 }, {
-                    field: 'participantUpazila', caption: 'Upazila', fieldType: 'select',
-                    value: parent.state.current.participantUpazila,
+                    field: 'participantUpazila', caption: parent.isRequiredField(SHOW_UPZ) ? "Upazila *" : "Upazila",
+                    value: parent.state.current.participantUpazila, // this value!
                     visible: (this.state.whatToShow & SHOW_UPZ) == SHOW_UPZ,
                     required: parent.state.upazilaRequired,
                     source: () => { 
@@ -575,7 +582,7 @@ class NewEntryForm extends React.Component<any, any> {
             }, {
                 size: [4, 4, 4],
                 fields: [{
-                    field: 'participantUnion', caption: 'Union', fieldType: 'select',
+                    field: 'participantUnion', caption: parent.isRequiredField(SHOW_UNI) ? "Union *" : "Union",
                     value: parent.state.current.participantUnion, 
                     visible: (this.state.whatToShow & SHOW_UNI) == SHOW_UNI,
                     source: () => { 
@@ -594,7 +601,8 @@ class NewEntryForm extends React.Component<any, any> {
                     }, changeCondition: () => { return ['all', "participantUpazila"]
                                 .indexOf(parent.state.whatChanged) >= 0; }
                 }, {
-                    field: 'participantThana', caption: 'Thana', fieldType: 'select',
+                    field: 'participantThana', caption: parent.isRequiredField(SHOW_THA) ? "Thana *" : "Thana",
+                    fieldType: 'select',
                     value: parent.state.current.participantThana, 
                     visible: (this.state.whatToShow & SHOW_THA) == SHOW_THA,
                     source: () => { 
@@ -620,7 +628,7 @@ class NewEntryForm extends React.Component<any, any> {
             }, { fields: 'br' }, {
                 size: [6, 6],
                 fields: [{
-                    field: 'participantWhichCommittee', caption: 'Committee Institute',
+                    field: 'participantWhichCommittee', caption: parent.isRequiredField(SHOW_INS) ? "Committee Institute *" : "Committee Institute",
                     value: this.state.current.participantWhichCommittee, fieldType: 'text',
                     visible: (this.state.whatToShow & SHOW_INS) == SHOW_INS,
                 }, {

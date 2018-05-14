@@ -1,4 +1,6 @@
 module.exports = {
+    entry: "./src/main/js/index.tsx",
+    mode: "development",
     output: {
         filename: "bundle.js",
         path: __dirname + "/src/main/resources/static/dist/"
@@ -11,7 +13,6 @@ module.exports = {
         // Add '.ts' and '.tsx' as resolvable extensions.
        extensions: [".ts", ".tsx", ".js", ".json"]
     },
-
     module: {
         rules: [
             // All files with a '.ts' or '.tsx' extension will be handled by 'awesome-typescript-loader'.
