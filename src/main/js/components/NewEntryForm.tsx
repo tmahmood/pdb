@@ -87,48 +87,48 @@ const DEF_UPZ:any =  DEFAULT | SHOW_UPZ;
 const COMMITTEE:any = {
     'DEFAULT':                      DEFAULT,
     'District':                     DEFAULT,
-    'Upazila':                      DEF_UPZ | SHOW_ADM | SHOW_THA | SHOW_WRD,
-    'Union':                        DEF_UPZ | SHOW_ADM | SHOW_THA | SHOW_WRD | SHOW_UNI ,
-    'Ward':                         DEF_UPZ | SHOW_ADM | SHOW_THA | SHOW_WRD ,
-    'Thana':                        DEFAULT | SHOW_ADM | SHOW_THA | SHOW_WRD,
-    'City':                         DEFAULT | SHOW_CCP | SHOW_THA | SHOW_WRD,
-    'Municipality':                 DEFAULT | SHOW_MUN | SHOW_THA | SHOW_WRD,
-    'University':                   DEFAULT | SHOW_INS,
-    'College':                      DEFAULT | SHOW_INS,
-    'University hall committee':    DEFAULT | SHOW_INS,
-    'College hall committee':       DEFAULT | SHOW_INS,
+    'Upazila':                      DEF_UPZ | SHOW_ADM | SHOW_THA | SHOW_WRD | SHOW_UNI,
+    'Union':                        DEF_UPZ | SHOW_ADM | SHOW_THA | SHOW_WRD | SHOW_UNI,
+    'Ward':                         DEF_UPZ | SHOW_ADM | SHOW_THA | SHOW_WRD | SHOW_UNI,
+    'Thana':                        DEF_UPZ | SHOW_ADM | SHOW_THA | SHOW_WRD | SHOW_UNI,
+    'City':                         DEF_UPZ | SHOW_CCP | SHOW_THA | SHOW_WRD | SHOW_UNI,
+    'Municipality':                 DEF_UPZ | SHOW_MUN | SHOW_THA | SHOW_WRD | SHOW_UNI,
+    'University':                   DEF_UPZ | SHOW_THA | SHOW_INS,
+    'College':                      DEF_UPZ | SHOW_THA | SHOW_INS,
+    'University hall committee':    DEF_UPZ | SHOW_THA | SHOW_INS,
+    'College hall committee':       DEF_UPZ | SHOW_THA | SHOW_INS,
 };
 
-const REQUIRED:any = {
-    'Upazila': [
-        [SHOW_UPZ, SHOW_ADM, SHOW_MUN,],
-        [SHOW_UPZ, SHOW_ADM, SHOW_CCP,]
-    ],
-    'Thana': [
-        [SHOW_THA, SHOW_ADM, SHOW_MUN,],
-        [SHOW_THA, SHOW_ADM, SHOW_CCP,],
-    ],
-    'Union': [
-        [SHOW_UPZ, SHOW_UNI, SHOW_ADM, SHOW_MUN,],
-        [SHOW_UPZ, SHOW_UNI, SHOW_ADM, SHOW_CCP,],
-        [SHOW_UPZ, SHOW_UNI, SHOW_ADM, SHOW_MUN, SHOW_WRD,],
-        [SHOW_UPZ, SHOW_UNI, SHOW_ADM, SHOW_CCP, SHOW_WRD,],
-    ],
-    'Ward': [
-        [SHOW_ADM, SHOW_MUN, SHOW_WRD, SHOW_UPZ,],
-        [SHOW_ADM, SHOW_CCP, SHOW_WRD, SHOW_UPZ,],
-    ],
-    'City': [
-        [SHOW_CCP, SHOW_THA],
-        [SHOW_CCP, SHOW_WRD],
-    ],
-    'Municipality': [
-        [SHOW_MUN, SHOW_THA, SHOW_WRD,]
-    ],
-    'University': [
-        [SHOW_INS]
-    ]
-};
+// const REQUIRED:any = {
+//     'Upazila': [
+//         [SHOW_UPZ, SHOW_ADM, SHOW_MUN,],
+//         [SHOW_UPZ, SHOW_ADM, SHOW_CCP,]
+//     ],
+//     'Thana': [
+//         [SHOW_THA, SHOW_ADM, SHOW_MUN,],
+//         [SHOW_THA, SHOW_ADM, SHOW_CCP,],
+//     ],
+//     'Union': [
+//         [SHOW_UPZ, SHOW_UNI, SHOW_ADM, SHOW_MUN,],
+//         [SHOW_UPZ, SHOW_UNI, SHOW_ADM, SHOW_CCP,],
+//         [SHOW_UPZ, SHOW_UNI, SHOW_ADM, SHOW_MUN, SHOW_WRD,],
+//         [SHOW_UPZ, SHOW_UNI, SHOW_ADM, SHOW_CCP, SHOW_WRD,],
+//     ],
+//     'Ward': [
+//         [SHOW_ADM, SHOW_MUN, SHOW_WRD, SHOW_UPZ,],
+//         [SHOW_ADM, SHOW_CCP, SHOW_WRD, SHOW_UPZ,],
+//     ],
+//     'City': [
+//         [SHOW_CCP, SHOW_THA],
+//         [SHOW_CCP, SHOW_WRD],
+//     ],
+//     'Municipality': [
+//         [SHOW_MUN, SHOW_THA, SHOW_WRD,]
+//     ],
+//     'University': [
+//         [SHOW_INS]
+//     ]
+// };
 
 class NewEntryForm extends React.Component<any, any> {
 
