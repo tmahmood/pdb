@@ -8,11 +8,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import org.di.participantdb.models.Participant;
-
 import lombok.Data;
 import org.di.participantdb.enums.Gender;
 import org.di.participantdb.models.*;
+import org.di.participantdb.models.Participant;
 import org.di.participantdb.repositories.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -34,6 +33,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import static java.util.stream.Collectors.toList;
 import static org.springframework.hateoas.mvc.ControllerLinkBuilder.linkTo;
 import static org.springframework.hateoas.mvc.ControllerLinkBuilder.methodOn;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Data
 class NewParticipantDetails {
@@ -71,6 +71,7 @@ public class ParticipantController {
     private final OrganizationRepository organizationRepository;
     private final PartyRepository partyRepository;
     private final CommitteeRepository committeeRepository;
+    private final ParticipantlogRepository participantlogRepository;
 
     HashMap<String, String> buildSuccessResponse(Long id, String status) {
         HashMap<String, String> vals = new HashMap<String, String>();
@@ -121,6 +122,18 @@ public class ParticipantController {
     public @ResponseBody HashMap<String, String> add(@RequestBody NewParticipantDetails newParticipant,
                                                      @RequestParam(name="participantId", required=false) Long participantId,
                                                      Principal user) {
+
+        ObjectMapper mapper = new ObjectMapper();
+        //Object to JSON in String
+        try {
+            String jsonInString = mapper.writeValueAsString(newParticipant);
+            System.out.println(jsonInString);
+            Participantlog participantLog = new Participantlog();
+            participantLog.setParticipantdata(jsonInString);
+            participantlogRepository.save(participantLog);
+        } catch(Exception e){
+            e.printStackTrace();
+        }
         // find event name and date from given event information, names are supposed
         // to be unique and of similar format
         Event event = eventRepository.findByEventNameAndEventDate(newParticipant.eventName, newParticipant.eventDate);
@@ -176,7 +189,6 @@ public class ParticipantController {
         Party party = partyRepository.findById(newParticipant.participantPartyId);
         // Organization can be created as same as Designation
         Organization org = organizationRepository.findByNameAndParty(newParticipant.participantOrganization, party);
-        System.out.println(org);
         if (org == null) {
             org = new Organization();
             org.setName(newParticipant.participantOrganization);
@@ -229,8 +241,11 @@ public class ParticipantController {
                                  DesignationRepository designationRepository,
                                  OrganizationRepository organizationRepository,
                                  PartyRepository partyRepository,
-                                 CommitteeRepository committeeRepository) {
+                                 CommitteeRepository committeeRepository,
+                                 ParticipantlogRepository participantlogRepository
+                                 ) {
         this.participantRepository = participantRepository;
+        this.participantlogRepository = participantlogRepository;
         this.eventRepository = eventRepository;
         this.designationRepository = designationRepository;
         this.organizationRepository = organizationRepository;

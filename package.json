@@ -49,7 +49,7 @@
     "react-router-dom": "^4.2.2",
     "react-select": "^2.0.0-beta.2",
     "react-table": "^6.8.2",
-    "reactjs_dynamic_form": "^0.0.19",
+    "reactjs_dynamic_form": "^0.0.20",
     "reactstrap": "^5.0.0"
   },
   "devDependencies": {
