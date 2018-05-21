@@ -2,7 +2,9 @@ defaultTasks 'webpack', 'build', 'doTest'
 
 buildscript {
 	ext {
+        querydslVersion    = "4.1.4"
         springBootVersion = '1.5.9.RELEASE'
+        metaModelsSourcesDir = file("metamodels")
 	}
 	repositories {
 		mavenCentral()
@@ -45,6 +47,14 @@ task doTest(type: Exec) {
     commandLine 'python', 'test.py'
 }
 
+sourceSets {
+    main {
+        java {
+            srcDir metaModelsSourcesDir
+        }
+    }
+}
+
 dependencies {
 	compile('org.springframework.boot:spring-boot-starter-data-jpa')
 	compile('org.springframework.boot:spring-boot-starter-web')
@@ -55,6 +65,9 @@ dependencies {
 	compile 'org.springframework.security:spring-security-data'
     compile('org.springframework.boot:spring-boot-starter-thymeleaf')
     compile 'com.google.guava:guava:21.0'
+    compile("com.querydsl:querydsl-core:${querydslVersion}")
+    compile("com.querydsl:querydsl-jpa:${querydslVersion}")
+    compile "com.querydsl:querydsl-apt:${querydslVersion}:jpa" // Magic happens here
    	compileOnly 'org.projectlombok:lombok:1.16.18'
 	runtime('org.springframework.boot:spring-boot-devtools')
 	runtime('org.postgresql:postgresql')
