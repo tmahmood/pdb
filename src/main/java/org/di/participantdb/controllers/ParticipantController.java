@@ -185,6 +185,7 @@ public class ParticipantController {
         }
         participant.setOrganization(org);
         participant.setThanaId(newParticipant.participantThana);
+        participant.setWard(newParticipant.participantWard);
         participant.setUnionId(newParticipant.participantUnion);
         participant.setParty(party);
         // if Participant is non-party, no need to go through rest of the process

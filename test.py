@@ -143,16 +143,14 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         """data entry with extra information
         """
         participant = NewParticipantDistrictCommittee()
-        participant.data['participantCommittee'] = "Union"
+        participant.data['participantCommittee'] = "City"
         participant.data['participantDesignation'] = "Organizing Secretary"
         participant.data['participantDistrict'] = 1
         participant.data['participantDivision'] = 1
-        participant.data['participantMunicipality'] = 18
+        participant.data['participantCityCorporation'] = 7
         participant.data['participantOrganization'] = participant.faker.company()
-        participant.data['participantUnion'] = 1
-        participant.data['participantUpazila'] = 1
         participant.data['participantWard'] = "32"
-        participant.data['whichAdministration'] = "Municipality"
+        participant.data['whichAdministration'] = "CityCorp"
         json = participant.data
         response = self.session.post(
             BASE_URL + 'pdb/api/participants/save',
@@ -165,6 +163,8 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         loaded = response.json()
         assert loaded["phone"] == json["participantPhone"]
         assert loaded["approvalStatus"] == 1
+        assert loaded['citycorporationId'] == 7
+        assert loaded['ward'] == "32"
 
 
 unittest.main()
