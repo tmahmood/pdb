@@ -90,6 +90,10 @@ class App extends React.Component<any, any> {
                         <Nav className="ml-center justify-content-center" tabs>
                             <NavItem>
                                 <NavLink key="participantListing" activeClassName="active"
+                                         className="nav-link" to="/pdb/monthly">Monthly</NavLink>
+                            </NavItem>
+                            <NavItem>
+                                <NavLink key="participantListing" activeClassName="active"
                                          className="nav-link" to="/pdb/all">Participants</NavLink>
                             </NavItem>
                             <NavItem>
@@ -109,6 +113,9 @@ class App extends React.Component<any, any> {
                         </Nav>
                         <br />
                         <div className="Body">
+                            <Route path={"/pdb/monthly"}
+                                   render={(props:any) => <ParticipantListing {...parent.state} filtering="monthly"
+                                                               {...props} />} />
                             <Route path={"/pdb/all"}
                                    render={(props:any) => <ParticipantListing {...parent.state}
                                                                {...props} />} />

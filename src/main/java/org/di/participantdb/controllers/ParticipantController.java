@@ -85,6 +85,25 @@ public class ParticipantController {
         return new PagedResources<Participant>(participantCollection, new PageMetadata(participants.getSize(), participants.getNumber(), participants.getTotalElements()));
     }
 
+    @GetMapping(path="/monthly")
+    public ResponseEntity<?> getParticipantsForCurrentMonth(Principal user, Pageable page) {
+        // SELECT *, to_char(date_trunc('month', txn_date), 'YY-Mon') AS month_created FROM pdb.participants
+        // 
+        Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
+        Page<Participant> participants = null;
+        if (authorities.contains("ROLE_MANAGER")) {
+            participants = participantRepository.findAll(page);
+        } else if (authorities.contains("ROLE_ADMIN") || authorities.contains("ROLE_DIRECTOR") || authorities.contains("ROLE_MANAGER") || authorities.contains("ROLE_DATA_ENTRY")) {
+            participants = participantRepository.findAllForUser(page);
+        } else {
+            participants = participantRepository.findByRoleNameIn(AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities()), page);
+        }
+        PagedResources<Participant> resources = getPagedResourcesFromPage(participants);
+        resources.add(linkTo(methodOn(ParticipantController.class).getParticipants(user, page)).withSelfRel());
+        return ResponseEntity.ok(resources);
+    }
+
+
     @GetMapping(path="/byrole")
     public ResponseEntity<?> getParticipants(Principal user, Pageable page) {
         Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());

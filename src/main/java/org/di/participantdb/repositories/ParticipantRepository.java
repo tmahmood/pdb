@@ -22,9 +22,9 @@ import org.springframework.security.access.prepost.PreAuthorize;
 @PreAuthorize("hasAuthority('ROLE_USER')")
 public interface ParticipantRepository extends PagingAndSortingRepository<Participant, Long>, QueryDslPredicateExecutor<Participant> {
 
-    // @RestResource(path="forMonth", rel="forMonth")
-    // @Query("SELECT p, to_char(date_trunc('month', dateCreated), 'Mon') AS month_created FROM Participant p where to_char(date_trunc('month', dateCreated), 'Mon') = 'May' and  p.userName = ?#{principal.username} or 1=?#{hasAuthority('ROLE_DIRECTOR') ? 1 : 0}")
-    // Page<Participant> findForUserByMonth(Pageable page, @Param("month") String month);
+    @RestResource(path="forMonth", rel="forMonth")
+    @Query("SELECT p, to_char(date_trunc('month', dateCreated), 'Mon') AS month_created FROM Participant p where to_char(date_trunc('month', dateCreated), 'Mon') = 'May' and  p.userName = ?#{principal.username} or 1=?#{hasAuthority('ROLE_DIRECTOR') ? 1 : 0}")
+    Page<Participant> findForUserByMonth(Pageable page, @Param("month") String month);
 
     Participant findById(Long id);
 
