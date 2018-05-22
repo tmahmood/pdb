@@ -31,6 +31,22 @@ REQUIRED = {
         SHOW_CCP,
     ],
     'University': [
+        SHOW_INS,
+        SHOW_UPZ | SHOW_INS,
+        SHOW_THA | SHOW_INS,
+    ],
+    'College': [
+        SHOW_INS,
+        SHOW_UPZ | SHOW_INS,
+        SHOW_THA | SHOW_INS,
+    ],
+    'College hall committee': [
+        SHOW_INS,
+        SHOW_UPZ | SHOW_INS,
+        SHOW_THA | SHOW_INS,
+    ],
+    'University hall committee': [
+        SHOW_INS,
         SHOW_UPZ | SHOW_INS,
         SHOW_THA | SHOW_INS,
     ]
