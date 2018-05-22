@@ -290,6 +290,9 @@ class NewEntryForm extends React.Component<any, any> {
         if (this.isNonParty()) {
             return true;
         }
+        if (['District', 'District (South)', 'District (North)'].indexOf(current.participantCommittee) >= 0) {
+            return true;
+        }
         if  (current.participantCommittee == null) {
             this.setState({ hasError: true, message: "Participant Committee not selected" });
             return false;
@@ -433,7 +436,7 @@ class NewEntryForm extends React.Component<any, any> {
             });
             if(val == 'Municipality') {
                 c.whichAdministration = 'Municipality';
-            } else if (val == 'City Corporation') {
+            } else if (val == 'City') {
                 c.whichAdministration = 'CityCorp';
             } else {
                 c.whichAdministration = null;

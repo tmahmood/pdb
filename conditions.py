@@ -24,10 +24,8 @@ REQUIRED = {
         SHOW_UPZ | SHOW_THA | SHOW_UNI,
     ],
     'Ward': [
-        SHOW_ADM | SHOW_MUN | SHOW_WRD | SHOW_UPZ,
-        SHOW_ADM | SHOW_CCP | SHOW_WRD | SHOW_UPZ,
-        SHOW_ADM | SHOW_MUN | SHOW_WRD | SHOW_THA,
-        SHOW_ADM | SHOW_CCP | SHOW_WRD | SHOW_THA,
+        SHOW_ADM | SHOW_MUN | SHOW_WRD,
+        SHOW_ADM | SHOW_CCP | SHOW_WRD,
     ],
     'City': [
         SHOW_CCP,
