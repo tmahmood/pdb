@@ -52,7 +52,7 @@ class NewParticipantDistrictCommittee:
         fake = faker.Faker()
         self.data['eventName'] = ' '.join(fake.words())
         self.data['eventDate'] = datetime.datetime.strftime(
-                            fake.past_datetime(start_date="-30d", tzinfo=None),
+                            fake.past_datetime(start_date="-190d", tzinfo=None),
                             "%Y-%m-%d")
         self.data['participantName'] = fake.first_name()
         self.data['participantDesignation'] = fake.job()

@@ -43,6 +43,9 @@ const PHON = 1 << 20;
 const EMAL = 1 << 21;
 const USER = 1 << 22;
 
+const MONTHS = [ "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul",
+                "Aug", "Sep", "Oct", "Nov", "Dec", ]
+
 const TEAM_ROLES = [
     "ROLE_MANAGER",
     "ROLE_STAGE_1",
@@ -65,6 +68,7 @@ class ParticipantListing extends React.Component<any, any> {
     constructor(props:any) {
         super(props);
         var self:any = this;
+        this.handleMonthSelection = this.handleMonthSelection.bind(this);
         this.fetchData = this.fetchData.bind(this);
         this.handleApprovalStatusSaveButton = this.handleApprovalStatusSaveButton.bind(this);
         this.updateSelectedRows = this.updateSelectedRows.bind(this);
@@ -76,6 +80,8 @@ class ParticipantListing extends React.Component<any, any> {
         this.onHideColumnClick = this.onHideColumnClick.bind(this);
         this.onMarkAsApprovedClick = this.onMarkAsApprovedClick.bind(this);
         this.state = {
+            forMonth: this.procDate(new Date()),
+            eventDates: [],
             hasError: false,
             doneLoading: false,
             rowSelected: false,
@@ -164,8 +170,31 @@ class ParticipantListing extends React.Component<any, any> {
                    thanas: this.buildThanaTreeByDistricts(json._embedded.thanas),
               })
           });
+         if(this.props.showBy === 'monthly') {
+            fetch(this.props.apiLinks.events, { credentials: 'include' })
+              .then(response => response.json())
+              .then(json => { 
+                  var availableDates:any = {};
+                  var eventDates = json['_embedded']['events'].map((event: any) => {
+                      var d = new Date(Date.parse(event.eventDate));
+                      var dateAsString = this.procDate(d);
+                      availableDates[dateAsString] = "";
+                  });
+                  this.setState({
+                       eventDates: Object.keys(availableDates)
+                  })
+              });
+         }
     }
-    
+
+    procDate(d:Date) {
+        var mt = d.getMonth() + 1;
+        var dy = d.getDate();
+        var month:any= mt >= 10 ? mt : "0" + mt;
+        var day:any= dy >= 10 ? dy : "0" + dy;
+        return d.getFullYear() + "-" + month;
+    }
+
     updateRejectedRow(field:string, note:string) {
         var rejected:any = this.state.rejected;
         var colRejected: any = {};
@@ -208,8 +237,18 @@ class ParticipantListing extends React.Component<any, any> {
         }
     }
 
+    renderMonthSelectionControl() {
+        let months = this.state.eventDates.map((month:any) => {
+            return <option value={month}>{month}</option>;
+        });
+        return (<select onChange={this.handleMonthSelection}>{months}</select>);
+    }
+
     fetchData(state:any, instance:any) {
-        this.setState({loading: true})
+        this.setState({
+            loading: true,
+            reactTable: instance,
+        })
         var pageSize:string = state.pageSize;
         var page:string = state.page;
         var sorting:string = null;
@@ -244,10 +283,28 @@ class ParticipantListing extends React.Component<any, any> {
             page = localStorage.getItem('page');
             instance.setState({'page': page});
         }
+        this.loadPageData(page, pageSize, sorting);
+    }
+
+    handleMonthSelection(event:any) {
+        this.setState({
+            forMonth: event.target.value,
+        });
+        this.loadPageData("0", localStorage.getItem('pageSize'), localStorage.getItem('sorting'));
+        this.state.reactTable.forceUpdate();
+    }
+
+
+    loadPageData(page:string, pageSize: string, sorting:string) {
         var url:string = null;
-        if (this.props.pending) { url = `${this.props.apiLinks.pendingParticipants}?page=${page}&size=${pageSize}&${sorting}`;
+        if (this.props.showBy == 'monthly') {
+           url = `${this.props.apiLinks.participantsByMonth}?month=${this.state.forMonth}&page=${page}&size=${pageSize}&${sorting}`;
         } else {
-            url = `${ALL_PARTICIPANTS}?page=${page}&size=${pageSize}&${sorting}`;
+            if (this.props.pending) { 
+                url = `${this.props.apiLinks.pendingParticipants}?page=${page}&size=${pageSize}&${sorting}`;
+            } else {
+                url = `${ALL_PARTICIPANTS}?page=${page}&size=${pageSize}&${sorting}`;
+            }
         }
         // first load participants
         fetch(url, { credentials: 'include' })
@@ -515,6 +572,7 @@ class ParticipantListing extends React.Component<any, any> {
                   </Button>
                   <hr />
                 </div>}
+                {parent.props.showBy === 'monthly' && parent.renderMonthSelectionControl() }
                 <Row>
                     <Col sm="12" md={{size: 10, offset: 1}}>
                         <ButtonGroup>

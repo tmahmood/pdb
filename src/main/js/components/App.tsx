@@ -16,6 +16,7 @@ class App extends React.Component<any, any> {
                 userDetails: "/pdb/user",
                 participantEdit: "/pdb/edit/",
                 pendingParticipants: "/pdb/api/participants/pending",
+                participantsByMonth: "/pdb/api/participants/search/forMonth",
                 listing: "/pdb/api/participants/byrole",
                 saveParticipant: "/pdb/api/participants/save",
                 allDivisions: "/location/api/divisions/all",
@@ -43,6 +44,7 @@ class App extends React.Component<any, any> {
                 participantDelete: '/pdb/api/participants/',
                 participantCreate: '/pdb/create',
                 requiredConditions: '/pdb/api/requiredConditions/',
+                events: '/pdb/api/events/',
             }
         }
     }
@@ -114,7 +116,7 @@ class App extends React.Component<any, any> {
                         <br />
                         <div className="Body">
                             <Route path={"/pdb/monthly"}
-                                   render={(props:any) => <ParticipantListing {...parent.state} filtering="monthly"
+                                   render={(props:any) => <ParticipantListing {...parent.state} showBy="monthly"
                                                                {...props} />} />
                             <Route path={"/pdb/all"}
                                    render={(props:any) => <ParticipantListing {...parent.state}

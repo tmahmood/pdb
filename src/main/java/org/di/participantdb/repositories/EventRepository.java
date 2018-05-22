@@ -15,6 +15,6 @@ public interface EventRepository extends CrudRepository<Event, Long> {
     Event findByEventNameAndEventDate(String eventName, Date eventDate);
 
     @RestResource(path="forMonth", rel="forMonth")
-    @Query("SELECT p, to_char(date_trunc('month', eventDate), 'Mon') AS eventMonth FROM Event e where to_char(date_trunc('month', eventDate), 'Mon') = ?1")
+    @Query("SELECT e FROM Event e where to_char(date_trunc('month', eventDate), 'YYYY-MM') = :month")
     List<Event> findByMonth(@Param("month") String month);
 }
