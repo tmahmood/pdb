@@ -1,0 +1,614 @@
+1527050848695	geckodriver	INFO	geckodriver 0.20.0
+1527050848701	geckodriver	INFO	Listening on 127.0.0.1:42069
+1527050849686	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.oGocjnrn2aBp"
+1527050851226	Marionette	INFO	Listening on port 33917
+1527050851309	Marionette	WARN	TLS certificate errors will be ignored for this session
+1527050851529	geckodriver	INFO	geckodriver 0.20.0
+1527050851533	geckodriver	INFO	Listening on 127.0.0.1:53341
+1527050852541	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.SO5BtSYixRXp"
+1527050853919	Marionette	INFO	Listening on port 43509
+1527050853950	Marionette	WARN	TLS certificate errors will be ignored for this session
+1527050854153	geckodriver	INFO	geckodriver 0.20.0
+1527050854157	geckodriver	INFO	Listening on 127.0.0.1:42739
+1527050855161	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.LpQIPRe8CqTU"
+1527050856488	Marionette	INFO	Listening on port 43825
+1527050856571	Marionette	WARN	TLS certificate errors will be ignored for this session
+1527050856771	geckodriver	INFO	geckodriver 0.20.0
+1527050856775	geckodriver	INFO	Listening on 127.0.0.1:34397
+1527050857782	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.gFWp2nB5sApa"
+1527050859174	Marionette	INFO	Listening on port 43387
+1527050859192	Marionette	WARN	TLS certificate errors will be ignored for this session
+1527050859405	geckodriver	INFO	geckodriver 0.20.0
+1527050859408	geckodriver	INFO	Listening on 127.0.0.1:52039
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527050860244	Marionette	INFO	Stopped listening on port 43509
+1527050860408	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.JuLZ5ScnI9hF"
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527050861137	Marionette	INFO	Stopped listening on port 43387
+1527050861820	Marionette	INFO	Listening on port 42767
+1527050861914	Marionette	WARN	TLS certificate errors will be ignored for this session
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527050862742	Marionette	INFO	Stopped listening on port 43825
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527050864010	Marionette	INFO	Stopped listening on port 42767
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527050865311	Marionette	INFO	Stopped listening on port 33917
+1527050869356	geckodriver	INFO	geckodriver 0.20.0
+1527050869361	geckodriver	INFO	Listening on 127.0.0.1:41857
+1527050870359	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.T0gTDdEfnDSs"
+1527050871704	Marionette	INFO	Listening on port 36729
+1527050871765	Marionette	WARN	TLS certificate errors will be ignored for this session
+1527050872027	geckodriver	INFO	geckodriver 0.20.0
+1527050872030	geckodriver	INFO	Listening on 127.0.0.1:41341
+1527050873031	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.uPeNAQS27TBI"
+1527050874367	Marionette	INFO	Listening on port 34619
+1527050874437	Marionette	WARN	TLS certificate errors will be ignored for this session
+1527050874716	geckodriver	INFO	geckodriver 0.20.0
+1527050874720	geckodriver	INFO	Listening on 127.0.0.1:56905
+1527050875722	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.q96OqOE41eCu"
+1527050877097	Marionette	INFO	Listening on port 33535
+1527050877128	Marionette	WARN	TLS certificate errors will be ignored for this session
+1527050877405	geckodriver	INFO	geckodriver 0.20.0
+1527050877408	geckodriver	INFO	Listening on 127.0.0.1:41213
+1527050878412	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.PLmeiSCeFa2Y"
+1527050879851	Marionette	INFO	Listening on port 35421
+1527050879919	Marionette	WARN	TLS certificate errors will be ignored for this session
+1527050880185	geckodriver	INFO	geckodriver 0.20.0
+1527050880190	geckodriver	INFO	Listening on 127.0.0.1:42543
+1527050881189	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.F0jqe4fixj4t"
+1527050882543	Marionette	INFO	Listening on port 46637
+1527050882600	Marionette	WARN	TLS certificate errors will be ignored for this session
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527050888616	Marionette	INFO	Stopped listening on port 46637
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527050889320	Marionette	INFO	Stopped listening on port 35421
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527050890525	Marionette	INFO	Stopped listening on port 33535
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527050891194	Marionette	INFO	Stopped listening on port 34619
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527050898012	Marionette	INFO	Stopped listening on port 36729
+1527051521694	geckodriver	INFO	geckodriver 0.20.0
+1527051521697	geckodriver	INFO	Listening on 127.0.0.1:49101
+1527051522706	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.vglW6GezTWYa"
+1527051524076	Marionette	INFO	Listening on port 42895
+1527051524122	Marionette	WARN	TLS certificate errors will be ignored for this session
+1527051524457	geckodriver	INFO	geckodriver 0.20.0
+1527051524460	geckodriver	INFO	Listening on 127.0.0.1:60623
+1527051525460	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.hZyjb6Lrh3FI"
+1527051526843	Marionette	INFO	Listening on port 40427
+1527051526872	Marionette	WARN	TLS certificate errors will be ignored for this session
+1527051527198	geckodriver	INFO	geckodriver 0.20.0
+1527051527201	geckodriver	INFO	Listening on 127.0.0.1:46461
+1527051528201	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.g1RaizEtO4aZ"
+1527051529515	Marionette	INFO	Listening on port 46673
+1527051529608	Marionette	WARN	TLS certificate errors will be ignored for this session
+1527051529899	geckodriver	INFO	geckodriver 0.20.0
+1527051529902	geckodriver	INFO	Listening on 127.0.0.1:56933
+1527051530903	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.IMk33ePA6Hgc"
+1527051532214	Marionette	INFO	Listening on port 35569
+1527051532309	Marionette	WARN	TLS certificate errors will be ignored for this session
+1527051532626	geckodriver	INFO	geckodriver 0.20.0
+1527051532629	geckodriver	INFO	Listening on 127.0.0.1:34373
+1527051533630	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.jIsdOE4lSOPz"
+1527051534980	Marionette	INFO	Listening on port 33005
+1527051535037	Marionette	WARN	TLS certificate errors will be ignored for this session
+1527051903721	geckodriver	INFO	geckodriver 0.20.0
+1527051903724	geckodriver	INFO	Listening on 127.0.0.1:41159
+1527051904725	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.ywKI3uy8XKPy"
+1527051906075	Marionette	INFO	Listening on port 35851
+1527051906133	Marionette	WARN	TLS certificate errors will be ignored for this session
+1527051906271	Marionette	INFO	Stopped listening on port 35851
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527051906621	geckodriver::marionette	ERROR	Failed to stop browser process
+1527051906809	geckodriver	INFO	geckodriver 0.20.0
+1527051906812	geckodriver	INFO	Listening on 127.0.0.1:33701
+1527051907813	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.wb4tBlZEYVD6"
+1527051909188	Marionette	INFO	Listening on port 44831
+1527051909231	Marionette	WARN	TLS certificate errors will be ignored for this session
+1527051909394	Marionette	INFO	Stopped listening on port 44831
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527051909839	geckodriver::marionette	ERROR	Failed to stop browser process
+1527051910003	geckodriver	INFO	geckodriver 0.20.0
+1527051910006	geckodriver	INFO	Listening on 127.0.0.1:53785
+1527051911008	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.OO6vEyR2htM8"
+1527051912444	Marionette	INFO	Listening on port 43347
+1527051912515	Marionette	WARN	TLS certificate errors will be ignored for this session
+1527051912562	Marionette	INFO	Stopped listening on port 43347
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527051912902	geckodriver::marionette	ERROR	Failed to stop browser process
+1527051913073	geckodriver	INFO	geckodriver 0.20.0
+1527051913077	geckodriver	INFO	Listening on 127.0.0.1:55867
+1527051914077	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.CyUoRcVyGaAD"
+1527051915383	Marionette	INFO	Listening on port 39917
+1527051915482	Marionette	WARN	TLS certificate errors will be ignored for this session
+1527051915588	Marionette	INFO	Stopped listening on port 39917
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527051916032	geckodriver::marionette	ERROR	Failed to stop browser process
+1527051916217	geckodriver	INFO	geckodriver 0.20.0
+1527051916220	geckodriver	INFO	Listening on 127.0.0.1:42317
+1527051917228	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.Sc2GDRPgTfDD"
+1527051918601	Marionette	INFO	Listening on port 46677
+1527051918638	Marionette	WARN	TLS certificate errors will be ignored for this session
+1527051918749	Marionette	INFO	Stopped listening on port 46677
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527051919090	geckodriver::marionette	ERROR	Failed to stop browser process
+1527052055321	geckodriver	INFO	geckodriver 0.20.0
+1527052055324	geckodriver	INFO	Listening on 127.0.0.1:55157
+1527052056326	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.7pQEORMC6oe9"
+1527052057688	Marionette	INFO	Listening on port 41313
+1527052057732	Marionette	WARN	TLS certificate errors will be ignored for this session
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527052073522	Marionette	INFO	Stopped listening on port 41313
+1527052139984	geckodriver	INFO	geckodriver 0.20.0
+1527052139987	geckodriver	INFO	Listening on 127.0.0.1:44317
+1527052140989	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.NwAw7OYGI0dV"
+1527052142297	Marionette	INFO	Listening on port 41171
+1527052142394	Marionette	WARN	TLS certificate errors will be ignored for this session
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527052176964	Marionette	INFO	Stopped listening on port 41171
+1527052187377	geckodriver	INFO	geckodriver 0.20.0
+1527052187380	geckodriver	INFO	Listening on 127.0.0.1:38049
+1527052188382	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.0dAvEZmYzDYC"
+1527052189746	Marionette	INFO	Listening on port 40021
+1527052189791	Marionette	WARN	TLS certificate errors will be ignored for this session
+console.warn: LoginRecipes: getRecipes: falling back to a synchronous message for: https://localhost:8094
+console.warn: nsLoginManager: searchLogins: `formSubmitURL` or `httpRealm` is recommended
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527052202399	Marionette	INFO	Stopped listening on port 40021
+1527052230259	geckodriver	INFO	geckodriver 0.20.0
+1527052230263	geckodriver	INFO	Listening on 127.0.0.1:54215
+1527052231265	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.vFAB7DYc1RF1"
+1527052232534	Marionette	INFO	Listening on port 38891
+1527052232575	Marionette	WARN	TLS certificate errors will be ignored for this session
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527052275303	Marionette	INFO	Stopped listening on port 38891
+1527052278571	geckodriver	INFO	geckodriver 0.20.0
+1527052278574	geckodriver	INFO	Listening on 127.0.0.1:55401
+1527052279576	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.RdC9pd3hmDpc"
+1527052280942	Marionette	INFO	Listening on port 38557
+1527052280988	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527052294700	Marionette	INFO	Stopped listening on port 38557
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527052295143	geckodriver::marionette	ERROR	Failed to stop browser process
+1527052329696	geckodriver	INFO	geckodriver 0.20.0
+1527052329699	geckodriver	INFO	Listening on 127.0.0.1:35043
+1527052330701	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.QwpBCoYDCoJm"
+1527052332029	Marionette	INFO	Listening on port 43233
+1527052332109	Marionette	WARN	TLS certificate errors will be ignored for this session
+1527052342402	Marionette	INFO	Stopped listening on port 43233
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527052342844	geckodriver::marionette	ERROR	Failed to stop browser process
+1527052355882	geckodriver	INFO	geckodriver 0.20.0
+1527052355886	geckodriver	INFO	Listening on 127.0.0.1:40147
+1527052356887	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.YOkNpqXADwHl"
+1527052358258	Marionette	INFO	Listening on port 43459
+1527052358303	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527052365350	Marionette	INFO	Stopped listening on port 43459
+1527052365630	geckodriver::marionette	ERROR	Failed to stop browser process
+1527052377744	geckodriver	INFO	geckodriver 0.20.0
+1527052377748	geckodriver	INFO	Listening on 127.0.0.1:48513
+1527052378755	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.oNF8h099BOBD"
+1527052380116	Marionette	INFO	Listening on port 42299
+1527052380170	Marionette	WARN	TLS certificate errors will be ignored for this session
+1527052390458	Marionette	INFO	Stopped listening on port 42299
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527052390800	geckodriver::marionette	ERROR	Failed to stop browser process
+1527052411639	geckodriver	INFO	geckodriver 0.20.0
+1527052411642	geckodriver	INFO	Listening on 127.0.0.1:54523
+1527052412644	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.bzhYU35abXKw"
+1527052413959	Marionette	INFO	Listening on port 32985
+1527052414050	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527052427429	Marionette	INFO	Stopped listening on port 32985
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527052427886	geckodriver::marionette	ERROR	Failed to stop browser process
+1527052805584	geckodriver	INFO	geckodriver 0.20.0
+1527052805587	geckodriver	INFO	Listening on 127.0.0.1:34201
+1527052806589	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.XWYUMmKSHIzG"
+1527052807935	Marionette	INFO	Listening on port 34129
+1527052807996	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527052811661	Marionette	INFO	Stopped listening on port 34129
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527052812104	geckodriver::marionette	ERROR	Failed to stop browser process
+1527052929440	geckodriver	INFO	geckodriver 0.20.0
+1527052929444	geckodriver	INFO	Listening on 127.0.0.1:39467
+1527052930445	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.jxPFlaRyc9KB"
+1527052931808	Marionette	INFO	Listening on port 32857
+1527052931852	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527052935184	Marionette	INFO	Stopped listening on port 32857
+IPDL protocol error: Handler returned error code!
+
+###!!! [Parent][DispatchAsyncMessage] Error: PLayerTransaction::Msg_ReleaseLayer Processing error: message was deserialized, but the handler returned false (indicating failure)
+
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527052935644	geckodriver::marionette	ERROR	Failed to stop browser process
+1527053034543	geckodriver	INFO	geckodriver 0.20.0
+1527053034546	geckodriver	INFO	Listening on 127.0.0.1:34793
+1527053035548	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.elaj5LDWYlWn"
+1527053036909	Marionette	INFO	Listening on port 40733
+1527053036954	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527053040369	Marionette	INFO	Stopped listening on port 40733
+IPDL protocol error: Handler returned error code!
+
+###!!! [Parent][DispatchAsyncMessage] Error: PLayerTransaction::Msg_ReleaseLayer Processing error: message was deserialized, but the handler returned false (indicating failure)
+
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527053040871	geckodriver::marionette	ERROR	Failed to stop browser process
+1527053083987	geckodriver	INFO	geckodriver 0.20.0
+1527053083991	geckodriver	INFO	Listening on 127.0.0.1:59375
+1527053084992	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.AGABuPQ9oCoL"
+1527053086384	Marionette	INFO	Listening on port 44213
+1527053086400	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527053089214	Marionette	INFO	Stopped listening on port 44213
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527053089658	geckodriver::marionette	ERROR	Failed to stop browser process
+1527053208428	geckodriver	INFO	geckodriver 0.20.0
+1527053208431	geckodriver	INFO	Listening on 127.0.0.1:54861
+1527053209434	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.5CIgaSwogMpl"
+1527053210740	Marionette	INFO	Listening on port 43793
+1527053210839	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527053214269	Marionette	INFO	Stopped listening on port 43793
+IPDL protocol error: Handler returned error code!
+
+###!!! [Parent][DispatchAsyncMessage] Error: PLayerTransaction::Msg_ReleaseLayer Processing error: message was deserialized, but the handler returned false (indicating failure)
+
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527053214718	geckodriver::marionette	ERROR	Failed to stop browser process
+1527053253286	geckodriver	INFO	geckodriver 0.20.0
+1527053253290	geckodriver	INFO	Listening on 127.0.0.1:52971
+1527053254292	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.KKJVGnQRvzJj"
+1527053255567	Marionette	INFO	Listening on port 39531
+1527053255605	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527053258310	Marionette	INFO	Stopped listening on port 39531
+IPDL protocol error: Handler returned error code!
+
+###!!! [Parent][DispatchAsyncMessage] Error: PLayerTransaction::Msg_ReleaseLayer Processing error: message was deserialized, but the handler returned false (indicating failure)
+
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527053258757	geckodriver::marionette	ERROR	Failed to stop browser process
+1527053273015	geckodriver	INFO	geckodriver 0.20.0
+1527053273018	geckodriver	INFO	Listening on 127.0.0.1:43137
+1527053274020	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.ngo6uVmaZTV6"
+1527053275361	Marionette	INFO	Listening on port 40225
+1527053275426	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527053278939	Marionette	INFO	Stopped listening on port 40225
+IPDL protocol error: Handler returned error code!
+
+###!!! [Parent][DispatchAsyncMessage] Error: PLayerTransaction::Msg_ReleaseLayer Processing error: message was deserialized, but the handler returned false (indicating failure)
+
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527053279385	geckodriver::marionette	ERROR	Failed to stop browser process
+1527053517210	geckodriver	INFO	geckodriver 0.20.0
+1527053517214	geckodriver	INFO	Listening on 127.0.0.1:59227
+1527053518215	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.9W2wpGneJ3sW"
+1527053519531	Marionette	INFO	Listening on port 38075
+1527053519622	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527053522447	Marionette	INFO	Stopped listening on port 38075
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527053522912	geckodriver::marionette	ERROR	Failed to stop browser process
+1527053522917	geckodriver	INFO	geckodriver 0.20.0
+1527053522921	geckodriver	INFO	Listening on 127.0.0.1:38907
+1527053523920	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.aj2YV960gIwr"
+1527053525302	Marionette	INFO	Listening on port 34059
+1527053525330	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527053528735	Marionette	INFO	Stopped listening on port 34059
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527053529183	geckodriver::marionette	ERROR	Failed to stop browser process
+1527053574814	geckodriver	INFO	geckodriver 0.20.0
+1527053574817	geckodriver	INFO	Listening on 127.0.0.1:54617
+1527053575820	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.PnpxP2lYygxB"
+1527053577168	Marionette	INFO	Listening on port 46411
+1527053577228	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527053580006	Marionette	INFO	Stopped listening on port 46411
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527053580448	geckodriver::marionette	ERROR	Failed to stop browser process
+1527053580453	geckodriver	INFO	geckodriver 0.20.0
+1527053580457	geckodriver	INFO	Listening on 127.0.0.1:54603
+1527053581457	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.JJ2JxaQFGUHU"
+1527053582788	Marionette	INFO	Listening on port 39507
+1527053582863	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527053585720	Marionette	INFO	Stopped listening on port 39507
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527053586169	geckodriver::marionette	ERROR	Failed to stop browser process
+1527054510286	geckodriver	INFO	geckodriver 0.20.0
+1527054510290	geckodriver	INFO	Listening on 127.0.0.1:33207
+1527054511291	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.6VmRyJDPBdWU"
+1527054512718	Marionette	INFO	Listening on port 46243
+1527054512798	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527054516226	Marionette	INFO	Stopped listening on port 46243
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527054516675	geckodriver::marionette	ERROR	Failed to stop browser process
+1527054516681	geckodriver	INFO	geckodriver 0.20.0
+1527054516686	geckodriver	INFO	Listening on 127.0.0.1:53359
+1527054517685	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.PIA9sUYuYUX1"
+1527054518971	Marionette	INFO	Listening on port 38163
+1527054518991	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527054521810	Marionette	INFO	Stopped listening on port 38163
+IPDL protocol error: Handler returned error code!
+
+###!!! [Parent][DispatchAsyncMessage] Error: PLayerTransaction::Msg_ReleaseLayer Processing error: message was deserialized, but the handler returned false (indicating failure)
+
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527054522272	geckodriver::marionette	ERROR	Failed to stop browser process
+1527054643699	geckodriver	INFO	geckodriver 0.20.0
+1527054643704	geckodriver	INFO	Listening on 127.0.0.1:53679
+1527054644703	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.CXD9wi7o7P7I"
+1527054646100	Marionette	INFO	Listening on port 45411
+1527054646117	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527054649570	Marionette	INFO	Stopped listening on port 45411
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527054650013	geckodriver::marionette	ERROR	Failed to stop browser process
+1527054650020	geckodriver	INFO	geckodriver 0.20.0
+1527054650025	geckodriver	INFO	Listening on 127.0.0.1:59629
+1527054651023	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.ktYEwbuqkwB4"
+1527054652471	Marionette	INFO	Listening on port 36949
+1527054652530	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527054656319	Marionette	INFO	Stopped listening on port 36949
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527054656782	geckodriver::marionette	ERROR	Failed to stop browser process
+1527056259411	Marionette	INFO	Stopped listening on port 46673
+1527056266696	Marionette	INFO	Stopped listening on port 33005
+1527056266698	Marionette	INFO	Stopped listening on port 35569
+1527056266701	Marionette	INFO	Stopped listening on port 42895
+1527056266719	Marionette	INFO	Stopped listening on port 40427
+1527073860785	geckodriver	INFO	geckodriver 0.20.0
+1527073860788	geckodriver	INFO	Listening on 127.0.0.1:40653
+1527073861791	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.kTK990buHNGR"
+1527073863018	Marionette	INFO	Listening on port 40979
+1527073863097	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527073866529	Marionette	INFO	Stopped listening on port 40979
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527073866898	geckodriver::marionette	ERROR	Failed to stop browser process
+1527073866913	geckodriver	INFO	geckodriver 0.20.0
+1527073866916	geckodriver	INFO	Listening on 127.0.0.1:36133
+1527073867924	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.K6nqaM2rFdpS"
+1527073869168	Marionette	INFO	Listening on port 37645
+1527073869231	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527073873732	Marionette	INFO	Stopped listening on port 37645
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527073874082	geckodriver::marionette	ERROR	Failed to stop browser process
+1527073961685	geckodriver	INFO	geckodriver 0.20.0
+1527073961688	geckodriver	INFO	Listening on 127.0.0.1:60205
+1527073962698	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.MS5mtinwaxnU"
+1527073963967	Marionette	INFO	Listening on port 32813
+1527073964011	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527073967843	Marionette	INFO	Stopped listening on port 32813
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527073968187	geckodriver::marionette	ERROR	Failed to stop browser process
+1527073968206	geckodriver	INFO	geckodriver 0.20.0
+1527073968220	geckodriver	INFO	Listening on 127.0.0.1:49603
+1527073969216	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.HKPxKKh9vMya"
+1527073970484	Marionette	INFO	Listening on port 36253
+1527073970524	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527073973886	Marionette	INFO	Stopped listening on port 36253
+IPDL protocol error: Handler returned error code!
+
+###!!! [Parent][DispatchAsyncMessage] Error: PLayerTransaction::Msg_ReleaseLayer Processing error: message was deserialized, but the handler returned false (indicating failure)
+
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527073974333	geckodriver::marionette	ERROR	Failed to stop browser process
+1527074628100	geckodriver	INFO	geckodriver 0.20.0
+1527074628103	geckodriver	INFO	Listening on 127.0.0.1:53285
+1527074629112	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.xBsoKeu0NI4n"
+1527074630350	Marionette	INFO	Listening on port 38713
+1527074630420	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527074633933	Marionette	INFO	Stopped listening on port 38713
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527074634293	geckodriver::marionette	ERROR	Failed to stop browser process
+1527074634297	geckodriver	INFO	geckodriver 0.20.0
+1527074634300	geckodriver	INFO	Listening on 127.0.0.1:50081
+1527074635308	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.enFHU7yBg6FU"
+1527074636551	Marionette	INFO	Listening on port 37633
+1527074636616	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527074640354	Marionette	INFO	Stopped listening on port 37633
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527074640703	geckodriver::marionette	ERROR	Failed to stop browser process
+1527074652336	geckodriver	INFO	geckodriver 0.20.0
+1527074652339	geckodriver	INFO	Listening on 127.0.0.1:36797
+1527074653348	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.rRfs7Z2KFuH7"
+1527074654612	Marionette	INFO	Listening on port 38207
+1527074654656	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527074658134	geckodriver	INFO	geckodriver 0.20.0
+1527074658147	geckodriver	INFO	Listening on 127.0.0.1:40325
+1527074659143	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.ljGmK4fsae0d"
+1527074660391	Marionette	INFO	Listening on port 37765
+1527074660451	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527074700017	Marionette	INFO	Stopped listening on port 37765
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527074703691	Marionette	INFO	Stopped listening on port 38207
+1527074705490	geckodriver	INFO	geckodriver 0.20.0
+1527074705493	geckodriver	INFO	Listening on 127.0.0.1:40971
+1527074706502	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.6XPM4fEjCbQy"
+1527074707708	Marionette	INFO	Listening on port 34131
+1527074707811	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527074711593	geckodriver	INFO	geckodriver 0.20.0
+1527074711607	geckodriver	INFO	Listening on 127.0.0.1:33727
+1527074712603	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.20yftYj0DOOy"
+1527074713820	Marionette	INFO	Listening on port 37883
+1527074713910	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527074721660	Marionette	INFO	Stopped listening on port 37883
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527074722683	Marionette	INFO	Stopped listening on port 34131
+1527074737741	geckodriver	INFO	geckodriver 0.20.0
+1527074737744	geckodriver	INFO	Listening on 127.0.0.1:58993
+1527074738753	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.MF7P81ZAzQeA"
+1527074740026	Marionette	INFO	Listening on port 36883
+1527074740068	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527074743557	geckodriver	INFO	geckodriver 0.20.0
+1527074743569	geckodriver	INFO	Listening on 127.0.0.1:50625
+1527074744567	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.RQzxHMiAbEL8"
+1527074745829	Marionette	INFO	Listening on port 38919
+1527074745877	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+IPDL protocol error: Handler returned error code!
+
+###!!! [Parent][DispatchAsyncMessage] Error: PLayerTransaction::Msg_ReleaseLayer Processing error: message was deserialized, but the handler returned false (indicating failure)
+
+IPDL protocol error: Handler returned error code!
+
+###!!! [Parent][DispatchAsyncMessage] Error: PLayerTransaction::Msg_ReleaseLayer Processing error: message was deserialized, but the handler returned false (indicating failure)
+
+IPDL protocol error: Handler returned error code!
+
+###!!! [Parent][DispatchAsyncMessage] Error: PLayerTransaction::Msg_ReleaseLayer Processing error: message was deserialized, but the handler returned false (indicating failure)
+
+IPDL protocol error: Handler returned error code!
+
+###!!! [Parent][DispatchAsyncMessage] Error: PLayerTransaction::Msg_ReleaseLayer Processing error: message was deserialized, but the handler returned false (indicating failure)
+
+IPDL protocol error: Handler returned error code!
+
+###!!! [Parent][DispatchAsyncMessage] Error: PLayerTransaction::Msg_ReleaseLayer Processing error: message was deserialized, but the handler returned false (indicating failure)
+
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527074749891	Marionette	INFO	Stopped listening on port 38919
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527074750002	Marionette	INFO	Stopped listening on port 36883
+1527074787914	geckodriver	INFO	geckodriver 0.20.0
+1527074787917	geckodriver	INFO	Listening on 127.0.0.1:36849
+1527074788926	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.84xTUntuoGJl"
+1527074790245	Marionette	INFO	Listening on port 35981
+1527074790333	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527074793774	geckodriver	INFO	geckodriver 0.20.0
+1527074793787	geckodriver	INFO	Listening on 127.0.0.1:49585
+1527074794783	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.fdJS9HtzZTPt"
+1527074796010	Marionette	INFO	Listening on port 34821
+1527074796090	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527074801225	Marionette	INFO	Stopped listening on port 34821
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527074803371	Marionette	INFO	Stopped listening on port 35981
+1527074841768	geckodriver	INFO	geckodriver 0.20.0
+1527074841771	geckodriver	INFO	Listening on 127.0.0.1:38223
+1527074842780	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.aFHiaxYBVhBH"
+1527074844055	Marionette	INFO	Listening on port 37827
+1527074844090	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527074847480	geckodriver	INFO	geckodriver 0.20.0
+1527074847494	geckodriver	INFO	Listening on 127.0.0.1:46943
+1527074848489	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.HOfbpw9XlxaJ"
+1527074849708	Marionette	INFO	Listening on port 45429
+1527074849797	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527074854480	Marionette	INFO	Stopped listening on port 45429
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527074897824	Marionette	INFO	Stopped listening on port 37827
+1527075681092	geckodriver	INFO	geckodriver 0.20.0
+1527075681095	geckodriver	INFO	Listening on 127.0.0.1:51137
+1527075682104	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.Ct866kneUfvF"
+1527075683371	Marionette	INFO	Listening on port 33253
+1527075683413	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527075686968	geckodriver	INFO	geckodriver 0.20.0
+1527075686982	geckodriver	INFO	Listening on 127.0.0.1:59369
+1527075687977	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.hkF1wrPVybZM"
+1527075689231	Marionette	INFO	Listening on port 44045
+1527075689285	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527075710974	geckodriver	INFO	geckodriver 0.20.0
+1527075710977	geckodriver	INFO	Listening on 127.0.0.1:45875
+1527075711986	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.K3VDX1yutDM1"
+1527075713230	Marionette	INFO	Listening on port 42531
+1527075713294	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527075717213	geckodriver	INFO	geckodriver 0.20.0
+1527075717217	geckodriver	INFO	Listening on 127.0.0.1:47043
+1527075718218	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.QW9Jcydm4VGq"
+1527075719451	Marionette	INFO	Listening on port 34711
+1527075719525	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527075727092	Marionette	INFO	Stopped listening on port 34711
+*** UTM:SVC TimerManager:registerTimer called after profile-before-change notification. Ignoring timer registration for id: telemetry_modules_ping
+1527075728217	Marionette	INFO	Stopped listening on port 42531
+1527075766766	geckodriver	INFO	geckodriver 0.20.0
+1527075766769	geckodriver	INFO	Listening on 127.0.0.1:53813
+1527075767778	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.ZG0RLz6wjB2G"
+1527075768996	Marionette	INFO	Listening on port 42451
+1527075769084	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527075772620	geckodriver	INFO	geckodriver 0.20.0
+1527075772634	geckodriver	INFO	Listening on 127.0.0.1:38329
+1527075773622	mozrunner::runner	INFO	Running command: "/usr/bin/firefox" "-marionette" "-profile" "/tmp/rust_mozprofile.nEVUTzZBk0WI"
+1527075774850	Marionette	INFO	Listening on port 39457
+1527075774928	Marionette	WARN	TLS certificate errors will be ignored for this session
+JavaScript error: https://unpkg.com/react-input-autosize@2.0.0/dist/react-input-autosize.js, line 399: TypeError: PropTypes is undefined
+JavaScript error: https://unpkg.com/react-select/dist/react-select.js, line 22: TypeError: PropTypes is undefined
+1527081767705	Marionette	INFO	Stopped listening on port 42451
+1527081769286	Marionette	INFO	Stopped listening on port 39457
+1527081773119	Marionette	INFO	Stopped listening on port 44045
+1527081851037	Marionette	INFO	Stopped listening on port 33253
