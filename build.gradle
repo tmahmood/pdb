@@ -37,7 +37,7 @@ task webpack(type: Exec) {
 
 jar {
     baseName = 'pdb'
-    version =  '0.1.9'
+    version =  '0.1.10'
 }
 
 task doTest(type: Exec) {

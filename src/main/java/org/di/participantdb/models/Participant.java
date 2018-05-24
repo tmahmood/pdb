@@ -319,4 +319,14 @@ public class Participant extends AuditModel {
     public String getWard() {
         return ward;
     }
+    
+    private String instituteName;
+    
+    public void setInstitutename(String instituteName) {
+        this.instituteName = instituteName;
+    }
+    
+    public String getInstitutename() {
+        return instituteName;
+    }
 }

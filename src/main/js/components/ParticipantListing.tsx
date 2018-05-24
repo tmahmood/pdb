@@ -12,7 +12,6 @@ import ThanaView from './ThanaView';
 import CityCorpView from './CityCorpView';
 import UnionView from './UnionView';
 import ButtonReviewParticipant from './ButtonReviewParticipant';
-import ButtonEditParticipant from './ButtonEditParticipant';
 import ParticipantDetails from './ParticipantDetails';
 import SimpleDate from './SimpleDate';
 import TableColumn from './TableColumn';
@@ -42,6 +41,7 @@ const GEND = 1 << 19;
 const PHON = 1 << 20;
 const EMAL = 1 << 21;
 const USER = 1 << 22;
+const INST = 1 << 23;
 
 const MONTHS = [ "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul",
                 "Aug", "Sep", "Oct", "Nov", "Dec", ]
@@ -244,11 +244,18 @@ class ParticipantListing extends React.Component<any, any> {
         return (<select onChange={this.handleMonthSelection}>{months}</select>);
     }
 
+    handleMonthSelection(event:any) {
+        this.setState({
+            forMonth: event.target.value,
+        });
+        this.loadPageData("0", localStorage.getItem('pageSize'), localStorage.getItem('sorting'), event.target.value);
+    }
+
     fetchData(state:any, instance:any) {
         this.setState({
             loading: true,
-            reactTable: instance,
-        })
+            reactTableInstance: instance
+        });
         var pageSize:string = state.pageSize;
         var page:string = state.page;
         var sorting:string = null;
@@ -286,19 +293,13 @@ class ParticipantListing extends React.Component<any, any> {
         this.loadPageData(page, pageSize, sorting);
     }
 
-    handleMonthSelection(event:any) {
-        this.setState({
-            forMonth: event.target.value,
-        });
-        this.loadPageData("0", localStorage.getItem('pageSize'), localStorage.getItem('sorting'));
-        this.state.reactTable.forceUpdate();
-    }
-
-
-    loadPageData(page:string, pageSize: string, sorting:string) {
+    loadPageData(page:string, pageSize: string, sorting:string, month?:string) {
         var url:string = null;
         if (this.props.showBy == 'monthly') {
-           url = `${this.props.apiLinks.participantsByMonth}?month=${this.state.forMonth}&page=${page}&size=${pageSize}&${sorting}`;
+            if (month === undefined) {
+                month = this.state.forMonth
+            }
+            url = `${this.props.apiLinks.participantsByMonth}?month=${month}&page=${page}&size=${pageSize}&${sorting}`;
         } else {
             if (this.props.pending) { 
                 url = `${this.props.apiLinks.pendingParticipants}?page=${page}&size=${pageSize}&${sorting}`;
@@ -446,7 +447,7 @@ class ParticipantListing extends React.Component<any, any> {
                 <ButtonReviewParticipant index={cellInfo.index} action="review"
                      updateCurrentSelectedRow={parent.updateCurrentSelectedRow}
                      pending={props.pending} icon="fas fa-search" />{' '}
-                {props.userDetails && props.userDetails.roles.indexOf("ROLE_DATA_ENTRY") > -1 &&
+                {props.userDetails && 
                 <ButtonReviewParticipant index={cellInfo.index} action="edit" color="success"
                      updateCurrentSelectedRow={parent.updateCurrentSelectedRow}
                      pending={props.pending} icon="fas fa-edit"
@@ -533,6 +534,7 @@ class ParticipantListing extends React.Component<any, any> {
         this.checkField(MUNC) && cols.push(parent.getHeader('Municipality', 'municipalityId', (cellInfo: any) => parent.getMunicipalityView(cellInfo))),
         this.checkField(UNIN) && cols.push(parent.getHeader('Union', 'unionId', (cellInfo: any) => parent.getUnionView(cellInfo)));
         this.checkField(WARD) && cols.push(parent.getHeader('Ward', 'ward', undefined, 30));
+        this.checkField(INST) && cols.push(parent.getHeader('Institute', 'institutename', undefined, 30));
         this.checkField(AGE_) && cols.push(parent.getHeader('Age', 'age', undefined, 30));
         this.checkField(GEND) && cols.push(parent.getHeader('Gender', 'gender', undefined, 70));
         this.checkField(PHON) && cols.push(parent.getHeader('Phone', 'phone'));
@@ -567,14 +569,19 @@ class ParticipantListing extends React.Component<any, any> {
         const {pageDetails, data, ...state} = this.state;
         return <React.Fragment>
                 {parent.showSaveChangesButton(props) && <div>
-                  <Button color="success" onClick={this.handleApprovalStatusSaveButton} size="sm">
-                    <i className="fas fa-save"></i>{' Save Changes'}
-                  </Button>
+                    <ButtonGroup>
+                      <Button color="warning" onClick={this.handleApprovalStatusSaveButton} size="sm">
+                        <i className="fas fa-save"></i>{' Update Rejected Participants'}
+                      </Button>
+                      <Button color="success" onClick={this.handleApprovalStatusSaveButton} size="sm">
+                        <i className="fas fa-save"></i>{' Reject Marked and Approve All'}
+                      </Button>
+                    </ButtonGroup>
                   <hr />
                 </div>}
                 {parent.props.showBy === 'monthly' && parent.renderMonthSelectionControl() }
                 <Row>
-                    <Col sm="12" md={{size: 10, offset: 1}}>
+                    <Col sm="12" md={{size:10, offset: 1}}>
                         <ButtonGroup>
                               <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(TEAM)} active={parent.checkField(TEAM)}>Team</Button>
                               <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(STAT)} active={parent.checkField(STAT)}>Status</Button>
@@ -597,10 +604,13 @@ class ParticipantListing extends React.Component<any, any> {
                               <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(NAME)} active={parent.checkField(NAME)}>District</Button>
                               <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(UPZL)} active={parent.checkField(UPZL)}>Upazila</Button>
                               <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(THAN)} active={parent.checkField(THAN)}>Thana</Button>
+                              <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(UNIN)} active={parent.checkField(UNIN)}>Union</Button>
+                        </ButtonGroup>{' '}
+                        <ButtonGroup>
+                              <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(WARD)} active={parent.checkField(WARD)}>Ward</Button>
                               <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(CICR)} active={parent.checkField(CICR)}>City Corporation</Button>
                               <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(MUNC)} active={parent.checkField(MUNC)}>Municipality</Button>
-                              <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(UNIN)} active={parent.checkField(UNIN)}>Union</Button>
-                              <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(WARD)} active={parent.checkField(WARD)}>Ward</Button>
+                              <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(INST)} active={parent.checkField(INST)}>Institute Name</Button>
                         </ButtonGroup>{' '}
                         <ButtonGroup>
                               <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(AGE_)} active={parent.checkField(AGE_)}>Age</Button>
@@ -613,6 +623,7 @@ class ParticipantListing extends React.Component<any, any> {
                 <br />
                 <ReactTable data={state.participants} className="-striped -highlight"
                   loading={state.loading} columns={columns} pages={state.pages}
+                  style={{height: "600px"}}
                   defaultPageSize={state.limit} onFetchData={this.fetchData} manual
                 />
                 {(this.state.currentSelectedRow !== null && this.state.actionType == "review") &&

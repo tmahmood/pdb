@@ -219,6 +219,7 @@ public class ParticipantController {
         participant.setWard(newParticipant.participantWard);
         participant.setUnionId(newParticipant.participantUnion);
         participant.setParty(party);
+        participant.setInstitutename(newParticipant.participantWhichCommittee);
         // if Participant is non-party, no need to go through rest of the process
         if (party.getName().equals("NonParty")) {
             participantRepository.save(participant);
