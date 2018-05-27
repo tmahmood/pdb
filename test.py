@@ -1,12 +1,11 @@
 import unittest
+import sys
 import urllib3
 import requests
 from __tests__.participants import NewParticipantDistrictCommittee
 from __tests__.participants import EditingParticipant
 
-
-BASE_URL = 'https://localhost:8094/'
-_BASE_URL = 'https://106.187.49.19:8094/'
+BASE_URL = 'https://localhost:9094/'
 
 
 class TestParticipantDatabaseSystems(unittest.TestCase):
