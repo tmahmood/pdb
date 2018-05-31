@@ -27,8 +27,8 @@ public class Event {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "GEN_EVENT")
-    @SequenceGenerator(name = "GEN_EVENT", sequenceName = "event_seq")
-    @Column(name = "id", insertable=false, updatable = false, columnDefinition="BIGSERIAL")
+    @SequenceGenerator(name = "GEN_EVENT", sequenceName = "event_seq", allocationSize=1)
+    @Column(name = "id", insertable=false, updatable = false)
     private long id;
 
     public Event(String eventName, Date eventDate) {

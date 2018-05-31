@@ -1,20 +1,11 @@
 package org.di.participantdb.controllers;
 
-import java.security.Principal;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.Data;
 import org.di.participantdb.enums.Gender;
 import org.di.participantdb.models.*;
-import org.di.participantdb.models.Participant;
 import org.di.participantdb.repositories.*;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.rest.webmvc.RepositoryRestController;
@@ -22,18 +13,18 @@ import org.springframework.hateoas.PagedResources;
 import org.springframework.hateoas.PagedResources.PageMetadata;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.authority.AuthorityUtils;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.*;
+
+import java.security.Principal;
+import java.util.Collection;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Set;
+
 import static java.util.stream.Collectors.toList;
 import static org.springframework.hateoas.mvc.ControllerLinkBuilder.linkTo;
 import static org.springframework.hateoas.mvc.ControllerLinkBuilder.methodOn;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Data
 class NewParticipantDetails {
@@ -62,7 +53,7 @@ class NewParticipantDetails {
 }
 
 @RepositoryRestController
-@RequestMapping(path="/api/participants")
+@RequestMapping(path = "/api/participants")
 public class ParticipantController {
 
     private final ParticipantRepository participantRepository;
@@ -72,6 +63,24 @@ public class ParticipantController {
     private final PartyRepository partyRepository;
     private final CommitteeRepository committeeRepository;
     private final ParticipantlogRepository participantlogRepository;
+
+    @Autowired
+    public ParticipantController(ParticipantRepository participantRepository,
+                                 EventRepository eventRepository,
+                                 DesignationRepository designationRepository,
+                                 OrganizationRepository organizationRepository,
+                                 PartyRepository partyRepository,
+                                 CommitteeRepository committeeRepository,
+                                 ParticipantlogRepository participantlogRepository
+    ) {
+        this.participantRepository = participantRepository;
+        this.participantlogRepository = participantlogRepository;
+        this.eventRepository = eventRepository;
+        this.designationRepository = designationRepository;
+        this.organizationRepository = organizationRepository;
+        this.partyRepository = partyRepository;
+        this.committeeRepository = committeeRepository;
+    }
 
     HashMap<String, String> buildSuccessResponse(Long id, String status) {
         HashMap<String, String> vals = new HashMap<String, String>();
@@ -85,10 +94,8 @@ public class ParticipantController {
         return new PagedResources<Participant>(participantCollection, new PageMetadata(participants.getSize(), participants.getNumber(), participants.getTotalElements()));
     }
 
-    @GetMapping(path="/monthly")
+    @GetMapping(path = "/monthly")
     public ResponseEntity<?> getParticipantsForCurrentMonth(Principal user, Pageable page) {
-        // SELECT *, to_char(date_trunc('month', txn_date), 'YY-Mon') AS month_created FROM pdb.participants
-        // 
         Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
         Page<Participant> participants = null;
         if (authorities.contains("ROLE_MANAGER")) {
@@ -103,27 +110,36 @@ public class ParticipantController {
         return ResponseEntity.ok(resources);
     }
 
-
-    @GetMapping(path="/byrole")
+    @GetMapping(path = "/byrole")
     public ResponseEntity<?> getParticipants(Principal user, Pageable page) {
         Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
-        Page<Participant> participants = null;
+        Page<Participant> participants;
         if (authorities.contains("ROLE_MANAGER")) {
             participants = participantRepository.findAll(page);
-        } else if (authorities.contains("ROLE_ADMIN") || authorities.contains("ROLE_DIRECTOR") || authorities.contains("ROLE_MANAGER") || authorities.contains("ROLE_DATA_ENTRY")) {
+        } else if (
+                authorities.contains("ROLE_ADMIN")
+                        || authorities.contains("ROLE_DIRECTOR")
+                        || authorities.contains("ROLE_MANAGER")
+                        || authorities.contains("ROLE_DATA_ENTRY")
+                ) {
             participants = participantRepository.findAllForUser(page);
         } else {
-            participants = participantRepository.findByRoleNameIn(AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities()), page);
+            participants = participantRepository.findByRoleNameIn(
+                    AuthorityUtils.authorityListToSet(
+                            ((Authentication) user).getAuthorities()
+                    ), page);
         }
         PagedResources<Participant> resources = getPagedResourcesFromPage(participants);
         resources.add(linkTo(methodOn(ParticipantController.class).getParticipants(user, page)).withSelfRel());
+
         return ResponseEntity.ok(resources);
     }
 
-    @GetMapping(path="/pending")
+
+    @GetMapping(path = "/pending")
     public ResponseEntity<?> getPendingParticipants(Principal user, Pageable page) {
         Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
-        Page<Participant> participants = null;
+        Page<Participant> participants;
         if (authorities.contains("ROLE_MANAGER")) {
             participants = participantRepository.findByApprovalStatus(3, page);
         } else if (authorities.contains("ROLE_ADMIN") || authorities.contains("ROLE_DATA_ENTRY")) {
@@ -136,37 +152,39 @@ public class ParticipantController {
         return ResponseEntity.ok(resources);
     }
 
-
-    @PostMapping(path="/save")
-    public @ResponseBody HashMap<String, String> add(@RequestBody NewParticipantDetails newParticipant,
-                                                     @RequestParam(name="participantId", required=false) Long participantId,
-                                                     Principal user) {
-
-        ObjectMapper mapper = new ObjectMapper();
-        //Object to JSON in String
-        try {
-            String jsonInString = mapper.writeValueAsString(newParticipant);
-            System.out.println(jsonInString);
-            Participantlog participantLog = new Participantlog();
-            participantLog.setParticipantdata(jsonInString);
-            participantlogRepository.save(participantLog);
-        } catch(Exception e){
-            e.printStackTrace();
-        }
+    @PostMapping(path = "/save")
+    public @ResponseBody
+    HashMap<String, String> add(@RequestBody NewParticipantDetails newParticipant,
+                                @RequestParam(name = "participantId", required = false) Long participantId,
+                                Principal user) {
+        logParticipantEntry(newParticipant);
         // find event name and date from given event information, names are supposed
         // to be unique and of similar format
         Event event = eventRepository.findByEventNameAndEventDate(newParticipant.eventName, newParticipant.eventDate);
-        boolean newEvent = false;
         // create the event if does not exist in the database
         if (event == null) {
-            newEvent = true;
             event = new Event(newParticipant.eventName, newParticipant.eventDate);
-            eventRepository.save(event);
+            // THIS IS A BAD CODE
+            // hibernate sequences are sometimes not synced with the database, which causes constraint error. which is
+            // annoying, so this hack keep trying to get the sequence to sync with database ignoring the pkey error
+            int tries = 0;
+            while (true) {
+                try {
+                    eventRepository.save(event);
+                    break;
+                } catch (Exception e) {
+                    System.out.printf("%s", e.getMessage());
+                    tries++;
+                    if (tries > 10) {
+                        throw e;
+                    }
+                }
+            }
         }
         Participant participant = new Participant();
         int approvalStatus = 1;
-        if(participantId != null) {
-            participant = participantRepository.findById(participantId); 
+        if (participantId != null) { // are we editing
+            participant = participantRepository.findById(participantId);
             approvalStatus = participant.getApprovalStatus();
             participant.setEvent(event);
         } else {
@@ -254,22 +272,17 @@ public class ParticipantController {
         return buildSuccessResponse(participant.getId(), "1");
     }
 
-
-    @Autowired
-    public ParticipantController(ParticipantRepository participantRepository,
-                                 EventRepository eventRepository,
-                                 DesignationRepository designationRepository,
-                                 OrganizationRepository organizationRepository,
-                                 PartyRepository partyRepository,
-                                 CommitteeRepository committeeRepository,
-                                 ParticipantlogRepository participantlogRepository
-                                 ) {
-        this.participantRepository = participantRepository;
-        this.participantlogRepository = participantlogRepository;
-        this.eventRepository = eventRepository;
-        this.designationRepository = designationRepository;
-        this.organizationRepository = organizationRepository;
-        this.partyRepository = partyRepository;
-        this.committeeRepository = committeeRepository;
+    private void logParticipantEntry(NewParticipantDetails newParticipant) {
+        ObjectMapper mapper = new ObjectMapper();
+        //Object to JSON in String
+        try {
+            String jsonInString = mapper.writeValueAsString(newParticipant);
+            System.out.println(jsonInString);
+            Participantlog participantLog = new Participantlog();
+            participantLog.setParticipantdata(jsonInString);
+            participantlogRepository.save(participantLog);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 }

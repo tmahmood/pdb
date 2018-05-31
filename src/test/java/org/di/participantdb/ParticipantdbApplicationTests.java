@@ -41,7 +41,7 @@ public class ParticipantdbApplicationTests {
 
 
     @Before
-    public void setup() throws Exception {
+    public void setup() {
         this.mockMvc = webAppContextSetup(webApplicationContext).build();
     }
 

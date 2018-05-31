@@ -1,5 +1,7 @@
 package org.di.participantdb.models;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
@@ -35,6 +37,7 @@ public class Committee {
     @Temporal(TemporalType.TIMESTAMP)
     private Date dateUpdated;
 
+    @JsonProperty("name")
     @Column(unique=true)
     String name;
 
