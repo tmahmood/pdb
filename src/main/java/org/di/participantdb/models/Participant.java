@@ -21,7 +21,7 @@ import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 import org.di.participantdb.enums.Gender;
-import static javax.persistence.GenerationType.SEQUENCE;
+import static javax.persistence.GenerationType.AUTO;
 
 
 
@@ -30,7 +30,7 @@ import static javax.persistence.GenerationType.SEQUENCE;
 public class Participant extends AuditModel {
 
     @Id
-    @GeneratedValue(strategy = SEQUENCE, generator = "participant_generator")
+    @GeneratedValue(strategy = AUTO, generator = "participant_generator")
     @SequenceGenerator(name="participant_generator", sequenceName = "participant_seq", allocationSize=1)
     @Column(name = "id", updatable = false, nullable = false)
     private long id;
@@ -102,6 +102,7 @@ public class Participant extends AuditModel {
     
     private boolean deleted = false;
     
+    // {{{
     public void setApprovalStatus(int approvalStatus) {
         this.approvalStatus = approvalStatus;
     }
@@ -329,4 +330,6 @@ public class Participant extends AuditModel {
     public String getInstitutename() {
         return instituteName;
     }
+    // }}}
+
 }

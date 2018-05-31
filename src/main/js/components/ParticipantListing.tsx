@@ -17,6 +17,7 @@ import SimpleDate from './SimpleDate';
 import TableColumn from './TableColumn';
 import ErrorBoundary from './ErrorBoundary';
 import ConfirmAction from './ConfirmAction';
+import Filter from './Filter';
 
 const TEAM = 1;
 const STAT = 2;
@@ -81,6 +82,7 @@ class ParticipantListing extends React.Component<any, any> {
         this.onMarkAsApprovedClick = this.onMarkAsApprovedClick.bind(this);
         this.state = {
             forMonth: this.procDate(new Date()),
+            filters: {},
             eventDates: [],
             hasError: false,
             doneLoading: false,
@@ -620,6 +622,8 @@ class ParticipantListing extends React.Component<any, any> {
                         </ButtonGroup>
                     </Col>
                 </Row>
+                <br />
+                <Filter filters={this.state.filters} />
                 <br />
                 <ReactTable data={state.participants} className="-striped -highlight"
                   loading={state.loading} columns={columns} pages={state.pages}
