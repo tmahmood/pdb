@@ -533,8 +533,8 @@ class ParticipantListing extends React.Component<any, any> {
         this.checkField(UPZL) && cols.push(parent.getHeader('Upazila', 'upazilaId', (cellInfo: any) => <UpazilaView  {...cellInfo.original} {...props} locations={this.state.locations} />));
         this.checkField(THAN) && cols.push(parent.getHeader('Thana', 'thanaId', (cellInfo: any) => parent.getThanaView(cellInfo)));
         this.checkField(CICR) && cols.push(parent.getHeader('City Corporation', 'citycorporationId', (cellInfo: any) => parent.getCityCorpView(cellInfo)));
-        this.checkField(MUNC) && cols.push(parent.getHeader('Municipality', 'municipalityId', (cellInfo: any) => parent.getMunicipalityView(cellInfo))),
-            this.checkField(UNIN) && cols.push(parent.getHeader('Union', 'unionId', (cellInfo: any) => parent.getUnionView(cellInfo)));
+        this.checkField(MUNC) && cols.push(parent.getHeader('Municipality', 'municipalityId', (cellInfo: any) => parent.getMunicipalityView(cellInfo)));
+        this.checkField(UNIN) && cols.push(parent.getHeader('Union', 'unionId', (cellInfo: any) => parent.getUnionView(cellInfo)));
         this.checkField(WARD) && cols.push(parent.getHeader('Ward', 'ward', undefined, 30));
         this.checkField(INST) && cols.push(parent.getHeader('Institute', 'institutename', undefined, 30));
         this.checkField(AGE_) && cols.push(parent.getHeader('Age', 'age', undefined, 30));
@@ -623,7 +623,7 @@ class ParticipantListing extends React.Component<any, any> {
                 </Col>
             </Row>
             <br />
-            <Filter updateFilters={this.updateFilters} />
+            <Filter updateFilters={this.updateFilters} {...props}/>
             <br />
             <ReactTable data={state.participants} className="-striped -highlight"
                 loading={state.loading} columns={columns} pages={state.pages}
