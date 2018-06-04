@@ -1,41 +1,83 @@
 import * as React from 'react';
 import { Table, Button, Row, Col } from 'reactstrap';
 import FilterRow from './FilterRow';
+import FilterRowSelect from './FilterRowSelect';
+import ErrorBoundary from './ErrorBoundary';
+
 
 class Filter extends React.Component<any, any> {
 
     constructor(props: any) {
         super(props);
         this.state = {
-            filters: []
+            filters: {}
         }
-        this.handleFilterAdd = this.handleFilterAdd.bind(this);
-        this.handleRemoveFilter = this.handleRemoveFilter.bind(this);
+        this.handleFilterApply = this.handleFilterApply.bind(this);
+        this.updateFilter = this.updateFilter.bind(this);
     }
 
-    handleRemoveFilter(event: any) {
-        throw new Error("Method not implemented.");
-    }
-
-    handleFilterAdd(event: any): any {
+    updateFilter(src: string, val: any) {
         var filters = this.state.filters;
-        filters.push(<FilterRow />);
-        this.setState({
-            filters: filters
-        });
+        filters[src] = val;
+        this.setState({ filters });
+    }
+
+
+    handleFilterApply(event: any) {
     }
 
     render() {
-        var filterWidgets: any = this.state.filters.map((filter: any) => {
-            return <FilterRow filter={filter} />
-        });
         return <div>
             <Table striped size="sm">
                 <tbody>
-                    {filterWidgets}
+                    <tr>
+                        <td>
+                            <FilterRowSelect
+                                src="teams" url={this.props.apiLinks.teams}
+                                updateFilter={this.updateFilter}
+                                getOption={(opt: any) => { return {
+                                    label: opt.teamName,
+                                    value: opt.roleName }
+                                   }}
+                                placeholder="Select Team(s)" />
+                        </td>
+                        <td>
+                            <FilterRowSelect
+                                src="events" url={this.props.apiLinks.events}
+                                updateFilter={this.updateFilter}
+                                getOption={(opt: any) => { return {
+                                    value: opt._links.self['href'],
+                                    label: opt.eventName + " - " + opt.eventDate 
+                                   }}}
+                                placeholder="Select Events(s)"
+                            />
+                        </td>
+                        <td>
+                            <FilterRowSelect
+                                src="organizations" url={this.props.apiLinks.allOrgs}
+                                updateFilter={this.updateFilter}
+                                getOption={(opt: any) => { return {
+                                    value: opt.organizationId,
+                                    label: opt.name 
+                                   }}}
+                                placeholder="Select Organizations(s)"
+                            />
+                        </td>
+                        <td>
+                            <FilterRowSelect
+                                src="committees" url={this.props.apiLinks.committee}
+                                updateFilter={this.updateFilter}
+                                getOption={(opt: any) => { return {
+                                    value: opt._links.self['href'],
+                                    label: opt.name 
+                                   }}}
+                                placeholder="Select Committee(s)"
+                            />
+                        </td>
+                    </tr>
                 </tbody>
             </Table>
-            <Button onClick={this.handleFilterAdd} color="success">Add Filter</Button>
+            <Button onClick={this.handleFilterApply} color="success">Apply Filter</Button>
         </div>
     }
 }

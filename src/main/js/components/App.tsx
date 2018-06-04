@@ -45,6 +45,7 @@ class App extends React.Component<any, any> {
                 participantCreate: '/pdb/create',
                 requiredConditions: '/pdb/api/requiredConditions/',
                 events: '/pdb/api/events/',
+                allOrgs: '/pdb/api/organizations/',
             }
         }
     }
