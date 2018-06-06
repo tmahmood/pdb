@@ -60,7 +60,6 @@ const TEAM_ROLES = [
 const REL_FIELDS = ['eventName', 'eventDate',
     'designationName', 'organizationName',
     'partyName', 'committeeName'];
-const ALL_PARTICIPANTS = "/pdb/api/participants/byrole";
 // }}}
 
 class ParticipantListing extends React.Component<any, any> {
@@ -69,7 +68,6 @@ class ParticipantListing extends React.Component<any, any> {
     constructor(props: any) {
         super(props);
         var self: any = this;
-        this.handleMonthSelection = this.handleMonthSelection.bind(this);
         this.fetchData = this.fetchData.bind(this);
         this.handleApprovalStatusSaveButton = this.handleApprovalStatusSaveButton.bind(this);
         this.updateSelectedRows = this.updateSelectedRows.bind(this);
@@ -172,21 +170,6 @@ class ParticipantListing extends React.Component<any, any> {
                     thanas: this.buildThanaTreeByDistricts(json._embedded.thanas),
                 })
             });
-        if (this.props.showBy === 'monthly') {
-            fetch(this.props.apiLinks.events, { credentials: 'include' })
-                .then(response => response.json())
-                .then(json => {
-                    var availableDates: any = {};
-                    var eventDates = json['_embedded']['events'].map((event: any) => {
-                        var d = new Date(Date.parse(event.eventDate));
-                        var dateAsString = this.procDate(d);
-                        availableDates[dateAsString] = "";
-                    });
-                    this.setState({
-                        eventDates: Object.keys(availableDates)
-                    })
-                });
-        }
     }
 
     procDate(d: Date) {
@@ -239,20 +222,6 @@ class ParticipantListing extends React.Component<any, any> {
         }
     }
 
-    renderMonthSelectionControl() {
-        let months = this.state.eventDates.map((month: any) => {
-            return <option value={month}>{month}</option>;
-        });
-        return (<select onChange={this.handleMonthSelection}>{months}</select>);
-    }
-
-    handleMonthSelection(event: any) {
-        this.setState({
-            forMonth: event.target.value,
-        });
-        this.loadPageData("0", localStorage.getItem('pageSize'), localStorage.getItem('sorting'), event.target.value);
-    }
-
     fetchData(state: any, instance: any) {
         this.setState({
             loading: true,
@@ -295,20 +264,26 @@ class ParticipantListing extends React.Component<any, any> {
         this.loadPageData(page, pageSize, sorting);
     }
 
-    loadPageData(page: string, pageSize: string, sorting: string, month?: string) {
-        var url: string = null;
-        if (this.props.showBy == 'monthly') {
-            if (month === undefined) {
-                month = this.state.forMonth
-            }
-            url = `${this.props.apiLinks.participantsByMonth}?month=${month}&page=${page}&size=${pageSize}&${sorting}`;
-        } else {
-            if (this.props.pending) {
-                url = `${this.props.apiLinks.pendingParticipants}?page=${page}&size=${pageSize}&${sorting}`;
+    whichUrlToUse(page:string, pageSize:string, sorting:string) {
+        var url: string;
+        if(this.props.pending) {
+            if (this.props.userDetails.roles.indexOf('ROLE_DATA_ENTRY') >= 0) {
+                url = `${this.props.apiLinks.allPendingUser}?page=${page}&size=${pageSize}&${sorting}`;
             } else {
-                url = `${ALL_PARTICIPANTS}?page=${page}&size=${pageSize}&${sorting}`;
+                url = `${this.props.apiLinks.allPending}?page=${page}&size=${pageSize}&${sorting}`;
+            }
+        } else {
+            if (this.props.userDetails.roles.indexOf('ROLE_DATA_ENTRY') >= 0) {
+                url = `${this.props.apiLinks.allUser}?page=${page}&size=${pageSize}&${sorting}`;
+            } else {
+                url = `${this.props.apiLinks.allParticipants}?page=${page}&size=${pageSize}&${sorting}`;
             }
         }
+        return url
+    }
+
+    loadPageData(page: string, pageSize: string, sorting: string, month?: string) {
+        var url: string = this.whichUrlToUse(page, pageSize, sorting);
         // first load participants
         fetch(url, { credentials: 'include' })
             .then(response => response.json())
@@ -449,11 +424,10 @@ class ParticipantListing extends React.Component<any, any> {
             <ButtonReviewParticipant index={cellInfo.index} action="review"
                 updateCurrentSelectedRow={parent.updateCurrentSelectedRow}
                 pending={props.pending} icon="fas fa-search" />{' '}
-            {props.userDetails &&
-                <ButtonReviewParticipant index={cellInfo.index} action="edit" color="success"
-                    updateCurrentSelectedRow={parent.updateCurrentSelectedRow}
-                    pending={props.pending} icon="fas fa-edit"
-                    extra={cellInfo.original.participantId} />}
+            <ButtonReviewParticipant index={cellInfo.index} action="edit" color="success"
+                updateCurrentSelectedRow={parent.updateCurrentSelectedRow}
+                pending={props.pending} icon="fas fa-edit"
+                extra={cellInfo.original.participantId} />
             <ConfirmAction elmId={"deleteConfirm" + cellInfo.index}
                 title={<i className="fas fa-trash"></i>}
                 header="Delete Participant" body="Are you sure want to delete this entry?"
@@ -581,7 +555,6 @@ class ParticipantListing extends React.Component<any, any> {
                 </ButtonGroup>
                 <hr />
             </div>}
-            {parent.props.showBy === 'monthly' && parent.renderMonthSelectionControl()}
             <Row>
                 <Col sm="12" md={{ size: 10, offset: 1 }}>
                     <ButtonGroup>

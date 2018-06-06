@@ -1,6 +1,12 @@
 package org.di.participantdb.controllers;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.security.Principal;
+import java.util.Collection;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Set;
 import lombok.Data;
 import org.di.participantdb.enums.Gender;
 import org.di.participantdb.models.*;
@@ -12,16 +18,10 @@ import org.springframework.data.rest.webmvc.RepositoryRestController;
 import org.springframework.hateoas.PagedResources;
 import org.springframework.hateoas.PagedResources.PageMetadata;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.web.bind.annotation.*;
-
-import java.security.Principal;
-import java.util.Collection;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Set;
-
 import static java.util.stream.Collectors.toList;
 import static org.springframework.hateoas.mvc.ControllerLinkBuilder.linkTo;
 import static org.springframework.hateoas.mvc.ControllerLinkBuilder.methodOn;
@@ -89,66 +89,33 @@ public class ParticipantController {
         return vals;
     }
 
+
     PagedResources<Participant> getPagedResourcesFromPage(Page<Participant> participants) {
         Collection<Participant> participantCollection = participants.getContent().stream().collect(toList());
         return new PagedResources<Participant>(participantCollection, new PageMetadata(participants.getSize(), participants.getNumber(), participants.getTotalElements()));
     }
 
-    @GetMapping(path = "/monthly")
-    public ResponseEntity<?> getParticipantsForCurrentMonth(Principal user, Pageable page) {
-        Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
-        Page<Participant> participants = null;
-        if (authorities.contains("ROLE_MANAGER")) {
-            participants = participantRepository.findAll(page);
-        } else if (authorities.contains("ROLE_ADMIN") || authorities.contains("ROLE_DIRECTOR") || authorities.contains("ROLE_MANAGER") || authorities.contains("ROLE_DATA_ENTRY")) {
-            participants = participantRepository.findAllForUser(page);
-        } else {
-            participants = participantRepository.findByRoleNameIn(AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities()), page);
-        }
-        PagedResources<Participant> resources = getPagedResourcesFromPage(participants);
-        resources.add(linkTo(methodOn(ParticipantController.class).getParticipants(user, page)).withSelfRel());
-        return ResponseEntity.ok(resources);
-    }
 
     @GetMapping(path = "/byrole")
     public ResponseEntity<?> getParticipants(Principal user, Pageable page) {
         Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
         Page<Participant> participants;
-        if (authorities.contains("ROLE_MANAGER")) {
-            participants = participantRepository.findAll(page);
-        } else if (
-                authorities.contains("ROLE_ADMIN")
-                        || authorities.contains("ROLE_DIRECTOR")
-                        || authorities.contains("ROLE_MANAGER")
-                        || authorities.contains("ROLE_DATA_ENTRY")
-                ) {
-            participants = participantRepository.findAllForUser(page);
-        } else {
-            participants = participantRepository.findByRoleNameIn(
-                    AuthorityUtils.authorityListToSet(
-                            ((Authentication) user).getAuthorities()
-                    ), page);
-        }
+        participants = participantRepository.findByRoleNameIn(
+                AuthorityUtils.authorityListToSet(
+                        ((Authentication) user).getAuthorities()
+                ), page);
         PagedResources<Participant> resources = getPagedResourcesFromPage(participants);
         resources.add(linkTo(methodOn(ParticipantController.class).getParticipants(user, page)).withSelfRel());
-
         return ResponseEntity.ok(resources);
     }
 
-
+    @Secured("ROLE_MANAGER")
     @GetMapping(path = "/pending")
-    public ResponseEntity<?> getPendingParticipants(Principal user, Pageable page) {
+    public ResponseEntity<?> managePendingParticipants(Principal user, Pageable page) {
         Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
-        Page<Participant> participants;
-        if (authorities.contains("ROLE_MANAGER")) {
-            participants = participantRepository.findByApprovalStatus(3, page);
-        } else if (authorities.contains("ROLE_ADMIN") || authorities.contains("ROLE_DATA_ENTRY")) {
-            participants = participantRepository.findPendingOrRejectedOrRevisedForCurrentRole(page);
-        } else {
-            participants = participantRepository.findForCurrentRole(AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities()), page);
-        }
+        Page<Participant> participants = participantRepository.findAllPending(page);
         PagedResources<Participant> resources = getPagedResourcesFromPage(participants);
-        resources.add(linkTo(methodOn(ParticipantController.class).getPendingParticipants(user, page)).withSelfRel());
+        resources.add(linkTo(methodOn(ParticipantController.class).managePendingParticipants(user, page)).withSelfRel());
         return ResponseEntity.ok(resources);
     }
 

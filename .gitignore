@@ -1,5 +1,6 @@
+out
 .vscode/
-**/.pyc
+**/*.pyc
 __pycache__
 .gradle
 /build/
