@@ -1,10 +1,10 @@
 defaultTasks 'webpack', 'build', 'doTest'
 
+
 buildscript {
 	ext {
         querydslVersion    = "4.1.4"
         springBootVersion = '1.5.9.RELEASE'
-        metaModelsSourcesDir = file("metamodels")
 	}
 	repositories {
 		mavenCentral()
@@ -15,8 +15,9 @@ buildscript {
 	}
 }
 
+
 apply plugin: 'java'
-apply plugin: 'eclipse'
+apply plugin: 'idea'
 apply plugin: 'org.springframework.boot'
 apply plugin: 'io.spring.dependency-management'
 
@@ -27,6 +28,7 @@ sourceCompatibility = 1.8
 repositories {
 	mavenCentral()
 }
+
 
 task webpack(type: Exec) {
     inputs.file("src/main/js/")
@@ -47,14 +49,6 @@ task doTest(type: Exec) {
     commandLine 'python', 'test.py'
 }
 
-sourceSets {
-    main {
-        java {
-            srcDir metaModelsSourcesDir
-        }
-    }
-}
-
 dependencies {
 	compile('org.springframework.boot:spring-boot-starter-data-jpa')
 	compile('org.springframework.boot:spring-boot-starter-web')
@@ -68,12 +62,12 @@ dependencies {
     compile("com.querydsl:querydsl-core:${querydslVersion}")
     compile("com.querydsl:querydsl-jpa:${querydslVersion}")
     compile "com.querydsl:querydsl-apt:${querydslVersion}:jpa" // Magic happens here
-   	compileOnly 'org.projectlombok:lombok:1.16.18'
+    compile('com.fasterxml.jackson.dataformat:jackson-dataformat-csv:2.9.0')
+    compileOnly 'org.projectlombok:lombok:1.16.18'
 	runtime('org.springframework.boot:spring-boot-devtools')
 	runtime('org.postgresql:postgresql')
 	testCompile('org.springframework.boot:spring-boot-starter-test')
     testCompile 'io.rest-assured:rest-assured:3.1.0'
     testCompile 'io.rest-assured:spring-mock-mvc:3.1.0'
-    testCompile 'org.hamcrest:hamcrest-library:1.3',
-    compile('com.fasterxml.jackson.dataformat:jackson-dataformat-csv:2.9.0')
+    testCompile 'org.hamcrest:hamcrest-library:1.3'
 }

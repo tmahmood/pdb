@@ -11,12 +11,18 @@ class App extends React.Component<any, any> {
         super(props);
         this.state = {
             userDetails: null,
+            userDetailsLoading: true,
             apiLinks: {
                 logout: "/logout",
                 userDetails: "/pdb/user",
                 participantEdit: "/pdb/edit/",
-                pendingParticipants: "/pdb/api/participants/pending",
-                participantsByMonth: "/pdb/api/participants/search/forMonth",
+                //
+                allUser: "/pdb/api/participants/search/forCurrentUser",
+                allParticipants: "/pdb/api/participants",
+                //
+                allPendingUser: "/pdb/api/participants/search/findPendingOrRejectedOrRevisedForCurrentRole",
+                allPending: "/pdb/api/participants/search/findAllPending",
+                //
                 listing: "/pdb/api/participants/byrole",
                 saveParticipant: "/pdb/api/participants/save",
                 allDivisions: "/location/api/divisions/all",
@@ -54,7 +60,10 @@ class App extends React.Component<any, any> {
         fetch(this.state.apiLinks.userDetails, { credentials: 'include' })
           .then(response => response.json())
           .then(json => { 
-              this.setState({ userDetails: json });
+              this.setState({
+                  userDetails: json,
+                  userDetailsloading: false
+              });
           });
     }
 
@@ -93,10 +102,6 @@ class App extends React.Component<any, any> {
                         <Nav className="ml-center justify-content-center" tabs>
                             <NavItem>
                                 <NavLink key="participantListing" activeClassName="active"
-                                         className="nav-link" to="/pdb/monthly">Monthly</NavLink>
-                            </NavItem>
-                            <NavItem>
-                                <NavLink key="participantListing" activeClassName="active"
                                          className="nav-link" to="/pdb/all">Participants</NavLink>
                             </NavItem>
                             <NavItem>
@@ -115,10 +120,8 @@ class App extends React.Component<any, any> {
                             </NavItem>}
                         </Nav>
                         <br />
+                        { this.state.userDetails &&
                         <div className="Body">
-                            <Route path={"/pdb/monthly"}
-                                   render={(props:any) => <ParticipantListing {...parent.state} showBy="monthly"
-                                                               {...props} />} />
                             <Route path={"/pdb/all"}
                                    render={(props:any) => <ParticipantListing {...parent.state}
                                                                {...props} />} />
@@ -134,7 +137,7 @@ class App extends React.Component<any, any> {
                             <Route path={"/pdb/edit/:id"}
                                     render={(props:any) => <NewEntryForm {...parent.state}
                                                                 {...props} /> }/>
-                        </div>
+                        </div> }
                     </Container>
                 </div>
             </Router>

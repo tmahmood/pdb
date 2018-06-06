@@ -12,9 +12,9 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
     """do some testing now"""
     def setUp(self):
         urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-        self.session = requests.Session()
+        self.session_entry = requests.Session()
         self.dummies = []
-        self.session.post(
+        self.session_entry.post(
             BASE_URL + 'login',
             data={"username": "entry_raj", "password": "entry"},
             verify=False
@@ -23,13 +23,13 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
     def tearDown(self):
         """close stuffs"""
         for dummy in self.dummies:
-            self.session.get(
+            self.session_entry.get(
                 BASE_URL + 'pdb/api/participants/delete/%s' % dummy)
-        self.session.close()
+        self.session_entry.close()
 
     def test_logged_in_user(self):
         """check if we have logged in correctly"""
-        response = self.session.get(
+        response = self.session_entry.get(
             BASE_URL + 'pdb/user',
             verify=False
         )
@@ -40,13 +40,13 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         """create a participant"""
         participant = NewParticipantDistrictCommittee()
         json = participant.data
-        response = self.session.post(
+        response = self.session_entry.post(
             BASE_URL + 'pdb/api/participants/save',
             json=json
         )
         assert response.status_code == 200
         self.dummies.append(response.json()["id"])
-        response = self.session.get(
+        response = self.session_entry.get(
             BASE_URL + 'pdb/api/participants/' + response.json()["id"],
         )
         loaded = response.json()
@@ -58,24 +58,24 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         """
         participant = NewParticipantDistrictCommittee()
         json = participant.data
-        response = self.session.post(
+        response = self.session_entry.post(
             BASE_URL + 'pdb/api/participants/save',
             json=json
         )
-        response = self.session.get(
+        response = self.session_entry.get(
             BASE_URL + 'pdb/api/participants/%s' % response.json()["id"],
             verify=False
         )
         participant = EditingParticipant(response.json())
         assert participant.data["userName"] == 'entry_raj'
         assert participant.id == participant.json["participantId"]
-        response = self.session.post(
+        response = self.session_entry.post(
             BASE_URL + 'pdb/api/participants/save?participantId=%s'
             % participant.id,
             json=participant.data
         )
         assert response.status_code == 200
-        response = self.session.get(
+        response = self.session_entry.get(
             BASE_URL + 'pdb/api/participants/%s' % participant.id,
         )
         loaded = response.json()
@@ -95,12 +95,12 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         participant.data['participantWard'] = "32"
         participant.data['whichAdministration'] = "CityCorp"
         json = participant.data
-        response = self.session.post(
+        response = self.session_entry.post(
             BASE_URL + 'pdb/api/participants/save',
             json=json
         )
         assert response.status_code == 200
-        response = self.session.get(
+        response = self.session_entry.get(
             BASE_URL + 'pdb/api/participants/' + response.json()["id"],
         )
         loaded = response.json()
@@ -109,24 +109,15 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         assert loaded['citycorporationId'] == 7
         assert loaded['ward'] == "32"
 
-    # def test_save_entry_log(self):
-    #     """test if we are saving log in requests
-    #     :returns: @todo
-    #     """
-    #     participant = NewParticipantDistrictCommittee()
-    #     json = participant.data
-    #     self.session.post(
-    #         BASE_URL + 'pdb/api/participants/save',
-    #         json=json
-    #     )
-    #     response = self.session.get(
-    #         BASE_URL +
-    #         'pdb/api/participantlogs/search/findByParticipantDataLike?search' +
-    #         json['participantPhone'])
-    #     print(response)
-    #     assert response.status_code == 200
-    #     loaded = response.json()
-    #     phone = loaded["_embedded"][0]["participantData"]["participantPhone"]
-    #     assert phone == json["participantPhone"]
+    def test_with_my_entries(self):
+        """load entries made by the current user"""
+        url = BASE_URL + 'pdb/api/participants/search/\
+findPendingOrRejectedOrRevisedForCurrentRole?page=0&size=100'
+        response = self.session_entry.get(url)
+        assert response.status_code == 200
+        data = response.json()['_embedded']['participants']
+        for parti in data:
+            assert parti['userName'] == 'entry_raj'
+
 
 unittest.main()

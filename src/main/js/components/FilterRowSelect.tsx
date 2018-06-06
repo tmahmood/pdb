@@ -35,7 +35,7 @@ class FilterRowSelect extends React.Component<any, any> {
     }
 
     render() {
-        return <Select multi onChange={this.handleSelectChange} options={this.state.items}
+        return <Select isMulti onChange={this.handleSelectChange} options={this.state.items}
                 placeholder={this.props.placeholder} value={this.state.value} removeSelected
         />
 
