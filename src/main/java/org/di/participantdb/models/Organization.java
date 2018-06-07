@@ -28,7 +28,7 @@ public class Organization {
     @Id
     @GeneratedValue(strategy = SEQUENCE, generator = "organization_generator")
     @SequenceGenerator(name="organization_generator", sequenceName = "organization_seq", allocationSize=1)
-    @Column(name = "id", updatable = false, nullable = false)
+    @Column(name="id", updatable = false, nullable = false)
     private long id;
 
     @Column(name="date_updated")
@@ -36,7 +36,7 @@ public class Organization {
     private Date dateUpdated;
 
 
-    @Column(unique=true)
+    @Column
     String name;
 
     @ManyToOne(optional=true)

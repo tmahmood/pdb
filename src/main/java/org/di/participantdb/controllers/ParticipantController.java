@@ -23,8 +23,10 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.web.bind.annotation.*;
 import static java.util.stream.Collectors.toList;
+import org.springframework.transaction.annotation.Transactional;
 import static org.springframework.hateoas.mvc.ControllerLinkBuilder.linkTo;
 import static org.springframework.hateoas.mvc.ControllerLinkBuilder.methodOn;
+import com.querydsl.core.types.dsl.BooleanExpression;
 
 @Data
 class NewParticipantDetails {
@@ -88,36 +90,88 @@ public class ParticipantController {
         vals.put("id", Long.toString(id));
         return vals;
     }
+    //
+    // * DATA_ENTRY_USER
+    //   * Only view entries made by the user
+    //   * Edit/Delete entries made by the user
+    //   * No approval access
+    // * TEAM LEADER
+    //   * Only view entries belongs to the team
+    //   * Edit/Delete entries made for the team
+    //   * Approve Team
+    // * MANAGER/ADMIN/DIRECTOR
+    //   * View all entries
+    //   * Edit/Delete all entries
+    //   * Only Approve Team level approved data
 
+    @Transactional(readOnly=true)
+    @GetMapping(path = "/")
+    public ResponseEntity<?> getAllForUser(Principal user, Pageable page) {
+        Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
+        QParticipant qparticipant = QParticipant.participant;
+        Page<Participant> participants;
+        if (authorities.contains("ROLE_MANAGER") || authorities.contains("ROLE_ADMIN") || authorities.contains("ROLE_DIRECTOR")) {
+            participants = participantRepository.findAll(page);
+        } else if (authorities.contains("ROLE_PARTICIPANT_TEAM_APPROVAL")) {
+            String userRole = null;
+            for (String role : authorities) {
+                if (role.startsWith("ROLE_TEAM_")) {
+                    userRole = role;
+                    break;
+                }
+            }
+            if (userRole == null) {
+                return ResponseEntity.status(org.springframework.http.HttpStatus.FORBIDDEN).body("Could not found correct user");
+            }
+            participants = participantRepository.findAll(qparticipant.roleName.eq(userRole), page);
+        } else {
+            participants = participantRepository.findAll(qparticipant.userName.eq(user.getName()), page);
+        }
+        PagedResources<Participant> resources = getPagedResourcesFromPage(participants);
+        resources.add(linkTo(methodOn(ParticipantController.class).getAllForUser(user, page)).withSelfRel());
+        return ResponseEntity.ok(resources);
+    }
 
+    @Transactional(readOnly=true)
+    @GetMapping(path = "/pending")
+    public ResponseEntity<?> getPendingForUser(Principal user, Pageable page) {
+        Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
+        QParticipant qparticipant = QParticipant.participant;
+        BooleanExpression isPending = qparticipant.approvalStatus.lt(3); 
+        Page<Participant> participants;
+        if (authorities.contains("ROLE_MANAGER") || authorities.contains("ROLE_ADMIN") || authorities.contains("ROLE_DIRECTOR")) {
+            participants = participantRepository.findAll(isPending, page);
+        } else if (authorities.contains("ROLE_PARTICIPANT_TEAM_APPROVAL")) {
+            String userRole = null;
+            for (String role : authorities) {
+                if (role.startsWith("ROLE_TEAM_")) {
+                    userRole = role;
+                    break;
+                }
+            }
+            if (userRole == null) {
+                return ResponseEntity.status(org.springframework.http.HttpStatus.FORBIDDEN).body("Could not found correct user");
+            }
+            participants = participantRepository.findAll(
+                isPending.and(
+                    qparticipant.roleName.eq(userRole)
+                ), page);
+        } else {
+            participants = participantRepository.findAll(
+                isPending.and(
+                    qparticipant.userName.eq(user.getName()
+                )
+            ), page);
+        }
+        PagedResources<Participant> resources = getPagedResourcesFromPage(participants);
+        resources.add(linkTo(methodOn(ParticipantController.class).getAllForUser(user, page)).withSelfRel());
+        return ResponseEntity.ok(resources);
+    }
     PagedResources<Participant> getPagedResourcesFromPage(Page<Participant> participants) {
         Collection<Participant> participantCollection = participants.getContent().stream().collect(toList());
         return new PagedResources<Participant>(participantCollection, new PageMetadata(participants.getSize(), participants.getNumber(), participants.getTotalElements()));
     }
 
-
-    @GetMapping(path = "/byrole")
-    public ResponseEntity<?> getParticipants(Principal user, Pageable page) {
-        Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
-        Page<Participant> participants;
-        participants = participantRepository.findByRoleNameIn(
-                AuthorityUtils.authorityListToSet(
-                        ((Authentication) user).getAuthorities()
-                ), page);
-        PagedResources<Participant> resources = getPagedResourcesFromPage(participants);
-        resources.add(linkTo(methodOn(ParticipantController.class).getParticipants(user, page)).withSelfRel());
-        return ResponseEntity.ok(resources);
-    }
-
-    @Secured("ROLE_MANAGER")
-    @GetMapping(path = "/pending")
-    public ResponseEntity<?> managePendingParticipants(Principal user, Pageable page) {
-        Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
-        Page<Participant> participants = participantRepository.findAllPending(page);
-        PagedResources<Participant> resources = getPagedResourcesFromPage(participants);
-        resources.add(linkTo(methodOn(ParticipantController.class).managePendingParticipants(user, page)).withSelfRel());
-        return ResponseEntity.ok(resources);
-    }
 
     @PostMapping(path = "/save")
     public @ResponseBody
@@ -143,6 +197,7 @@ public class ParticipantController {
                     System.out.printf("%s", e.getMessage());
                     tries++;
                     if (tries > 10) {
+                        System.out.printf("Failed to recover: %s", e.getMessage());
                         throw e;
                     }
                 }
