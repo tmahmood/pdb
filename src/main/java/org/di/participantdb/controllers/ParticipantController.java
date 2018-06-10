@@ -54,6 +54,14 @@ class NewParticipantDetails {
     public String participantWard;
 }
 
+class Approvals {
+    public static final int REJECTED = 0;
+    public static final int NEW = 1;
+    public static final int REVISED = 2;
+    public static final int TEAM = 3;
+    public static final int FINAL = 4;
+}
+
 @RepositoryRestController
 @RequestMapping(path = "/api/participants")
 public class ParticipantController {
@@ -110,7 +118,9 @@ public class ParticipantController {
         Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
         QParticipant qparticipant = QParticipant.participant;
         Page<Participant> participants;
-        if (authorities.contains("ROLE_MANAGER") || authorities.contains("ROLE_ADMIN") || authorities.contains("ROLE_DIRECTOR")) {
+        if (authorities.contains("ROLE_MANAGER") || 
+            authorities.contains("ROLE_ADMIN") ||
+            authorities.contains("ROLE_DIRECTOR")) {
             participants = participantRepository.findAll(page);
         } else if (authorities.contains("ROLE_PARTICIPANT_TEAM_APPROVAL")) {
             String userRole = null;
@@ -137,9 +147,9 @@ public class ParticipantController {
     public ResponseEntity<?> getPendingForUser(Principal user, Pageable page) {
         Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
         QParticipant qparticipant = QParticipant.participant;
-        BooleanExpression isPending = qparticipant.approvalStatus.lt(3); 
         Page<Participant> participants;
         if (authorities.contains("ROLE_MANAGER") || authorities.contains("ROLE_ADMIN") || authorities.contains("ROLE_DIRECTOR")) {
+            BooleanExpression isPending = qparticipant.approvalStatus.lt(Approvals.FINAL); 
             participants = participantRepository.findAll(isPending, page);
         } else if (authorities.contains("ROLE_PARTICIPANT_TEAM_APPROVAL")) {
             String userRole = null;
@@ -152,11 +162,11 @@ public class ParticipantController {
             if (userRole == null) {
                 return ResponseEntity.status(org.springframework.http.HttpStatus.FORBIDDEN).body("Could not found correct user");
             }
-            participants = participantRepository.findAll(
-                isPending.and(
-                    qparticipant.roleName.eq(userRole)
-                ), page);
+            BooleanExpression isNotTeamApproved = qparticipant.approvalStatus.lt(Approvals.TEAM);
+            BooleanExpression isNotRejected = qparticipant.approvalStatus.gt(Approvals.REJECTED); 
+            participants = participantRepository.findAll(isNotTeamApproved.and(isNotRejected), page);
         } else {
+            BooleanExpression isPending = qparticipant.approvalStatus.lt(Approvals.TEAM); 
             participants = participantRepository.findAll(
                 isPending.and(
                     qparticipant.userName.eq(user.getName()

@@ -7,6 +7,7 @@ from __tests__.participants import EditingParticipant
 
 BASE_URL = 'https://localhost:8094/'
 PART_URL = BASE_URL + 'pdb/api/participants/'
+PEND_URL = BASE_URL + 'pdb/api/participants/pending'
 
 
 class TestParticipantDatabaseSystems(unittest.TestCase):
@@ -26,6 +27,18 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
             data={"username": "lipika", "password": "lbpw"},
             verify=False
             )
+        self.session_mngt = requests.Session()
+        self.session_mngt.post(
+            BASE_URL + 'login',
+            data={"username": "manager", "password": "manager"},
+            verify=False
+            )
+        self.session_bari = requests.Session()
+        self.session_bari.post(
+            BASE_URL + 'login',
+            data={"username": "region_bari", "password": "irab_entry"},
+            verify=False
+            )
 
     def tearDown(self):
         """close stuffs"""
@@ -34,6 +47,8 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
                 BASE_URL + 'pdb/api/participants/delete/%s' % dummy)
         self.session_entry.close()
         self.session_team.close()
+        self.session_mngt.close()
+        self.session_bari.close()
 
     def test_logged_in_user(self):
         """check if we have logged in correctly"""
@@ -126,13 +141,6 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         for parti in data:
             assert parti['userName'] == 'entry_raj'
 
-    def test_user_access(self):
-        """user access control test"""
-        self.dummies = []
-        url = PART_URL + 'search/findAllPending?page=0&size=1000'
-        response = self.session_team.get(url)
-        assert response.status_code == 403
-
     def test_all_participant_list_team_leader(self):
         """
         load all participants belonging to team, regardless approval status
@@ -147,8 +155,29 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         assert data
         for parti in data:
             assert parti['roleName'] == 'ROLE_TEAM_NJSJ'
+            assert parti['approvalStatus'] in [0, 1, 2, 3, 4]
 
-    def test_pending_participant(self):
+    def test_all_participant_list_manager(self):
+        """
+        load all participants belonging to multiple team, regardless approval status
+        """
+        url = BASE_URL + 'user'
+        response = self.session_mngt.get(url)
+        assert 'ROLE_MANAGER' in response.json()['roles']
+        url = PART_URL + '?page=0&size=1000'
+        response = self.session_mngt.get(url)
+        assert response.json()['_embedded']
+        data = response.json()['_embedded']['participants']
+        assert data
+        for parti in data:
+            assert parti['roleName'] in ['ROLE_TEAM_NJSJ',
+                                         'ROLE_TEAM_FELLOWSHIP',
+                                         'ROLE_TEAM_PARTY_TRAINING',
+                                         'ROLE_TEAM_MNE']
+            assert parti['approvalStatus'] in [0, 1, 2, 3, 4]
+
+
+    def test_pending_participant_leader(self):
         """
         load pending participants, make sure team name is same as user and
         approval status is either 1 or 2
@@ -156,7 +185,7 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         url = BASE_URL + 'user'
         response = self.session_team.get(url)
         assert 'ROLE_PARTICIPANT_TEAM_APPROVAL' in response.json()['roles']
-        url = PART_URL + 'pending?page=0&size=1000'
+        url = PEND_URL + '?page=0&size=1000'
         response = self.session_team.get(url)
         assert response.status_code == 200
         assert response.json()['_embedded']
@@ -164,6 +193,23 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         assert data
         for parti in data:
             assert parti['approvalStatus'] in [1, 2]
+
+    def test_pending_participant_data_entry(self):
+        """
+        test loading pending participants for data entry user, this user can only
+        see rejected, new and revised entries in their pendig list
+        """
+        url = BASE_URL + 'user'
+        response = self.session_bari.get(url)
+        assert 'ROLE_DATA_ENTRY' in response.json()['roles']
+        url = PEND_URL + '?page=0&size=1000'
+        response = self.session_bari.get(url)
+        assert response.status_code == 200
+        assert response.json()['_embedded']
+        data = response.json()['_embedded']['participants']
+        assert data
+        for parti in data:
+            assert parti['approvalStatus'] in [0, 1, 2]
 
 
 unittest.main()

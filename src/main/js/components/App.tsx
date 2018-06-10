@@ -17,11 +17,8 @@ class App extends React.Component<any, any> {
                 userDetails: "/pdb/user",
                 participantEdit: "/pdb/edit/",
                 //
-                allUser: "/pdb/participants",
-                allParticipants: "/pdb/participants",
-                //
-                allPendingUser: "/pdb/api/participants/search/findPendingOrRejectedOrRevisedForCurrentRole",
-                allPending: "/pdb/api/participants/search/findAllPending",
+                allParticipants: "/pdb/api/participants/",
+                allPending: "/pdb/api/participants/pending",
                 //
                 listing: "/pdb/api/participants/byrole",
                 saveParticipant: "/pdb/api/participants/save",

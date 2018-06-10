@@ -267,17 +267,9 @@ class ParticipantListing extends React.Component<any, any> {
     whichUrlToUse(page:string, pageSize:string, sorting:string) {
         var url: string;
         if(this.props.pending) {
-            if (this.props.userDetails.roles.indexOf('ROLE_DATA_ENTRY') >= 0) {
-                url = `${this.props.apiLinks.allPendingUser}?page=${page}&size=${pageSize}&${sorting}`;
-            } else {
-                url = `${this.props.apiLinks.allPending}?page=${page}&size=${pageSize}&${sorting}`;
-            }
+            url = `${this.props.apiLinks.allPending}?page=${page}&size=${pageSize}&${sorting}`;
         } else {
-            if (this.props.userDetails.roles.indexOf('ROLE_DATA_ENTRY') >= 0) {
-                url = `${this.props.apiLinks.allUser}?page=${page}&size=${pageSize}&${sorting}`;
-            } else {
-                url = `${this.props.apiLinks.allParticipants}?page=${page}&size=${pageSize}&${sorting}`;
-            }
+            url = `${this.props.apiLinks.allParticipants}?page=${page}&size=${pageSize}&${sorting}`;
         }
         return url
     }
