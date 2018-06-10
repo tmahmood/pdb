@@ -5,7 +5,7 @@ import requests
 from __tests__.participants import NewParticipantDistrictCommittee
 from __tests__.participants import EditingParticipant
 
-BASE_URL = 'https://localhost:9094/'
+BASE_URL = 'https://localhost:8094/'
 
 
 class TestParticipantDatabaseSystems(unittest.TestCase):

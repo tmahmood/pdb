@@ -220,6 +220,7 @@ public class ParticipantController {
         participant.setUnionId(newParticipant.participantUnion);
         participant.setParty(party);
         participant.setInstitutename(newParticipant.participantWhichCommittee);
+        participant.setRoleName(newParticipant.participantRoleName);
         // if Participant is non-party, no need to go through rest of the process
         if (party.getName().equals("NonParty")) {
             participantRepository.save(participant);
@@ -244,7 +245,6 @@ public class ParticipantController {
                 participant.setMunicipalityId(0l);
             }
         }
-        participant.setRoleName(newParticipant.participantRoleName);
         if (participantId != null && (approvalStatus == 0 || approvalStatus == 1 || approvalStatus == 2)) {
             participant.setApprovalStatus(2);
         } else {
