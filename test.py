@@ -225,14 +225,13 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
                 json.dumps(search_param), 'utf-8')
             ).decode('utf-8')
         url = PART_URL + '?page=0&size=1000&filter=%s' % search_str
-        print(url)
         response = self.session_mngt.get(url)
         assert response.status_code == 200
         assert response.json()['_embedded']
         data = response.json()['_embedded']['participants']
         assert data
         for parti in data:
-            assert parti['eventName'] == search_param['eventName']
+            assert parti['eventName'] in search_param['eventName']
 
 
 unittest.main()

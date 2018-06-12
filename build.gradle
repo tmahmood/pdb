@@ -29,6 +29,11 @@ repositories {
 	mavenCentral()
 }
 
+idea {
+    module {
+        sourceDirs += file($/build/classes/java/main/org/di/participantdb/models/$)
+    }
+}
 
 task webpack(type: Exec) {
     inputs.file("src/main/js/")

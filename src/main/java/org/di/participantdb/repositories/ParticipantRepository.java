@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+import com.querydsl.core.types.Predicate;
 import org.di.participantdb.models.Event;
 import org.di.participantdb.models.Participant;
 import org.springframework.data.domain.Page;
@@ -28,10 +29,8 @@ public interface ParticipantRepository extends PagingAndSortingRepository<Partic
 
 
     @Transactional(readOnly=true)
-    @PreAuthorize("hasAuthority('ROLE_MANAGER') " +
-        "|| hasAuthority('ROLE_ADMIN')" +
-        "|| hasAuthority('ROLE_DIRECTOR')")
-    Page<Participant> findAll(Pageable page);
+    @PreAuthorize("hasAuthority('ROLE_USER')")
+    Page<Participant> findAll(Predicate predicate, Pageable page);
 
 
     @Transactional(readOnly=true)

@@ -20,6 +20,7 @@ class Filter extends React.Component<any, any> {
         var filters = this.state.filters;
         filters[src] = val;
         this.setState({ filters });
+        this.props.updateFilter(filters);
     }
 
 
@@ -35,20 +36,24 @@ class Filter extends React.Component<any, any> {
                             <FilterRowSelect
                                 src="teams" url={this.props.apiLinks.teams}
                                 updateFilter={this.updateFilter}
-                                getOption={(opt: any) => { return {
-                                    label: opt.teamName,
-                                    value: opt.roleName }
-                                   }}
+                                getOption={(opt: any) => {
+                                    return {
+                                        label: opt.teamName,
+                                        value: opt.roleName
+                                    }
+                                }}
                                 placeholder="Select Team(s)" />
                         </td>
                         <td>
                             <FilterRowSelect
                                 src="events" url={this.props.apiLinks.events}
                                 updateFilter={this.updateFilter}
-                                getOption={(opt: any) => { return {
-                                    value: opt._links.self['href'],
-                                    label: opt.eventName + " - " + opt.eventDate 
-                                   }}}
+                                getOption={(opt: any) => {
+                                    return {
+                                        value: opt._links.self['href'],
+                                        label: opt.eventName + " - " + opt.eventDate
+                                    }
+                                }}
                                 placeholder="Select Events(s)"
                             />
                         </td>
@@ -56,10 +61,12 @@ class Filter extends React.Component<any, any> {
                             <FilterRowSelect
                                 src="organizations" url={this.props.apiLinks.allOrgs}
                                 updateFilter={this.updateFilter}
-                                getOption={(opt: any) => { return {
-                                    value: opt.organizationId,
-                                    label: opt.name 
-                                   }}}
+                                getOption={(opt: any) => {
+                                    return {
+                                        value: opt.organizationId,
+                                        label: opt.name
+                                    }
+                                }}
                                 placeholder="Select Organizations(s)"
                             />
                         </td>
@@ -67,17 +74,19 @@ class Filter extends React.Component<any, any> {
                             <FilterRowSelect
                                 src="committees" url={this.props.apiLinks.committee}
                                 updateFilter={this.updateFilter}
-                                getOption={(opt: any) => { return {
-                                    value: opt._links.self['href'],
-                                    label: opt.name 
-                                   }}}
+                                getOption={(opt: any) => {
+                                    return {
+                                        value: opt._links.self['href'],
+                                        label: opt.name
+                                    }
+                                }}
                                 placeholder="Select Committee(s)"
                             />
                         </td>
                     </tr>
                 </tbody>
             </Table>
-            <Button onClick={this.handleFilterApply} color="success">Apply Filter</Button>
+            <Button onClick={this.handleFilterApply} color="success" size="sm">Apply Filter</Button>
         </div>
     }
 }

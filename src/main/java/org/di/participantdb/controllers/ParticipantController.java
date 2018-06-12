@@ -1,14 +1,26 @@
 package org.di.participantdb.controllers;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import java.awt.*;
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
 import java.security.Principal;
 import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
+
+import com.google.common.io.BaseEncoding;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import lombok.Data;
 import org.di.participantdb.enums.Gender;
 import org.di.participantdb.models.*;
+import org.di.participantdb.models.Event;
+import org.di.participantdb.models.QParticipant;
 import org.di.participantdb.repositories.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -17,10 +29,12 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.data.rest.webmvc.RepositoryRestController;
 import org.springframework.hateoas.PagedResources;
 import org.springframework.hateoas.PagedResources.PageMetadata;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -28,10 +42,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import static java.util.stream.Collectors.toList;
-import org.springframework.transaction.annotation.Transactional;
 import static org.springframework.hateoas.mvc.ControllerLinkBuilder.linkTo;
 import static org.springframework.hateoas.mvc.ControllerLinkBuilder.methodOn;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Data
 class NewParticipantDetails {
@@ -124,15 +136,20 @@ public class ParticipantController {
         Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
         QParticipant qparticipant = QParticipant.participant;
         Page<Participant> participants;
+        Optional<BooleanExpression> query = Optional.empty();
         try {
-            getFiltering(filter, qparticipant);
+             query = getFiltering(filter, qparticipant);
         } catch(Exception e){
-            e.printStackTrace();
+             e.printStackTrace();
         }
         if (authorities.contains("ROLE_MANAGER") || 
             authorities.contains("ROLE_ADMIN") ||
             authorities.contains("ROLE_DIRECTOR")) {
-            participants = participantRepository.findAll(page);
+            if (query.isPresent()) {
+                participants = participantRepository.findAll(query.get(), page);
+            } else {
+                participants = participantRepository.findAll(null, page);
+            }
         } else if (authorities.contains("ROLE_PARTICIPANT_TEAM_APPROVAL")) {
             String userRole = null;
             for (String role : authorities) {
@@ -144,30 +161,57 @@ public class ParticipantController {
             if (userRole == null) {
                 return ResponseEntity.status(org.springframework.http.HttpStatus.FORBIDDEN).body("Could not found correct user");
             }
-            participants = participantRepository.findAll(qparticipant.roleName.eq(userRole), page);
+            BooleanExpression userRoleEq = qparticipant.roleName.eq(userRole);
+            if (query.isPresent()) {
+                participants = participantRepository.findAll(query.get().and(userRoleEq), page);
+            } else {
+                participants = participantRepository.findAll(userRoleEq, page);
+            }
         } else {
-            participants = participantRepository.findAll(qparticipant.userName.eq(user.getName()), page);
+            BooleanExpression userNameEq = qparticipant.userName.eq(user.getName());
+            if (query.isPresent()) {
+                participants = participantRepository.findAll(query.get().and(userNameEq), page);
+            } else {
+                participants = participantRepository.findAll(userNameEq, page);
+            }
+        }
+        if (participants == null) {
+            return ResponseEntity.status(HttpStatus.NO_CONTENT).body("Could not find any matching participants");
         }
         PagedResources<Participant> resources = getPagedResourcesFromPage(participants);
         resources.add(linkTo(methodOn(ParticipantController.class).getAllForUser(user, page, filter)).withSelfRel());
         return ResponseEntity.ok(resources);
     }
 
-    void getFiltering(Optional<String> filter, QParticipant qparticipant) throws IOException {
+    Optional<BooleanExpression> getFiltering(Optional<String> filter, QParticipant qparticipant) throws IOException {
         // filtering
-        //
-        String filterData = filter.map(fdata -> {
-            filterData = new String(BaseEncoding.base64().decode(filterData), "UTF-8");
+        // we receive filtering data as json
+        // {
+        //      "eventName": ["Some event name"]
+        // }
 
-        });
-        System.out.println(filterData);
+        if(!filter.isPresent()) {
+            return Optional.empty();
+        }
+        String filterData = new String(BaseEncoding.base64().decode(filter.get()), "UTF-8");
         ObjectMapper mapper = new ObjectMapper();
         JsonNode actualObj = mapper.readTree(filterData);
+        Optional<BooleanExpression> query = Optional.empty();
         if (actualObj != null) {
-            for (final JsonNode objNode : actualObj.get("events")) {
-                System.out.println(objNode);
+            for (final JsonNode objNode : actualObj.get("eventName")) {
+                BooleanExpression q = qparticipant.event.eventName.eq(
+                        objNode.asText()
+                );
+                // TODO: Can we improve the look?
+                if (query.isPresent()) {
+                    query = Optional.of(query.get().or(q));
+                } else {
+                    query = Optional.of(q);
+                }
             }
         }
+        System.out.println(query);
+        return query;
     }
 
     @Transactional(readOnly=true)
@@ -177,7 +221,7 @@ public class ParticipantController {
         QParticipant qparticipant = QParticipant.participant;
         Page<Participant> participants;
         if (authorities.contains("ROLE_MANAGER") || authorities.contains("ROLE_ADMIN") || authorities.contains("ROLE_DIRECTOR")) {
-            BooleanExpression isPending = qparticipant.approvalStatus.lt(Approvals.FINAL); 
+            BooleanExpression isPending = qparticipant.approvalStatus.lt(Approvals.FINAL);
             participants = participantRepository.findAll(isPending, page);
         } else if (authorities.contains("ROLE_PARTICIPANT_TEAM_APPROVAL")) {
             String userRole = null;

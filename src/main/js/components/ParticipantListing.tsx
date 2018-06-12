@@ -274,7 +274,7 @@ class ParticipantListing extends React.Component<any, any> {
         return url
     }
 
-    loadPageData(page: string, pageSize: string, sorting: string, month?: string) {
+    loadPageData(page: string, pageSize: string, sorting: string) {
         var url: string = this.whichUrlToUse(page, pageSize, sorting);
         // first load participants
         fetch(url, { credentials: 'include' })
