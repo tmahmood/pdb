@@ -19,6 +19,8 @@ import ErrorBoundary from './ErrorBoundary';
 import ConfirmAction from './ConfirmAction';
 import Filter from './Filter';
 
+var base64js = require('base64-js')
+
 const TEAM = 1;
 const STAT = 2;
 const ACTN = 4;
@@ -64,13 +66,15 @@ const REL_FIELDS = ['eventName', 'eventDate',
 
 class ParticipantListing extends React.Component<any, any> {
 
-    // {{{ lifecycle
+    // {{{ life cycle
     constructor(props: any) {
         super(props);
         var self: any = this;
         this.fetchData = this.fetchData.bind(this);
         this.handleApprovalStatusSaveButton = this.handleApprovalStatusSaveButton.bind(this);
+        this.handleFilterApply = this.handleFilterApply.bind(this);
         this.updateSelectedRows = this.updateSelectedRows.bind(this);
+        this.updateFilters = this.updateFilters.bind(this);
         this.updateCurrentSelectedRow = this.updateCurrentSelectedRow.bind(this);
         this.toggleIsOpen = this.toggleIsOpen.bind(this);
         this.updateRejectedRow = this.updateRejectedRow.bind(this);
@@ -223,10 +227,6 @@ class ParticipantListing extends React.Component<any, any> {
     }
 
     fetchData(state: any, instance: any) {
-        this.setState({
-            loading: true,
-            reactTableInstance: instance
-        });
         var pageSize: string = state.pageSize;
         var page: string = state.page;
         var sorting: string = null;
@@ -262,20 +262,38 @@ class ParticipantListing extends React.Component<any, any> {
             instance.setState({ 'page': page });
         }
         this.loadPageData(page, pageSize, sorting);
+        this.setState({
+            loading: true,
+            tableState: state,
+            reactTableInstance: instance
+        });
     }
 
-    whichUrlToUse(page:string, pageSize:string, sorting:string) {
+    whichUrlToUse(page:string, pageSize:string, sorting:string, filters?:string) {
         var url: string;
         if(this.props.pending) {
-            url = `${this.props.apiLinks.allPending}?page=${page}&size=${pageSize}&${sorting}`;
+            url = `${this.props.apiLinks.allPending}?page=${page}&size=${pageSize}&${sorting}&filter=${filters}`;
         } else {
-            url = `${this.props.apiLinks.allParticipants}?page=${page}&size=${pageSize}&${sorting}`;
+            url = `${this.props.apiLinks.allParticipants}?page=${page}&size=${pageSize}&${sorting}&filter=${filters}`;
         }
         return url
     }
 
+
+    b64EncodeUnicode(str:string) {
+        return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, function(match, p1) {
+                return String.fromCharCode(parseInt(p1, 16))
+        }))
+    }
+
     loadPageData(page: string, pageSize: string, sorting: string) {
-        var url: string = this.whichUrlToUse(page, pageSize, sorting);
+        const filters = this.state.filters;
+        // we have some filters
+        var filterb64 = '';
+        if (filters != {}) {
+            filterb64 = this.b64EncodeUnicode(JSON.stringify(filters));
+        }
+        var url: string = this.whichUrlToUse(page, pageSize, sorting, filterb64);
         // first load participants
         fetch(url, { credentials: 'include' })
             .then(response => response.json())
@@ -589,6 +607,7 @@ class ParticipantListing extends React.Component<any, any> {
             </Row>
             <br />
             <Filter updateFilters={this.updateFilters} {...props}/>
+            <Button onClick={this.handleFilterApply} color="success" size="sm">Apply Filter</Button>
             <br />
             <ReactTable data={state.participants} className="-striped -highlight"
                 loading={state.loading} columns={columns} pages={state.pages}
@@ -692,6 +711,10 @@ class ParticipantListing extends React.Component<any, any> {
             updatedUnionTree[upazilaId][unionId] = union;
         }
         return updatedUnionTree;
+    }
+
+    handleFilterApply(event: any) {
+        this.fetchData(this.state.tableState, this.state.reactTableInstance)
     }
     // }}}
 }

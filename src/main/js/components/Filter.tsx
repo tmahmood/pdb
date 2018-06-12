@@ -12,7 +12,6 @@ class Filter extends React.Component<any, any> {
         this.state = {
             filters: {}
         }
-        this.handleFilterApply = this.handleFilterApply.bind(this);
         this.updateFilter = this.updateFilter.bind(this);
     }
 
@@ -20,12 +19,10 @@ class Filter extends React.Component<any, any> {
         var filters = this.state.filters;
         filters[src] = val;
         this.setState({ filters });
-        this.props.updateFilter(filters);
+        this.props.updateFilters(filters);
     }
 
 
-    handleFilterApply(event: any) {
-    }
 
     render() {
         return <div>
@@ -50,8 +47,8 @@ class Filter extends React.Component<any, any> {
                                 updateFilter={this.updateFilter}
                                 getOption={(opt: any) => {
                                     return {
-                                        value: opt._links.self['href'],
-                                        label: opt.eventName + " - " + opt.eventDate
+                                        value: opt.eventName,
+                                        label: opt.eventName
                                     }
                                 }}
                                 placeholder="Select Events(s)"
@@ -86,7 +83,6 @@ class Filter extends React.Component<any, any> {
                     </tr>
                 </tbody>
             </Table>
-            <Button onClick={this.handleFilterApply} color="success" size="sm">Apply Filter</Button>
         </div>
     }
 }

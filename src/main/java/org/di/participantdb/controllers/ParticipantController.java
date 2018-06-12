@@ -187,18 +187,20 @@ public class ParticipantController {
         // filtering
         // we receive filtering data as json
         // {
-        //      "eventName": ["Some event name"]
+        //      "events": ["Some event name"]
         // }
 
         if(!filter.isPresent()) {
             return Optional.empty();
         }
         String filterData = new String(BaseEncoding.base64().decode(filter.get()), "UTF-8");
+        System.out.println(filterData);
         ObjectMapper mapper = new ObjectMapper();
         JsonNode actualObj = mapper.readTree(filterData);
         Optional<BooleanExpression> query = Optional.empty();
         if (actualObj != null) {
-            for (final JsonNode objNode : actualObj.get("eventName")) {
+            for (final JsonNode objNode : actualObj.path("events").findValues("value")) {
+                System.out.println(objNode.asText());
                 BooleanExpression q = qparticipant.event.eventName.eq(
                         objNode.asText()
                 );
@@ -210,7 +212,6 @@ public class ParticipantController {
                 }
             }
         }
-        System.out.println(query);
         return query;
     }
 

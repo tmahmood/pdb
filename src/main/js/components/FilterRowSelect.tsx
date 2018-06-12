@@ -31,11 +31,15 @@ class FilterRowSelect extends React.Component<any, any> {
 
     handleSelectChange(value:any) {
         this.setState({ value });
-        this.props.updateFilter(this.props.src, value);
+        if('value' in value) {
+            this.props.updateFilter(this.props.src, value.value);
+        } else  {
+            this.props.updateFilter(this.props.src, value);
+        }
     }
 
     render() {
-        return <Select isMulti onChange={this.handleSelectChange} options={this.state.items}
+        return <Select multi onChange={this.handleSelectChange} options={this.state.items}
                 placeholder={this.props.placeholder} value={this.state.value} removeSelected
         />
 

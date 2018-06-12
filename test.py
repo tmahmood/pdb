@@ -215,9 +215,9 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         import base64
         import json
         search_param = {
-            'eventName': [
-                'RTM on Women Issue_Barishal_AL',
-                'Women & Youth Conference_Barishal_AL',
+            'events': [
+                {"value": 'RTM on Women Issue_Barishal_AL'},
+                {"value": 'Women & Youth Conference_Barishal_AL'}
             ]
         }
         search_str = base64.b64encode(
@@ -231,7 +231,9 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         data = response.json()['_embedded']['participants']
         assert data
         for parti in data:
-            assert parti['eventName'] in search_param['eventName']
+            a1 = parti['eventName'] == search_param['events'][0]['value']
+            a2 = parti['eventName'] == search_param['events'][1]['value']
+            assert a1 or a2
 
 
 unittest.main()
