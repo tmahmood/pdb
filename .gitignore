@@ -31,3 +31,6 @@ nbdist/
 node_modules/
 yarn.lock
 yarn-error.log
+.vscode/
+__tests__/*.pyc
+out/
