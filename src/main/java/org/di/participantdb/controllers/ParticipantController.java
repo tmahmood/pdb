@@ -1,11 +1,16 @@
 package org.di.participantdb.controllers;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.io.BaseEncoding;
+import com.querydsl.core.types.dsl.BooleanExpression;
+import java.io.IOException;
 import java.security.Principal;
 import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import lombok.Data;
 import org.di.participantdb.enums.Gender;
@@ -14,6 +19,7 @@ import org.di.participantdb.repositories.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.repository.query.Param;
 import org.springframework.data.rest.webmvc.RepositoryRestController;
 import org.springframework.hateoas.PagedResources;
 import org.springframework.hateoas.PagedResources.PageMetadata;
@@ -21,12 +27,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import static java.util.stream.Collectors.toList;
-import org.springframework.transaction.annotation.Transactional;
 import static org.springframework.hateoas.mvc.ControllerLinkBuilder.linkTo;
 import static org.springframework.hateoas.mvc.ControllerLinkBuilder.methodOn;
-import com.querydsl.core.types.dsl.BooleanExpression;
 
 @Data
 class NewParticipantDetails {
@@ -114,10 +119,16 @@ public class ParticipantController {
 
     @Transactional(readOnly=true)
     @GetMapping(path = "/")
-    public ResponseEntity<?> getAllForUser(Principal user, Pageable page) {
+    public ResponseEntity<?> getAllForUser(Principal user, Pageable page,
+                                           @Param("filter") Optional<String> filter) {
         Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
         QParticipant qparticipant = QParticipant.participant;
         Page<Participant> participants;
+        try {
+            getFiltering(filter, qparticipant);
+        } catch(Exception e){
+            e.printStackTrace();
+        }
         if (authorities.contains("ROLE_MANAGER") || 
             authorities.contains("ROLE_ADMIN") ||
             authorities.contains("ROLE_DIRECTOR")) {
@@ -138,8 +149,25 @@ public class ParticipantController {
             participants = participantRepository.findAll(qparticipant.userName.eq(user.getName()), page);
         }
         PagedResources<Participant> resources = getPagedResourcesFromPage(participants);
-        resources.add(linkTo(methodOn(ParticipantController.class).getAllForUser(user, page)).withSelfRel());
+        resources.add(linkTo(methodOn(ParticipantController.class).getAllForUser(user, page, filter)).withSelfRel());
         return ResponseEntity.ok(resources);
+    }
+
+    void getFiltering(Optional<String> filter, QParticipant qparticipant) throws IOException {
+        // filtering
+        //
+        String filterData = filter.map(fdata -> {
+            filterData = new String(BaseEncoding.base64().decode(filterData), "UTF-8");
+
+        });
+        System.out.println(filterData);
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode actualObj = mapper.readTree(filterData);
+        if (actualObj != null) {
+            for (final JsonNode objNode : actualObj.get("events")) {
+                System.out.println(objNode);
+            }
+        }
     }
 
     @Transactional(readOnly=true)
@@ -174,7 +202,7 @@ public class ParticipantController {
             ), page);
         }
         PagedResources<Participant> resources = getPagedResourcesFromPage(participants);
-        resources.add(linkTo(methodOn(ParticipantController.class).getAllForUser(user, page)).withSelfRel());
+        resources.add(linkTo(methodOn(ParticipantController.class).getPendingForUser(user, page)).withSelfRel());
         return ResponseEntity.ok(resources);
     }
     PagedResources<Participant> getPagedResourcesFromPage(Page<Participant> participants) {

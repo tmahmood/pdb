@@ -176,7 +176,6 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
                                          'ROLE_TEAM_MNE']
             assert parti['approvalStatus'] in [0, 1, 2, 3, 4]
 
-
     def test_pending_participant_leader(self):
         """
         load pending participants, make sure team name is same as user and
@@ -194,10 +193,10 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         for parti in data:
             assert parti['approvalStatus'] in [1, 2]
 
-    def test_pending_participant_data_entry(self):
+    def test_pending_participant_for_entry(self):
         """
-        test loading pending participants for data entry user, this user can only
-        see rejected, new and revised entries in their pendig list
+        test loading pending participants for data entry user, this user can
+        only see rejected, new and revised entries in their pending list
         """
         url = BASE_URL + 'user'
         response = self.session_bari.get(url)
@@ -210,6 +209,30 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         assert data
         for parti in data:
             assert parti['approvalStatus'] in [0, 1, 2]
+
+    def test_filtering_by_organization(self):
+        """filter by organization"""
+        import base64
+        import json
+        search_param = {
+            'eventName': [
+                'RTM on Women Issue_Barishal_AL',
+                'Women & Youth Conference_Barishal_AL',
+            ]
+        }
+        search_str = base64.b64encode(
+            bytes(
+                json.dumps(search_param), 'utf-8')
+            ).decode('utf-8')
+        url = PART_URL + '?page=0&size=1000&filter=%s' % search_str
+        print(url)
+        response = self.session_mngt.get(url)
+        assert response.status_code == 200
+        assert response.json()['_embedded']
+        data = response.json()['_embedded']['participants']
+        assert data
+        for parti in data:
+            assert parti['eventName'] == search_param['eventName']
 
 
 unittest.main()

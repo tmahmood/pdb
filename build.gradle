@@ -58,7 +58,7 @@ dependencies {
     compile('org.springframework.boot:spring-boot-starter-data-rest')
 	compile 'org.springframework.security:spring-security-data'
     compile('org.springframework.boot:spring-boot-starter-thymeleaf')
-    compile 'com.google.guava:guava:21.0'
+    compile 'com.google.guava:guava:25.1-jre'
     compile("com.querydsl:querydsl-core:${querydslVersion}")
     compile("com.querydsl:querydsl-jpa:${querydslVersion}")
     compile "com.querydsl:querydsl-apt:${querydslVersion}:jpa" // Magic happens here
