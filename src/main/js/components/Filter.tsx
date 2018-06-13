@@ -22,67 +22,63 @@ class Filter extends React.Component<any, any> {
         this.props.updateFilters(filters);
     }
 
-
-
     render() {
         return <div>
-            <Table striped size="sm">
-                <tbody>
-                    <tr>
-                        <td>
-                            <FilterRowSelect
-                                src="teams" url={this.props.apiLinks.teams}
-                                updateFilter={this.updateFilter}
-                                getOption={(opt: any) => {
-                                    return {
-                                        label: opt.teamName,
-                                        value: opt.roleName
-                                    }
-                                }}
-                                placeholder="Select Team(s)" />
-                        </td>
-                        <td>
-                            <FilterRowSelect
-                                src="events" url={this.props.apiLinks.events}
-                                updateFilter={this.updateFilter}
-                                getOption={(opt: any) => {
-                                    return {
-                                        value: opt.eventName,
-                                        label: opt.eventName
-                                    }
-                                }}
-                                placeholder="Select Events(s)"
-                            />
-                        </td>
-                        <td>
-                            <FilterRowSelect
-                                src="organizations" url={this.props.apiLinks.allOrgs}
-                                updateFilter={this.updateFilter}
-                                getOption={(opt: any) => {
-                                    return {
-                                        value: opt.organizationId,
-                                        label: opt.name
-                                    }
-                                }}
-                                placeholder="Select Organizations(s)"
-                            />
-                        </td>
-                        <td>
-                            <FilterRowSelect
-                                src="committees" url={this.props.apiLinks.committee}
-                                updateFilter={this.updateFilter}
-                                getOption={(opt: any) => {
-                                    return {
-                                        value: opt._links.self['href'],
-                                        label: opt.name
-                                    }
-                                }}
-                                placeholder="Select Committee(s)"
-                            />
-                        </td>
-                    </tr>
-                </tbody>
-            </Table>
+            <Row>
+                <Col md={2}>
+                    <FilterRowSelect
+                        src="teams" url={this.props.apiLinks.teams}
+                        updateFilter={this.updateFilter}
+                        getOption={(opt: any) => {
+                            return {
+                                label: opt.teamName,
+                                value: opt.roleName
+                            }
+                        }}
+                        placeholder="Select Team(s)" />
+                </Col>
+                <Col md={2}>
+                    <FilterRowSelect
+                        src="events" url={this.props.apiLinks.events}
+                        updateFilter={this.updateFilter}
+                        getOption={(opt: any) => {
+                            return {
+                                value: opt.eventName,
+                                label: opt.eventName
+                            }
+                        }}
+                        placeholder="Select Events(s)"
+                    />
+                </Col>
+                <Col md={2}>
+                    <FilterRowSelect
+                        src="organizations" url={this.props.apiLinks.allOrgs}
+                        updateFilter={this.updateFilter}
+                        getOption={(opt: any) => {
+                            return {
+                                value: opt.name,
+                                label: opt.name
+                            }
+                        }}
+                        placeholder="Select Organizations(s)"
+                    />
+                </Col>
+                <Col md={2}>
+                    <FilterRowSelect
+                        src="committees" url={this.props.apiLinks.committee}
+                        updateFilter={this.updateFilter}
+                        getOption={(opt: any) => {
+                            return {
+                                value: opt.name,
+                                label: opt.name
+                            }
+                        }}
+                        placeholder="Select Committee(s)"
+                    />
+                </Col>
+            </Row>
+            <br />
+            <Button onClick={this.props.onFilterApply} color="success" size="sm">Apply Filter</Button>
         </div>
     }
 }

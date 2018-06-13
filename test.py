@@ -210,7 +210,7 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         for parti in data:
             assert parti['approvalStatus'] in [0, 1, 2]
 
-    def test_filtering_by_organization(self):
+    def test_filtering_by_event(self):
         """filter by organization"""
         import base64
         import json
@@ -234,6 +234,129 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
             a1 = parti['eventName'] == search_param['events'][0]['value']
             a2 = parti['eventName'] == search_param['events'][1]['value']
             assert a1 or a2
+
+    def test_filtering_by_event_and_pending(self):
+        """filter by organization"""
+        import base64
+        import json
+        search_param = {
+            'events': [
+                {"value": 'RTM on Women Issue_Barishal_AL'},
+                {"value": 'Women & Youth Conference_Barishal_AL'}
+            ]
+        }
+        search_str = base64.b64encode(
+            bytes(
+                json.dumps(search_param), 'utf-8')
+            ).decode('utf-8')
+        url = PART_URL + '/pending?page=0&size=1000&filter=%s' % search_str
+        response = self.session_mngt.get(url)
+        assert response.status_code == 200
+        assert response.json()['_embedded']
+        data = response.json()['_embedded']['participants']
+        assert data
+        for parti in data:
+            a1 = parti['eventName'] == search_param['events'][0]['value']
+            a2 = parti['eventName'] == search_param['events'][1]['value']
+            assert a1 or a2
+            assert parti['approvalStatus'] in [0, 1, 2]
+
+    def test_filtering_by_committee(self):
+        """filter by committee"""
+        import base64
+        import json
+        search_param = {
+            'committees': [
+                {"value": 'Ward'},
+            ]
+        }
+        search_str = base64.b64encode(
+            bytes(
+                json.dumps(search_param), 'utf-8')
+            ).decode('utf-8')
+        url = PART_URL + '?page=0&size=1000&filter=%s' % search_str
+        response = self.session_mngt.get(url)
+        assert response.status_code == 200
+        assert response.json()['_embedded']
+        data = response.json()['_embedded']['participants']
+        assert data
+        for parti in data:
+            assert parti['committeeName'] == search_param['committees'][0]['value']
+
+    def test_filtering_by_teams(self):
+        """filter by organization"""
+        import base64
+        import json
+        search_param = {
+            'teams': [
+                {"value": 'ROLE_TEAM_NJSJ'},
+            ]
+        }
+        search_str = base64.b64encode(
+            bytes(
+                json.dumps(search_param), 'utf-8')
+            ).decode('utf-8')
+        url = PART_URL + '/pending?page=0&size=1000&filter=%s' % search_str
+        response = self.session_mngt.get(url)
+        assert response.status_code == 200
+        assert response.json()['_embedded']
+        data = response.json()['_embedded']['participants']
+        assert data
+        for parti in data:
+            assert parti['roleName'] == search_param['teams'][0]['value']
+            assert parti['approvalStatus'] in [0, 1, 2]
+
+    def test_filtering_by_organizations(self):
+        """filter by organization"""
+        import base64
+        import json
+        search_param = {
+            'organizations': [
+                {"value": 'Bangladesh Awami League'},
+            ]
+        }
+        search_str = base64.b64encode(
+            bytes(
+                json.dumps(search_param), 'utf-8')
+            ).decode('utf-8')
+        url = PART_URL + '/pending?page=0&size=1000&filter=%s' % search_str
+        response = self.session_mngt.get(url)
+        assert response.status_code == 200
+        assert response.json()['_embedded']
+        data = response.json()['_embedded']['participants']
+        assert data
+        for parti in data:
+            assert parti['organizationName'] == search_param['organizations'][0]['value']
+            assert parti['approvalStatus'] in [0, 1, 2]
+
+    def test_filtering_mixed_queries(self):
+        """filter by organization"""
+        import base64
+        import json
+        search_param = {
+            'organizations': [
+                {"value": 'Bangladesh Awami League'},
+            ],
+            'teams': [
+                {"value": 'ROLE_TEAM_NJSJ'},
+            ],
+            'committees': [
+                {"value": 'Ward'},
+            ]
+        }
+        search_str = base64.b64encode(
+            bytes(
+                json.dumps(search_param), 'utf-8')
+            ).decode('utf-8')
+        url = PART_URL + '/pending?page=0&size=1000&filter=%s' % search_str
+        response = self.session_mngt.get(url)
+        assert response.status_code == 200
+        assert response.json()['_embedded']
+        data = response.json()['_embedded']['participants']
+        assert data
+        for parti in data:
+            assert parti['organizationName'] == search_param['organizations'][0]['value']
+            assert parti['approvalStatus'] in [0, 1, 2]
 
 
 unittest.main()

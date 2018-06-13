@@ -219,7 +219,7 @@ class ParticipantListing extends React.Component<any, any> {
             var url = this.props.apiLinks.participantDelete + extra;
             fetch(url, { credentials: 'include', method: 'DELETE' })
                 .then(response => {
-                    window.location.reload();
+                    parent.fetchData(parent.state.tableState, parent.state.reactTableInstance)
                 })
         } else {
             this.props.history.push(this.props.apiLinks.participantEdit + extra);
@@ -293,6 +293,7 @@ class ParticipantListing extends React.Component<any, any> {
         if (filters != {}) {
             filterb64 = this.b64EncodeUnicode(JSON.stringify(filters));
         }
+        this.setState({ participants: [] });
         var url: string = this.whichUrlToUse(page, pageSize, sorting, filterb64);
         // first load participants
         fetch(url, { credentials: 'include' })
@@ -606,8 +607,7 @@ class ParticipantListing extends React.Component<any, any> {
                 </Col>
             </Row>
             <br />
-            <Filter updateFilters={this.updateFilters} {...props}/>
-            <Button onClick={this.handleFilterApply} color="success" size="sm">Apply Filter</Button>
+            <Filter updateFilters={this.updateFilters} {...props} onFilterApply={this.handleFilterApply} />
             <br />
             <ReactTable data={state.participants} className="-striped -highlight"
                 loading={state.loading} columns={columns} pages={state.pages}
