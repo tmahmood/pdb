@@ -337,26 +337,25 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
             'organizations': [
                 {"value": 'Bangladesh Awami League'},
             ],
-            'teams': [
-                {"value": 'ROLE_TEAM_NJSJ'},
+            'events': [
+                {"value": 'Women & Youth Conference_Barishal_AL'},
             ],
             'committees': [
-                {"value": 'Ward'},
+                {"value": 'District'},
             ]
         }
         search_str = base64.b64encode(
             bytes(
                 json.dumps(search_param), 'utf-8')
             ).decode('utf-8')
-        url = PART_URL + '/pending?page=0&size=1000&filter=%s' % search_str
+        url = PART_URL + '/?page=0&size=1000&filter=%s' % search_str
         response = self.session_mngt.get(url)
         assert response.status_code == 200
         assert response.json()['_embedded']
         data = response.json()['_embedded']['participants']
         assert data
-        for parti in data:
-            assert parti['organizationName'] == search_param['organizations'][0]['value']
-            assert parti['approvalStatus'] in [0, 1, 2]
+        assert len(data) == 1
+        assert data[0]['organizationName'] == search_param['organizations'][0]['value']
 
 
 unittest.main()

@@ -158,14 +158,14 @@ public class ParticipantController {
             }
             BooleanExpression userRoleEq = qparticipant.roleName.eq(userRole);
             if (query.isPresent()) {
-                participants = participantRepository.findAll(query.get().and(userRoleEq), page);
+                participants = participantRepository.findAll(userRoleEq.and(query.get()), page);
             } else {
                 participants = participantRepository.findAll(userRoleEq, page);
             }
         } else {
             BooleanExpression userNameEq = qparticipant.userName.eq(user.getName());
             if (query.isPresent()) {
-                participants = participantRepository.findAll(query.get().and(userNameEq), page);
+                participants = participantRepository.findAll(userNameEq.and(query.get()), page);
             } else {
                 participants = participantRepository.findAll(userNameEq, page);
             }
@@ -194,24 +194,24 @@ public class ParticipantController {
         System.out.println(filterData);
         ObjectMapper mapper = new ObjectMapper();
         JsonNode actualObj = mapper.readTree(filterData);
-        Optional<BooleanExpression> query = Optional.empty();
         List<Optional<BooleanExpression>> queries = new ArrayList<>();
         if (actualObj == null) {
-            return query;
+            return Optional.empty();
         }
-        query = buildQueryForGroup(actualObj, query, "events", qparticipant.event.eventName);
+        Optional<BooleanExpression> query;
+        query = buildQueryForGroup(actualObj, "events", qparticipant.event.eventName);
         if (query.isPresent()) {
             queries.add(query);
         }
-        query = buildQueryForGroup(actualObj, query, "teams", qparticipant.roleName);
+        query = buildQueryForGroup(actualObj, "teams", qparticipant.roleName);
         if (query.isPresent()) {
             queries.add(query);
         }
-        query = buildQueryForGroup(actualObj, query, "committees", qparticipant.committee.name);
+        query = buildQueryForGroup(actualObj, "committees", qparticipant.committee.name);
         if (query.isPresent()) {
             queries.add(query);
         }
-        query = buildQueryForGroup(actualObj, query, "organizations", qparticipant.organization.name);
+        query = buildQueryForGroup(actualObj, "organizations", qparticipant.organization.name);
         if (query.isPresent()) {
             queries.add(query);
         }
@@ -222,20 +222,22 @@ public class ParticipantController {
                 finalQuery = Optional.of(
                         finalQuery.get().and(_query.get()));
             } else {
-                finalQuery = query;
+                finalQuery = _query;
             }
         }
+        System.out.println(finalQuery);
         return finalQuery;
     }
 
-    private Optional<BooleanExpression> buildQueryForGroup(JsonNode actualObj, Optional<BooleanExpression> query, String events, StringPath eventName) {
+    private Optional<BooleanExpression> buildQueryForGroup(JsonNode actualObj, String events, StringPath eventName) {
+        Optional<BooleanExpression> _query = Optional.empty();
         for (final JsonNode objNode : actualObj.path(events).findValues("value")) {
             BooleanExpression q = eventName.eq(
                     objNode.asText()
             );
-            query = appendToExistingQuery(query, q);
+            _query = appendToExistingQuery(_query, q);
         }
-        return query;
+        return _query;
     }
 
     private Optional<BooleanExpression> appendToExistingQuery(Optional<BooleanExpression> query, BooleanExpression q) {

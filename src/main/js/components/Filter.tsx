@@ -25,7 +25,7 @@ class Filter extends React.Component<any, any> {
     render() {
         return <div>
             <Row>
-                <Col md={2}>
+                <Col md={2} sm={12}>
                     <FilterRowSelect
                         src="teams" url={this.props.apiLinks.teams}
                         updateFilter={this.updateFilter}
@@ -37,7 +37,7 @@ class Filter extends React.Component<any, any> {
                         }}
                         placeholder="Select Team(s)" />
                 </Col>
-                <Col md={2}>
+                <Col md={4} sm={12}>
                     <FilterRowSelect
                         src="events" url={this.props.apiLinks.events}
                         updateFilter={this.updateFilter}
@@ -50,7 +50,7 @@ class Filter extends React.Component<any, any> {
                         placeholder="Select Events(s)"
                     />
                 </Col>
-                <Col md={2}>
+                <Col md={3} sm={12}>
                     <FilterRowSelect
                         src="organizations" url={this.props.apiLinks.allOrgs}
                         updateFilter={this.updateFilter}
@@ -63,7 +63,7 @@ class Filter extends React.Component<any, any> {
                         placeholder="Select Organizations(s)"
                     />
                 </Col>
-                <Col md={2}>
+                <Col md={3} sm={12}>
                     <FilterRowSelect
                         src="committees" url={this.props.apiLinks.committee}
                         updateFilter={this.updateFilter}
@@ -77,8 +77,9 @@ class Filter extends React.Component<any, any> {
                     />
                 </Col>
             </Row>
-            <br />
-            <Button onClick={this.props.onFilterApply} color="success" size="sm">Apply Filter</Button>
+            <div className="addSomeSpace">
+                <Button onClick={this.props.onFilterApply} color="success" size="sm">Apply Filter</Button>
+            </div>
         </div>
     }
 }

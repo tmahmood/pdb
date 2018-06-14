@@ -88,16 +88,6 @@ class App extends React.Component<any, any> {
                         <NavbarBrand href="/">Participant Database</NavbarBrand>
                         <Nav className="ml-auto">
                             <NavItem>
-                                <NavLink className="nav-link" to={this.state.apiLinks.logout} 
-                                    onClick={this.onLogout}>logout <b>[ {this.state.userDetails !== null ? this.state.userDetails.name : ''} ]</b>
-                                </NavLink>
-                            </NavItem>
-                        </Nav>
-                    </Navbar>
-                    <br />
-                    <Container fluid>
-                        <Nav className="ml-center justify-content-center" tabs>
-                            <NavItem>
                                 <NavLink key="participantListing" activeClassName="active"
                                          className="nav-link" to="/pdb/all">Participants</NavLink>
                             </NavItem>
@@ -116,7 +106,16 @@ class App extends React.Component<any, any> {
                                 </NavLink>
                             </NavItem>}
                         </Nav>
-                        <br />
+                        <Nav className="ml-auto">
+                            <NavItem>
+                                <NavLink className="nav-link" to={this.state.apiLinks.logout} 
+                                    onClick={this.onLogout}>logout <b>[ {this.state.userDetails !== null ? this.state.userDetails.name : ''} ]</b>
+                                </NavLink>
+                            </NavItem>
+                        </Nav>
+                    </Navbar>
+                    <br />
+                    <Container fluid>
                         { this.state.userDetails &&
                         <div className="Body">
                             <Route path={"/pdb/all"}

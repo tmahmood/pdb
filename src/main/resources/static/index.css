@@ -58,3 +58,6 @@ span.error {
     vertical-align: middle !important;
 }
 
+.addSomeSpace {
+    margin: .5em 0;
+}
