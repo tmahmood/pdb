@@ -623,7 +623,7 @@ class ParticipantListing extends React.Component<any, any> {
                 </Col>
             </Row>
             <div className="addSomeSpace">
-                <Filter updateFilters={this.updateFilters} {...props} onFilterApply={this.handleFilterApply} />
+                <ErrorBoundary><Filter updateFilters={this.updateFilters} {...props} onFilterApply={this.handleFilterApply} /></ErrorBoundary>
             </div>
             <Row>
                 <Col md={12}>

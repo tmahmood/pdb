@@ -12,11 +12,15 @@ class FilterRowSelect extends React.Component<any, any> {
 
     componentWillMount() {
         var parent = this;
+        if (this.props.notRemote) {
+            var listing = this.props.buildItems();
+            this.setState({
+               items: listing.map((v:any) => parent.props.getOption(v))
+            });
+            return;
+        }
         fetch(this.props.url, { credentials: 'include' })
             .then((response: any) => {
-                if (response.url.endsWith('login')) {
-                    var win = window.open(response.url, '_blank');
-                }
                 return response.json();
             })
             .then(json => {

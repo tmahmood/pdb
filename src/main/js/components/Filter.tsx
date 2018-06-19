@@ -3,6 +3,10 @@ import { Table, Button, Row, Col } from 'reactstrap';
 import FilterRow from './FilterRow';
 import FilterRowSelect from './FilterRowSelect';
 import ErrorBoundary from './ErrorBoundary';
+import * as moment from 'moment';
+import {extendMoment} from 'moment-range';
+
+const rangeMoment = extendMoment(moment);
 
 
 class Filter extends React.Component<any, any> {
@@ -37,7 +41,27 @@ class Filter extends React.Component<any, any> {
                         }}
                         placeholder="Select Team(s)" />
                 </Col>
-                <Col md={4} sm={12}>
+                <Col md={2} sm={12}>
+                    <FilterRowSelect src="eventDate" notRemote
+                        updateFilter={this.updateFilter}
+                        buildItems={() => {
+                            const range = rangeMoment.range(moment('2017-1-1'), moment());
+                            const rangeList = Array.from(range.by('month'));
+                            const monthList = rangeList.map(m => m.format('YYYY-MM'));
+                            return monthList;
+                        }}
+                        getOption={(opt: any) => {
+                            const beforeMonth = moment(opt).subtract(1, 'months').endOf("month");
+                            const afterMonth = moment(opt).add(1, 'months').startOf('month');
+                            return {
+                                value: beforeMonth + ':' + afterMonth,
+                                label: opt
+                            }
+                        }}
+                        placeholder="Select Month(s)"
+                    />
+                </Col>
+                <Col md={3} sm={12}>
                     <FilterRowSelect
                         src="events" url={this.props.apiLinks.events}
                         updateFilter={this.updateFilter}
@@ -63,7 +87,7 @@ class Filter extends React.Component<any, any> {
                         placeholder="Select Organizations(s)"
                     />
                 </Col>
-                <Col md={3} sm={12}>
+                <Col md={2} sm={12}>
                     <FilterRowSelect
                         src="committees" url={this.props.apiLinks.committee}
                         updateFilter={this.updateFilter}
@@ -76,6 +100,8 @@ class Filter extends React.Component<any, any> {
                         placeholder="Select Committee(s)"
                     />
                 </Col>
+            </Row>
+            <Row className="addSomeSpace">
             </Row>
             <div className="addSomeSpace">
                 <Button onClick={this.props.onFilterApply} color="success" size="sm">Apply Filter</Button>

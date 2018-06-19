@@ -4,6 +4,7 @@ import urllib3
 import requests
 from __tests__.participants import NewParticipantDistrictCommittee
 from __tests__.participants import EditingParticipant
+from pprint import pprint
 
 BASE_URL = 'https://localhost:8094/'
 PART_URL = BASE_URL + 'pdb/api/participants/'
@@ -43,8 +44,8 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
     def tearDown(self):
         """close stuffs"""
         for dummy in self.dummies:
-            self.session_entry.delete(
-                BASE_URL + 'pdb/api/participants/delete/%s' % dummy)
+            url = BASE_URL + 'pdb/api/participants/%s' % dummy
+            self.session_entry.delete(url)
         self.session_entry.close()
         self.session_team.close()
         self.session_mngt.close()
@@ -281,10 +282,11 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         data = response.json()['_embedded']['participants']
         assert data
         for parti in data:
-            assert parti['committeeName'] == search_param['committees'][0]['value']
+            assert parti['committeeName'] ==\
+                search_param['committees'][0]['value']
 
     def test_filtering_by_teams(self):
-        """filter by organization"""
+        """filter by teams"""
         import base64
         import json
         search_param = {
@@ -326,11 +328,12 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         data = response.json()['_embedded']['participants']
         assert data
         for parti in data:
-            assert parti['organizationName'] == search_param['organizations'][0]['value']
+            assert parti['organizationName'] ==\
+                search_param['organizations'][0]['value']
             assert parti['approvalStatus'] in [0, 1, 2]
 
     def test_filtering_mixed_queries(self):
-        """filter by organization"""
+        """filter by multiple conditions"""
         import base64
         import json
         search_param = {
@@ -355,7 +358,42 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         data = response.json()['_embedded']['participants']
         assert data
         assert len(data) == 1
-        assert data[0]['organizationName'] == search_param['organizations'][0]['value']
+        assert data[0]['organizationName'] == \
+            search_param['organizations'][0]['value']
+
+    def test_filtering_month(self):
+        """filter by month"""
+
+        # create a participant added a long time ago
+        participant = NewParticipantDistrictCommittee()
+        participant.data['eventDate'] = '2017-1-4'
+        json = participant.data
+        response = self.session_entry.post(
+            BASE_URL + 'pdb/api/participants/save',
+            json=json
+        )
+        assert response.status_code == 200
+        self.dummies.append(response.json()["id"])
+        import base64
+        import json
+        search_param = {
+            'eventDate': [
+                {"value": '1483207200000:1485885600000'},
+            ],
+        }
+        search_str = base64.b64encode(
+            bytes(
+                json.dumps(search_param), 'utf-8')
+            ).decode('utf-8')
+        url = PART_URL + '/?page=0&size=1000&filter=%s' % search_str
+        response = self.session_mngt.get(url)
+        assert response.status_code == 200
+        assert response.json()['_embedded']
+        data = response.json()['_embedded']['participants']
+        assert data
+        assert len(data) == 1
+        # 2018-04-03T00:00:00.000+0000
+        assert data[0]['eventDate'] == '2017-01-04T00:00:00.000+0000'
 
 
 unittest.main()

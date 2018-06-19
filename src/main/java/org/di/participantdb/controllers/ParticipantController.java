@@ -5,11 +5,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.security.Principal;
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.List;
 
 import com.google.common.io.BaseEncoding;
 import com.querydsl.core.types.dsl.BooleanExpression;
+import com.querydsl.core.types.dsl.DateTimePath;
 import com.querydsl.core.types.dsl.StringPath;
 import lombok.Data;
 import org.di.participantdb.enums.Gender;
@@ -215,6 +217,10 @@ public class ParticipantController {
         if (query.isPresent()) {
             queries.add(query);
         }
+        query = buildQueryForGroup(actualObj, "eventDate", qparticipant.event.eventDate);
+        if (query.isPresent()) {
+            queries.add(query);
+        }
         Optional<BooleanExpression> finalQuery = Optional.empty();
         for (Optional<BooleanExpression> _query :
                 queries) {
@@ -229,10 +235,25 @@ public class ParticipantController {
         return finalQuery;
     }
 
-    private Optional<BooleanExpression> buildQueryForGroup(JsonNode actualObj, String events, StringPath eventName) {
+    private Optional<BooleanExpression> buildQueryForGroup(JsonNode actualObj, String filterKey, DateTimePath colPath) {
         Optional<BooleanExpression> _query = Optional.empty();
-        for (final JsonNode objNode : actualObj.path(events).findValues("value")) {
-            BooleanExpression q = eventName.eq(
+        for (final JsonNode objNode : actualObj.path(filterKey).findValues("value")) {
+            String[] s = objNode.asText().split(":");
+            BooleanExpression q = colPath.goe(
+                    new Date(Long.parseLong(s[0]))
+            ).and(colPath.lt(
+                    new Date(Long.parseLong(s[1]))
+            ));
+            _query = appendToExistingQuery(_query, q);
+        }
+        return _query;
+    }
+
+
+    private Optional<BooleanExpression> buildQueryForGroup(JsonNode actualObj, String filterKey, StringPath colPath) {
+        Optional<BooleanExpression> _query = Optional.empty();
+        for (final JsonNode objNode : actualObj.path(filterKey).findValues("value")) {
+            BooleanExpression q = colPath.eq(
                     objNode.asText()
             );
             _query = appendToExistingQuery(_query, q);
