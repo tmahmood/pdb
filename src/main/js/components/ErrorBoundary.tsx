@@ -9,17 +9,17 @@ class ErrorBoundary extends React.Component<any, any> {
         }
     }
 
-    componentDidCatch(error:any, errorInfo:any) {
+    public componentDidCatch(error:any, errorInfo:any) {
         // Catch errors in any components below and re-render with error message
         this.setState({
+            error,
+            errorInfo,
             hasError: true,
-            error: error,
-            errorInfo: errorInfo
         });
         // You can also log error messages to an error reporting service here
     }
 
-    render() {
+    public render() {
         if (this.state.errorInfo) {
           return (
             <Alert color="warning">

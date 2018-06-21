@@ -1,25 +1,25 @@
+// tslint:disable:no-bitwise
+// tslint:disable:no-unused-expression
 // {{{ imports and consts
 import * as React from 'react';
-import { Row, Col, Table, Input, Label, Button, ButtonGroup } from 'reactstrap';
-import { Dropdown, DropdownItem, DropdownMenu, DropdownToggle } from 'reactstrap';
 import ReactTable from 'react-table';
+import { Button, ButtonGroup, Col, Row } from 'reactstrap';
+
 import ApprovalStatus from './ApprovalStatus';
-import DivisionView from './DivisionView';
-import DistrictView from './DistrictView';
-import UpazilaView from './UpazilaView';
-import MunicipalityView from './MunicipalityView';
-import ThanaView from './ThanaView';
-import CityCorpView from './CityCorpView';
-import UnionView from './UnionView';
 import ButtonReviewParticipant from './ButtonReviewParticipant';
+import CityCorpView from './CityCorpView';
+import ConfirmAction from './ConfirmAction';
+import DistrictView from './DistrictView';
+import DivisionView from './DivisionView';
+import ErrorBoundary from './ErrorBoundary';
+import Filter from './Filter';
+import MunicipalityView from './MunicipalityView';
 import ParticipantDetails from './ParticipantDetails';
 import SimpleDate from './SimpleDate';
 import TableColumn from './TableColumn';
-import ErrorBoundary from './ErrorBoundary';
-import ConfirmAction from './ConfirmAction';
-import Filter from './Filter';
-
-var base64js = require('base64-js')
+import ThanaView from './ThanaView';
+import UnionView from './UnionView';
+import UpazilaView from './UpazilaView';
 
 const TEAM = 1;
 const STAT = 2;
@@ -46,8 +46,6 @@ const EMAL = 1 << 21;
 const USER = 1 << 22;
 const INST = 1 << 23;
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul",
-    "Aug", "Sep", "Oct", "Nov", "Dec",]
 
 const TEAM_ROLES = [
     "ROLE_MANAGER",
@@ -69,7 +67,6 @@ class ParticipantListing extends React.Component<any, any> {
     // {{{ life cycle
     constructor(props: any) {
         super(props);
-        var self: any = this;
         this.fetchData = this.fetchData.bind(this);
         this.handleApprovalStatusSaveButton = this.handleApprovalStatusSaveButton.bind(this);
         this.handleFilterApply = this.handleFilterApply.bind(this);
@@ -83,62 +80,56 @@ class ParticipantListing extends React.Component<any, any> {
         this.onHideColumnClick = this.onHideColumnClick.bind(this);
         this.onMarkAsApprovedClick = this.onMarkAsApprovedClick.bind(this);
         this.state = {
-            forMonth: this.procDate(new Date()),
-            filters: [],
-            eventDates: [],
-            hasError: false,
-            doneLoading: false,
-            rowSelected: false,
-            showColumns: localStorage.getItem('showColumns') == null ? 4194303 : localStorage.getItem('showColumns'),
-            cSelected: [],
             actionType: null,
-            participants: [],
+            cSelected: [],
+            cityCorps: null,
+            currentSelectedRow: null,
+            doneLoading: false,
+            eventDates: [],
+            filters: [],
+            forMonth: this.procDate(new Date()),
+            hasError: false,
+            limit: localStorage.getItem('pageSize') == null ? 20 : localStorage.getItem('pageSize'),
+            locations: null,
+            municipalities: null,
             pageDetails: null,
             pages: 0,
-            limit: localStorage.getItem('pageSize') == null ? 20 : localStorage.getItem('pageSize'),
-            currentSelectedRow: null,
-            locations: null,
-            unions: null,
-            thanas: null,
-            cityCorps: null,
-            municipalities: null,
-            selectedRows: {
-                'approve': [],
-                'reject': []
-            },
+            participants: [],
             rejected: {},
+            rowSelected: false,
+            selectedRows: { 'approve': [], 'reject': [] },
+            showColumns: localStorage.getItem('showColumns') == null ? 4194303 : localStorage.getItem('showColumns'),
+            thanas: null,
+            unions: null,
         }
     }
 
-    componentDidCatch(error: any, errorInfo: any) {
+    public componentDidCatch(error: any, errorInfo: any) {
         this.setState({
-            hasError: true,
             doneLoading: false,
-            error: error,
-            errorInfo: errorInfo
+            error,
+            errorInfo,
+            hasError: true,
         });
     }
 
-    onHideColumnClick(item: number) {
-        var showColumns: number = this.state.showColumns;
+    public onHideColumnClick(target: any) {
+        const item:number = target.value;
+        let showColumns: number = this.state.showColumns;
         showColumns ^= item;
         localStorage.setItem('showColumns', String(showColumns));
-        this.setState({ showColumns: showColumns });
+        this.setState({ showColumns });
     }
 
-    componentWillMount() {
+    public componentWillMount() {
         this.update();
     }
 
     // }}}
     // {{{ updating
-    update() {
-        var parent: any = this;
+    public update() {
         fetch(this.props.apiLinks.allDivisions, { credentials: 'include' })
             .then((response: any) => {
-                if (response.url.endsWith('login')) {
-                    var win = window.open(response.url, '_blank');
-                }
                 return response.json();
             })
             .then(json => {
@@ -176,18 +167,16 @@ class ParticipantListing extends React.Component<any, any> {
             });
     }
 
-    procDate(d: Date) {
-        var mt = d.getMonth() + 1;
-        var dy = d.getDate();
-        var month: any = mt >= 10 ? mt : "0" + mt;
-        var day: any = dy >= 10 ? dy : "0" + dy;
+    public procDate(d: Date) {
+        const mt = d.getMonth() + 1;
+        const month: any = mt >= 10 ? mt : "0" + mt;
         return d.getFullYear() + "-" + month;
     }
 
-    updateRejectedRow(field: string, note: string) {
-        var rejected: any = this.state.rejected;
-        var colRejected: any = {};
-        var pid: number = this.state.participants[this.state.currentSelectedRow].participantId;
+    public updateRejectedRow(field: string, note: string) {
+        const rejected: any = this.state.rejected;
+        let colRejected: any = {};
+        const pid: number = this.state.participants[this.state.currentSelectedRow].participantId;
         // already rejected?
         if (pid in this.state.rejected) {
             colRejected = this.state.rejected[pid].rejected;
@@ -203,20 +192,20 @@ class ParticipantListing extends React.Component<any, any> {
             id: pid,
             rejected: colRejected
         }
-        this.setState({ rejected: rejected });
+        this.setState({ rejected });
     }
 
-    updateCurrentSelectedRow(index: number, actionType: string, extra: any) {
-        if (actionType == 'review') {
+    public updateCurrentSelectedRow(index: number, actionType: string, extra: any) {
+        if (actionType === 'review') {
             this.setState({
-                rowSelected: true,
+                actionType,
                 currentSelectedRow: index,
-                actionType: actionType
+                rowSelected: true,
             });
-        } else if (actionType == 'delete') {
+        } else if (actionType === 'delete') {
             localStorage.setItem('usePreviousUrl', 'no');
-            var parent = this;
-            var url = this.props.apiLinks.participantDelete + extra;
+            const parent = this;
+            const url = this.props.apiLinks.participantDelete + extra;
             fetch(url, { credentials: 'include', method: 'DELETE' })
                 .then(response => {
                     parent.fetchData(parent.state.tableState, parent.state.reactTableInstance)
@@ -226,57 +215,59 @@ class ParticipantListing extends React.Component<any, any> {
         }
     }
 
-    fetchData(state: any, instance: any) {
-        var pageSize: string = state.pageSize;
-        var page: string = state.page;
-        var sorting: string = null;
+    public fetchData(state: any, instance: any) {
+        let pageSize: string = state.pageSize;
+        let page: string = state.page;
+        let sorting: string = '';
         // check if we are coming back from edit page, if yes then we need to reload
         // the page where we were last time.
         if (localStorage.getItem('usePreviousUrl') !== 'yes') {
-            var sortlist: string[] = [];
+            const sortlist: string[] = [];
             const related: any = {
-                eventName: 'event.eventName',
-                eventDate: 'event.eventDate',
+                committeeName: 'committee.name',
                 designationName: 'designation.name',
+                eventDate: 'event.eventDate',
+                eventName: 'event.eventName',
                 organizationName: 'organization.name',
                 partyName: 'party.name',
-                committeeName: 'committee.name',
             }
             state.sorted.map((elm: any) => {
-                var s: string = elm.id;
+                let s: string = '';
                 if (REL_FIELDS.indexOf(elm.id) >= 0) {
-                    var s: string = related[elm.id];
+                    s = related[elm.id];
+                } else {
+                    s = elm.id;
                 }
                 sortlist.push(`sort=${s},${!elm.desc ? "asc" : "desc"}`);
             });
-            var sorting: string = sortlist.join("&");
+            sorting = sortlist.join("&");
             // setter
             localStorage.setItem('pageSize', state.pageSize);
             localStorage.setItem('sorting', sorting);
             localStorage.setItem('page', state.page);
         } else {
             localStorage.setItem('usePreviousUrl', 'no');
-            sorting = localStorage.getItem('sorting');
-            pageSize = localStorage.getItem('pageSize');
-            page = localStorage.getItem('page');
+            sorting = localStorage.getItem('sorting') || '';
+            pageSize = localStorage.getItem('pageSize') || '0';
+            page = localStorage.getItem('page') || '0';
             instance.setState({ 'page': page });
         }
         const filters = this.state.filters;
         // we have some filters
-        var filterb64 = '';
-        if (filters != {}) {
+        let filterb64 = '';
+        if (filters !== {}) {
             filterb64 = this.b64EncodeUnicode(JSON.stringify(filters));
         }
         this.loadPageData(page, pageSize, sorting, filterb64);
         this.setState({
             loading: true,
+            reactTableInstance: instance,
             tableState: state,
-            reactTableInstance: instance
         });
     }
 
-    whichUrlToUse(page:string, pageSize:string, sorting:string, filters?:string) {
-        var url: string;
+    public whichUrlToUse(page:string, pageSize:string, sorting:string, filters?:string) {
+        let url: string;
         if(this.props.pending) {
             url = `${this.props.apiLinks.allPending}?page=${page}&size=${pageSize}&${sorting}&filter=${filters}`;
         } else {
@@ -286,21 +277,21 @@ class ParticipantListing extends React.Component<any, any> {
     }
 
 
-    b64EncodeUnicode(str:string) {
-        return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, function(match, p1) {
+    public b64EncodeUnicode(str:string) {
+        return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, (match:any, p1:any) => {
                 return String.fromCharCode(parseInt(p1, 16))
         }))
     }
 
-    loadPageData(page: string, pageSize: string, sorting: string, filterb64: string) {
+    public loadPageData(page: string, pageSize: string, sorting: string, filterb64: string) {
         this.setState({ participants: [] });
-        var url: string = this.whichUrlToUse(page, pageSize, sorting, filterb64);
+        const url: string = this.whichUrlToUse(page, pageSize, sorting, filterb64);
         // first load participants
         fetch(url, { credentials: 'include' })
             .then(response => response.json())
             .then(json => {
                 // we populate rejected dict with all participants, rejected or not
-                var rejected: any = {};
+                const rejected: any = {};
                 json._embedded.participants.map((pa: any) => {
                     rejected[pa.participantId] = {
                         id: pa.participantId,
@@ -308,11 +299,11 @@ class ParticipantListing extends React.Component<any, any> {
                     };
                 });
                 this.setState({
-                    participants: json._embedded.participants,
+                    loading: false,
                     pageDetails: json.page,
                     pages: json.page.totalPages,
-                    loading: false,
-                    rejected: rejected
+                    participants: json._embedded.participants,
+                    rejected
                 });
             }).catch((error) => {
                 this.setState({ loading: false });
@@ -321,9 +312,9 @@ class ParticipantListing extends React.Component<any, any> {
         fetch(this.props.apiLinks.approvals, { credentials: 'include' })
             .then(response => response.json())
             .then(json => {
-                var data = json._embedded.approvals;
-                var rejected: any = this.state.rejected;
-                var reviewedBy: any = [];
+                const data = json._embedded.approvals;
+                const rejected: any = this.state.rejected;
+                const reviewedBy: any = [];
                 data.forEach((elm: any) => {
                     // add user name who reviewed the data
                     if (reviewedBy.indexOf(elm.userName) < 0) {
@@ -332,7 +323,7 @@ class ParticipantListing extends React.Component<any, any> {
                     if (elm.participantId in rejected) {
                         rejected[elm.participantId].rejected[elm.fieldName] = elm.note;
                     } else {
-                        var r: any = {}
+                        const r: any = {}
                         r[elm.fieldName] = elm.note;
                         rejected[elm.participantId] = {
                             id: elm.participantId,
@@ -341,17 +332,17 @@ class ParticipantListing extends React.Component<any, any> {
                     }
                 });
                 this.setState({
-                    rejected: rejected
+                    rejected
                 });
             });
     }
 
-    updateSelectedRows(id: any, isSelected: boolean, to: string) {
-        var selectedRows = this.state.selectedRows;
+    public updateSelectedRows(id: any, isSelected: boolean, to: string) {
+        const selectedRows = this.state.selectedRows;
         this.remove(selectedRows.approve, id);
         this.remove(selectedRows.reject, id);
         if (isSelected) {
-            if (to == 'approve') {
+            if (to === 'approve') {
                 if (selectedRows.approve.indexOf(id) < 0) {
                     selectedRows.approve.push(id);
                 }
@@ -361,18 +352,18 @@ class ParticipantListing extends React.Component<any, any> {
                 }
             }
         }
-        this.setState({ selectedRows: selectedRows });
+        this.setState({ selectedRows });
     }
 
     /// }}}
     // {{{ states
-    onMarkAsApprovedClick(participantId: number) {
-        let rejected: any = this.state.rejected;
+    public onMarkAsApprovedClick(participantId: number) {
+        const rejected: any = this.state.rejected;
         rejected[participantId].rejected = {};
         this.setState(rejected);
     }
 
-    toggleIsOpen() {
+    public toggleIsOpen() {
         this.setState({
             rowSelected: !this.state.rowSelected,
         });
@@ -380,7 +371,7 @@ class ParticipantListing extends React.Component<any, any> {
 
     // }}}
     // {{{ others
-    remove(list: any, item: any) {
+    public remove(list: any, item: any) {
         const index = list.indexOf(item);
         if (index !== -1) {
             list.splice(index, 1);
@@ -388,45 +379,44 @@ class ParticipantListing extends React.Component<any, any> {
         return list;
     }
 
-    handleApprovalStatusSaveButton() {
+    public handleApprovalStatusSaveButton() {
         fetch(this.props.apiLinks.updateApprovalStatus, {
+            body: JSON.stringify(this.state.rejected),
             credentials: 'include',
-            method: 'post',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(this.state.rejected)
+            method: 'post',
         })
             .then(response => response.json())
             .then(json => {
-                console.log(json);
                 window.location.reload();
             });
     }
 
     // }}}
     // {{{ table view processing
-    getHeader(headerName: string, accessor: any, view?: any, width?: number) {
-        var parent: any = this;
-        var d: any = {
-            Header: headerName,
-            accessor: accessor,
+    public getHeader(headerName: string, accessor: any, view?: any, width?: number) {
+        const parent: any = this;
+        const d: any = {
             Cell: (cellInfo: any) => {
-                var vw: any = cellInfo.original[accessor];
+                let vw: any = cellInfo.original[accessor];
                 if (view) {
                     vw = view(cellInfo, parent.props);
                 }
                 return <TableColumn value={vw} fieldName={accessor}
                     id={cellInfo.original.participantId}
                     rejected={parent.state.rejected} />
-            }
+            },
+            Header: headerName,
+            accessor,
         }
         if (width) {
-            d['width'] = width;
+            d.width = width;
         }
         return d;
     }
 
-    getActions(cellInfo: any) {
-        var parent = this;
+    public getActions(cellInfo: any) {
+        const parent = this;
         const props = this.props;
         if (!props.pending) {
             return <span>{' - '}</span>
@@ -440,7 +430,7 @@ class ParticipantListing extends React.Component<any, any> {
                 pending={props.pending} icon="fas fa-edit"
                 extra={cellInfo.original.participantId} />
             <ConfirmAction elmId={"deleteConfirm" + cellInfo.index}
-                title={<i className="fas fa-trash"></i>}
+                title={<i className="fas fa-trash" />}
                 header="Delete Participant" body="Are you sure want to delete this entry?"
                 btnConfirm='Delete Participant'
                 index={cellInfo.index} action="delete"
@@ -449,29 +439,29 @@ class ParticipantListing extends React.Component<any, any> {
         </ButtonGroup>
     }
 
-    checkField(whichField: number) {
-        return (whichField & this.state.showColumns) == whichField;
+    public checkField(whichField: number) {
+        return (whichField & this.state.showColumns) === whichField;
     }
 
-    getActionColumns() {
-        var parent = this;
-        var cols = [];
-        this.checkField(TEAM) && cols.push({ Header: 'Team', width: 60, accessor: 'roleName', Cell: (cellInfo: any) => { return cellInfo.value.replace("ROLE_TEAM_", ''); } });
+    public getActionColumns() {
+        const parent = this;
+        const cols = [];
+        this.checkField(TEAM) && cols.push({ Header: 'Team', width: 60, accessor: 'roleName', Cell: (cellInfo: any) => cellInfo.value.replace("ROLE_TEAM_", '') });
         this.checkField(STAT) && cols.push({ Header: 'Status', accessor: 'approvalStatus', width: 80, Cell: (props: any) => <ApprovalStatus approvalStatus={props.value} /> });
         this.checkField(ACTN) && cols.push({ Header: 'Action', className: 'action', width: 120, Cell: parent.getActions });
         this.checkField(USER) && cols.push({ Header: 'User', accessor: 'userName', width: 80 });
         return cols;
     }
 
-    getEventColumns() {
-        var cols = []
+    public getEventColumns() {
+        const cols = []
         this.checkField(ENAM) && cols.push(this.getHeader('Event Name', 'eventName'));
         this.checkField(EDAT) && cols.push(this.getHeader('Event Date', 'eventDate', (cellInfo: any, props: any) => <SimpleDate date={cellInfo.original.eventDate} />, 100));
         return cols;
     }
 
-    getThanaView(cellInfo: any) {
-        var parent = this;
+    public getThanaView(cellInfo: any) {
+        const parent = this;
         return <ErrorBoundary><ThanaView thanas={parent.state.thanas}
             {...cellInfo.original}
             {...parent.props}
@@ -479,8 +469,8 @@ class ParticipantListing extends React.Component<any, any> {
         </ErrorBoundary>
     }
 
-    getCityCorpView(cellInfo: any) {
-        var parent = this;
+    public getCityCorpView(cellInfo: any) {
+        const parent = this;
         return <ErrorBoundary>
             <CityCorpView {...cellInfo.original} {...parent.props}
                 locations={parent.state.locations}
@@ -488,8 +478,8 @@ class ParticipantListing extends React.Component<any, any> {
         </ErrorBoundary>
     }
 
-    getMunicipalityView(cellInfo: any) {
-        var parent = this;
+    public getMunicipalityView(cellInfo: any) {
+        const parent = this;
         return <ErrorBoundary><MunicipalityView
             municipalities={parent.state.municipalities}
             {...cellInfo.original} {...parent.props}
@@ -497,17 +487,17 @@ class ParticipantListing extends React.Component<any, any> {
         </ErrorBoundary>
     }
 
-    getUnionView(cellInfo: any) {
-        var parent = this;
+    public getUnionView(cellInfo: any) {
+        const parent = this;
         return <ErrorBoundary><UnionView unions={parent.state.unions}
             {...cellInfo.original} {...parent.props}
             locations={parent.state.locations} /></ErrorBoundary>
     }
 
-    getParticipantColumns() {
-        var parent = this;
-        var props = parent.props;
-        var cols = [];
+    public getParticipantColumns() {
+        const parent = this;
+        const props = parent.props;
+        const cols = [];
         this.checkField(NAME) && cols.push(parent.getHeader('Name', 'name'));
         this.checkField(DESG) && cols.push(parent.getHeader('Designation', 'designationName'));
         this.checkField(PRTY) && cols.push(parent.getHeader('Party', 'partyName', undefined, 30));
@@ -529,7 +519,7 @@ class ParticipantListing extends React.Component<any, any> {
         return cols;
     }
 
-    showSaveChangesButton(props: any) {
+    public showSaveChangesButton(props: any) {
         if (!props.pending || !props.userDetails) {
             return false;
         }
@@ -540,15 +530,15 @@ class ParticipantListing extends React.Component<any, any> {
     }
     /// }}}
     // {{{ rendering
-    render() {
+    public render() {
         // failed to load table
         if (this.state.hasError) {
             return <div>Failed to load table</div>
         }
-        var parent = this;
+        const parent = this;
         const props = this.props;
         // prepare table and columns
-        var columns = [
+        const columns = [
             { Header: 'Approval', headerClassName: 'header-class', columns: parent.getActionColumns() },
             { Header: 'Event', headerClassName: 'header-class', columns: parent.getEventColumns() },
             { Header: 'Party Member Details', headerClassName: 'header-class', columns: parent.getParticipantColumns() },
@@ -558,10 +548,10 @@ class ParticipantListing extends React.Component<any, any> {
             {parent.showSaveChangesButton(props) && <div>
                 <ButtonGroup>
                     <Button color="warning" onClick={this.handleApprovalStatusSaveButton} size="sm">
-                        <i className="fas fa-save"></i>{' Update Rejected Participants'}
+                        <i className="fas fa-save" />{' Update Rejected Participants'}
                     </Button>
                     <Button color="success" onClick={this.handleApprovalStatusSaveButton} size="sm">
-                        <i className="fas fa-save"></i>{' Reject Marked and Approve All'}
+                        <i className="fas fa-save" />{' Reject Marked and Approve All'}
                     </Button>
                 </ButtonGroup>
                 <hr />
@@ -569,56 +559,56 @@ class ParticipantListing extends React.Component<any, any> {
             <Row>
                 <Col md={2}>
                     <ButtonGroup>
-                        <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(TEAM)} active={parent.checkField(TEAM)}>Team</Button>
-                        <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(STAT)} active={parent.checkField(STAT)}>Status</Button>
-                        <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(ACTN)} active={parent.checkField(ACTN)}>Action</Button>
-                        <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(USER)} active={parent.checkField(USER)}>User</Button>
+                        <Button color="secondary" size="sm" value={TEAM} onClick={this.onHideColumnClick} active={parent.checkField(TEAM)}>Team</Button>
+                        <Button color="secondary" size="sm" value={STAT} onClick={this.onHideColumnClick} active={parent.checkField(STAT)}>Status</Button>
+                        <Button color="secondary" size="sm" value={ACTN} onClick={this.onHideColumnClick} active={parent.checkField(ACTN)}>Action</Button>
+                        <Button color="secondary" size="sm" value={USER} onClick={this.onHideColumnClick} active={parent.checkField(USER)}>User</Button>
                     </ButtonGroup>
                 </Col>
                 <Col md={2}>
                     <ButtonGroup>
-                        <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(ENAM)} active={parent.checkField(ENAM)}>Event</Button>
-                        <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(EDAT)} active={parent.checkField(EDAT)}>Date</Button>
+                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={ENAM} active={parent.checkField(ENAM)}>Event</Button>
+                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={EDAT} active={parent.checkField(EDAT)}>Date</Button>
                     </ButtonGroup>
                 </Col>
                 <Col md={4}>
                     <ButtonGroup>
-                        <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(NAME)} active={parent.checkField(NAME)}>Name</Button>
-                        <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(AGE_)} active={parent.checkField(AGE_)}>Age</Button>
-                        <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(GEND)} active={parent.checkField(GEND)}>Gender</Button>
-                        <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(PHON)} active={parent.checkField(PHON)}>Phone</Button>
-                        <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(EMAL)} active={parent.checkField(EMAL)}>Email</Button>
+                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={NAME} active={parent.checkField(NAME)}>Name</Button>
+                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={AGE_} active={parent.checkField(AGE_)}>Age</Button>
+                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={GEND} active={parent.checkField(GEND)}>Gender</Button>
+                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={PHON} active={parent.checkField(PHON)}>Phone</Button>
+                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={EMAL} active={parent.checkField(EMAL)}>Email</Button>
                     </ButtonGroup>
                 </Col>
                 <Col md={2}>
                     <ButtonGroup>
-                        <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(DESG)} active={parent.checkField(DESG)}>Designation</Button>
-                        <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(PRTY)} active={parent.checkField(PRTY)}>Party</Button>
-                        <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(ORGN)} active={parent.checkField(ORGN)}>Organization</Button>
-                        <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(COMT)} active={parent.checkField(COMT)}>Committee</Button>
+                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={DESG} active={parent.checkField(DESG)}>Designation</Button>
+                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={PRTY} active={parent.checkField(PRTY)}>Party</Button>
+                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={ORGN} active={parent.checkField(ORGN)}>Organization</Button>
+                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={COMT} active={parent.checkField(COMT)}>Committee</Button>
                     </ButtonGroup>
                 </Col>
            </Row>
            <Row className="addSomeSpace">
                 <Col md={4}>
                     <ButtonGroup>
-                        <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(DIVS)} active={parent.checkField(DIVS)}>Division</Button>
-                        <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(NAME)} active={parent.checkField(NAME)}>District</Button>
+                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={DIVS} active={parent.checkField(DIVS)}>Division</Button>
+                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={NAME} active={parent.checkField(NAME)}>District</Button>
                     </ButtonGroup>
                 </Col>
                 <Col md={4}>
                     <ButtonGroup>
-                        <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(UPZL)} active={parent.checkField(UPZL)}>Upazila</Button>
-                        <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(THAN)} active={parent.checkField(THAN)}>Thana</Button>
-                        <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(UNIN)} active={parent.checkField(UNIN)}>Union</Button>
-                        <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(WARD)} active={parent.checkField(WARD)}>Ward</Button>
+                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={UPZL} active={parent.checkField(UPZL)}>Upazila</Button>
+                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={THAN} active={parent.checkField(THAN)}>Thana</Button>
+                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={UNIN} active={parent.checkField(UNIN)}>Union</Button>
+                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={WARD} active={parent.checkField(WARD)}>Ward</Button>
                     </ButtonGroup>
                 </Col>
                 <Col md={4}>
                     <ButtonGroup>
-                        <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(CICR)} active={parent.checkField(CICR)}>City Corporation</Button>
-                        <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(MUNC)} active={parent.checkField(MUNC)}>Municipality</Button>
-                        <Button color="secondary" size="sm" onClick={() => this.onHideColumnClick(INST)} active={parent.checkField(INST)}>Institute Name</Button>
+                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={CICR} active={parent.checkField(CICR)}>City Corporation</Button>
+                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={MUNC} active={parent.checkField(MUNC)}>Municipality</Button>
+                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={INST} active={parent.checkField(INST)}>Institute Name</Button>
                     </ButtonGroup>
                 </Col>
             </Row>
@@ -630,11 +620,11 @@ class ParticipantListing extends React.Component<any, any> {
                     <ReactTable data={state.participants} className="-striped -highlight"
                         loading={state.loading} columns={columns} pages={state.pages}
                         style={{ height: "500px" }}
-                        defaultPageSize={state.limit} onFetchData={this.fetchData} manual
+                        defaultPageSize={state.limit} onFetchData={this.fetchData} manual={true}
                     />
                 </Col>
             </Row>
-            {(this.state.currentSelectedRow !== null && this.state.actionType == "review") &&
+            {(this.state.currentSelectedRow !== null && this.state.actionType === "review") &&
                 <ParticipantDetails {...this.state.participants[this.state.currentSelectedRow]}
                     rowSelected={this.state.rowSelected}
                     toggleIsOpen={this.toggleIsOpen}
@@ -650,17 +640,17 @@ class ParticipantListing extends React.Component<any, any> {
     }
 
 
-    updateFilters(filters: any) {
-        this.setState({ filters: filters });
+    public updateFilters(filters: any) {
+        this.setState({ filters });
     }
 
     // }}}
     // {{{ building data
-    buildLocationTree(locations: any) {
-        var updatedLocations: any = {};
-        for (var ii in locations) {
-            var location = locations[ii]
-            var updatedLocation = { ...location };
+    public buildLocationTree(locations: any) {
+        const updatedLocations: any = {};
+        for (const ii of Object.keys(locations)) {
+            const location = locations[ii]
+            const updatedLocation = { ...location };
             if (location.locations !== null) {
                 updatedLocation.locations = this.buildLocationTree(location.locations);
             }
@@ -669,30 +659,30 @@ class ParticipantListing extends React.Component<any, any> {
         return updatedLocations;
     }
 
-    buildCityCorporationTreeByDivisions(divisions: any) {
-        var updatedCityCorpsTree: any = {};
-        for (var ii in divisions) {
-            var division: any = divisions[ii];
-            var updatedCityCorps: any = {}
-            for (var kk in division.citycorporations) {
-                var cc = division.citycorporations[kk];
+    public buildCityCorporationTreeByDivisions(divisions: any) {
+        const updatedCityCorpsTree: any = {};
+        for (const ii of Object.keys(divisions)) {
+            const division: any = divisions[ii];
+            const updatedCityCorps: any = {};
+            for (const kk of Object.keys(division.citycorporations)) {
+                const cc = division.citycorporations[kk];
                 updatedCityCorps[cc.id] = cc;
             }
             updatedCityCorpsTree[division.id] = {
-                name: ii,
+                citycorporations: updatedCityCorps,
                 id: division.id,
-                citycorporations: updatedCityCorps
+                name: ii,
             }
         }
         return updatedCityCorpsTree;
     }
 
-    buildMunicipalityTreeByDistricts(municipalities: any) {
-        var updatedMunicipalityTree: any = {};
-        for (var ii in municipalities) {
-            var municipality: any = municipalities[ii];
-            var districtId: number = municipality.districtId;
-            var municipalityId: number = municipality.municipalityId;
+    public buildMunicipalityTreeByDistricts(municipalities: any) {
+        const updatedMunicipalityTree: any = {};
+        for (const ii of Object.keys(municipalities)) {
+            const municipality: any = municipalities[ii];
+            const districtId: number = municipality.districtId;
+            const municipalityId: number = municipality.municipalityId;
             if (!(districtId in updatedMunicipalityTree)) {
                 updatedMunicipalityTree[districtId] = {};
             }
@@ -701,12 +691,12 @@ class ParticipantListing extends React.Component<any, any> {
         return updatedMunicipalityTree;
     }
 
-    buildThanaTreeByDistricts(thanas: any) {
-        var updatedThanaTree: any = {};
-        for (var ii in thanas) {
-            var thana: any = thanas[ii];
-            var districtId: number = thana.districtId;
-            var thanaId: number = thana.thanaId;
+    public buildThanaTreeByDistricts(thanas: any) {
+        const updatedThanaTree: any = {};
+        for (const ii of Object.keys(thanas)) {
+            const thana: any = thanas[ii];
+            const districtId: number = thana.districtId;
+            const thanaId: number = thana.thanaId;
             if (!(districtId in updatedThanaTree)) {
                 updatedThanaTree[districtId] = {};
             }
@@ -715,16 +705,12 @@ class ParticipantListing extends React.Component<any, any> {
         return updatedThanaTree;
     }
 
-    buildUnionTreeByUpazila(unions: any) {
-        var updatedUnionTree: any = {};
-        for (var ii in unions) {
-            var union: any = unions[ii];
-            var currentUnion: any = {
-                name: union.name,
-                unionId: union.unionId,
-            };
-            var upazilaId: number = union.upazilaId;
-            var unionId: number = union.unionId;
+    public buildUnionTreeByUpazila(unions: any) {
+        const updatedUnionTree: any = {};
+        for (const ii of Object.keys(unions)) {
+            const union: any = unions[ii];
+            const upazilaId: number = union.upazilaId;
+            const unionId: number = union.unionId;
             if (!(upazilaId in updatedUnionTree)) {
                 updatedUnionTree[upazilaId] = {};
             }
@@ -733,7 +719,7 @@ class ParticipantListing extends React.Component<any, any> {
         return updatedUnionTree;
     }
 
-    handleFilterApply(event: any) {
+    public handleFilterApply(event: any) {
         this.fetchData(this.state.tableState, this.state.reactTableInstance)
     }
     // }}}

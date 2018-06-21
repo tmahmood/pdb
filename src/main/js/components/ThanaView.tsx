@@ -5,7 +5,7 @@ class ThanaView extends React.Component<any, any> {
         super(props);
     }
 
-    render() {
+    public render() {
         if (this.props.thanas == null) {
             return '-';
         }

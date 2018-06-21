@@ -1,5 +1,5 @@
 import * as React from 'react';
-import {Table, Input, Label, Button, ButtonGroup} from 'reactstrap';
+import { Button } from 'reactstrap';
 
 
 class ButtonReviewParticipant extends React.Component<any, any> {
@@ -8,16 +8,16 @@ class ButtonReviewParticipant extends React.Component<any, any> {
         this.handleRowDetailsClick = this.handleRowDetailsClick.bind(this);
     }
 
-    handleRowDetailsClick(event:any) {
+    public handleRowDetailsClick(event: any) {
         this.props.updateCurrentSelectedRow(this.props.index, this.props.action, this.props.extra);
 
     }
 
-    render() {
+    public render() {
         return <Button color={this.props.color || 'primary'}
-                onClick={this.handleRowDetailsClick} size="sm">
-                <i className={this.props.icon}></i>
-           </Button>
+            onClick={this.handleRowDetailsClick} size="sm">
+            <i className={this.props.icon} />
+        </Button>
     }
 }
 export default ButtonReviewParticipant;

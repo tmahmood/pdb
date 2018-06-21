@@ -12,8 +12,8 @@ class ApprovalStatus extends React.Component<any, any> {
         super(props);
     }
 
-    render() {
-        var entry: any = STATUS[this.props.approvalStatus];
+    public render() {
+        const entry: any = STATUS[this.props.approvalStatus];
         return <Badge color={entry[0]}>{entry[1]}</Badge>
     }
 }

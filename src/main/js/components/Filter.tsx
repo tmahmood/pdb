@@ -1,10 +1,9 @@
-import * as React from 'react';
-import { Table, Button, Row, Col } from 'reactstrap';
-import FilterRow from './FilterRow';
-import FilterRowSelect from './FilterRowSelect';
-import ErrorBoundary from './ErrorBoundary';
 import * as moment from 'moment';
-import {extendMoment} from 'moment-range';
+import { extendMoment } from 'moment-range';
+import * as React from 'react';
+import { Button, Col, Row } from 'reactstrap';
+
+import FilterRowSelect from './FilterRowSelect';
 
 const rangeMoment = extendMoment(moment);
 
@@ -19,45 +18,28 @@ class Filter extends React.Component<any, any> {
         this.updateFilter = this.updateFilter.bind(this);
     }
 
-    updateFilter(src: string, val: any) {
-        var filters = this.state.filters;
+    public updateFilter(src: string, val: any) {
+        const filters = this.state.filters;
         filters[src] = val;
         this.setState({ filters });
         this.props.updateFilters(filters);
     }
 
-    render() {
+    public render() {
         return <div>
             <Row>
                 <Col md={2} sm={12}>
                     <FilterRowSelect
                         src="teams" url={this.props.apiLinks.teams}
                         updateFilter={this.updateFilter}
-                        getOption={(opt: any) => {
-                            return {
-                                label: opt.teamName,
-                                value: opt.roleName
-                            }
-                        }}
+                        getOption={this.filterTeamOptions()}
                         placeholder="Select Team(s)" />
                 </Col>
                 <Col md={2} sm={12}>
-                    <FilterRowSelect src="eventDate" notRemote
+                    <FilterRowSelect src="eventDate" notRemote={true}
                         updateFilter={this.updateFilter}
-                        buildItems={() => {
-                            const range = rangeMoment.range(moment('2017-1-1'), moment());
-                            const rangeList = Array.from(range.by('month'));
-                            const monthList = rangeList.map(m => m.format('YYYY-MM'));
-                            return monthList;
-                        }}
-                        getOption={(opt: any) => {
-                            const beforeMonth = moment(opt).subtract(1, 'months').endOf("month");
-                            const afterMonth = moment(opt).add(1, 'months').startOf('month');
-                            return {
-                                value: beforeMonth + ':' + afterMonth,
-                                label: opt
-                            }
-                        }}
+                        buildItems={this.filterEventBuildItems()}
+                        getOption={this.filterEventDateOptions()}
                         placeholder="Select Month(s)"
                     />
                 </Col>
@@ -65,12 +47,7 @@ class Filter extends React.Component<any, any> {
                     <FilterRowSelect
                         src="events" url={this.props.apiLinks.events}
                         updateFilter={this.updateFilter}
-                        getOption={(opt: any) => {
-                            return {
-                                value: opt.eventName,
-                                label: opt.eventName
-                            }
-                        }}
+                        getOption={this.filterEventsOptions()}
                         placeholder="Select Events(s)"
                     />
                 </Col>
@@ -78,12 +55,7 @@ class Filter extends React.Component<any, any> {
                     <FilterRowSelect
                         src="organizations" url={this.props.apiLinks.allOrgs}
                         updateFilter={this.updateFilter}
-                        getOption={(opt: any) => {
-                            return {
-                                value: opt.name,
-                                label: opt.name
-                            }
-                        }}
+                        getOption={this.filterOrganizationsOptions()}
                         placeholder="Select Organizations(s)"
                     />
                 </Col>
@@ -91,22 +63,72 @@ class Filter extends React.Component<any, any> {
                     <FilterRowSelect
                         src="committees" url={this.props.apiLinks.committee}
                         updateFilter={this.updateFilter}
-                        getOption={(opt: any) => {
-                            return {
-                                value: opt.name,
-                                label: opt.name
-                            }
-                        }}
+                        getOption={this.filterCommitteeOptions()}
                         placeholder="Select Committee(s)"
                     />
                 </Col>
             </Row>
-            <Row className="addSomeSpace">
-            </Row>
+            <Row className="addSomeSpace" />
             <div className="addSomeSpace">
                 <Button onClick={this.props.onFilterApply} color="success" size="sm">Apply Filter</Button>
             </div>
         </div>
+    }
+
+    private filterCommitteeOptions() {
+        return (opt: any) => {
+            return {
+                label: opt.name,
+                value: opt.name,
+            };
+        };
+    }
+
+    private filterOrganizationsOptions() {
+        return (opt: any) => {
+            return {
+                label: opt.name,
+                value: opt.name,
+            };
+        };
+    }
+
+    private filterEventsOptions() {
+        return (opt: any) => {
+            return {
+                label: opt.eventName,
+                value: opt.eventName,
+            };
+        };
+    }
+
+    private filterEventDateOptions() {
+        return (opt: any) => {
+            const beforeMonth = moment(opt).subtract(1, 'months').endOf("month");
+            const afterMonth = moment(opt).add(1, 'months').startOf('month');
+            return {
+                label: opt,
+                value: beforeMonth + ':' + afterMonth,
+            };
+        };
+    }
+
+    private filterEventBuildItems() {
+        return () => {
+            const range = rangeMoment.range(moment('2017-1-1'), moment());
+            const rangeList = Array.from(range.by('month'));
+            const monthList = rangeList.map(m => m.format('YYYY-MM'));
+            return monthList;
+        };
+    }
+
+    private filterTeamOptions() {
+        return (opt: any) => {
+            return {
+                label: opt.teamName,
+                value: opt.roleName
+            };
+        };
     }
 }
 export default Filter;

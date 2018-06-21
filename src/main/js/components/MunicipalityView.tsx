@@ -5,7 +5,7 @@ class MunicipalityView extends React.Component<any, any> {
         super(props);
     }
 
-    render() {
+    public render() {
         if (this.props.municipalities == null) {
             return '-';
         }

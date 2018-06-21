@@ -1,10 +1,9 @@
 import * as React from 'react';
-import {Col, FormGroup, Label, Input, FormFeedback } from 'reactstrap';
-import {Row, Card, CardBody, CardHeader, FormText} from 'reactstrap';
+import { FormGroup, Input, Label } from 'reactstrap';
 
 class User extends React.Component<any, any> {
 
-    render() {
+    public render() {
         return (
             <div>
                 {this.props.authenticated || 

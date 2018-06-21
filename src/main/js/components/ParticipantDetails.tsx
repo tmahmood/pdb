@@ -1,15 +1,13 @@
 import * as React from 'react';
-import {Table, Input, Label, Button, ButtonGroup, Modal, ModalHeader, ModalBody, ModalFooter} from 'reactstrap';
-import {Row, Col, Dropdown, DropdownItem, DropdownMenu, DropdownToggle} from 'reactstrap';
-import ApprovalStatus from './ApprovalStatus';
-import DivisionView from './DivisionView';
-import DistrictView from './DistrictView';
-import UpazilaView from './UpazilaView';
+import { Button, Modal, ModalBody, ModalFooter, ModalHeader } from 'reactstrap';
+
 import CityCorpView from './CityCorpView';
+import DistrictView from './DistrictView';
+import DivisionView from './DivisionView';
 import MunicipalityView from './MunicipalityView';
-import ApprovalToolBox from './ApprovalToolBox';
-import TableGroups from './TableGroups';
 import SimpleDate from './SimpleDate';
+import TableGroups from './TableGroups';
+import UpazilaView from './UpazilaView';
 
 class ParticipantDetails extends React.Component<any, any> {
     constructor(props: any) {
@@ -20,12 +18,12 @@ class ParticipantDetails extends React.Component<any, any> {
         this.getRejected = this.getRejected.bind(this);
     }
 
-    handleMarkedAsApproved() {
+    public handleMarkedAsApproved() {
         this.props.onMarkAsApprovedClick(this.props.participantId);
         this.toggle();
     }
 
-    getRejected() {
+    public getRejected() {
         try {
             return this.props.rejected[this.props.participantId].rejected;
         } catch(TypeError) {
@@ -33,24 +31,22 @@ class ParticipantDetails extends React.Component<any, any> {
         }
     }
 
-    toggle() {
+    public toggle() {
         this.props.toggleIsOpen();
     }
 
-    render() {
-        var parent: any = this;
-        const props = this.props;
+    public render() {
+        const key = 'participant_details_field_key_' + this.props.participantId + '_';
         const dataGroups = [
             {
-                size: [8],
                 rows: [
                     [
                         ['Event Name', 'eventName', true], 
-                        ['Date', 'eventDate', true, <SimpleDate date={this.props.eventDate} />], 
+                        ['Date', 'eventDate', true, <SimpleDate date={this.props.eventDate} key={key + 'event_date'} />], 
                     ]
-                ]
+                ],
+                size: [8],
             }, {
-                size: [6, 6],
                 rows: [
                     [
                         ['Name', 'name', true], 
@@ -64,21 +60,22 @@ class ParticipantDetails extends React.Component<any, any> {
                         ['Organization', 'organizationName', true], 
                         ['Committee', 'committeeName', true], 
                     ]
-                ]
-            }, {
+                ],
                 size: [6, 6],
+            }, {
                 rows: [
                     [
-                        ['Division', 'divisionId', true, <DivisionView {...this.props} />], 
-                        ['District', 'districtId', true, <DistrictView {...this.props} />], 
-                        ['Upazila',  'upazilaId',  true, <UpazilaView  {...this.props} />], 
+                        ['Division', 'divisionId', true, <DivisionView {...this.props}  key={key + 'division_id'}/>], 
+                        ['District', 'districtId', true, <DistrictView {...this.props}  key={key + 'district_id'} />], 
+                        ['Upazila',  'upazilaId',  true, <UpazilaView  {...this.props}  key={key + 'upazila_id'} />], 
                     ], [
-                        ['City Corporation', 'cityCorps', true, <CityCorpView {...this.props} />],
-                        ['Municipality',  'municipalityId',  true, <MunicipalityView  {...this.props} />], 
+                        ['City Corporation', 'cityCorps', true, <CityCorpView {...this.props}  key={key + 'city_corps_id'} />],
+                        ['Municipality',  'municipalityId',  true, <MunicipalityView  {...this.props}  key={key + 'municipality_id'} />], 
                         ['Thana',  'thana',  true], 
                         ['Union/Ward', 'unionWard', true], 
                     ]
-                ]
+                ],
+                size: [6, 6],
             }
         ];
         return <Modal isOpen={this.props.rowSelected} size="lg">
@@ -96,7 +93,7 @@ class ParticipantDetails extends React.Component<any, any> {
                </Modal>
     }
 
-    showBeDisabled() {
+    public showBeDisabled() {
         if(this.props.userDetails.roles.indexOf("ROLE_MANAGER") < 0) {
             return true;
         }

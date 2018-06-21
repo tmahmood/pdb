@@ -1,5 +1,5 @@
 import * as React from 'react';
-import {Table, Input, Label, Button, ButtonGroup} from 'reactstrap';
+import {Button} from 'reactstrap';
 
 class ApprovalToolBox extends React.Component<any, any> {
     constructor(props: any) {
@@ -7,18 +7,18 @@ class ApprovalToolBox extends React.Component<any, any> {
         this.handleRejectButtonClick = this.handleRejectButtonClick.bind(this);
     }
 
-    rejected() {
+    public rejected() {
         if(this.props.rejected != null) {
             return this.props.whichField in this.props.rejected;
         }
         return false;
     }
 
-    handleRejectButtonClick(target:any) {
+    public handleRejectButtonClick(target:any) {
         this.props.updateRejectedRow(this.props.whichField, `Check ${this.props.caption}`);
     }
 
-    actionButtonDisabled() {
+    public actionButtonDisabled() {
         const source = this.props.source;
         if(source.userDetails.roles.indexOf("ROLE_MANAGER") >= 0) {
             return false;
@@ -29,15 +29,15 @@ class ApprovalToolBox extends React.Component<any, any> {
         return true;
     }
 
-    render(){
-        var view:any = null;
+    public render(){
+        let view:any = null;
         if (this.props.view) {
             view = this.props.view;
         } else {
             view = this.props.source[this.props.whichField];
         }
-        var color:string = this.rejected() ? "danger": "success";
-        var icon:any = this.rejected() ? <i className="fas fa-times" /> : <i className="fas fa-check" />;
+        const color:string = this.rejected() ? "danger": "success";
+        const icon:any = this.rejected() ? <i className="fas fa-times" /> : <i className="fas fa-check" />;
         return <tr>
                    <th>{this.props.caption}</th>
                    <td>{view}</td>
@@ -48,7 +48,7 @@ class ApprovalToolBox extends React.Component<any, any> {
                             {icon}
                         </Button>
                    </td> : 
-                   <td></td>}
+                   <td />}
                </tr>
     }
 }

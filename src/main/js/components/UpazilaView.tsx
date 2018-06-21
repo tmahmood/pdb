@@ -7,14 +7,13 @@ class UpazilaView extends React.Component<any, any> {
         }
     }
 
-    componentDidCatch(error:any, info:any) {
+    public componentDidCatch(error:any, info:any) {
         // Display fallback UI
         this.setState({ hasError: true });
         // You can also log the error to an error reporting service
-        console.log(error, info);
     }
 
-    render() {
+    public render() {
         try {
             return this.props.locations !== null && this.props.locations[this.props.divisionId]
                        .locations[this.props.districtId]

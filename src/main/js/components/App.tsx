@@ -1,59 +1,61 @@
 import * as React from 'react';
-import {Navbar, NavItem, NavbarBrand, Nav, Container} from 'reactstrap';
-import {BrowserRouter as Router, Route, NavLink, Redirect } from 'react-router-dom'
+import { RouteComponentProps, StaticContext } from 'react-router';
+import { BrowserRouter as Router, NavLink, Redirect, Route } from 'react-router-dom';
+import { Container, Nav, Navbar, NavbarBrand, NavItem } from 'reactstrap';
+
 import NewEntryForm from './NewEntryForm';
 import ParticipantListing from './ParticipantListing';
 import User from './User';
+
+const BASE_URL = '';
 
 class App extends React.Component<any, any> {
 
     constructor(props: any) {
         super(props);
         this.state = {
+            apiLinks: {
+                allDivisions: BASE_URL + "/location/api/divisions/all",
+                allOrgs: BASE_URL + '/pdb/api/organizations/',
+                allParticipants: BASE_URL + "/pdb/api/participants/",
+                allPending: BASE_URL + "/pdb/api/participants/pending",
+                approvals: BASE_URL + "/pdb/api/approvals",
+                cityCorporations: BASE_URL + "/location/api/citycorporations/withdivision",
+                cityCorpsUrl: BASE_URL + '/location/api/divisions/__division_id__/citycorporations',
+                committee: BASE_URL + "/pdb/api/committees",
+                designations: BASE_URL + "/pdb/api/designations",
+                districtUrl: BASE_URL + "/location/api/divisions/__division_id__/districts",
+                districts: BASE_URL + "/location/api/districts",
+                divisions: BASE_URL + "/location/api/divisions",
+                events: BASE_URL + '/pdb/api/events/',
+                listing: BASE_URL + "/pdb/api/participants/byrole",
+                logout: BASE_URL + "/logout",
+                municipalities: BASE_URL + '/location/api/municipalities',
+                municipalityUrl: BASE_URL + "/location/api/districts/__district_id__/municipalities",
+                organizationUrl: BASE_URL + '/pdb/api/parties/__party_id__/organizations',
+                orgs: BASE_URL + "/pdb/api/parties/organizations",
+                participantCreate: BASE_URL + '/pdb/create',
+                participantDelete: BASE_URL + '/pdb/api/participants/',
+                participantEdit: BASE_URL + "/pdb/edit/",
+                parties: BASE_URL + "/pdb/api/parties",
+                partiesWithOrgs: BASE_URL + "/pdb/api/parties/withOrgs",
+                requiredConditions: BASE_URL + '/pdb/api/requiredConditions/',
+                saveParticipant: BASE_URL + "/pdb/api/participants/save",
+                teams: BASE_URL + "/api/teams",
+                thanaUrl: BASE_URL + '/location/api/districts/__district_id__/thanas',
+                thanas: BASE_URL + '/location/api/thanas',
+                unionUrl: BASE_URL + '/location/api/upazilas/__upazila_id__/unions',
+                unions: BASE_URL + '/location/api/unions/',
+                upazilaUrl: BASE_URL + "/location/api/districts/__district_id__/upazilas",
+                updateApprovalStatus: BASE_URL + "/pdb/api/approvals/update",
+                userDetails: BASE_URL + "/pdb/user",
+            },
             userDetails: null,
             userDetailsLoading: true,
-            apiLinks: {
-                logout: "/logout",
-                userDetails: "/pdb/user",
-                participantEdit: "/pdb/edit/",
-                //
-                allParticipants: "/pdb/api/participants/",
-                allPending: "/pdb/api/participants/pending",
-                //
-                listing: "/pdb/api/participants/byrole",
-                saveParticipant: "/pdb/api/participants/save",
-                allDivisions: "/location/api/divisions/all",
-                cityCorporations: "/location/api/citycorporations/withdivision",
-                committee: "/pdb/api/committees",
-                parties: "/pdb/api/parties",
-                partiesWithOrgs: "/pdb/api/parties/withOrgs",
-                orgs: "/pdb/api/parties/organizations",
-                designations: "/pdb/api/designations",
-                teams: "/api/teams",
-                updateApprovalStatus: "/pdb/api/approvals/update",
-                approvals: "/pdb/api/approvals",
-                divisions: "/location/api/divisions",
-                districts: "/location/api/districts",
-                municipalities: '/location/api/municipalities',
-                organizationUrl: '/pdb/api/parties/__party_id__/organizations',
-                districtUrl: "/location/api/divisions/__division_id__/districts",
-                upazilaUrl: "/location/api/districts/__district_id__/upazilas",
-                municipalityUrl: "/location/api/districts/__district_id__/municipalities",
-                cityCorpsUrl: '/location/api/divisions/__division_id__/citycorporations',
-                unions: '/location/api/unions/',
-                unionUrl: '/location/api/upazilas/__upazila_id__/unions',
-                thanaUrl: '/location/api/districts/__district_id__/thanas',
-                thanas: '/location/api/thanas',
-                participantDelete: '/pdb/api/participants/',
-                participantCreate: '/pdb/create',
-                requiredConditions: '/pdb/api/requiredConditions/',
-                events: '/pdb/api/events/',
-                allOrgs: '/pdb/api/organizations/',
-            }
         }
     }
 
-    componentDidMount() {
+    public componentDidMount() {
         fetch(this.state.apiLinks.userDetails, { credentials: 'include' })
           .then(response => response.json())
           .then(json => { 
@@ -64,23 +66,23 @@ class App extends React.Component<any, any> {
           });
     }
 
-    onLogout() {
+    public onLogout() {
         fetch(this.props.apiLinks.logout, {
             credentials: 'include',
             method: 'post',
         })
         .then(response => response.json())
         .then(json => {
-            return <Redirect to="/" push />
+            return <Redirect to="/" push={true} />
          });
     }
 
-    getParticipantListing(props:any) {
+    public getParticipantListing(props:any) {
         return 
     }
 
-    render() {
-        var parent = this;
+    public render() {
+        const parent = this;
         return (
             <Router>
                 <div className="App">
@@ -115,29 +117,44 @@ class App extends React.Component<any, any> {
                         </Nav>
                     </Navbar>
                     <br />
-                    <Container fluid>
+                    <Container fluid={true}>
                         { this.state.userDetails &&
                         <div className="Body">
                             <Route path={"/pdb/all"}
-                                   render={(props:any) => <ParticipantListing {...parent.state}
-                                                               {...props} />} />
+                                   render={this.participantListingAll(parent)} />
                             <Route path={"/pdb/pending"}
-                                   render={(props:any) => <ParticipantListing {...parent.state}
-                                                               {...props} pending={true} />} />
+                                   render={this.participantListingPending(parent)} />
                             <Route path={"/pdb/create"}
-                                    render={(props:any) => <NewEntryForm {...parent.state}
-                                                                {...props} /> }/>
+                                    render={this.newEntryForm(parent) }/>
                             <Route path={"/logout"}
-                                    render={(props:any) => <User apiLinks={parent.state.apiLinks}
-                                                                {...props} />}/>
+                                    render={this.logoutLink(parent)}/>
                             <Route path={"/pdb/edit/:id"}
-                                    render={(props:any) => <NewEntryForm {...parent.state}
-                                                                {...props} /> }/>
+                                    render={this.editParticipant(parent) }/>
                         </div> }
                     </Container>
                 </div>
             </Router>
         );
+    }
+
+    private editParticipant(parent: this): ((props: RouteComponentProps<any, StaticContext>) => React.ReactNode) | undefined {
+        return (props: any) => <NewEntryForm {...parent.state} {...props} />;
+    }
+
+    private logoutLink(parent: this): ((props: RouteComponentProps<any, StaticContext>) => React.ReactNode) | undefined {
+        return (props: any) => <User apiLinks={parent.state.apiLinks} {...props} />;
+    }
+
+    private newEntryForm(parent: this): ((props: RouteComponentProps<any, StaticContext>) => React.ReactNode) | undefined {
+        return (props: any) => <NewEntryForm {...parent.state} {...props} />;
+    }
+
+    private participantListingPending(parent: this): ((props: RouteComponentProps<any, StaticContext>) => React.ReactNode) | undefined {
+        return (props: any) => <ParticipantListing {...parent.state} {...props} pending={true} />;
+    }
+
+    private participantListingAll(parent: this): ((props: RouteComponentProps<any, StaticContext>) => React.ReactNode) | undefined {
+        return (props: any) => <ParticipantListing {...parent.state} {...props} />;
     }
 }
 

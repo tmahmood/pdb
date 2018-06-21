@@ -5,7 +5,7 @@ class CityCorpView extends React.Component<any, any> {
         super(props);
     }
 
-    render() {
+    public render() {
         if (this.props.cityCorps === null) {
             return '';
         }

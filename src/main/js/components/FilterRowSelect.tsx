@@ -10,10 +10,10 @@ class FilterRowSelect extends React.Component<any, any> {
         }
     }
 
-    componentWillMount() {
-        var parent = this;
+    public componentWillMount() {
+        const parent = this;
         if (this.props.notRemote) {
-            var listing = this.props.buildItems();
+            const listing = this.props.buildItems();
             this.setState({
                items: listing.map((v:any) => parent.props.getOption(v))
             });
@@ -24,16 +24,16 @@ class FilterRowSelect extends React.Component<any, any> {
                 return response.json();
             })
             .then(json => {
-                var items = json._embedded[parent.props.src].map((item: any) => {
+                const items = json._embedded[parent.props.src].map((item: any) => {
                     return parent.props.getOption(item);
                 });
                 this.setState({
-                    items: items
+                    items
                 })
             });
     }
 
-    handleSelectChange(value:any) {
+    public handleSelectChange(value:any) {
         this.setState({ value });
         if('value' in value) {
             this.props.updateFilter(this.props.src, value.value);
@@ -42,12 +42,11 @@ class FilterRowSelect extends React.Component<any, any> {
         }
     }
 
-    render() {
-        return <Select multi onChange={this.handleSelectChange} options={this.state.items}
-                placeholder={this.props.placeholder} value={this.state.value} removeSelected
+    public render() {
+        return <Select multi={true} onChange={this.handleSelectChange} options={this.state.items}
+                placeholder={this.props.placeholder} value={this.state.value} removeSelected={true}
         />
 
     }
 }
 export default FilterRowSelect;
-

@@ -4,7 +4,7 @@ class DistrictView extends React.Component<any, any> {
         super(props);
     }
 
-    render() {
+    public render() {
         return this.props.locations !== null && this.props.locations[this.props.divisionId]
                    .locations[this.props.districtId]
                    .name

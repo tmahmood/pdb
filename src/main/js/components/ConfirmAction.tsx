@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Button, Modal, ModalHeader, ModalBody, ModalFooter } from 'reactstrap';
+import { Button, Modal, ModalBody, ModalFooter, ModalHeader } from 'reactstrap';
 
 class ConfirmAction extends React.Component<any, any> {
     constructor(props: any) {
@@ -11,13 +11,13 @@ class ConfirmAction extends React.Component<any, any> {
         }
     }
 
-    toggle() {
+    public toggle() {
       this.setState({
         modal: !this.state.modal
       });
     }
 
-    confirmDelete() {
+    public confirmDelete() {
       this.setState({
         modal: false
       });
@@ -25,7 +25,7 @@ class ConfirmAction extends React.Component<any, any> {
       props.confirmAction(props.index, props.action, props.extra);
     }
 
-    render() {
+    public render() {
         const props = this.props;
         return (<React.Fragment>
                 <Button id={props.elmId} onClick={this.toggle} color="danger" size="sm">

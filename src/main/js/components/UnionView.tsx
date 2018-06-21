@@ -5,7 +5,7 @@ class UnionView extends React.Component<any, any> {
         super(props);
     }
 
-    render() {
+    public render() {
         if (this.props.unions == null) {
             return '-';
         }

@@ -5,8 +5,8 @@ class SimpleDate extends React.Component<any, any> {
         super(props);
     }
 
-    render(){
-        var date: any = new Date(this.props.date)
+    public render(){
+        const date: any = new Date(this.props.date)
         return date.toDateString();
     }
 }

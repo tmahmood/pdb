@@ -1,5 +1,4 @@
 import * as React from 'react';
-import {Table, Input, Label, Button, ButtonGroup} from 'reactstrap';
 import {Link} from "react-router-dom";
 
 
@@ -8,10 +7,10 @@ class ButtonEditParticipant extends React.Component<any, any> {
         super(props);
     }
 
-    render() {
+    public render() {
         if(this.props.pending) {
             return <Link to={"/pdb/edit/" + this.props.participantId}>
-                            <i className="fas fa-edit"></i>
+                            <i className="fas fa-edit" />
                         </Link>
         } else {
             return <span> - </span>;
