@@ -2,13 +2,6 @@ package org.di.participantdb.controllers;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
-import java.io.IOException;
-import java.security.Principal;
-import java.text.SimpleDateFormat;
-import java.util.*;
-import java.util.List;
-
 import com.google.common.io.BaseEncoding;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.core.types.dsl.DateTimePath;
@@ -16,7 +9,6 @@ import com.querydsl.core.types.dsl.StringPath;
 import lombok.Data;
 import org.di.participantdb.enums.Gender;
 import org.di.participantdb.models.*;
-import org.di.participantdb.models.Event;
 import org.di.participantdb.models.QParticipant;
 import org.di.participantdb.repositories.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,12 +23,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.*;
+
+import java.io.IOException;
+import java.security.Principal;
+import java.util.*;
 
 import static java.util.stream.Collectors.toList;
 import static org.springframework.hateoas.mvc.ControllerLinkBuilder.linkTo;
@@ -78,7 +69,7 @@ class Approvals {
 
 @RepositoryRestController
 @RequestMapping(path = "/api/participants")
-public class ParticipantController {
+class ParticipantController {
 
     private final ParticipantRepository participantRepository;
     private final EventRepository eventRepository;
@@ -107,7 +98,7 @@ public class ParticipantController {
     }
 
     HashMap<String, String> buildSuccessResponse(Long id, String status) {
-        HashMap<String, String> vals = new HashMap<String, String>();
+        HashMap<String, String> vals = new HashMap<>();
         vals.put("status", status);
         vals.put("id", Long.toString(id));
         return vals;
@@ -224,18 +215,14 @@ public class ParticipantController {
         Optional<BooleanExpression> finalQuery = Optional.empty();
         for (Optional<BooleanExpression> _query :
                 queries) {
-            if (finalQuery.isPresent()) {
-                finalQuery = Optional.of(
-                        finalQuery.get().and(_query.get()));
-            } else {
-                finalQuery = _query;
-            }
+            finalQuery = finalQuery.map(booleanExpression -> Optional.of(
+                    booleanExpression.and(_query.get()))).orElse(_query);
         }
         System.out.println(finalQuery);
         return finalQuery;
     }
 
-    private Optional<BooleanExpression> buildQueryForGroup(JsonNode actualObj, String filterKey, DateTimePath colPath) {
+    private Optional<BooleanExpression> buildQueryForGroup(JsonNode actualObj, String filterKey, DateTimePath<Date> colPath) {
         Optional<BooleanExpression> _query = Optional.empty();
         for (final JsonNode objNode : actualObj.path(filterKey).findValues("value")) {
             String[] s = objNode.asText().split(":");
@@ -262,11 +249,7 @@ public class ParticipantController {
     }
 
     private Optional<BooleanExpression> appendToExistingQuery(Optional<BooleanExpression> query, BooleanExpression q) {
-        if (query.isPresent()) {
-            query = Optional.of(query.get().or(q));
-        } else {
-            query = Optional.of(q);
-        }
+        query = query.map(booleanExpression -> Optional.of(booleanExpression.or(q))).orElseGet(() -> Optional.of(q));
         return query;
     }
 
@@ -330,8 +313,8 @@ public class ParticipantController {
         return ResponseEntity.ok(resources);
     }
     PagedResources<Participant> getPagedResourcesFromPage(Page<Participant> participants) {
-        Collection<Participant> participantCollection = participants.getContent().stream().collect(toList());
-        return new PagedResources<Participant>(participantCollection, new PageMetadata(participants.getSize(), participants.getNumber(), participants.getTotalElements()));
+        Collection<Participant> participantCollection = new ArrayList<>(participants.getContent());
+        return new PagedResources<>(participantCollection, new PageMetadata(participants.getSize(), participants.getNumber(), participants.getTotalElements()));
     }
 
 
@@ -441,7 +424,7 @@ public class ParticipantController {
         if (newParticipant.whichAdministration != null) {
             if (newParticipant.whichAdministration.equals("Municipality")) {
                 participant.setMunicipalityId(newParticipant.participantMunicipality);
-                participant.setCitycorporationId(0l);
+                participant.setCitycorporationId(0L);
             } else {
                 participant.setCitycorporationId(newParticipant.participantCityCorporation);
                 participant.setMunicipalityId(0l);

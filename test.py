@@ -4,7 +4,7 @@ import urllib3
 import requests
 from __tests__.participants import NewParticipantDistrictCommittee
 from __tests__.participants import EditingParticipant
-from pprint import pprint
+import json
 
 BASE_URL = 'https://localhost:8094/'
 PART_URL = BASE_URL + 'pdb/api/participants/'
@@ -13,6 +13,7 @@ PEND_URL = BASE_URL + 'pdb/api/participants/pending'
 
 class TestParticipantDatabaseSystems(unittest.TestCase):
     """do some testing now"""
+
     def setUp(self):
         urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
         self.session_entry = requests.Session()
@@ -21,25 +22,25 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
             BASE_URL + 'login',
             data={"username": "entry_raj", "password": "entry"},
             verify=False
-            )
+        )
         self.session_team = requests.Session()
         self.session_team.post(
             BASE_URL + 'login',
             data={"username": "lipika", "password": "lbpw"},
             verify=False
-            )
+        )
         self.session_mngt = requests.Session()
         self.session_mngt.post(
             BASE_URL + 'login',
             data={"username": "manager", "password": "manager"},
             verify=False
-            )
+        )
         self.session_bari = requests.Session()
         self.session_bari.post(
             BASE_URL + 'login',
             data={"username": "region_bari", "password": "irab_entry"},
             verify=False
-            )
+        )
 
     def tearDown(self):
         """close stuffs"""
@@ -224,7 +225,7 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         search_str = base64.b64encode(
             bytes(
                 json.dumps(search_param), 'utf-8')
-            ).decode('utf-8')
+        ).decode('utf-8')
         url = PART_URL + '?page=0&size=1000&filter=%s' % search_str
         response = self.session_mngt.get(url)
         assert response.status_code == 200
@@ -249,7 +250,7 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         search_str = base64.b64encode(
             bytes(
                 json.dumps(search_param), 'utf-8')
-            ).decode('utf-8')
+        ).decode('utf-8')
         url = PART_URL + '/pending?page=0&size=1000&filter=%s' % search_str
         response = self.session_mngt.get(url)
         assert response.status_code == 200
@@ -274,7 +275,7 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         search_str = base64.b64encode(
             bytes(
                 json.dumps(search_param), 'utf-8')
-            ).decode('utf-8')
+        ).decode('utf-8')
         url = PART_URL + '?page=0&size=1000&filter=%s' % search_str
         response = self.session_mngt.get(url)
         assert response.status_code == 200
@@ -297,7 +298,7 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         search_str = base64.b64encode(
             bytes(
                 json.dumps(search_param), 'utf-8')
-            ).decode('utf-8')
+        ).decode('utf-8')
         url = PART_URL + '/pending?page=0&size=1000&filter=%s' % search_str
         response = self.session_mngt.get(url)
         assert response.status_code == 200
@@ -320,7 +321,7 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         search_str = base64.b64encode(
             bytes(
                 json.dumps(search_param), 'utf-8')
-            ).decode('utf-8')
+        ).decode('utf-8')
         url = PART_URL + '/pending?page=0&size=1000&filter=%s' % search_str
         response = self.session_mngt.get(url)
         assert response.status_code == 200
@@ -350,7 +351,7 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         search_str = base64.b64encode(
             bytes(
                 json.dumps(search_param), 'utf-8')
-            ).decode('utf-8')
+        ).decode('utf-8')
         url = PART_URL + '/?page=0&size=1000&filter=%s' % search_str
         response = self.session_mngt.get(url)
         assert response.status_code == 200
@@ -363,7 +364,6 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
 
     def test_filtering_month(self):
         """filter by month"""
-
         # create a participant added a long time ago
         participant = NewParticipantDistrictCommittee()
         participant.data['eventDate'] = '2017-1-4'
@@ -384,7 +384,7 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         search_str = base64.b64encode(
             bytes(
                 json.dumps(search_param), 'utf-8')
-            ).decode('utf-8')
+        ).decode('utf-8')
         url = PART_URL + '/?page=0&size=1000&filter=%s' % search_str
         response = self.session_mngt.get(url)
         assert response.status_code == 200
@@ -394,6 +394,29 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         assert len(data) == 1
         # 2018-04-03T00:00:00.000+0000
         assert data[0]['eventDate'] == '2017-01-04T00:00:00.000+0000'
+
+    def test_patching_participant(self):
+        """patch a participant"""
+        # create a participant added a long time ago
+        participant = NewParticipantDistrictCommittee()
+        participant.data['eventDate'] = '2017-1-4'
+        pdata = participant.data
+        response = self.session_entry.post(
+            BASE_URL + 'pdb/api/participants/save',
+            json=pdata,
+        )
+        assert response.status_code == 200
+        pid = response.json()["id"]
+        self.dummies.append(pid)
+        url = "https://localhost:8094/pdb/api/participants/" + pid
+        response = self.session_entry.patch(
+            url, data=json.dumps({'approvalStatus': 4}),
+            headers={
+                'Content-Type': 'application/json'
+            })
+        assert response.status_code == 200
+        response = self.session_entry.get(url, data={'approvalStatus': 4})
+        assert response.json()["approvalStatus"] == 4
 
 
 unittest.main()

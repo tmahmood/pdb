@@ -86,13 +86,12 @@ public class ParticipantExportController {
     }
 
     void generateCSVFromResult(Stream<Participant> participants) throws IOException {
-        Stream<Participant> participantStream = participants;
         // create mapper and schema
         CsvMapper mapper = new CsvMapper();
         CsvSchema schema = mapper.schemaFor(Participant.class);
         schema = schema.withColumnSeparator('\t');
         ObjectWriter out = mapper.writer(schema.withUseHeader(true));
-        participantStream.forEach(participant -> {
+        participants.forEach(participant -> {
             try {
                 out.writeValueAsString(participant);
             } catch (IOException e) {

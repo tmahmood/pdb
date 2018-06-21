@@ -2,7 +2,6 @@ package org.di.participantdb.controllers;
 
 import java.security.Principal;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Set;
 
 import lombok.Data;
@@ -16,7 +15,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.authority.AuthorityUtils;
 
 @Data
@@ -27,7 +25,7 @@ class ApprovalLogEntry {
 
 
 @RepositoryRestController
-@RequestMapping(path="/api/approvals")
+@RequestMapping(path="/approvals")
 public class ApprovalController {
 
     private final ParticipantRepository participantRepository;
@@ -48,7 +46,7 @@ public class ApprovalController {
             return approval.getId();
         } catch(Exception e){
             e.printStackTrace();
-            return -1l;
+            return -1L;
         }
     }
 
@@ -71,26 +69,7 @@ public class ApprovalController {
             Participant participant = participantRepository.findById(participantId);
             approvalRepository.deletePreviousRejectedFields(participant);
             System.out.println(fields.rejected.size());
-            if (fields.rejected.size() == 0) {
-                // is it being approved by team? or research. If participant role
-                // and current user's role are same we can consider it's team level
-                // approval. Only managers can approve to final, otherwise we
-                // consider it as a problem
-                boolean save = true;
-                if (authorities.contains(participant.getRoleName()) && participant.getApprovalStatus() <= 3) {
-                    participant.setApprovalStatus(3);
-                } else if(authorities.contains("ROLE_MANAGER")) {
-                    participant.setApprovalStatus(4);
-                } else {
-                    // user do not have permission to make change, Set it as error
-                    approvalIds.put(-1l, "Error");
-                    save = false;
-                }
-                if(save) {
-                    participantRepository.save(participant);
-                    approvalIds.put(participantId, "approved");
-                }
-            } else {
+            if (fields.rejected.size() != 0) {
                 // go through rejected fields
                 fields.rejected.forEach((fieldName, note) -> {
                     Long l = saveApproval(!(fields.rejected.size() > 0), participantId, note, fieldName, user);
@@ -102,6 +81,29 @@ public class ApprovalController {
                 });
             }
         });
+        return approvalIds;
+    }
+
+    private HashMap<Long, String> approveParticipant(Set<String> authorities, Long participantId, Participant participant) {
+        HashMap<Long, String> approvalIds = new HashMap<>();
+        // is it being approved by team? or research. If participant role
+        // and current user's role are same we can consider it's team level
+        // approval. Only managers can approve to final, otherwise we
+        // consider it as a problem
+        boolean save = true;
+        if (authorities.contains(participant.getRoleName()) && participant.getApprovalStatus() <= 3) {
+            participant.setApprovalStatus(3);
+        } else if(authorities.contains("ROLE_MANAGER")) {
+            participant.setApprovalStatus(4);
+        } else {
+            // user do not have permission to make change, Set it as error
+            approvalIds.put(-1l, "Error");
+            save = false;
+        }
+        if(save) {
+            participantRepository.save(participant);
+            approvalIds.put(participantId, "approved");
+        }
         return approvalIds;
     }
 

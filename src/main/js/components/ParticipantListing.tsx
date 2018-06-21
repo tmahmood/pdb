@@ -114,7 +114,7 @@ class ParticipantListing extends React.Component<any, any> {
     }
 
     public onHideColumnClick(target: any) {
-        const item:number = target.value;
+        const item: number = target.value;
         let showColumns: number = this.state.showColumns;
         showColumns ^= item;
         localStorage.setItem('showColumns', String(showColumns));
@@ -210,6 +210,14 @@ class ParticipantListing extends React.Component<any, any> {
                 .then(response => {
                     parent.fetchData(parent.state.tableState, parent.state.reactTableInstance)
                 })
+        } else if (actionType === 'approve') {
+            const parent = this;
+            const url = this.props.apiLinks.participantApprove + extra;
+            fetch(url, { credentials: 'include', method: 'patch' })
+                .then(response => {
+                    parent.fetchData(parent.state.tableState, parent.state.reactTableInstance)
+                })
+
         } else {
             this.props.history.push(this.props.apiLinks.participantEdit + extra);
         }
@@ -266,9 +274,9 @@ class ParticipantListing extends React.Component<any, any> {
         });
     }
 
-    public whichUrlToUse(page:string, pageSize:string, sorting:string, filters?:string) {
+    public whichUrlToUse(page: string, pageSize: string, sorting: string, filters?: string) {
         let url: string;
-        if(this.props.pending) {
+        if (this.props.pending) {
             url = `${this.props.apiLinks.allPending}?page=${page}&size=${pageSize}&${sorting}&filter=${filters}`;
         } else {
             url = `${this.props.apiLinks.allParticipants}?page=${page}&size=${pageSize}&${sorting}&filter=${filters}`;
@@ -277,9 +285,9 @@ class ParticipantListing extends React.Component<any, any> {
     }
 
 
-    public b64EncodeUnicode(str:string) {
-        return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, (match:any, p1:any) => {
-                return String.fromCharCode(parseInt(p1, 16))
+    public b64EncodeUnicode(str: string) {
+        return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, (match: any, p1: any) => {
+            return String.fromCharCode(parseInt(p1, 16))
         }))
     }
 
@@ -422,6 +430,9 @@ class ParticipantListing extends React.Component<any, any> {
             return <span>{' - '}</span>
         }
         return <ButtonGroup>
+            <ButtonReviewParticipant index={cellInfo.index} action="approve"
+                updateCurrentSelectedRow={parent.updateCurrentSelectedRow}
+                pending={props.pending} icon="fas fa-check" />{' '}
             <ButtonReviewParticipant index={cellInfo.index} action="review"
                 updateCurrentSelectedRow={parent.updateCurrentSelectedRow}
                 pending={props.pending} icon="fas fa-search" />{' '}
@@ -588,8 +599,8 @@ class ParticipantListing extends React.Component<any, any> {
                         <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={COMT} active={parent.checkField(COMT)}>Committee</Button>
                     </ButtonGroup>
                 </Col>
-           </Row>
-           <Row className="addSomeSpace">
+            </Row>
+            <Row className="addSomeSpace">
                 <Col md={4}>
                     <ButtonGroup>
                         <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={DIVS} active={parent.checkField(DIVS)}>Division</Button>

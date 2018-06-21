@@ -47,7 +47,7 @@ class App extends React.Component<any, any> {
                 unionUrl: BASE_URL + '/location/api/upazilas/__upazila_id__/unions',
                 unions: BASE_URL + '/location/api/unions/',
                 upazilaUrl: BASE_URL + "/location/api/districts/__district_id__/upazilas",
-                updateApprovalStatus: BASE_URL + "/pdb/api/approvals/update",
+                updateApprovalStatus: BASE_URL + "/pdb/approvals/update",
                 userDetails: BASE_URL + "/pdb/user",
             },
             userDetails: null,
@@ -57,13 +57,13 @@ class App extends React.Component<any, any> {
 
     public componentDidMount() {
         fetch(this.state.apiLinks.userDetails, { credentials: 'include' })
-          .then(response => response.json())
-          .then(json => { 
-              this.setState({
-                  userDetails: json,
-                  userDetailsloading: false
-              });
-          });
+            .then(response => response.json())
+            .then(json => {
+                this.setState({
+                    userDetails: json,
+                    userDetailsloading: false
+                });
+            });
     }
 
     public onLogout() {
@@ -71,14 +71,14 @@ class App extends React.Component<any, any> {
             credentials: 'include',
             method: 'post',
         })
-        .then(response => response.json())
-        .then(json => {
-            return <Redirect to="/" push={true} />
-         });
+            .then(response => response.json())
+            .then(json => {
+                return <Redirect to="/" push={true} />
+            });
     }
 
-    public getParticipantListing(props:any) {
-        return 
+    public getParticipantListing(props: any) {
+        return
     }
 
     public render() {
@@ -91,26 +91,26 @@ class App extends React.Component<any, any> {
                         <Nav className="ml-auto">
                             <NavItem>
                                 <NavLink key="participantListing" activeClassName="active"
-                                         className="nav-link" to="/pdb/all">Participants</NavLink>
+                                    className="nav-link" to="/pdb/all">Participants</NavLink>
                             </NavItem>
                             <NavItem>
                                 <NavLink key="participantListing" activeClassName="active"
-                                         className="nav-link"
-                                         to="/pdb/pending">Pending Participants</NavLink>
+                                    className="nav-link"
+                                    to="/pdb/pending">Pending Participants</NavLink>
                             </NavItem>
                             {this.state.userDetails !== null &&
                                 this.state.userDetails.roles.indexOf("ROLE_DATA_ENTRY") > -1 &&
-                            <NavItem>
-                                <NavLink key="newParticipantDetails"
-                                         activeClassName="active"
-                                         className="nav-link"
-                                         to="/pdb/create">New Participant
+                                <NavItem>
+                                    <NavLink key="newParticipantDetails"
+                                        activeClassName="active"
+                                        className="nav-link"
+                                        to="/pdb/create">New Participant
                                 </NavLink>
-                            </NavItem>}
+                                </NavItem>}
                         </Nav>
                         <Nav className="ml-auto">
                             <NavItem>
-                                <NavLink className="nav-link" to={this.state.apiLinks.logout} 
+                                <NavLink className="nav-link" to={this.state.apiLinks.logout}
                                     onClick={this.onLogout}>logout <b>[ {this.state.userDetails !== null ? this.state.userDetails.name : ''} ]</b>
                                 </NavLink>
                             </NavItem>
@@ -118,19 +118,19 @@ class App extends React.Component<any, any> {
                     </Navbar>
                     <br />
                     <Container fluid={true}>
-                        { this.state.userDetails &&
-                        <div className="Body">
-                            <Route path={"/pdb/all"}
-                                   render={this.participantListingAll(parent)} />
-                            <Route path={"/pdb/pending"}
-                                   render={this.participantListingPending(parent)} />
-                            <Route path={"/pdb/create"}
-                                    render={this.newEntryForm(parent) }/>
-                            <Route path={"/logout"}
-                                    render={this.logoutLink(parent)}/>
-                            <Route path={"/pdb/edit/:id"}
-                                    render={this.editParticipant(parent) }/>
-                        </div> }
+                        {this.state.userDetails &&
+                            <div className="Body">
+                                <Route path={"/pdb/all"}
+                                    render={this.participantListingAll(parent)} />
+                                <Route path={"/pdb/pending"}
+                                    render={this.participantListingPending(parent)} />
+                                <Route path={"/pdb/create"}
+                                    render={this.newEntryForm(parent)} />
+                                <Route path={"/logout"}
+                                    render={this.logoutLink(parent)} />
+                                <Route path={"/pdb/edit/:id"}
+                                    render={this.editParticipant(parent)} />
+                            </div>}
                     </Container>
                 </div>
             </Router>
