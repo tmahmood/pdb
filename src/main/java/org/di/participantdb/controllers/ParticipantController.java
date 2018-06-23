@@ -218,7 +218,6 @@ class ParticipantController {
             finalQuery = finalQuery.map(booleanExpression -> Optional.of(
                     booleanExpression.and(_query.get()))).orElse(_query);
         }
-        System.out.println(finalQuery);
         return finalQuery;
     }
 
@@ -284,13 +283,16 @@ class ParticipantController {
                 return ResponseEntity.status(org.springframework.http.HttpStatus.FORBIDDEN).body("Could not found correct user");
             }
             BooleanExpression isNotTeamApproved = qparticipant.approvalStatus.lt(Approvals.TEAM);
-            BooleanExpression isNotRejected = qparticipant.approvalStatus.gt(Approvals.REJECTED); 
+            BooleanExpression isNotRejected = qparticipant.approvalStatus.gt(Approvals.REJECTED);
+            BooleanExpression ifBelongsToTeam = qparticipant.roleName.gt(userRole);
             if (query.isPresent()) {
                 participants = participantRepository.findAll(
-                        isNotTeamApproved.and(isNotRejected).and(query.get()), 
+                        ifBelongsToTeam.and(isNotTeamApproved)
+                                .and(isNotRejected)
+                                .and(query.get()),
                         page);
             } else {
-                participants = participantRepository.findAll(isNotTeamApproved.and(isNotRejected), page);
+                participants = participantRepository.findAll(ifBelongsToTeam.and(isNotTeamApproved).and(isNotRejected), page);
             }
         } else {
             BooleanExpression isPending = qparticipant.approvalStatus.lt(Approvals.TEAM); 
