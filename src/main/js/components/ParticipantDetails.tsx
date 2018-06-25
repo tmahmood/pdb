@@ -14,12 +14,11 @@ class ParticipantDetails extends React.Component<any, any> {
         // row, index
         super(props);
         this.toggle= this.toggle.bind(this);
-        this.handleMarkedAsApproved = this.handleMarkedAsApproved.bind(this);
+        this.handleDoneClick = this.handleDoneClick.bind(this);
         this.getRejected = this.getRejected.bind(this);
     }
 
-    public handleMarkedAsApproved() {
-        this.props.onMarkAsApprovedClick(this.props.participantId);
+    public handleDoneClick() {
         this.toggle();
     }
 
@@ -86,18 +85,9 @@ class ParticipantDetails extends React.Component<any, any> {
                                  getRejected={this.getRejected} />
                   </ModalBody>
                   <ModalFooter>
-                    <Button color="success" onClick={this.handleMarkedAsApproved} 
-                            disabled={this.showBeDisabled()}>
-                      Mark as <b>Approved</b></Button>
+                    <Button color="success" onClick={this.handleDoneClick}>Done</Button>
                   </ModalFooter>
                </Modal>
-    }
-
-    public showBeDisabled() {
-        if(this.props.userDetails.roles.indexOf("ROLE_MANAGER") < 0) {
-            return true;
-        }
-        return this.props.userDetails.roles.indexOf(this.props.roleName) < 0
     }
 }
 

@@ -171,6 +171,36 @@ class ParticipantController {
         return ResponseEntity.ok(resources);
     }
 
+    private HashMap<Long, String> approveParticipant(Long participantId, Principal user) {
+        Participant participant = participantRepository.findById(participantId);
+        if (participant == null) {
+            HashMap<Long, String>  err = new HashMap<>();
+            err.put(-1L, "Participant not found");
+            return err;
+        }
+        Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
+        HashMap<Long, String> approvalIds = new HashMap<>();
+        // is it being approved by team? or research. If participant role
+        // and current user's role are same we can consider it's team level
+        // approval. Only managers can approve to final, otherwise we
+        // consider it as a problem
+        boolean save = true;
+        if (authorities.contains(participant.getRoleName()) && participant.getApprovalStatus() <= 3) {
+            participant.setApprovalStatus(3);
+        } else if(authorities.contains("ROLE_MANAGER")) {
+            participant.setApprovalStatus(4);
+        } else {
+            // user do not have permission to make change, Set it as error
+            approvalIds.put(-1l, "Error");
+            save = false;
+        }
+        if(save) {
+            participantRepository.save(participant);
+            approvalIds.put(participantId, "approved");
+        }
+        return approvalIds;
+    }
+
     private Optional<BooleanExpression> getFiltering(Optional<String> filter, QParticipant qparticipant) throws IOException {
         // filtering
         // we receive filtering data as json
@@ -184,7 +214,6 @@ class ParticipantController {
             return Optional.empty();
         }
         String filterData = new String(BaseEncoding.base64().decode(filter.get()), "UTF-8");
-        System.out.println(filterData);
         ObjectMapper mapper = new ObjectMapper();
         JsonNode actualObj = mapper.readTree(filterData);
         List<Optional<BooleanExpression>> queries = new ArrayList<>();
@@ -284,7 +313,7 @@ class ParticipantController {
             }
             BooleanExpression isNotTeamApproved = qparticipant.approvalStatus.lt(Approvals.TEAM);
             BooleanExpression isNotRejected = qparticipant.approvalStatus.gt(Approvals.REJECTED);
-            BooleanExpression ifBelongsToTeam = qparticipant.roleName.gt(userRole);
+            BooleanExpression ifBelongsToTeam = qparticipant.roleName.eq(userRole);
             if (query.isPresent()) {
                 participants = participantRepository.findAll(
                         ifBelongsToTeam.and(isNotTeamApproved)
@@ -429,7 +458,7 @@ class ParticipantController {
                 participant.setCitycorporationId(0L);
             } else {
                 participant.setCitycorporationId(newParticipant.participantCityCorporation);
-                participant.setMunicipalityId(0l);
+                participant.setMunicipalityId(0L);
             }
         }
         if (participantId != null && (approvalStatus == 0 || approvalStatus == 1 || approvalStatus == 2)) {
@@ -446,7 +475,6 @@ class ParticipantController {
         //Object to JSON in String
         try {
             String jsonInString = mapper.writeValueAsString(newParticipant);
-            System.out.println(jsonInString);
             Participantlog participantLog = new Participantlog();
             participantLog.setParticipantdata(jsonInString);
             participantlogRepository.save(participantLog);

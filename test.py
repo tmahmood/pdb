@@ -1,10 +1,11 @@
-import unittest
-import sys
-import urllib3
+from pprint import pprint
+import json
 import requests
+import sys
+import unittest
+import urllib3
 from __tests__.participants import NewParticipantDistrictCommittee
 from __tests__.participants import EditingParticipant
-import json
 
 BASE_URL = 'https://localhost:8094/'
 PART_URL = BASE_URL + 'pdb/api/participants/'
@@ -261,7 +262,8 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
             a1 = parti['eventName'] == search_param['events'][0]['value']
             a2 = parti['eventName'] == search_param['events'][1]['value']
             assert a1 or a2
-            assert parti['approvalStatus'] in [0, 1, 2]
+            # manamgement will get participants upto team approved
+            assert parti['approvalStatus'] in [0, 1, 2, 3]
 
     def test_filtering_by_committee(self):
         """filter by committee"""
@@ -286,7 +288,7 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
             assert parti['committeeName'] ==\
                 search_param['committees'][0]['value']
 
-    def test_filtering_by_teams(self):
+    def test_filtering_by_teams_and_pending(self):
         """filter by teams"""
         import base64
         import json
@@ -307,7 +309,7 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         assert data
         for parti in data:
             assert parti['roleName'] == search_param['teams'][0]['value']
-            assert parti['approvalStatus'] in [0, 1, 2]
+            assert parti['approvalStatus'] in [0, 1, 2, 3]
 
     def test_filtering_by_organizations(self):
         """filter by organization"""

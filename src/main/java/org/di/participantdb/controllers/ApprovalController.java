@@ -13,10 +13,7 @@ import org.di.participantdb.repositories.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.PlaceholderConfigurerSupport;
 import org.springframework.data.rest.webmvc.RepositoryRestController;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.AuthorityUtils;
 
@@ -28,30 +25,12 @@ class ApprovalLogEntry {
 
 
 @RepositoryRestController
-@RequestMapping(path="/approvals")
-public class ApprovalController {
+@RequestMapping(path="/api/approvals")
+class ApprovalController {
 
     private final ParticipantRepository participantRepository;
     private final ApprovalRepository approvalRepository;
 
-
-    private Long saveApproval(boolean status, Long participantId, String note, String fieldName, Principal user) {
-        try {
-            Participant p = participantRepository.findById(participantId);
-            Approval approval = new Approval(user.getName(), note, fieldName, p);
-            approvalRepository.save(approval);
-            if (status) {
-                p.setApprovalStatus(approval.getApprovalStatus());
-            } else {
-                p.setApprovalStatus(0);
-            }
-            participantRepository.save(p);
-            return approval.getId();
-        } catch(Exception e){
-            e.printStackTrace();
-            return -1L;
-        }
-    }
 
     // we receive HashMap of participants with rejected fields. If no rejected
     // fields, it means we can consider the participante as approved. Validate if
@@ -75,7 +54,7 @@ public class ApprovalController {
             if (fields.rejected.size() != 0) {
                 // go through rejected fields
                 fields.rejected.forEach((fieldName, note) -> {
-                    Long l = saveApproval(!(fields.rejected.size() > 0), participantId, note, fieldName, user);
+                    Long l = saveApproval(!(fields.rejected.size() > 0), participant, note, fieldName, user);
                     if (l < 0) {
                         approvalIds.put(participantId, "Failed");
                     } else {
@@ -87,27 +66,21 @@ public class ApprovalController {
         return approvalIds;
     }
 
-    private HashMap<Long, String> approveParticipant(Set<String> authorities, Long participantId, Participant participant) {
-        HashMap<Long, String> approvalIds = new HashMap<>();
-        // is it being approved by team? or research. If participant role
-        // and current user's role are same we can consider it's team level
-        // approval. Only managers can approve to final, otherwise we
-        // consider it as a problem
-        boolean save = true;
-        if (authorities.contains(participant.getRoleName()) && participant.getApprovalStatus() <= 3) {
-            participant.setApprovalStatus(3);
-        } else if(authorities.contains("ROLE_MANAGER")) {
-            participant.setApprovalStatus(4);
-        } else {
-            // user do not have permission to make change, Set it as error
-            approvalIds.put(-1l, "Error");
-            save = false;
+    private Long saveApproval(boolean status, Participant p, String note, String fieldName, Principal user) {
+        try {
+            Approval approval = new Approval(user.getName(), note, fieldName, p);
+            approvalRepository.save(approval);
+            if (status) {
+                p.setApprovalStatus(approval.getApprovalStatus());
+            } else {
+                p.setApprovalStatus(0);
+            }
+            participantRepository.save(p);
+            return approval.getId();
+        } catch(Exception e){
+            e.printStackTrace();
+            return -1L;
         }
-        if(save) {
-            participantRepository.save(participant);
-            approvalIds.put(participantId, "approved");
-        }
-        return approvalIds;
     }
 
     @Autowired

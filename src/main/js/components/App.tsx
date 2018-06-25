@@ -34,6 +34,7 @@ class App extends React.Component<any, any> {
                 municipalityUrl: BASE_URL + "/location/api/districts/__district_id__/municipalities",
                 organizationUrl: BASE_URL + '/pdb/api/parties/__party_id__/organizations',
                 orgs: BASE_URL + "/pdb/api/parties/organizations",
+                participantApprove: BASE_URL + '/pdb/api/approval/__participant_id__',
                 participantCreate: BASE_URL + '/pdb/create',
                 participantDelete: BASE_URL + '/pdb/api/participants/',
                 participantEdit: BASE_URL + "/pdb/edit/",

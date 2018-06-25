@@ -20,6 +20,7 @@ import TableColumn from './TableColumn';
 import ThanaView from './ThanaView';
 import UnionView from './UnionView';
 import UpazilaView from './UpazilaView';
+import ParticipantAction from './ParticipantAction';
 
 const TEAM = 1;
 const STAT = 2;
@@ -61,6 +62,8 @@ const REL_FIELDS = ['eventName', 'eventDate',
     'designationName', 'organizationName',
     'partyName', 'committeeName'];
 // }}}
+//
+
 
 class ParticipantListing extends React.Component<any, any> {
 
@@ -69,16 +72,15 @@ class ParticipantListing extends React.Component<any, any> {
         super(props);
         this.fetchData = this.fetchData.bind(this);
         this.handleApprovalStatusSaveButton = this.handleApprovalStatusSaveButton.bind(this);
-        this.handleFilterApply = this.handleFilterApply.bind(this);
+        this.refreshTable = this.refreshTable.bind(this);
         this.updateSelectedRows = this.updateSelectedRows.bind(this);
         this.updateFilters = this.updateFilters.bind(this);
-        this.updateCurrentSelectedRow = this.updateCurrentSelectedRow.bind(this);
         this.toggleIsOpen = this.toggleIsOpen.bind(this);
         this.updateRejectedRow = this.updateRejectedRow.bind(this);
-        this.getActions = this.getActions.bind(this);
         this.getActionColumns = this.getActionColumns.bind(this);
         this.onHideColumnClick = this.onHideColumnClick.bind(this);
         this.onMarkAsApprovedClick = this.onMarkAsApprovedClick.bind(this);
+        this.showReviewWindow = this.showReviewWindow.bind(this);
         this.state = {
             actionType: null,
             cSelected: [],
@@ -104,6 +106,13 @@ class ParticipantListing extends React.Component<any, any> {
         }
     }
 
+    public showReviewWindow(index:number, actionType:string) {
+        this.setState({
+                actionType,
+                currentSelectedRow: index,
+                rowSelected: true,
+                });
+    }
     public componentDidCatch(error: any, errorInfo: any) {
         this.setState({
             doneLoading: false,
@@ -113,8 +122,8 @@ class ParticipantListing extends React.Component<any, any> {
         });
     }
 
-    public onHideColumnClick(target: any) {
-        const item: number = target.value;
+    public onHideColumnClick(event: any) {
+        const item: number = event.target.value;
         let showColumns: number = this.state.showColumns;
         showColumns ^= item;
         localStorage.setItem('showColumns', String(showColumns));
@@ -193,34 +202,6 @@ class ParticipantListing extends React.Component<any, any> {
             rejected: colRejected
         }
         this.setState({ rejected });
-    }
-
-    public updateCurrentSelectedRow(index: number, actionType: string, extra: any) {
-        if (actionType === 'review') {
-            this.setState({
-                actionType,
-                currentSelectedRow: index,
-                rowSelected: true,
-            });
-        } else if (actionType === 'delete') {
-            localStorage.setItem('usePreviousUrl', 'no');
-            const parent = this;
-            const url = this.props.apiLinks.participantDelete + extra;
-            fetch(url, { credentials: 'include', method: 'DELETE' })
-                .then(response => {
-                    parent.fetchData(parent.state.tableState, parent.state.reactTableInstance)
-                })
-        } else if (actionType === 'approve') {
-            const parent = this;
-            const url = this.props.apiLinks.participantApprove + extra;
-            fetch(url, { credentials: 'include', method: 'patch' })
-                .then(response => {
-                    parent.fetchData(parent.state.tableState, parent.state.reactTableInstance)
-                })
-
-        } else {
-            this.props.history.push(this.props.apiLinks.participantEdit + extra);
-        }
     }
 
     public fetchData(state: any, instance: any) {
@@ -423,33 +404,6 @@ class ParticipantListing extends React.Component<any, any> {
         return d;
     }
 
-    public getActions(cellInfo: any) {
-        const parent = this;
-        const props = this.props;
-        if (!props.pending) {
-            return <span>{' - '}</span>
-        }
-        return <ButtonGroup>
-            <ButtonReviewParticipant index={cellInfo.index} action="approve"
-                updateCurrentSelectedRow={parent.updateCurrentSelectedRow}
-                pending={props.pending} icon="fas fa-check" />{' '}
-            <ButtonReviewParticipant index={cellInfo.index} action="review"
-                updateCurrentSelectedRow={parent.updateCurrentSelectedRow}
-                pending={props.pending} icon="fas fa-search" />{' '}
-            <ButtonReviewParticipant index={cellInfo.index} action="edit" color="success"
-                updateCurrentSelectedRow={parent.updateCurrentSelectedRow}
-                pending={props.pending} icon="fas fa-edit"
-                extra={cellInfo.original.participantId} />
-            <ConfirmAction elmId={"deleteConfirm" + cellInfo.index}
-                title={<i className="fas fa-trash" />}
-                header="Delete Participant" body="Are you sure want to delete this entry?"
-                btnConfirm='Delete Participant'
-                index={cellInfo.index} action="delete"
-                confirmAction={parent.updateCurrentSelectedRow}
-                extra={cellInfo.original.participantId} />
-        </ButtonGroup>
-    }
-
     public checkField(whichField: number) {
         return (whichField & this.state.showColumns) === whichField;
     }
@@ -459,7 +413,8 @@ class ParticipantListing extends React.Component<any, any> {
         const cols = [];
         this.checkField(TEAM) && cols.push({ Header: 'Team', width: 60, accessor: 'roleName', Cell: (cellInfo: any) => cellInfo.value.replace("ROLE_TEAM_", '') });
         this.checkField(STAT) && cols.push({ Header: 'Status', accessor: 'approvalStatus', width: 80, Cell: (props: any) => <ApprovalStatus approvalStatus={props.value} /> });
-        this.checkField(ACTN) && cols.push({ Header: 'Action', className: 'action', width: 120, Cell: parent.getActions });
+        this.checkField(ACTN) && cols.push({ Header: 'Action', className: 'action', width: 160, Cell: (props: any) => <ParticipantAction cellInfo={props}
+                                        {...parent.props} refreshTable={parent.refreshTable} showReviewWindow={parent.showReviewWindow} />});
         this.checkField(USER) && cols.push({ Header: 'User', accessor: 'userName', width: 80 });
         return cols;
     }
@@ -624,7 +579,7 @@ class ParticipantListing extends React.Component<any, any> {
                 </Col>
             </Row>
             <div className="addSomeSpace">
-                <ErrorBoundary><Filter updateFilters={this.updateFilters} {...props} onFilterApply={this.handleFilterApply} /></ErrorBoundary>
+                <ErrorBoundary><Filter updateFilters={this.updateFilters} {...props} onFilterApply={this.refreshTable} /></ErrorBoundary>
             </div>
             <Row>
                 <Col md={12}>
@@ -730,7 +685,7 @@ class ParticipantListing extends React.Component<any, any> {
         return updatedUnionTree;
     }
 
-    public handleFilterApply(event: any) {
+    public refreshTable(event?: any) {
         this.fetchData(this.state.tableState, this.state.reactTableInstance)
     }
     // }}}
