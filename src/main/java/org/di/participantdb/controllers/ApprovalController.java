@@ -1,21 +1,28 @@
 package org.di.participantdb.controllers;
 
 import java.security.Principal;
-import java.util.HashMap;
-import java.util.Set;
+import java.util.*;
 
+import com.querydsl.core.types.dsl.BooleanExpression;
 import lombok.Data;
 
 import org.codehaus.groovy.runtime.powerassert.SourceText;
 import org.di.participantdb.models.*;
 import org.di.participantdb.models.Participant;
+import org.di.participantdb.models.QApproval;
 import org.di.participantdb.repositories.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.PlaceholderConfigurerSupport;
 import org.springframework.data.rest.webmvc.RepositoryRestController;
+import org.springframework.hateoas.Resource;
+import org.springframework.hateoas.Resources;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.AuthorityUtils;
+
+import static org.springframework.hateoas.mvc.ControllerLinkBuilder.linkTo;
+import static org.springframework.hateoas.mvc.ControllerLinkBuilder.methodOn;
 
 @Data
 class ApprovalLogEntry {
@@ -31,6 +38,15 @@ class ApprovalController {
     private final ParticipantRepository participantRepository;
     private final ApprovalRepository approvalRepository;
 
+    @GetMapping(path="/")
+    public ResponseEntity<?> getForCurrentUser(Principal user) {
+        QApproval qApproval = QApproval.approval;
+        BooleanExpression approvalStatusForUserEntries = qApproval.participant.userName.eq(user.getName());
+        List<Approval> approvalNotes = approvalRepository.findAll(approvalStatusForUserEntries);
+        Resource<?> resources = new Resource<>(approvalNotes);
+        resources.add(linkTo(methodOn(ApprovalController.class).getForCurrentUser(user)).withSelfRel());
+        return ResponseEntity.ok(resources);
+    }
 
     // we receive HashMap of participants with rejected fields. If no rejected
     // fields, it means we can consider the participante as approved. Validate if
@@ -49,7 +65,7 @@ class ApprovalController {
         approvals.forEach((participantId, fields) -> {
             // delete previous entries
             Participant participant = participantRepository.findById(participantId);
-            approvalRepository.deletePreviousRejectedFields(participant);
+            approvalRepository.deletePreviousRejectedFields(null, participant);
             System.out.println(fields.rejected.size());
             if (fields.rejected.size() != 0) {
                 // go through rejected fields

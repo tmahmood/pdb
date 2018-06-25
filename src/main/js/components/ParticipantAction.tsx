@@ -23,6 +23,7 @@ class ParticipantAction extends React.Component<any, any> {
         return <ButtonGroup>
             <ButtonReviewParticipant index={cellInfo.index} action="approve" color="success"
                 updateCurrentSelectedRow={this.updateCurrentSelectedRow}
+                extra={cellInfo.original.participantId}
                 pending={props.pending} icon="fas fa-check" />{' '}
             <ButtonReviewParticipant index={cellInfo.index} action="review"
                 updateCurrentSelectedRow={this.updateCurrentSelectedRow}
@@ -53,7 +54,7 @@ class ParticipantAction extends React.Component<any, any> {
         } else if (actionType === 'approve') {
             const parent = this;
             const url = this.props.apiLinks.participantApprove.replace('__participant_id__', extra);
-            fetch(url, { credentials: 'include', method: 'patch' })
+            fetch(url, { credentials: 'include', method: 'get' })
                 .then(response => props.refreshTable())
         } else {
             this.props.history.push(this.props.apiLinks.participantEdit + extra);

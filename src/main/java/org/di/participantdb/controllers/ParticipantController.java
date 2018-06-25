@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.repository.query.Param;
+import org.springframework.data.rest.core.annotation.RestResource;
 import org.springframework.data.rest.webmvc.RepositoryRestController;
 import org.springframework.hateoas.PagedResources;
 import org.springframework.hateoas.PagedResources.PageMetadata;
@@ -106,8 +107,7 @@ class ParticipantController {
     //
     // * DATA_ENTRY_USER
     //   * Only view entries made by the user
-    //   * Edit/Delete entries made by the user
-    //   * No approval access
+    //   * Edit/Delete entries made by the user //   * No approval access
     // * TEAM LEADER
     //   * Only view entries belongs to the team
     //   * Edit/Delete entries made for the team
@@ -171,34 +171,34 @@ class ParticipantController {
         return ResponseEntity.ok(resources);
     }
 
-    private HashMap<Long, String> approveParticipant(Long participantId, Principal user) {
-        Participant participant = participantRepository.findById(participantId);
+    @RestResource
+    @RequestMapping(path="/{id}/good", method = RequestMethod.GET)
+    public ResponseEntity<?>  approveParticipant(Principal user, @PathVariable("id") Long id) {
+        Participant participant = participantRepository.findById(id);
         if (participant == null) {
-            HashMap<Long, String>  err = new HashMap<>();
-            err.put(-1L, "Participant not found");
-            return err;
+            HashMap<String, String>  err = new HashMap<>();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Could not find any matching participants");
         }
         Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
-        HashMap<Long, String> approvalIds = new HashMap<>();
+        HashMap<String, String> approvalIds = new HashMap<>();
         // is it being approved by team? or research. If participant role
         // and current user's role are same we can consider it's team level
         // approval. Only managers can approve to final, otherwise we
         // consider it as a problem
-        boolean save = true;
         if (authorities.contains(participant.getRoleName()) && participant.getApprovalStatus() <= 3) {
             participant.setApprovalStatus(3);
         } else if(authorities.contains("ROLE_MANAGER")) {
             participant.setApprovalStatus(4);
         } else {
             // user do not have permission to make change, Set it as error
-            approvalIds.put(-1l, "Error");
-            save = false;
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("You're not allowed to make change");
         }
-        if(save) {
+        try {
             participantRepository.save(participant);
-            approvalIds.put(participantId, "approved");
+            return ResponseEntity.status(HttpStatus.ACCEPTED).body("SUCCESS");
+        } catch (Exception ex) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("FAILED TO SAVE");
         }
-        return approvalIds;
     }
 
     private Optional<BooleanExpression> getFiltering(Optional<String> filter, QParticipant qparticipant) throws IOException {
@@ -222,6 +222,10 @@ class ParticipantController {
         }
         Optional<BooleanExpression> query;
         query = buildQueryForGroup(actualObj, "events", qparticipant.event.eventName);
+        if (query.isPresent()) {
+            queries.add(query);
+        }
+        query = buildQueryForGroup(actualObj, "userName", qparticipant.userName);
         if (query.isPresent()) {
             queries.add(query);
         }
@@ -294,7 +298,7 @@ class ParticipantController {
              e.printStackTrace();
         }
         if (authorities.contains("ROLE_MANAGER") || authorities.contains("ROLE_ADMIN") || authorities.contains("ROLE_DIRECTOR")) {
-            BooleanExpression isPending = qparticipant.approvalStatus.lt(Approvals.FINAL);
+            BooleanExpression isPending = qparticipant.approvalStatus.lt(Approvals.FINAL).and(qparticipant.approvalStatus.goe(Approvals.TEAM));
             if (query.isPresent()) {
                 participants = participantRepository.findAll(isPending.and(query.get()), page);
             } else {

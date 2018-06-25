@@ -1,9 +1,11 @@
 from pprint import pprint
+import faker
 import json
 import requests
 import sys
 import unittest
 import urllib3
+import base64
 from __tests__.participants import NewParticipantDistrictCommittee
 from __tests__.participants import EditingParticipant
 
@@ -12,8 +14,46 @@ PART_URL = BASE_URL + 'pdb/api/participants/'
 PEND_URL = BASE_URL + 'pdb/api/participants/pending'
 
 
+def build_search_str(search_param):
+    """build filter"""
+    return base64.b64encode(
+            bytes(
+                json.dumps(search_param), 'utf-8')
+            ).decode('utf-8')
+
+
 class TestParticipantDatabaseSystems(unittest.TestCase):
     """do some testing now"""
+
+    def create_a_participant(self, req, extra_data=None):
+        """creating participant
+        """
+        participant = NewParticipantDistrictCommittee()
+        try:
+            participant.data = {**participant.data, **extra_data}
+        except TypeError:
+            pass
+        pdata = participant.data
+        response = req.post(
+            BASE_URL + 'pdb/api/participants/save',
+            json=pdata,
+        )
+        assert response.status_code == 200
+        pid = response.json()["id"]
+        self.dummies.append(pid)
+        return response, participant, pid
+
+    def create_participants(self, req, n=1, data=None):
+        """create multiple participants """
+        responses = []
+        for i in range(n):
+            responses.append(self.create_a_participant(req, data))
+        return responses
+
+    def create_participants_for_team(self, req, team, n=1):
+        """create n number of participants"""
+        teamrole = {'participantRoleName': team}
+        return self.create_participants(req, n, teamrole)
 
     def setUp(self):
         urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -59,37 +99,27 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
             BASE_URL + 'pdb/user',
             verify=False
         )
-        json = response.json()
-        assert json['name'] == 'entry_raj'
+        json_data = response.json()
+        assert json_data['name'] == 'entry_raj'
 
     def test_create_new_participant(self):
         """create a participant"""
-        participant = NewParticipantDistrictCommittee()
-        json = participant.data
-        response = self.session_entry.post(
-            BASE_URL + 'pdb/api/participants/save',
-            json=json
+        response, participant, pid = self.create_a_participant(
+            self.session_entry
         )
-        assert response.status_code == 200
-        self.dummies.append(response.json()["id"])
         response = self.session_entry.get(
             BASE_URL + 'pdb/api/participants/' + response.json()["id"],
         )
         loaded = response.json()
-        assert loaded["phone"] == json["participantPhone"]
+        assert loaded["phone"] == participant.data["participantPhone"]
         assert loaded["approvalStatus"] == 1
 
     def test_editing(self):
         """Load from pending/rejected/revised entries, edit and check status
         """
-        participant = NewParticipantDistrictCommittee()
-        json = participant.data
-        response = self.session_entry.post(
-            BASE_URL + 'pdb/api/participants/save',
-            json=json
-        )
+        respon, p, pid = self.create_a_participant(self.session_entry)
         response = self.session_entry.get(
-            BASE_URL + 'pdb/api/participants/%s' % response.json()["id"],
+            BASE_URL + 'pdb/api/participants/%s' % pid,
             verify=False
         )
         participant = EditingParticipant(response.json())
@@ -111,32 +141,31 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
     def test_with_city_corporation(self):
         """data entry with extra information
         """
-        participant = NewParticipantDistrictCommittee()
-        participant.data['participantCommittee'] = "City"
-        participant.data['participantDesignation'] = "Organizing Secretary"
-        participant.data['participantDistrict'] = 1
-        participant.data['participantDivision'] = 1
-        participant.data['participantCityCorporation'] = 7
-        participant.data['participantOrganization'] = participant.faker.company()
-        participant.data['participantWard'] = "32"
-        participant.data['whichAdministration'] = "CityCorp"
-        json = participant.data
-        response = self.session_entry.post(
-            BASE_URL + 'pdb/api/participants/save',
-            json=json
+        _faker = faker.Faker()
+        edata = {}
+        edata['participantCommittee'] = "City"
+        edata['participantDesignation'] = "Organizing Secretary"
+        edata['participantDistrict'] = 1
+        edata['participantDivision'] = 1
+        edata['participantCityCorporation'] = 7
+        edata['participantOrganization'] = _faker.company()
+        edata['participantWard'] = "32"
+        edata['whichAdministration'] = "CityCorp"
+        response, participant, pid = self.create_a_participant(
+            self.session_entry, edata
         )
-        assert response.status_code == 200
         response = self.session_entry.get(
             BASE_URL + 'pdb/api/participants/' + response.json()["id"],
         )
         loaded = response.json()
-        assert loaded["phone"] == json["participantPhone"]
+        assert loaded["phone"] == participant.data["participantPhone"]
         assert loaded["approvalStatus"] == 1
         assert loaded['citycorporationId'] == 7
         assert loaded['ward'] == "32"
 
     def test_with_my_entries(self):
         """load entries made by the current user"""
+        self.create_participants(self.session_entry, n=10)
         url = PART_URL + '?page=0&size=1000'
         response = self.session_entry.get(url)
         assert response.status_code == 200
@@ -145,10 +174,14 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
             assert parti['userName'] == 'entry_raj'
 
     def test_all_participant_list_team_leader(self):
-        """
-        load all participants belonging to team, regardless approval status
-        """
+        """load all participants belonging to team,
+        regardless approval status"""
+        # create test data
+        self.create_participants_for_team(
+            self.session_entry,
+            'ROLE_TEAM_NJSJ', n=10)
         url = BASE_URL + 'user'
+        # find user role
         response = self.session_team.get(url)
         assert 'ROLE_PARTICIPANT_TEAM_APPROVAL' in response.json()['roles']
         url = PART_URL + '?page=0&size=1000'
@@ -162,8 +195,13 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
 
     def test_all_participant_list_manager(self):
         """
-        load all participants belonging to multiple team, regardless approval status
+        load all participants belonging to multiple team, regardless
+        approval status
         """
+        responses = self.create_participants(self.session_entry, n=30)
+        for res, p, pid in responses:
+            approve = PART_URL + pid + '/good'
+            self.session_team.get(approve)
         url = BASE_URL + 'user'
         response = self.session_mngt.get(url)
         assert 'ROLE_MANAGER' in response.json()['roles']
@@ -172,6 +210,7 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         assert response.json()['_embedded']
         data = response.json()['_embedded']['participants']
         assert data
+        assert len(data) == 30
         for parti in data:
             assert parti['roleName'] in ['ROLE_TEAM_NJSJ',
                                          'ROLE_TEAM_FELLOWSHIP',
@@ -179,11 +218,13 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
                                          'ROLE_TEAM_MNE']
             assert parti['approvalStatus'] in [0, 1, 2, 3, 4]
 
-    def test_pending_participant_leader(self):
+    def test_pending_participant_loader(self):
         """
         load pending participants, make sure team name is same as user and
         approval status is either 1 or 2
         """
+        self.create_participants_for_team(
+            self.session_entry, 'ROLE_TEAM_NJSJ', n=10)
         url = BASE_URL + 'user'
         response = self.session_team.get(url)
         assert 'ROLE_PARTICIPANT_TEAM_APPROVAL' in response.json()['roles']
@@ -201,6 +242,7 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         test loading pending participants for data entry user, this user can
         only see rejected, new and revised entries in their pending list
         """
+        self.create_participants(self.session_bari, n=10)
         url = BASE_URL + 'user'
         response = self.session_bari.get(url)
         assert 'ROLE_DATA_ENTRY' in response.json()['roles']
@@ -214,19 +256,27 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
             assert parti['approvalStatus'] in [0, 1, 2]
 
     def test_filtering_by_event(self):
-        """filter by organization"""
-        import base64
-        import json
+        """filter by event"""
+        """filter by event, pending"""
+        event_info_1 = {
+            'eventName': 'A Event For Test Pt-1',
+            'eventDate': '2017-1-4'
+
+        }
+        event_info_2 = {
+            'eventName': 'A Event For Test Pt-2',
+            'eventDate': '2017-1-10'
+
+        }
+        self.create_participants(self.session_entry, 5, event_info_1)
+        self.create_participants(self.session_entry, 5, event_info_2)
         search_param = {
             'events': [
-                {"value": 'RTM on Women Issue_Barishal_AL'},
-                {"value": 'Women & Youth Conference_Barishal_AL'}
+                {"value": 'A Event For Test Pt-1'},
+                {"value": 'A Event For Test Pt-2'}
             ]
         }
-        search_str = base64.b64encode(
-            bytes(
-                json.dumps(search_param), 'utf-8')
-        ).decode('utf-8')
+        search_str = build_search_str(search_param)
         url = PART_URL + '?page=0&size=1000&filter=%s' % search_str
         response = self.session_mngt.get(url)
         assert response.status_code == 200
@@ -239,21 +289,28 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
             assert a1 or a2
 
     def test_filtering_by_event_and_pending(self):
-        """filter by organization"""
-        import base64
-        import json
+        """filter by event, pending"""
+        event_info_1 = {
+            'eventName': 'A Event For Test Pt-1',
+            'eventDate': '2017-1-4'
+
+        }
+        event_info_2 = {
+            'eventName': 'A Event For Test Pt-2',
+            'eventDate': '2017-1-10'
+
+        }
+        self.create_participants(self.session_entry, 5, event_info_1)
+        self.create_participants(self.session_entry, 5, event_info_2)
         search_param = {
             'events': [
-                {"value": 'RTM on Women Issue_Barishal_AL'},
-                {"value": 'Women & Youth Conference_Barishal_AL'}
+                {"value": 'A Event For Test Pt-1'},
+                {"value": 'A Event For Test Pt-2'},
             ]
         }
-        search_str = base64.b64encode(
-            bytes(
-                json.dumps(search_param), 'utf-8')
-        ).decode('utf-8')
+        search_str = build_search_str(search_param)
         url = PART_URL + '/pending?page=0&size=1000&filter=%s' % search_str
-        response = self.session_mngt.get(url)
+        response = self.session_team.get(url)
         assert response.status_code == 200
         assert response.json()['_embedded']
         data = response.json()['_embedded']['participants']
@@ -267,126 +324,142 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
 
     def test_filtering_by_committee(self):
         """filter by committee"""
-        import base64
-        import json
+        p_info_2 = {
+            'participantCommittee': 'Rabels',
+        }
+        self.create_participants(self.session_entry, 5, p_info_2)
+        self.create_participants(self.session_entry, n=10)
         search_param = {
             'committees': [
-                {"value": 'Ward'},
+                {"value": 'Rabels'},
             ]
         }
-        search_str = base64.b64encode(
-            bytes(
-                json.dumps(search_param), 'utf-8')
-        ).decode('utf-8')
+        search_str = build_search_str(search_param)
         url = PART_URL + '?page=0&size=1000&filter=%s' % search_str
         response = self.session_mngt.get(url)
         assert response.status_code == 200
         assert response.json()['_embedded']
         data = response.json()['_embedded']['participants']
         assert data
+        assert len(data) == 5
         for parti in data:
             assert parti['committeeName'] ==\
                 search_param['committees'][0]['value']
 
-    def test_filtering_by_teams_and_pending(self):
-        """filter by teams"""
-        import base64
-        import json
+    def test_pending_participants_by_teams(self):
+        """newly/revised entries"""
+        self.create_participants_for_team(
+            self.session_entry, 'ROLE_TEAM_NJSJ', n=10)
         search_param = {
             'teams': [
                 {"value": 'ROLE_TEAM_NJSJ'},
+            ],
+            'userName': [
+                {"value": 'entry_raj'},
             ]
         }
-        search_str = base64.b64encode(
-            bytes(
-                json.dumps(search_param), 'utf-8')
-        ).decode('utf-8')
+        search_str = build_search_str(search_param)
+        url = PART_URL + '/pending?page=0&size=1000&filter=%s' % search_str
+        response = self.session_team.get(url)
+        assert response.status_code == 200
+        assert response.json()['_embedded']
+        data = response.json()['_embedded']['participants']
+        assert data
+        assert len(data) == 10
+        for parti in data:
+            assert parti['roleName'] == search_param['teams'][0]['value']
+            assert parti['userName'] == search_param['userName'][0]['value']
+            assert parti['approvalStatus'] in [1, 2]
+
+    def test_pending_participant_for_management(self):
+        """pending participants approved by teams"""
+        responses = self.create_participants(self.session_entry, n=10)
+        for res, p, pid in responses:
+            approve = PART_URL + pid + '/good'
+            self.session_team.get(approve)
+        search_param = {
+            'userName': [
+                {"value": 'entry_raj'},
+            ]
+        }
+        search_str = build_search_str(search_param)
         url = PART_URL + '/pending?page=0&size=1000&filter=%s' % search_str
         response = self.session_mngt.get(url)
         assert response.status_code == 200
         assert response.json()['_embedded']
         data = response.json()['_embedded']['participants']
         assert data
+        assert len(data) == 10
         for parti in data:
-            assert parti['roleName'] == search_param['teams'][0]['value']
-            assert parti['approvalStatus'] in [0, 1, 2, 3]
+            assert parti['approvalStatus'] == 3
 
     def test_filtering_by_organizations(self):
         """filter by organization"""
-        import base64
-        import json
+        p_info_2 = {
+            'participantOrganization': 'Rebel Team',
+        }
+        self.create_participants(self.session_entry, 5, p_info_2)
+        self.create_participants(self.session_entry, n=10)
         search_param = {
             'organizations': [
-                {"value": 'Bangladesh Awami League'},
+                {"value": 'Rebel Team'},
             ]
         }
-        search_str = base64.b64encode(
-            bytes(
-                json.dumps(search_param), 'utf-8')
-        ).decode('utf-8')
-        url = PART_URL + '/pending?page=0&size=1000&filter=%s' % search_str
+        search_str = build_search_str(search_param)
+        url = PART_URL + '?page=0&size=1000&filter=%s' % search_str
         response = self.session_mngt.get(url)
         assert response.status_code == 200
         assert response.json()['_embedded']
         data = response.json()['_embedded']['participants']
         assert data
+        assert len(data) == 5
         for parti in data:
             assert parti['organizationName'] ==\
                 search_param['organizations'][0]['value']
-            assert parti['approvalStatus'] in [0, 1, 2]
+            assert parti['approvalStatus'] == 1
 
     def test_filtering_mixed_queries(self):
         """filter by multiple conditions"""
-        import base64
-        import json
+        p_info_2 = {
+            'participantOrganization': 'Rebel Team',
+            'eventName': 'Rebel Strike',
+            'eventDate': '2067-4-10',
+            'participantCommittee': 'Rebel Strike Planner',
+        }
+        self.create_participants(self.session_entry, 5, p_info_2)
         search_param = {
             'organizations': [
-                {"value": 'Bangladesh Awami League'},
+                {"value": 'Rebel Team'},
             ],
             'events': [
-                {"value": 'Women & Youth Conference_Barishal_AL'},
+                {"value": 'Rebel Strike'},
             ],
             'committees': [
-                {"value": 'District'},
+                {"value": 'Rebel Strike Planner'},
             ]
         }
-        search_str = base64.b64encode(
-            bytes(
-                json.dumps(search_param), 'utf-8')
-        ).decode('utf-8')
+        search_str = build_search_str(search_param)
         url = PART_URL + '/?page=0&size=1000&filter=%s' % search_str
         response = self.session_mngt.get(url)
         assert response.status_code == 200
         assert response.json()['_embedded']
         data = response.json()['_embedded']['participants']
         assert data
-        assert len(data) == 1
-        assert data[0]['organizationName'] == \
-            search_param['organizations'][0]['value']
+        assert len(data) == 5
 
     def test_filtering_month(self):
         """filter by month"""
         # create a participant added a long time ago
-        participant = NewParticipantDistrictCommittee()
-        participant.data['eventDate'] = '2017-1-4'
-        json = participant.data
-        response = self.session_entry.post(
-            BASE_URL + 'pdb/api/participants/save',
-            json=json
+        response, participant, pid = self.create_a_participant(
+            self.session_entry,
+            {'eventDate': '2017-1-4'}
         )
-        assert response.status_code == 200
-        self.dummies.append(response.json()["id"])
-        import base64
-        import json
         search_param = {
             'eventDate': [
                 {"value": '1483207200000:1485885600000'},
             ],
         }
-        search_str = base64.b64encode(
-            bytes(
-                json.dumps(search_param), 'utf-8')
-        ).decode('utf-8')
+        search_str = build_search_str(search_param)
         url = PART_URL + '/?page=0&size=1000&filter=%s' % search_str
         response = self.session_mngt.get(url)
         assert response.status_code == 200
@@ -400,16 +473,10 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
     def test_patching_participant(self):
         """patch a participant"""
         # create a participant added a long time ago
-        participant = NewParticipantDistrictCommittee()
-        participant.data['eventDate'] = '2017-1-4'
-        pdata = participant.data
-        response = self.session_entry.post(
-            BASE_URL + 'pdb/api/participants/save',
-            json=pdata,
+        response, participant, pid = self.create_a_participant(
+            self.session_entry,
+            {'eventDate': '2017-1-4'}
         )
-        assert response.status_code == 200
-        pid = response.json()["id"]
-        self.dummies.append(pid)
         url = "https://localhost:8094/pdb/api/participants/" + pid
         response = self.session_entry.patch(
             url, data=json.dumps({'approvalStatus': 4}),
@@ -420,5 +487,27 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         response = self.session_entry.get(url, data={'approvalStatus': 4})
         assert response.json()["approvalStatus"] == 4
 
+    def test_approving_participant(self):
+        """how do we approve participants?
+        :returns: @todo
+        """
+        response, p, pid = self.create_a_participant(self.session_entry)
+        approve = PART_URL + pid + '/good'
+        #
+        response = self.session_team.get(approve)
+        json_d = response.json()
+        assert response.status_code == 202
+        assert json_d == 'SUCCESS'  # team approved
+        #
+        response = self.session_mngt.get(approve)
+        json_d = response.json()
+        assert response.status_code == 202
+        assert json_d == 'SUCCESS'  # team approved
+        response = self.session_team.get(PART_URL + pid)
+        assert response.json()['approvalStatus'] == 4
+
+    def test_approval_notes(self):
+        """we need better way to handle rejections (LOL)"""
+        pass
 
 unittest.main()
