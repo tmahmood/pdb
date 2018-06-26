@@ -20,5 +20,5 @@ public interface ApprovalRepository extends CrudRepository<Approval, Long>, Quer
     @Modifying
     @Transactional
     @Query("delete from Approval u where u.participant=?1")
-    void deletePreviousRejectedFields(Predicate predicate, Participant participant);
+    void deletePreviousRejectedFields(Participant participant);
 }

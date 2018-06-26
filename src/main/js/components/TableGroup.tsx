@@ -19,8 +19,12 @@ class TableGroup extends React.Component<any, any> {
     }
 
     public render() {
+        let clName:string = "smallTable";
+        if(this.props.fixedSize) {
+            clName += " fixedSizeTable";
+        }
         return <Col md={this.props.size}>
-            <Table size="sm" striped={true} bordered={true} className="smallTable">
+            <Table size="sm" striped={true} bordered={true} className={clName}>
                 <tbody>
                     {this.props.rows && this.props.rows.map((elm: any) => {
                         return this.renderApprovalToolBox(elm[0], elm[1], elm[2], elm[3] || null);

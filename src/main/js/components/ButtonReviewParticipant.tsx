@@ -14,7 +14,11 @@ class ButtonReviewParticipant extends React.Component<any, any> {
     }
 
     public render() {
-        return <Button color={this.props.color || 'primary'}
+        let btnId = {};
+        if (this.props.id) {
+            btnId = {id: this.props.id};
+        }
+        return <Button color={this.props.color || 'primary'} {...btnId}
             onClick={this.handleRowDetailsClick} size="sm">
             <i className={this.props.icon} />
         </Button>

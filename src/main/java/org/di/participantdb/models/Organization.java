@@ -18,6 +18,8 @@ import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 import javax.persistence.UniqueConstraint;
+
+import static javax.persistence.GenerationType.AUTO;
 import static javax.persistence.GenerationType.SEQUENCE;
 
 
@@ -26,7 +28,7 @@ import static javax.persistence.GenerationType.SEQUENCE;
 public class Organization {
 
     @Id
-    @GeneratedValue(strategy = SEQUENCE, generator = "organization_generator")
+    @GeneratedValue(strategy = AUTO, generator = "organization_generator")
     @SequenceGenerator(name="organization_generator", sequenceName = "organization_seq", allocationSize=1)
     @Column(name="id", updatable = false, nullable = false)
     private long id;

@@ -14,7 +14,7 @@ class TableGroups extends React.Component<any, any> {
             return <Row key={key + index}>{group.size.map((size: number, indexInner: number) => {
                 return <TableGroup source={parent.props.source} key={key + '_inner_' + indexInner + '_' + group.rows[indexInner]}
                     rows={group.rows[indexInner]} size={size}
-                    updateRejectedRow={parent.props.updateRejectedRow}
+                    updateRejectedRow={parent.props.updateRejectedRow} fixedSize={this.props.fixedSize || false}
                     getRejected={parent.props.getRejected} />
             })
             }</Row>

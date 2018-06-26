@@ -20,14 +20,18 @@ class ParticipantAction extends React.Component<any, any> {
         if (!props.pending) {
             return <span>{' - '}</span>
         }
+        let color = "secondary";
+        if(cellInfo.original.participantId in props.rejected) {
+            color = "danger";
+        }
         return <ButtonGroup>
             <ButtonReviewParticipant index={cellInfo.index} action="approve" color="success"
                 updateCurrentSelectedRow={this.updateCurrentSelectedRow}
                 extra={cellInfo.original.participantId}
                 pending={props.pending} icon="fas fa-check" />{' '}
-            <ButtonReviewParticipant index={cellInfo.index} action="review"
+            <ButtonReviewParticipant index={cellInfo.index} action="review" id={"ParticipantReviewBtn" + cellInfo.index}
                 updateCurrentSelectedRow={this.updateCurrentSelectedRow}
-                pending={props.pending} icon="fas fa-search" />{' '}
+                pending={props.pending} icon="fas fa-search" color={color} />{' '}
             <ButtonReviewParticipant index={cellInfo.index} action="edit" color="primary"
                 updateCurrentSelectedRow={this.updateCurrentSelectedRow}
                 pending={props.pending} icon="fas fa-edit"
@@ -45,7 +49,7 @@ class ParticipantAction extends React.Component<any, any> {
     public updateCurrentSelectedRow(index: number, actionType: string, extra: any) {
         const props = this.props;
         if (actionType === 'review') {
-            this.props.showReviewWindow(index, actionType);
+            this.props.showReviewWindow(index, actionType); 
         } else if (actionType === 'delete') {
             localStorage.setItem('usePreviousUrl', 'no');
             const parent = this;

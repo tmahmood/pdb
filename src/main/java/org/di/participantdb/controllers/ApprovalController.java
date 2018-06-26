@@ -65,8 +65,7 @@ class ApprovalController {
         approvals.forEach((participantId, fields) -> {
             // delete previous entries
             Participant participant = participantRepository.findById(participantId);
-            approvalRepository.deletePreviousRejectedFields(null, participant);
-            System.out.println(fields.rejected.size());
+            approvalRepository.deletePreviousRejectedFields(participant);
             if (fields.rejected.size() != 0) {
                 // go through rejected fields
                 fields.rejected.forEach((fieldName, note) -> {
