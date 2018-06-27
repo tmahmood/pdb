@@ -71,7 +71,7 @@ class Approvals {
 @RepositoryRestController
 @RequestMapping(path = "/api/participants")
 class ParticipantController {
-
+    private final ApprovalRepository approvalRepository;
     private final ParticipantRepository participantRepository;
     private final EventRepository eventRepository;
     private final DesignationRepository designationRepository;
@@ -79,6 +79,8 @@ class ParticipantController {
     private final PartyRepository partyRepository;
     private final CommitteeRepository committeeRepository;
     private final ParticipantlogRepository participantlogRepository;
+    private final HashMap<Long, HttpStatus> approvalStatusCode;
+    private final HashMap<Long, String> approvalStatusMessages;
 
     @Autowired
     public ParticipantController(ParticipantRepository participantRepository,
@@ -87,15 +89,27 @@ class ParticipantController {
                                  OrganizationRepository organizationRepository,
                                  PartyRepository partyRepository,
                                  CommitteeRepository committeeRepository,
-                                 ParticipantlogRepository participantlogRepository
+                                 ParticipantlogRepository participantlogRepository,
+                                 ApprovalRepository approvalRepository
     ) {
         this.participantRepository = participantRepository;
+        this.approvalRepository = approvalRepository;
         this.participantlogRepository = participantlogRepository;
         this.eventRepository = eventRepository;
         this.designationRepository = designationRepository;
         this.organizationRepository = organizationRepository;
         this.partyRepository = partyRepository;
         this.committeeRepository = committeeRepository;
+        approvalStatusMessages = new HashMap<>();
+        approvalStatusMessages.put(0L, "Success");
+        approvalStatusMessages.put(1L, "Could not find any matching participants");
+        approvalStatusMessages.put(2L, "You're not allowed to make change");
+        approvalStatusMessages.put(3L, "FAILED TO SAVE");
+        approvalStatusCode = new HashMap<>();
+        approvalStatusCode.put(0L, HttpStatus.ACCEPTED);
+        approvalStatusCode.put(1L, HttpStatus.NOT_FOUND);
+        approvalStatusCode.put(2L, HttpStatus.FORBIDDEN);
+        approvalStatusCode.put(3L, HttpStatus.BAD_REQUEST);
     }
 
     HashMap<String, String> buildSuccessResponse(Long id, String status) {
@@ -171,14 +185,34 @@ class ParticipantController {
         return ResponseEntity.ok(resources);
     }
 
+    @PostMapping(path="/approveAll")
+    public @ResponseBody HashMap<Long, String> approveAll(Principal user, @RequestBody ArrayList<Long> participantIds) {
+        HashMap<Long, String> approvalIds = new HashMap<>();
+        Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
+        // go through all the approvals
+        participantIds.forEach((participantId) -> {
+            int k = approveParticipant(participantId, approvalRepository, user);
+            approvalIds.put(participantId, approvalStatusMessages.get(k));
+        });
+        return approvalIds;
+
+    }
+
+
     @RestResource
     @RequestMapping(path="/{id}/good", method = RequestMethod.GET)
-    public ResponseEntity<?>  approveParticipant(Principal user, @PathVariable("id") Long id) {
+    public ResponseEntity<?> goodParticipant(Principal user, @PathVariable("id") Long id) {
+        int k = approveParticipant(id, approvalRepository, user);
+        return ResponseEntity.status(approvalStatusCode.get(k)).body(approvalStatusMessages.get(k));
+    }
+
+    public int approveParticipant(Long id, ApprovalRepository approvalRepository, Principal user) {
         Participant participant = participantRepository.findById(id);
         if (participant == null) {
             HashMap<String, String>  err = new HashMap<>();
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Could not find any matching participants");
+            return 1;
         }
+        approvalRepository.deletePreviousRejectedFields(participant);
         Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
         HashMap<String, String> approvalIds = new HashMap<>();
         // is it being approved by team? or research. If participant role
@@ -191,13 +225,13 @@ class ParticipantController {
             participant.setApprovalStatus(4);
         } else {
             // user do not have permission to make change, Set it as error
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("You're not allowed to make change");
+            return 2;
         }
         try {
             participantRepository.save(participant);
-            return ResponseEntity.status(HttpStatus.ACCEPTED).body("SUCCESS");
+            return 0;
         } catch (Exception ex) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("FAILED TO SAVE");
+            return 3;
         }
     }
 

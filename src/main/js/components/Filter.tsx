@@ -1,7 +1,7 @@
 import * as moment from 'moment';
 import { extendMoment } from 'moment-range';
 import * as React from 'react';
-import { Button, Col, Row } from 'reactstrap';
+import { Button, Col, Row, Popover, PopoverBody, PopoverHeader } from 'reactstrap';
 
 import FilterRowSelect from './FilterRowSelect';
 
@@ -18,6 +18,8 @@ class Filter extends React.Component<any, any> {
         this.updateFilter = this.updateFilter.bind(this);
     }
 
+
+
     public updateFilter(src: string, val: any) {
         const filters = this.state.filters;
         filters[src] = val;
@@ -26,53 +28,72 @@ class Filter extends React.Component<any, any> {
     }
 
     public render() {
-        return <div>
-            <Row>
-                <Col md={2} sm={12}>
-                    <FilterRowSelect
-                        src="teams" url={this.props.apiLinks.teams}
-                        updateFilter={this.updateFilter}
-                        getOption={this.filterTeamOptions()}
-                        placeholder="Select Team(s)" />
-                </Col>
-                <Col md={2} sm={12}>
-                    <FilterRowSelect src="eventDate" notRemote={true}
-                        updateFilter={this.updateFilter}
-                        buildItems={this.filterEventBuildItems()}
-                        getOption={this.filterEventDateOptions()}
-                        placeholder="Select Month(s)"
-                    />
-                </Col>
-                <Col md={3} sm={12}>
-                    <FilterRowSelect
-                        src="events" url={this.props.apiLinks.events}
-                        updateFilter={this.updateFilter}
-                        getOption={this.filterEventsOptions()}
-                        placeholder="Select Events(s)"
-                    />
-                </Col>
-                <Col md={3} sm={12}>
-                    <FilterRowSelect
-                        src="organizations" url={this.props.apiLinks.allOrgs}
-                        updateFilter={this.updateFilter}
-                        getOption={this.filterOrganizationsOptions()}
-                        placeholder="Select Organizations(s)"
-                    />
-                </Col>
-                <Col md={2} sm={12}>
-                    <FilterRowSelect
-                        src="committees" url={this.props.apiLinks.committee}
-                        updateFilter={this.updateFilter}
-                        getOption={this.filterCommitteeOptions()}
-                        placeholder="Select Committee(s)"
-                    />
-                </Col>
-            </Row>
-            <Row className="addSomeSpace" />
-            <div className="addSomeSpace">
-                <Button onClick={this.props.onFilterApply} color="success" size="sm">Apply Filter</Button>
-            </div>
-        </div>
+        return <Popover isOpen={this.props.show} 
+                        target={this.props.target}
+                        toggle={this.props.toggle}>
+            <PopoverHeader>Select search filters</PopoverHeader>
+            <PopoverBody>
+                <div>
+                    <Row>
+                        <Col md={12}>
+                            <FilterRowSelect
+                                src="teams" url={this.props.apiLinks.teams}
+                                updateFilter={this.updateFilter}
+                                value={this.state.filters['teams']}
+                                getOption={this.filterTeamOptions()}
+                                placeholder="Select Team(s)" />
+                        </Col>
+                    </Row>
+                    <Row className="addSomeSpace">
+                        <Col md={12}>
+                            <FilterRowSelect src="eventDate" notRemote={true}
+                                updateFilter={this.updateFilter}
+                                value={this.state.filters['eventDate']}
+                                buildItems={this.filterEventBuildItems()}
+                                getOption={this.filterEventDateOptions()}
+                                placeholder="Select Month(s)"
+                            />
+                        </Col>
+                    </Row>
+                    <Row className="addSomeSpace">
+                        <Col md={12}>
+                            <FilterRowSelect
+                                src="events" url={this.props.apiLinks.events}
+                                updateFilter={this.updateFilter}
+                                value={this.state.filters['events']}
+                                getOption={this.filterEventsOptions()}
+                                placeholder="Select Events(s)"
+                            />
+                        </Col>
+                    </Row>
+                    <Row className="addSomeSpace">
+                        <Col md={12}>
+                            <FilterRowSelect
+                                src="organizations" url={this.props.apiLinks.allOrgs}
+                                updateFilter={this.updateFilter}
+                                value={this.state.filters['organizations']}
+                                getOption={this.filterOrganizationsOptions()}
+                                placeholder="Select Org(s)"
+                            />
+                        </Col>
+                    </Row>
+                    <Row className="addSomeSpace">
+                        <Col md={12}>
+                            <FilterRowSelect
+                                src="committees" url={this.props.apiLinks.committee}
+                                value={this.state.filters['committees']}
+                                updateFilter={this.updateFilter}
+                                getOption={this.filterCommitteeOptions()}
+                                placeholder="Select Committee(s)"
+                            />
+                        </Col>
+                    </Row>
+                </div>
+                <Button onClick={this.props.onFilterApply} className="addSomeSpace"
+                        color="success" size="sm">
+                        Apply</Button>
+            </PopoverBody>
+        </Popover>
     }
 
     private filterCommitteeOptions() {

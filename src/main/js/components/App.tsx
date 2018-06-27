@@ -30,7 +30,7 @@ class App extends React.Component<any, any> {
                 events: BASE_URL + '/pdb/api/events/',
                 listing: BASE_URL + "/pdb/api/participants/byrole",
                 logout: BASE_URL + "/logout",
-                markAllApproved: BASE_URL + "/pdb/api/approvals/approve",
+                markAllApproved: BASE_URL + "/pdb/api/participants/approveAll",
                 municipalities: BASE_URL + '/location/api/municipalities',
                 municipalityUrl: BASE_URL + "/location/api/districts/__district_id__/municipalities",
                 organizationUrl: BASE_URL + '/pdb/api/parties/__party_id__/organizations',
@@ -88,7 +88,7 @@ class App extends React.Component<any, any> {
         return (
             <Router>
                 <div className="App">
-                    <Navbar expand="md" color="dark">
+                    <Navbar expand="sm" color="dark">
                         <NavbarBrand href="/">Participant Database</NavbarBrand>
                         <Nav className="ml-auto">
                             <NavItem>

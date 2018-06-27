@@ -52,6 +52,7 @@ task doTest(type: Exec) {
     inputs.file("test.py")
     outputs.dir('build/')
     commandLine 'python', 'test.py'
+    commandLine 'sh', '__tests__/clean_test_data'
 }
 
 dependencies {

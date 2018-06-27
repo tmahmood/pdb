@@ -4,11 +4,14 @@ import org.springframework.data.repository.CrudRepository;
 
 
 import org.di.participantdb.models.Event;
+import org.di.participantdb.models.Participant;
 import java.util.Date;
 import java.util.List;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.rest.core.annotation.RestResource;
 import org.springframework.data.jpa.repository.*;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.transaction.annotation.Transactional;
 
 public interface EventRepository extends CrudRepository<Event, Long> {
 
@@ -17,4 +20,10 @@ public interface EventRepository extends CrudRepository<Event, Long> {
     @RestResource(path="forMonth", rel="forMonth")
     @Query("SELECT e FROM Event e where to_char(date_trunc('month', eventDate), 'YYYY-MM') = :month")
     List<Event> findByMonth(@Param("month") String month);
+
+    @PreAuthorize("hasAuthority('ROLE_MANAGEMENT') ")
+    @Modifying
+    @Transactional
+    @Query("delete from Event o where o.id not in (select event.id from Participant)")
+    void deleteUnusedEvents();
 }

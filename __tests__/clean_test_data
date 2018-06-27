@@ -1,0 +1,6 @@
+#!/bin/bash
+
+psql -hlocalhost -U postgres -w <<< "delete from pdb.events ev where ev.id not in (select event_id from pdb.participants);"
+psql -hlocalhost -U postgres -w <<< "delete from pdb.designations ev where ev.id not in (select designation_id from pdb.participants);"
+psql -hlocalhost -U postgres -w <<< "delete from pdb.organizations ev where ev.id not in (select organization_id from pdb.participants);"
+

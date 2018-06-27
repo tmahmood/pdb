@@ -41,6 +41,9 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         assert response.status_code == 200
         pid = response.json()["id"]
         self.dummies.append(pid)
+        self.events.append(pdata['eventName'])
+        self.orgs.append(pdata['participantOrganization'])
+        self.desig.append(pdata['participantDesignation'])
         return response, participant, pid
 
     def create_participants(self, req, n=1, data=None):
@@ -59,6 +62,9 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
         self.session_entry = requests.Session()
         self.dummies = []
+        self.desig = []
+        self.orgs = []
+        self.events = []
         self.session_entry.post(
             BASE_URL + 'login',
             data={"username": "entry_raj", "password": "entry"},
@@ -86,6 +92,9 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
     def tearDown(self):
         """close stuffs"""
         for dummy in self.dummies:
+            url = BASE_URL + 'pdb/api/participants/%s' % dummy
+            self.session_entry.delete(url)
+        for desig in self.desig:
             url = BASE_URL + 'pdb/api/participants/%s' % dummy
             self.session_entry.delete(url)
         self.session_entry.close()

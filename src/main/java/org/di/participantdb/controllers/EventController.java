@@ -1,15 +1,12 @@
 package org.di.participantdb.controllers;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.*;
 import org.di.participantdb.models.Event;
 import org.di.participantdb.repositories.EventRepository;
 import java.util.Date;
+import java.util.HashMap;
+
 import lombok.Data;
 
 
@@ -19,6 +16,14 @@ import lombok.Data;
 public class EventController {
     EventRepository eventRepository;
 
+
+    @GetMapping(path = "/deleteUnused")
+    public HashMap<String, String> deleteUnusedEvents() {
+        eventRepository.deleteUnusedEvents();
+        HashMap<String, String> vals = new HashMap<>();
+        vals.put("status", "Deleted");
+        return vals;
+    }
 
     @Autowired
     public EventController(EventRepository eventRepository) {

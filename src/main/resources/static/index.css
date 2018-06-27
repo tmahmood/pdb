@@ -72,6 +72,7 @@ span.error {
 }
 
 .popover {
-  max-width: 800px!important;
+  max-width: 900px!important;
+  min-width: 300px!important;
   width: auto;
 }
