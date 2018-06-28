@@ -5,9 +5,9 @@ class FilterRowSelect extends React.Component<any, any> {
     constructor(props: any) {
         super(props);
         this.handleSelectChange = this.handleSelectChange.bind(this);
-        this.state = {
+        this.setState({
             value: this.props.value || []
-        }
+        });
     }
 
     public componentWillMount() {

@@ -82,7 +82,7 @@ class ParticipantListing extends React.Component<any, any> {
         this.onHideColumnClick = this.onHideColumnClick.bind(this);
         this.onMarkAsApprovedClick = this.onMarkAsApprovedClick.bind(this);
         this.showReviewWindow = this.showReviewWindow.bind(this);
-        this.state = {
+        this.setState({
             actionType: null,
             selectingFilter: false,
             cSelected: [],
@@ -105,7 +105,7 @@ class ParticipantListing extends React.Component<any, any> {
             showColumns: localStorage.getItem('showColumns') == null ? 4194303 : localStorage.getItem('showColumns'),
             thanas: null,
             unions: null,
-        }
+        });
     }
 
     public showSearchFilterSelection() {

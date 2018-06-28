@@ -14,8 +14,6 @@ import UnionView from './UnionView';
 class RejectField extends React.Component<any, any> {
     constructor(props: any) {
         super(props);
-        this.state = {
-        }
         this.getRejected = this.getRejected.bind(this);
     }
 

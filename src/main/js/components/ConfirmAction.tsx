@@ -6,9 +6,9 @@ class ConfirmAction extends React.Component<any, any> {
         super(props);
         this.toggle = this.toggle.bind(this);
         this.confirmDelete = this.confirmDelete.bind(this);
-        this.state = {
+        this.setState({
           modal: false
-        }
+        });
     }
 
     public toggle() {

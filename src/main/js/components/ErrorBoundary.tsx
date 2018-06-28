@@ -4,9 +4,9 @@ import { Alert } from 'reactstrap';
 class ErrorBoundary extends React.Component<any, any> {
     constructor(props: any) {
         super(props);
-        this.state = {
+        this.setState({
             hasError: false
-        }
+        });
     }
 
     public componentDidCatch(error:any, errorInfo:any) {

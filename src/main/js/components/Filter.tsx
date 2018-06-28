@@ -12,9 +12,9 @@ class Filter extends React.Component<any, any> {
 
     constructor(props: any) {
         super(props);
-        this.state = {
+        this.setState({
             filters: this.props.selectedFilters || {}
-        }
+        });
         this.updateFilter = this.updateFilter.bind(this);
     }
 

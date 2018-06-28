@@ -7,9 +7,9 @@ import ConfirmAction from './ConfirmAction';
 class ParticipantAction extends React.Component<any, any> {
     constructor(props: any) {
         super(props);
-        this.state = {
+        this.setState({
             cellInfo: props.cellInfo
-        }
+        });
         this.updateCurrentSelectedRow = this.updateCurrentSelectedRow.bind(this);
     }
 

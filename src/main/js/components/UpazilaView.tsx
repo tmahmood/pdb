@@ -2,9 +2,9 @@ import * as React from 'react';
 class UpazilaView extends React.Component<any, any> {
     constructor(props: any) {
         super(props);
-        this.state = {
+        this.setState({
             hasError: false
-        }
+        });
     }
 
     public componentDidCatch(error:any, info:any) {

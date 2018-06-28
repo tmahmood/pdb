@@ -13,7 +13,7 @@ class App extends React.Component<any, any> {
 
     constructor(props: any) {
         super(props);
-        this.state = {
+        this.setState({
             apiLinks: {
                 allDivisions: BASE_URL + "/location/api/divisions/all",
                 allOrgs: BASE_URL + '/pdb/api/organizations/',
@@ -54,7 +54,7 @@ class App extends React.Component<any, any> {
             },
             userDetails: null,
             userDetailsLoading: true,
-        }
+        });
     }
 
     public componentDidMount() {

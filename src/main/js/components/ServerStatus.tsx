@@ -6,9 +6,9 @@ class ServerStatus extends React.Component<any, any> {
 
   constructor(props: any) {
     super(props);
-    this.state = {
+    this.setState({
         state: "GOOD"
-    };
+    });
     this.timerID = null;
   }
 
