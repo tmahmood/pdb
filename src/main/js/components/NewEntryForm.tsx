@@ -141,7 +141,7 @@ class NewEntryForm extends React.Component<any, any> {
         this.handleNewParticipantClick = this.handleNewParticipantClick.bind(this);
         this.updateOrganizationUrl = this.updateOrganizationUrl.bind(this);
         this.handlePhoneChange = this.handlePhoneChange.bind(this);
-        this.setState(this.setDefaultState());
+        this.state = this.setDefaultState();
     }
 
 

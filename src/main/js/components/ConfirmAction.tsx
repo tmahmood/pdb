@@ -1,14 +1,21 @@
 import * as React from 'react';
 import { Button, Modal, ModalBody, ModalFooter, ModalHeader } from 'reactstrap';
 
-class ConfirmAction extends React.Component<any, any> {
+
+interface IConfirmActionState {
+    modal: boolean
+}
+
+
+class ConfirmAction extends React.Component<any, IConfirmActionState> {
+    state: IConfirmActionState;
     constructor(props: any) {
         super(props);
         this.toggle = this.toggle.bind(this);
         this.confirmDelete = this.confirmDelete.bind(this);
-        this.setState({
+        this.state = {
           modal: false
-        });
+        }
     }
 
     public toggle() {

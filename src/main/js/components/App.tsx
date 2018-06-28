@@ -8,54 +8,56 @@ import ParticipantListing from './ParticipantListing';
 import User from './User';
 
 const BASE_URL = '';
+type State = typeof initialState;
+const initialState =  {
+    apiLinks: {
+        allDivisions: BASE_URL + "/location/api/divisions/all",
+        allOrgs: BASE_URL + '/pdb/api/organizations/',
+        allParticipants: BASE_URL + "/pdb/api/participants/",
+        allPending: BASE_URL + "/pdb/api/participants/pending",
+        approvals: BASE_URL + "/pdb/api/approvals",
+        cityCorporations: BASE_URL + "/location/api/citycorporations/withdivision",
+        cityCorpsUrl: BASE_URL + '/location/api/divisions/__division_id__/citycorporations',
+        committee: BASE_URL + "/pdb/api/committees",
+        designations: BASE_URL + "/pdb/api/designations",
+        districtUrl: BASE_URL + "/location/api/divisions/__division_id__/districts",
+        districts: BASE_URL + "/location/api/districts",
+        divisions: BASE_URL + "/location/api/divisions",
+        events: BASE_URL + '/pdb/api/events/',
+        listing: BASE_URL + "/pdb/api/participants/byrole",
+        logout: BASE_URL + "/logout",
+        markAllApproved: BASE_URL + "/pdb/api/participants/approveAll",
+        municipalities: BASE_URL + '/location/api/municipalities',
+        municipalityUrl: BASE_URL + "/location/api/districts/__district_id__/municipalities",
+        organizationUrl: BASE_URL + '/pdb/api/parties/__party_id__/organizations',
+        orgs: BASE_URL + "/pdb/api/parties/organizations",
+        participantApprove: BASE_URL + '/pdb/api/participants/__participant_id__/good',
+        participantCreate: BASE_URL + '/pdb/create',
+        participantDelete: BASE_URL + '/pdb/api/participants/',
+        participantEdit: BASE_URL + "/pdb/edit/",
+        parties: BASE_URL + "/pdb/api/parties",
+        partiesWithOrgs: BASE_URL + "/pdb/api/parties/withOrgs",
+        requiredConditions: BASE_URL + '/pdb/api/requiredConditions/',
+        saveParticipant: BASE_URL + "/pdb/api/participants/save",
+        teams: BASE_URL + "/api/teams",
+        thanaUrl: BASE_URL + '/location/api/districts/__district_id__/thanas',
+        thanas: BASE_URL + '/location/api/thanas',
+        unionUrl: BASE_URL + '/location/api/upazilas/__upazila_id__/unions',
+        unions: BASE_URL + '/location/api/unions/',
+        upazilaUrl: BASE_URL + "/location/api/districts/__district_id__/upazilas",
+        updateApprovalStatus: BASE_URL + "/pdb/api/approvals/update",
+        userDetails: BASE_URL + "/pdb/user",
+    },
+    userDetails: {
+        name: "",
+        roles: [""],
+    },
+    userDetailsLoading: true,
+}
 
-class App extends React.Component<any, any> {
+class App extends React.Component<any, State> {
 
-    constructor(props: any) {
-        super(props);
-        this.setState({
-            apiLinks: {
-                allDivisions: BASE_URL + "/location/api/divisions/all",
-                allOrgs: BASE_URL + '/pdb/api/organizations/',
-                allParticipants: BASE_URL + "/pdb/api/participants/",
-                allPending: BASE_URL + "/pdb/api/participants/pending",
-                approvals: BASE_URL + "/pdb/api/approvals",
-                cityCorporations: BASE_URL + "/location/api/citycorporations/withdivision",
-                cityCorpsUrl: BASE_URL + '/location/api/divisions/__division_id__/citycorporations',
-                committee: BASE_URL + "/pdb/api/committees",
-                designations: BASE_URL + "/pdb/api/designations",
-                districtUrl: BASE_URL + "/location/api/divisions/__division_id__/districts",
-                districts: BASE_URL + "/location/api/districts",
-                divisions: BASE_URL + "/location/api/divisions",
-                events: BASE_URL + '/pdb/api/events/',
-                listing: BASE_URL + "/pdb/api/participants/byrole",
-                logout: BASE_URL + "/logout",
-                markAllApproved: BASE_URL + "/pdb/api/participants/approveAll",
-                municipalities: BASE_URL + '/location/api/municipalities',
-                municipalityUrl: BASE_URL + "/location/api/districts/__district_id__/municipalities",
-                organizationUrl: BASE_URL + '/pdb/api/parties/__party_id__/organizations',
-                orgs: BASE_URL + "/pdb/api/parties/organizations",
-                participantApprove: BASE_URL + '/pdb/api/participants/__participant_id__/good',
-                participantCreate: BASE_URL + '/pdb/create',
-                participantDelete: BASE_URL + '/pdb/api/participants/',
-                participantEdit: BASE_URL + "/pdb/edit/",
-                parties: BASE_URL + "/pdb/api/parties",
-                partiesWithOrgs: BASE_URL + "/pdb/api/parties/withOrgs",
-                requiredConditions: BASE_URL + '/pdb/api/requiredConditions/',
-                saveParticipant: BASE_URL + "/pdb/api/participants/save",
-                teams: BASE_URL + "/api/teams",
-                thanaUrl: BASE_URL + '/location/api/districts/__district_id__/thanas',
-                thanas: BASE_URL + '/location/api/thanas',
-                unionUrl: BASE_URL + '/location/api/upazilas/__upazila_id__/unions',
-                unions: BASE_URL + '/location/api/unions/',
-                upazilaUrl: BASE_URL + "/location/api/districts/__district_id__/upazilas",
-                updateApprovalStatus: BASE_URL + "/pdb/api/approvals/update",
-                userDetails: BASE_URL + "/pdb/user",
-            },
-            userDetails: null,
-            userDetailsLoading: true,
-        });
-    }
+    readonly state: any = initialState;
 
     public componentDidMount() {
         fetch(this.state.apiLinks.userDetails, { credentials: 'include' })
@@ -63,7 +65,7 @@ class App extends React.Component<any, any> {
             .then(json => {
                 this.setState({
                     userDetails: json,
-                    userDetailsloading: false
+                    userDetailsLoading: false
                 });
             });
     }
@@ -100,8 +102,7 @@ class App extends React.Component<any, any> {
                                     className="nav-link"
                                     to="/pdb/pending">Pending Participants</NavLink>
                             </NavItem>
-                            {this.state.userDetails !== null &&
-                                this.state.userDetails.roles.indexOf("ROLE_DATA_ENTRY") > -1 &&
+                            {this.state.userDetails && this.state.userDetails.roles.indexOf("ROLE_DATA_ENTRY") > -1 &&
                                 <NavItem>
                                     <NavLink key="newParticipantDetails"
                                         activeClassName="active"
@@ -113,7 +114,7 @@ class App extends React.Component<any, any> {
                         <Nav className="ml-auto">
                             <NavItem>
                                 <NavLink className="nav-link" to={this.state.apiLinks.logout}
-                                    onClick={this.onLogout}>logout <b>[ {this.state.userDetails !== null ? this.state.userDetails.name : ''} ]</b>
+                                    onClick={this.onLogout}>logout <b>[ {this.state.userDetails ? this.state.userDetails.name : ''} ]</b>
                                 </NavLink>
                             </NavItem>
                         </Nav>

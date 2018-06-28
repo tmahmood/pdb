@@ -4,12 +4,17 @@ import { Button, ButtonGroup, Col, Row } from 'reactstrap';
 import ConfirmAction from './ConfirmAction';
 
 
-class ParticipantAction extends React.Component<any, any> {
+interface IActionState {
+    cellInfo: {[id:string]: any}
+}
+
+class ParticipantAction extends React.Component<any, IActionState> {
+    state: IActionState
     constructor(props: any) {
         super(props);
-        this.setState({
+        this.state = {
             cellInfo: props.cellInfo
-        });
+        }
         this.updateCurrentSelectedRow = this.updateCurrentSelectedRow.bind(this);
     }
 

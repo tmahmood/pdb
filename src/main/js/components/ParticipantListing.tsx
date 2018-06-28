@@ -66,8 +66,58 @@ const REL_FIELDS = ['eventName', 'eventDate',
 //
 
 
-class ParticipantListing extends React.Component<any, any> {
+interface IParticipantListingState {
+    actionType: any,
+    error?: any,
+    errorInfo?: any,
+    cityCorps: any,
+    currentSelectedRow: any,
+    doneLoading: boolean,
+    filters?: {[id:string]:string},
+    hasError: boolean,
+    limit: number,
+    locations: any,
+    municipalities: any,
+    pageDetails: any,
+    pages: number,
+    participants?: [any],
+    rejected: any,
+    rowSelected: boolean,
+    selectedRows?: any,
+    selectingFilter: boolean,
+    showColumns: number,
+    thanas: any,
+    unions: any,
+    loading?: boolean,
+    tableState?: any,
+    reactTableInstance?:any,
+}
 
+const initialState:IParticipantListingState = {
+    actionType: null,
+    selectingFilter: false,
+    cityCorps: null,
+    currentSelectedRow: null,
+    doneLoading: false,
+    filters: JSON.parse(localStorage.getItem('filtering')) || {},
+    hasError: false,
+    limit: localStorage.getItem('pageSize') == null ? 20 : +localStorage.getItem('pageSize'),
+    locations: null,
+    municipalities: null,
+    pageDetails: null,
+    pages: 0,
+    rejected: {},
+    rowSelected: false,
+    selectedRows: { 'approve': [], 'reject': [] },
+    showColumns: localStorage.getItem('showColumns') == null ? 4194303 : +localStorage.getItem('showColumns'),
+    thanas: null,
+    unions: null,
+};
+
+class ParticipantListing extends React.Component<any, IParticipantListingState> {
+
+    readonly state: IParticipantListingState;
+    
     // {{{ life cycle
     constructor(props: any) {
         super(props);
@@ -82,30 +132,7 @@ class ParticipantListing extends React.Component<any, any> {
         this.onHideColumnClick = this.onHideColumnClick.bind(this);
         this.onMarkAsApprovedClick = this.onMarkAsApprovedClick.bind(this);
         this.showReviewWindow = this.showReviewWindow.bind(this);
-        this.setState({
-            actionType: null,
-            selectingFilter: false,
-            cSelected: [],
-            cityCorps: null,
-            currentSelectedRow: null,
-            doneLoading: false,
-            eventDates: [],
-            filters: JSON.parse(localStorage.getItem('filtering')) || {},
-            forMonth: this.procDate(new Date()),
-            hasError: false,
-            limit: localStorage.getItem('pageSize') == null ? 20 : localStorage.getItem('pageSize'),
-            locations: null,
-            municipalities: null,
-            pageDetails: null,
-            pages: 0,
-            participants: [],
-            rejected: {},
-            rowSelected: false,
-            selectedRows: { 'approve': [], 'reject': [] },
-            showColumns: localStorage.getItem('showColumns') == null ? 4194303 : localStorage.getItem('showColumns'),
-            thanas: null,
-            unions: null,
-        });
+        this.state = initialState
     }
 
     public showSearchFilterSelection() {
@@ -283,7 +310,7 @@ class ParticipantListing extends React.Component<any, any> {
     }
 
     public loadPageData(page: string, pageSize: string, sorting: string, filterb64: string) {
-        this.setState({ participants: [] });
+        this.setState({ participants: null });
         const url: string = this.whichUrlToUse(page, pageSize, sorting, filterb64);
         // first load participants
         fetch(url, { credentials: 'include' })
@@ -348,7 +375,6 @@ class ParticipantListing extends React.Component<any, any> {
     /// }}}
     // {{{ states
     public toggleIsOpen() {
-        // check if currentSelectedRow is rejected
         if (this.state.currentSelectedRow >= 0 && this.props.userDetails.roles.indexOf('ROLE_DATA_ENTRY') < 0) {
             const pid: number = this.state.participants[this.state.currentSelectedRow].participantId;
             if (pid in this.state.rejected) {
@@ -535,7 +561,7 @@ class ParticipantListing extends React.Component<any, any> {
             { Header: 'Event', headerClassName: 'header-class', columns: parent.getEventColumns() },
             { Header: 'Party Member Details', headerClassName: 'header-class', columns: parent.getParticipantColumns() },
         ];
-        const { pageDetails, data, ...state } = this.state;
+        const { pageDetails, ...state } = this.state;
         return <React.Fragment>
             <Row>
                 {parent.showSaveChangesButton(props) && 
@@ -600,15 +626,17 @@ class ParticipantListing extends React.Component<any, any> {
             </Row>
             <div>
             </div>
-            <Row className="addSomeSpace">
-                <Col md={12}>
-                    <ReactTable data={state.participants} className="-striped -highlight"
-                        loading={state.loading} columns={columns} pages={state.pages}
-                        style={{ height: "500px" }}
-                        defaultPageSize={state.limit} onFetchData={this.fetchData} manual={true}
-                    />
-                </Col>
-            </Row>
+                <Row className="addSomeSpace">
+                    <Col md={12}>
+                        <ErrorBoundary>
+                            <ReactTable data={state.participants} className="-striped -highlight"
+                                loading={state.loading} columns={columns} pages={state.pages}
+                                style={{ height: "500px" }}
+                                defaultPageSize={state.limit} onFetchData={this.fetchData} manual={true}
+                            />}
+                        </ErrorBoundary>
+                    </Col>
+                </Row>
             {this.state.currentSelectedRow !== null && <RejectField show={this.state.rowSelected} 
                     toggle={this.toggleIsOpen}
                     target={this.state.currentSelectedRow} 

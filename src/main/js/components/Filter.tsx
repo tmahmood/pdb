@@ -7,14 +7,19 @@ import FilterRowSelect from './FilterRowSelect';
 
 const rangeMoment = extendMoment(moment);
 
+interface IFilterState {
+    filters?: {[id:string]: string}
+}
 
-class Filter extends React.Component<any, any> {
+class Filter extends React.Component<any, IFilterState> {
+
+    state: IFilterState;
 
     constructor(props: any) {
         super(props);
-        this.setState({
+        this.state = {
             filters: this.props.selectedFilters || {}
-        });
+        }
         this.updateFilter = this.updateFilter.bind(this);
     }
 

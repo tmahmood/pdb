@@ -1,13 +1,18 @@
 import * as React from 'react';
 import Select from 'react-select';
 
-class FilterRowSelect extends React.Component<any, any> {
+interface IFilterRowSelectState {
+    value?: [any]
+    items?: [any]
+}
+
+class FilterRowSelect extends React.Component<any, IFilterRowSelectState> {
+
+    state: IFilterRowSelectState;
+
     constructor(props: any) {
         super(props);
         this.handleSelectChange = this.handleSelectChange.bind(this);
-        this.setState({
-            value: this.props.value || []
-        });
     }
 
     public componentWillMount() {

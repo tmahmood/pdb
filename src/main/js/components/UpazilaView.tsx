@@ -1,10 +1,16 @@
 import * as React from 'react';
-class UpazilaView extends React.Component<any, any> {
+
+interface IUpazilaState {
+    hasError: boolean
+}
+
+class UpazilaView extends React.Component<any, IUpazilaState> {
+    state: IUpazilaState;
     constructor(props: any) {
         super(props);
-        this.setState({
+        this.state = {
             hasError: false
-        });
+        }
     }
 
     public componentDidCatch(error:any, info:any) {

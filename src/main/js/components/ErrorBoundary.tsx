@@ -1,12 +1,21 @@
 import * as React from 'react';
 import { Alert } from 'reactstrap';
 
-class ErrorBoundary extends React.Component<any, any> {
+interface IEBState {
+    hasError: boolean
+    error?: any,
+    errorInfo?: any
+}
+
+class ErrorBoundary extends React.Component<any, IEBState> {
+
+    state:IEBState
+
     constructor(props: any) {
         super(props);
-        this.setState({
+        this.state = {
             hasError: false
-        });
+        }
     }
 
     public componentDidCatch(error:any, errorInfo:any) {
