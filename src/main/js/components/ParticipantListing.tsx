@@ -90,7 +90,7 @@ class ParticipantListing extends React.Component<any, any> {
             currentSelectedRow: null,
             doneLoading: false,
             eventDates: [],
-            filters: [],
+            filters: JSON.parse(localStorage.getItem('filtering')) || {},
             forMonth: this.procDate(new Date()),
             hasError: false,
             limit: localStorage.getItem('pageSize') == null ? 20 : localStorage.getItem('pageSize'),
@@ -512,6 +512,14 @@ class ParticipantListing extends React.Component<any, any> {
             (role: string) => props.userDetails.roles.indexOf(role) > -1
         ).some((elm: boolean) => elm)
     }
+
+    public onClearFilter() {
+        let filters = this.state.filters;
+        filters = {}
+        localStorage.setItem('filtering', JSON.stringify({}));
+        this.setState({filters});
+        this.refreshTable();
+    }
     /// }}}
     // {{{ rendering
     public render() {
@@ -542,6 +550,7 @@ class ParticipantListing extends React.Component<any, any> {
                     <Button size="sm" id="SearchFilterBtn" onClick={this.showSearchFilterSelection} color="primary"><i className="fas fa-search" />{' '}Search</Button>
                     <Filter updateFilters={this.updateFilters} {...props}
                             toggle={this.showSearchFilterSelection}
+                            selectedFilters={this.state.filters}
                             onFilterApply={this.refreshTable}  
                             target="SearchFilterBtn"
                             show={this.state.selectingFilter} />

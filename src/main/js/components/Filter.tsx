@@ -13,7 +13,7 @@ class Filter extends React.Component<any, any> {
     constructor(props: any) {
         super(props);
         this.state = {
-            filters: {}
+            filters: this.props.selectedFilters || {}
         }
         this.updateFilter = this.updateFilter.bind(this);
     }
@@ -24,6 +24,7 @@ class Filter extends React.Component<any, any> {
         const filters = this.state.filters;
         filters[src] = val;
         this.setState({ filters });
+        localStorage.setItem('filtering', JSON.stringify(filters));
         this.props.updateFilters(filters);
     }
 
@@ -89,9 +90,11 @@ class Filter extends React.Component<any, any> {
                         </Col>
                     </Row>
                 </div>
-                <Button onClick={this.props.onFilterApply} className="addSomeSpace"
-                        color="success" size="sm">
-                        Apply</Button>
+                <div className="addSomeSpace">
+                    <Button onClick={this.props.onFilterApply}
+                            color="success" size="sm">
+                            Apply</Button>
+                </div>
             </PopoverBody>
         </Popover>
     }
