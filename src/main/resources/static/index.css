@@ -76,3 +76,8 @@ span.error {
   min-width: 300px!important;
   width: auto;
 }
+
+.active {
+    font-weight: bold;
+    color: #E0E0E0;
+}

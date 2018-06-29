@@ -25,6 +25,7 @@ const PHON = 1 << 20;
 const EMAL = 1 << 21;
 const USER = 1 << 22;
 const INST = 1 << 23;
+const PTID = 1 << 24;
 
 class ColumnVisibility extends React.Component<any, any> {
 
@@ -33,6 +34,7 @@ class ColumnVisibility extends React.Component<any, any> {
         const props = this.props;
          return <Col md={12}>
                     <ButtonGroup>
+                        <Button color="secondary" size="sm" value={PTID} onClick={props.onHideColumnClick} active={props.checkField(PTID)}>ID</Button>
                         <Button color="secondary" size="sm" value={TEAM} onClick={props.onHideColumnClick} active={props.checkField(TEAM)}>team</Button>
                         <Button color="secondary" size="sm" value={STAT} onClick={props.onHideColumnClick} active={props.checkField(STAT)}>status</Button>
                         <Button color="secondary" size="sm" value={ACTN} onClick={props.onHideColumnClick} active={props.checkField(ACTN)}>action</Button>

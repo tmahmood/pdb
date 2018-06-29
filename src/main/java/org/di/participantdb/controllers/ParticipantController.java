@@ -79,7 +79,7 @@ class ParticipantController {
     private final PartyRepository partyRepository;
     private final CommitteeRepository committeeRepository;
     private final ParticipantlogRepository participantlogRepository;
-    private final HashMap<Long, HttpStatus> approvalStatusCode;
+    private final HashMap<Integer, HttpStatus> approvalStatusCode;
     private final HashMap<Long, String> approvalStatusMessages;
 
     @Autowired
@@ -106,10 +106,10 @@ class ParticipantController {
         approvalStatusMessages.put(2L, "You're not allowed to make change");
         approvalStatusMessages.put(3L, "FAILED TO SAVE");
         approvalStatusCode = new HashMap<>();
-        approvalStatusCode.put(0L, HttpStatus.ACCEPTED);
-        approvalStatusCode.put(1L, HttpStatus.NOT_FOUND);
-        approvalStatusCode.put(2L, HttpStatus.FORBIDDEN);
-        approvalStatusCode.put(3L, HttpStatus.BAD_REQUEST);
+        approvalStatusCode.put(0, HttpStatus.ACCEPTED);
+        approvalStatusCode.put(1, HttpStatus.NOT_FOUND);
+        approvalStatusCode.put(2, HttpStatus.FORBIDDEN);
+        approvalStatusCode.put(3, HttpStatus.BAD_REQUEST);
     }
 
     HashMap<String, String> buildSuccessResponse(Long id, String status) {

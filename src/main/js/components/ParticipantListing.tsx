@@ -49,6 +49,7 @@ const PHON = 1 << 20;
 const EMAL = 1 << 21;
 const USER = 1 << 22;
 const INST = 1 << 23;
+const PTID = 1 << 24;
 
 const TEAM_ROLES = [
     "ROLE_MANAGER",
@@ -62,7 +63,7 @@ const TEAM_ROLES = [
 
 const REL_FIELDS = ['eventName', 'eventDate',
     'designationName', 'organizationName',
-    'partyName', 'committeeName'];
+    'partyName', 'committeeName', 'participantId'];
 // }}}
 //
 
@@ -264,6 +265,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
                 eventName: 'event.eventName',
                 organizationName: 'organization.name',
                 partyName: 'party.name',
+                participantId: 'id',
             }
             state.sorted.map((elm: any) => {
                 let s: string = '';
@@ -272,7 +274,9 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
                 } else {
                     s = elm.id;
                 }
-                sortlist.push(`sort=${s},${!elm.desc ? "asc" : "desc"}`);
+                if (s !== undefined) {
+                    sortlist.push(`sort=${s},${!elm.desc ? "asc" : "desc"}`);
+                }
             });
             sorting = sortlist.join("&");
             // setter
@@ -459,6 +463,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
     public getActionColumns() {
         const parent = this;
         const cols = [];
+        this.checkField(PTID) && cols.push({ Header: '#', accessor: 'participantId', width: 20 });
         this.checkField(TEAM) && cols.push({ Header: 'Team', width: 60, accessor: 'roleName', Cell: (cellInfo: any) => cellInfo.value.replace("ROLE_TEAM_", '') });
         this.checkField(STAT) && cols.push({ Header: 'Status', accessor: 'approvalStatus', width: 80, Cell: (props: any) => <ApprovalStatus approvalStatus={props.value} /> });
         this.checkField(ACTN) && cols.push({ Header: 'Action', className: 'action', width: 160, Cell: (props: any) => <ParticipantAction cellInfo={props} rejected={parent.state.rejected}

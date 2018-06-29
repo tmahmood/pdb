@@ -280,7 +280,7 @@ class NewEntryForm extends React.Component<any, any> {
 
     public validEntries() {
         const current = this.state.current;
-        // cheching the basic ones
+        // checking the basic ones
         const basicDetailsStatus = [
             { status: [null, ''].indexOf(current.participantName)           < 0,  msg: "Participant Name" },
             { status: [null, ''].indexOf(current.eventName)                 < 0,  msg: "Event Name" },
@@ -392,14 +392,7 @@ class NewEntryForm extends React.Component<any, any> {
                         message: "Participant Saved. Will reload page in 4 seconds",
                     }
                 });
-                setTimeout(() => {
-                    if(parent.state.current.participantId) {
-                        parent.setState(parent.setDefaultState());
-                        window.location.href = parent.props.apiLinks.participantCreate;
-                    } else {
-                        window.location.reload();
-                    }
-                }, 4000)
+                parent.setState(parent.setDefaultState());
             } else {
                 localStorage.setItem('lastEnteredData', JSON.stringify(parent.state.current));
                 parent.setState({
@@ -782,9 +775,6 @@ class NewEntryForm extends React.Component<any, any> {
         };
 
         return <React.Fragment>
-            <Alert color="warning">
-                {"This is a very indev project, please report problems to Tarin. Sorry about that!"}
-            </Alert>
             {this.state.notice.message != null &&
             <Alert color={this.state.notice.color}>
                 {this.state.notice.message}
