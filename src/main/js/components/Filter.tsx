@@ -2,28 +2,29 @@ import * as moment from 'moment';
 import { extendMoment } from 'moment-range';
 import * as React from 'react';
 import { Button, Col, Row, Popover, PopoverBody, PopoverHeader } from 'reactstrap';
+import ErrorBoundary from './ErrorBoundary';
 
 import FilterRowSelect from './FilterRowSelect';
 
 const rangeMoment = extendMoment(moment);
 
 interface IFilterState {
-    filters?: {[id:string]: string}
+    filters?: {[id:string]: any}
 }
 
 class Filter extends React.Component<any, IFilterState> {
 
-    state: IFilterState;
+    readonly state: IFilterState = {
+        filters: JSON.parse(localStorage.getItem('filtering')) || {},
+    };
 
     constructor(props: any) {
         super(props);
+        this.updateFilter = this.updateFilter.bind(this);
         this.state = {
             filters: this.props.selectedFilters || {}
         }
-        this.updateFilter = this.updateFilter.bind(this);
     }
-
-
 
     public updateFilter(src: string, val: any) {
         const filters = this.state.filters;

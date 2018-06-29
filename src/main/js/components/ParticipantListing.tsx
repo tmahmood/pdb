@@ -22,6 +22,8 @@ import UnionView from './UnionView';
 import UpazilaView from './UpazilaView';
 import ParticipantAction from './ParticipantAction';
 import RejectField from './RejectField';
+import ColumnVisibility from './ColumnVisibility'
+
 
 const TEAM = 1;
 const STAT = 2;
@@ -47,7 +49,6 @@ const PHON = 1 << 20;
 const EMAL = 1 << 21;
 const USER = 1 << 22;
 const INST = 1 << 23;
-
 
 const TEAM_ROLES = [
     "ROLE_MANAGER",
@@ -80,7 +81,7 @@ interface IParticipantListingState {
     municipalities: any,
     pageDetails: any,
     pages: number,
-    participants?: [any],
+    participants?: any,
     rejected: any,
     rowSelected: boolean,
     selectedRows?: any,
@@ -96,6 +97,7 @@ interface IParticipantListingState {
 const initialState:IParticipantListingState = {
     actionType: null,
     selectingFilter: false,
+    loading: true,
     cityCorps: null,
     currentSelectedRow: null,
     doneLoading: false,
@@ -112,11 +114,12 @@ const initialState:IParticipantListingState = {
     showColumns: localStorage.getItem('showColumns') == null ? 4194303 : +localStorage.getItem('showColumns'),
     thanas: null,
     unions: null,
+    participants: null,
 };
 
 class ParticipantListing extends React.Component<any, IParticipantListingState> {
 
-    readonly state: IParticipantListingState;
+    readonly state: IParticipantListingState = initialState;
     
     // {{{ life cycle
     constructor(props: any) {
@@ -129,10 +132,23 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         this.updateRejectedRow = this.updateRejectedRow.bind(this);
         this.showSearchFilterSelection = this.showSearchFilterSelection.bind(this);
         this.getActionColumns = this.getActionColumns.bind(this);
-        this.onHideColumnClick = this.onHideColumnClick.bind(this);
         this.onMarkAsApprovedClick = this.onMarkAsApprovedClick.bind(this);
         this.showReviewWindow = this.showReviewWindow.bind(this);
-        this.state = initialState
+        this.checkField = this.checkField.bind(this);
+        this.onHideColumnClick = this.onHideColumnClick.bind(this);
+    }
+
+    public onHideColumnClick(event: any) {
+        const item: number = event.target.value;
+        let showColumns: number = this.state.showColumns;
+        showColumns ^= item;
+        localStorage.setItem('showColumns', String(showColumns));
+        this.setState({ showColumns });
+    }
+
+
+    public checkField(whichField: number) {
+        return (whichField & this.state.showColumns) === whichField;
     }
 
     public showSearchFilterSelection() {
@@ -157,14 +173,6 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
             errorInfo,
             hasError: true,
         });
-    }
-
-    public onHideColumnClick(event: any) {
-        const item: number = event.target.value;
-        let showColumns: number = this.state.showColumns;
-        showColumns ^= item;
-        localStorage.setItem('showColumns', String(showColumns));
-        this.setState({ showColumns });
     }
 
     public componentWillMount() {
@@ -448,10 +456,6 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         return d;
     }
 
-    public checkField(whichField: number) {
-        return (whichField & this.state.showColumns) === whichField;
-    }
-
     public getActionColumns() {
         const parent = this;
         const cols = [];
@@ -583,57 +587,18 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
                 </Col>
             </Row>
             <Row className="addSomeSpace">
-                <Col md={12}>
-                    <ButtonGroup>
-                        <Button color="secondary" size="sm" value={TEAM} onClick={this.onHideColumnClick} active={parent.checkField(TEAM)}>team</Button>
-                        <Button color="secondary" size="sm" value={STAT} onClick={this.onHideColumnClick} active={parent.checkField(STAT)}>status</Button>
-                        <Button color="secondary" size="sm" value={ACTN} onClick={this.onHideColumnClick} active={parent.checkField(ACTN)}>action</Button>
-                        <Button color="secondary" size="sm" value={USER} onClick={this.onHideColumnClick} active={parent.checkField(USER)}>user</Button>
-                    </ButtonGroup>{' '}
-                    <ButtonGroup>
-                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={ENAM} active={parent.checkField(ENAM)}>event</Button>
-                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={EDAT} active={parent.checkField(EDAT)}>date</Button>
-                    </ButtonGroup>{' '}
-                    <ButtonGroup>
-                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={NAME} active={parent.checkField(NAME)}>name</Button>
-                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={AGE_} active={parent.checkField(AGE_)}>age</Button>
-                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={GEND} active={parent.checkField(GEND)}>gender</Button>
-                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={PHON} active={parent.checkField(PHON)}>phone</Button>
-                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={EMAL} active={parent.checkField(EMAL)}>email</Button>
-                    </ButtonGroup>{' '}
-                    <ButtonGroup>
-                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={DESG} active={parent.checkField(DESG)}>desig</Button>
-                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={PRTY} active={parent.checkField(PRTY)}>party</Button>
-                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={ORGN} active={parent.checkField(ORGN)}>org</Button>
-                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={COMT} active={parent.checkField(COMT)}>com</Button>
-                    </ButtonGroup>{' '}
-                    <ButtonGroup>
-                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={DIVS} active={parent.checkField(DIVS)}>division</Button>
-                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={NAME} active={parent.checkField(NAME)}>dis</Button>
-                    </ButtonGroup>{' '}
-                    <ButtonGroup>
-                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={UPZL} active={parent.checkField(UPZL)}>upz</Button>
-                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={THAN} active={parent.checkField(THAN)}>thn</Button>
-                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={UNIN} active={parent.checkField(UNIN)}>uni</Button>
-                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={WARD} active={parent.checkField(WARD)}>wrd</Button>
-                    </ButtonGroup>{' '}
-                    <ButtonGroup>
-                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={CICR} active={parent.checkField(CICR)}>citycorp</Button>
-                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={MUNC} active={parent.checkField(MUNC)}>munici</Button>
-                        <Button color="secondary" size="sm" onClick={this.onHideColumnClick} value={INST} active={parent.checkField(INST)}>institute</Button>
-                    </ButtonGroup>
-                </Col>
+                <ColumnVisibility checkField={this.checkField} onHideColumnClick={this.onHideColumnClick}/>
             </Row>
             <div>
             </div>
                 <Row className="addSomeSpace">
                     <Col md={12}>
                         <ErrorBoundary>
-                            <ReactTable data={state.participants} className="-striped -highlight"
+                            <ReactTable data={state.participants || []} className="-striped -highlight"
                                 loading={state.loading} columns={columns} pages={state.pages}
                                 style={{ height: "500px" }}
                                 defaultPageSize={state.limit} onFetchData={this.fetchData} manual={true}
-                            />}
+                            />
                         </ErrorBoundary>
                     </Col>
                 </Row>

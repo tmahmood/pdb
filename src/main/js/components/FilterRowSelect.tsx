@@ -8,11 +8,14 @@ interface IFilterRowSelectState {
 
 class FilterRowSelect extends React.Component<any, IFilterRowSelectState> {
 
-    state: IFilterRowSelectState;
+    readonly state: IFilterRowSelectState = {};
 
     constructor(props: any) {
         super(props);
         this.handleSelectChange = this.handleSelectChange.bind(this);
+        this.state = {
+            value: props.value || {}
+        }
     }
 
     public componentWillMount() {
