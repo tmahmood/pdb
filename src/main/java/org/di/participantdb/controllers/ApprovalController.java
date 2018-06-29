@@ -6,16 +6,13 @@ import java.util.*;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import lombok.Data;
 
-import org.codehaus.groovy.runtime.powerassert.SourceText;
 import org.di.participantdb.models.*;
 import org.di.participantdb.models.Participant;
 import org.di.participantdb.models.QApproval;
 import org.di.participantdb.repositories.*;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.config.PlaceholderConfigurerSupport;
 import org.springframework.data.rest.webmvc.RepositoryRestController;
 import org.springframework.hateoas.Resource;
-import org.springframework.hateoas.Resources;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.Authentication;

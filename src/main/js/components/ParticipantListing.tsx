@@ -89,7 +89,6 @@ interface IParticipantListingState {
     selectingFilter: boolean,
     showColumns: number,
     thanas: any,
-    unions: any,
     loading?: boolean,
     tableState?: any,
     reactTableInstance?:any,
@@ -114,7 +113,6 @@ const initialState:IParticipantListingState = {
     selectedRows: { 'approve': [], 'reject': [] },
     showColumns: localStorage.getItem('showColumns') == null ? 4194303 : +localStorage.getItem('showColumns'),
     thanas: null,
-    unions: null,
     participants: null,
 };
 
@@ -204,13 +202,6 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
             .then(json => {
                 this.setState({
                     municipalities: this.buildMunicipalityTreeByDistricts(json._embedded.municipalities),
-                })
-            });
-        fetch(this.props.apiLinks.unions, { credentials: 'include' })
-            .then(response => response.json())
-            .then(json => {
-                this.setState({
-                    unions: this.buildUnionTreeByUpazila(json._embedded.unions),
                 })
             });
         fetch(this.props.apiLinks.thanas, { credentials: 'include' })
@@ -508,9 +499,10 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
 
     public getUnionView(cellInfo: any) {
         const parent = this;
-        return <ErrorBoundary><UnionView unions={parent.state.unions}
-            {...cellInfo.original} {...parent.props}
-            locations={parent.state.locations} /></ErrorBoundary>
+        return <ErrorBoundary>
+                    <UnionView unionId={cellInfo.original.unionId}
+                                {...parent.props} />
+               </ErrorBoundary>
     }
 
     public getParticipantColumns() {
@@ -616,7 +608,6 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
                     locations={this.state.locations}
                     cityCorps={this.state.cityCorps}
                     municipalities={this.state.municipalities}
-                    unions={this.state.unions}
                     updateRejectedRow={this.updateRejectedRow} 
                     />}
         </React.Fragment>
@@ -688,19 +679,6 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         return updatedThanaTree;
     }
 
-    public buildUnionTreeByUpazila(unions: any) {
-        const updatedUnionTree: any = {};
-        for (const ii of Object.keys(unions)) {
-            const union: any = unions[ii];
-            const upazilaId: number = union.upazilaId;
-            const unionId: number = union.unionId;
-            if (!(upazilaId in updatedUnionTree)) {
-                updatedUnionTree[upazilaId] = {};
-            }
-            updatedUnionTree[upazilaId][unionId] = union;
-        }
-        return updatedUnionTree;
-    }
 
     public refreshTable(event?: any) {
         this.fetchData(this.state.tableState, this.state.reactTableInstance)
