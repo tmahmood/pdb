@@ -396,6 +396,7 @@ class NewEntryForm extends React.Component<any, any> {
                 setTimeout(() => {
                     parent.setState(parent.setDefaultState());
                     this.setState({ resetting: false });
+                    this.props.history.push('/pdb/create');
                     this.forceUpdate();
                 }, 2000);
             } else {
