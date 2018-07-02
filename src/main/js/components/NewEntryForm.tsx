@@ -389,10 +389,15 @@ class NewEntryForm extends React.Component<any, any> {
                     message: null,
                     notice: {
                         color: "success",
-                        message: "Participant Saved. Will reload page in 4 seconds",
+                        message: "Participant Saved",
                     }
                 });
-                parent.setState(parent.setDefaultState());
+                this.setState({ resetting: true });
+                setTimeout(() => {
+                    parent.setState(parent.setDefaultState());
+                    this.setState({ resetting: false });
+                    this.forceUpdate();
+                }, 2000);
             } else {
                 localStorage.setItem('lastEnteredData', JSON.stringify(parent.state.current));
                 parent.setState({
@@ -481,9 +486,10 @@ class NewEntryForm extends React.Component<any, any> {
                         caption: "Event Date *", field: 'eventDate',
                         fieldType: 'date', value: this.state.current.eventDate
                     }, {
-                        caption: 'Team *', changeCondition: () => [null, 'all'].indexOf(parent.state.whatChanged) >= 0,
+                        caption: 'Team *', changeCondition: () => [null, '', 'all'].indexOf(parent.state.whatChanged) >= 0,
                         field: 'participantRoleName',
                         fieldType: 'select',
+                        clearable: true,
                         optionFunc: (team: any) => {
                             return {
                                 label: team.teamName + '-' + team.teamLeader,
@@ -506,11 +512,13 @@ class NewEntryForm extends React.Component<any, any> {
             }, {
                 fields: [{
                     caption: "Gender*", field: "participantGender",
+                    clearable: true,
                     fieldType: "select",
                     options: GENDER,
                     value: GENDER.find(x => x.value === this.state.current.participantGender),
                 }, {
-                    caption: "Party *", changeCondition: () => ['all', null].indexOf(parent.state.whatChanged) >= 0,
+                    caption: "Party *", changeCondition: () => ['all', null, ''].indexOf(parent.state.whatChanged) >= 0,
+                    clearable: true,
                     field: 'participantPartyId', fieldType: "select",
                     optionFunc: (party: any) => ({ label: party.name, value: party.partyId, }),
                     source: props.apiLinks.parties,
@@ -534,11 +542,12 @@ class NewEntryForm extends React.Component<any, any> {
                 fields: [{
                     caption: 'Organization *',
                     changeCondition: () => ['all', "participantPartyId"].indexOf(parent.state.whatChanged) >= 0,
+                    clearable: true,
                     feedback: <small>{"If you don't find Organization, Designation, Committee in the list, type it and click 'Create Option'"}</small>,
                     field: 'participantOrganization', fieldType: 'create',
                     optionFunc: (org: any) => ({ label: org.name, value: org.name }),
                     source: () => {
-                        if (parent.state.current.participantPartyId === null) {
+                        if (parent.state.current.participantPartyId === null || parent.state.current.participantPartyId === '') {
                             return null;
                         }
                         return props.apiLinks.organizationUrl.replace('__party_id__',
@@ -552,6 +561,7 @@ class NewEntryForm extends React.Component<any, any> {
                         return ['all', "participantPartyId", "participantOrganization"]
                             .indexOf(parent.state.whatChanged) >= 0;
                     },
+                    clearable: true,
                     field: 'participantDesignation', fieldType: 'create',
                     optionFunc: (desig: any) => {
                         return {
@@ -567,6 +577,7 @@ class NewEntryForm extends React.Component<any, any> {
                 fields: [{
                     caption: 'Party Committee *',
                     changeCondition: () => ['all', "participantPartyId", "participantOrganization"].indexOf(parent.state.whatChanged) >= 0,
+                    clearable: true,
                     field: 'participantCommittee', fieldType: 'create',
                     optionFunc: (committee: any) => {
                         return {
@@ -582,7 +593,8 @@ class NewEntryForm extends React.Component<any, any> {
             }, { fields: 'hr' }, { fields: 'br' }, {
                 fields: [{
                     caption: 'Division *',
-                    changeCondition: () => ['all', null].indexOf(parent.state.whatChanged) >= 0,
+                    changeCondition: () => ['all', null, ''].indexOf(parent.state.whatChanged) >= 0,
+                    clearable: true,
                     field: 'participantDivision',
                     fieldType: 'select',
                     optionFunc: (division: any) => {
@@ -599,6 +611,7 @@ class NewEntryForm extends React.Component<any, any> {
                         return ['all', "participantDivision"]
                             .indexOf(parent.state.whatChanged) >= 0;
                     },
+                    clearable: true,
                     field: 'participantDistrict',
                     fieldType: 'select',
                     optionFunc: (district: any) => {
@@ -608,7 +621,7 @@ class NewEntryForm extends React.Component<any, any> {
                         }
                     },
                     source: () => {
-                        if (parent.state.current.participantDivision === null) {
+                        if (['', null].indexOf(parent.state.current.participantDivision) >= 0) {
                             return null;
                         }
                         return props.apiLinks.districtUrl
@@ -623,6 +636,7 @@ class NewEntryForm extends React.Component<any, any> {
                         return ['all', "participantDistrict"]
                             .indexOf(parent.state.whatChanged) >= 0;
                     },
+                    clearable: true,
                     field: 'participantUpazila', fieldType: 'select',
                     optionFunc: (upazila: any) => {
                         return {
@@ -634,7 +648,7 @@ class NewEntryForm extends React.Component<any, any> {
                     source: () => {
                         // if district is null, we don't need to look of upazila, so
                         // leave early
-                        if (parent.state.current.participantDistrict === null) {
+                        if ([null, ''].indexOf(parent.state.current.participantDistrict) >= 0) {
                             return null;
                         }
                         return props.apiLinks.upazilaUrl
@@ -653,6 +667,7 @@ class NewEntryForm extends React.Component<any, any> {
                         return ['all', "participantUpazila"]
                             .indexOf(parent.state.whatChanged) >= 0;
                     },
+                    clearable: true,
                     field: 'participantUnion',
                     fieldType: "select",
                     optionFunc: (union: any) => {
@@ -663,7 +678,7 @@ class NewEntryForm extends React.Component<any, any> {
                     },
                     source: () => {
                         // if upazila is null, we don't need to look of union
-                        if (parent.state.current.participantUpazila === null) {
+                        if ([null, ''].indexOf(parent.state.current.participantUpazila) >= 0) {
                             return null;
                         }
                         return props.apiLinks.unionUrl.replace('__upazila_id__',
@@ -678,6 +693,7 @@ class NewEntryForm extends React.Component<any, any> {
                         return ['all', "participantDistrict"]
                             .indexOf(parent.state.whatChanged) >= 0;
                     },
+                    clearable: true,
                     field: 'participantThana', fieldType: 'select',
                     optionFunc: (thana: any) => {
                         return {
@@ -687,7 +703,7 @@ class NewEntryForm extends React.Component<any, any> {
                     },
                     source: () => {
                         // if district is null, we don't need to look of thana
-                        if (parent.state.current.participantDistrict === null) {
+                        if ([null, ''].indexOf(parent.state.current.participantDistrict) >= 0) {
                             return null;
                         }
                         return props.apiLinks.thanaUrl.replace('__district_id__',
@@ -711,6 +727,7 @@ class NewEntryForm extends React.Component<any, any> {
                 }, {
                     caption: "Administration",
                     changeCondition: () => ['all'].indexOf(parent.state.whatChanged) >= 0,
+                    clearable: true,
                     field: "whichAdministration",
                     fieldType: "select",
                     options: ADMINISTRATION,
@@ -725,6 +742,7 @@ class NewEntryForm extends React.Component<any, any> {
                         return ['all', "participantDistrict", "participantDistrict"]
                             .indexOf(parent.state.whatChanged) >= 0;
                     },
+                    clearable: true,
                     field: 'participantMunicipality', fieldType: 'select',
                     optionFunc: (municipality: any) => {
                         return {
@@ -733,7 +751,7 @@ class NewEntryForm extends React.Component<any, any> {
                         }
                     },
                     source: () => {
-                        if (parent.state.current.participantDistrict === null) {
+                        if ([null, ''].indexOf(parent.state.current.participantDistrict) >= 0) {
                             return null;
                         }
                         return props.apiLinks.municipalityUrl.replace('__district_id__',
@@ -750,6 +768,7 @@ class NewEntryForm extends React.Component<any, any> {
                         return ['all', "participantDivision"]
                             .indexOf(parent.state.whatChanged) >= 0;
                     },
+                    clearable: true,
                     field: 'participantCityCorporation', fieldType: 'select',
                     optionFunc: (cityCorp: any) => {
                         return {
@@ -758,7 +777,7 @@ class NewEntryForm extends React.Component<any, any> {
                         }
                     },
                     source: () => {
-                        if (parent.state.current.participantDivision === null) {
+                        if ([null, ''].indexOf(parent.state.current.participantDivision) >= 0) {
                             return null;
                         }
                         return props.apiLinks.cityCorpsUrl
@@ -779,9 +798,10 @@ class NewEntryForm extends React.Component<any, any> {
             <Alert color={this.state.notice.color}>
                 {this.state.notice.message}
             </Alert>}
+            {this.state.resetting ? <Alert color="secondary">Resetting form, please wait!</Alert> : 
             <Form key="ParticipantInputForm">
                 <FormFields fields={fields} key="whateverItWas" />
-            </Form>
+            </Form>}
             <hr />
             {this.state.hasError &&
             <Alert color="danger">
@@ -822,24 +842,25 @@ class NewEntryForm extends React.Component<any, any> {
                 eventDate: localStorage.getItem('lastEventDate') == null ? null : localStorage.getItem('lastEventDate'),
                 eventName: localStorage.getItem('lastEventName') == null ? null : localStorage.getItem('lastEventName'),
                 participantAge: '',
-                participantCityCorporation: null,
-                participantCommittee: null,
-                participantDesignation: null,
-                participantDistrict: null,
-                participantDivision: null,
+                resetting: false,
+                participantCityCorporation: '',
+                participantCommittee: '',
+                participantDesignation: '',
+                participantDistrict: '',
+                participantDivision: '',
                 participantEmail: '',
                 participantGender: '',
-                participantMunicipality: null,
+                participantMunicipality: '',
                 participantName: '',
-                participantOrganization: null,
-                participantPartyId: null,
+                participantOrganization: '',
+                participantPartyId: '',
                 participantPhone: '',
-                participantRoleName: null,
-                participantThana: null,
-                participantUnion: null,
-                participantUpazila: null,
+                participantRoleName: '',
+                participantThana: '',
+                participantUnion: '',
+                participantUpazila: '',
                 participantWard: '',
-                participantWhichCommittee: null,
+                participantWhichCommittee: '',
             },
             districtUrl: null,
             editingParticipant: false,
