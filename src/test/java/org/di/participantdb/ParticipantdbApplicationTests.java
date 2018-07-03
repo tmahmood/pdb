@@ -49,9 +49,9 @@ public class ParticipantdbApplicationTests {
     @Autowired
     private WebApplicationContext webApplicationContext;
 
-	@Test
-	public void contextLoads() {
-	}
+	// @Test
+	// public void contextLoads() {
+	// }
     
     //@Test
     //public void storeInformation() throws Exception {
