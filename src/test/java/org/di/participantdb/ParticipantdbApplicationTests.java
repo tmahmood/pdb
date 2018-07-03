@@ -37,21 +37,21 @@ import static org.springframework.test.web.servlet.setup.MockMvcBuilders.*;
 public class ParticipantdbApplicationTests {
 
 
-    private MockMvc mockMvc;
+    // private MockMvc mockMvc;
 
 
-    @Before
-    public void setup() {
-        this.mockMvc = webAppContextSetup(webApplicationContext).build();
-    }
+    // @Before
+    // public void setup() {
+    //     this.mockMvc = webAppContextSetup(webApplicationContext).build();
+    // }
 
 
-    // @Autowired
-    // private WebApplicationContext webApplicationContext;
+    @Autowired
+    private WebApplicationContext webApplicationContext;
 
-	// @Test
-	// public void contextLoads() {
-	// }
+	@Test
+	public void contextLoads() {
+	}
     
     //@Test
     //public void storeInformation() throws Exception {
