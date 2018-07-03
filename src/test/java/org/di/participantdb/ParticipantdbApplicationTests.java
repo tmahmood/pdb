@@ -46,8 +46,8 @@ public class ParticipantdbApplicationTests {
     }
 
 
-    @Autowired
-    private WebApplicationContext webApplicationContext;
+    // @Autowired
+    // private WebApplicationContext webApplicationContext;
 
 	// @Test
 	// public void contextLoads() {
