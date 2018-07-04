@@ -35,6 +35,10 @@ idea {
     }
 }
 
+task yarn(type: Exec) {
+    commandLine "yarn", "install"
+}
+
 task webpack(type: Exec) {
     inputs.file("src/main/js/")
     inputs.file("package-lock.json")
