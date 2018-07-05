@@ -82,7 +82,7 @@ dependencies {
     compile("com.querydsl:querydsl-jpa:${querydslVersion}")
     compile "com.querydsl:querydsl-apt:${querydslVersion}:jpa" // Magic happens here
     compile('com.fasterxml.jackson.dataformat:jackson-dataformat-csv:2.9.0')
-    compileOnly 'org.projectlombok:lombok:1.16.18'
+    compileOnly 'org.projectlombok:lombok:1.16.20'
 	runtime('org.springframework.boot:spring-boot-devtools')
 	runtime('org.postgresql:postgresql')
 	testCompile('org.springframework.boot:spring-boot-starter-test')
