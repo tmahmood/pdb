@@ -66,24 +66,6 @@ public class ParticipantExportController {
         this.committeeRepository = committeeRepository;
     }
 
-    @GetMapping(path = "/pending", produces="application/csv")
-    @Transactional(readOnly = true)
-    public void exportPendingParticipants(Principal user, HttpServletResponse response) throws IOException {
-        Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
-        Stream<Participant> participants;
-        if (authorities.contains("ROLE_MANAGER")) {
-            participants = participantRepository.findByApprovalStatus(3);
-        } else if (authorities.contains("ROLE_ADMIN") || authorities.contains("ROLE_DATA_ENTRY")) {
-            participants = participantRepository.findPendingOrRejectedOrRevisedForCurrentRole();
-        } else {
-            participants = participantRepository.findForCurrentUserRole(
-                    AuthorityUtils.authorityListToSet(
-                            ((Authentication) user).getAuthorities()
-                    )
-            );
-        }
-        generateCSVFromResult(participants);
-    }
 
     void generateCSVFromResult(Stream<Participant> participants) throws IOException {
         // create mapper and schema

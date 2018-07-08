@@ -131,60 +131,6 @@ class ParticipantController {
     //   * Edit/Delete all entries
     //   * Only Approve Team level approved data
 
-    @Transactional(readOnly=true)
-    @GetMapping(path = "/")
-    public ResponseEntity<?> getAllForUser(Principal user, Pageable page,
-                                           @Param("filter") Optional<String> filter) {
-        Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
-        QParticipant qparticipant = QParticipant.participant;
-        Page<Participant> participants;
-        Optional<BooleanExpression> query = Optional.empty();
-        try {
-             query = getFiltering(filter, qparticipant);
-        } catch(Exception e){
-             e.printStackTrace();
-        }
-        if (authorities.contains("ROLE_MANAGER") || 
-            authorities.contains("ROLE_ADMIN") ||
-            authorities.contains("ROLE_DIRECTOR")) {
-            if (query.isPresent()) {
-                participants = participantRepository.findAll(query.get(), page);
-            } else {
-                participants = participantRepository.findAll(null, page);
-            }
-        } else if (authorities.contains("ROLE_PARTICIPANT_TEAM_APPROVAL")) {
-            String userRole = null;
-            for (String role : authorities) {
-                if (role.startsWith("ROLE_TEAM_")) {
-                    userRole = role;
-                    break;
-                }
-            }
-            if (userRole == null) {
-                return ResponseEntity.status(org.springframework.http.HttpStatus.FORBIDDEN).body("Could not found correct user");
-            }
-            BooleanExpression userRoleEq = qparticipant.roleName.eq(userRole);
-            if (query.isPresent()) {
-                participants = participantRepository.findAll(userRoleEq.and(query.get()), page);
-            } else {
-                participants = participantRepository.findAll(userRoleEq, page);
-            }
-        } else {
-            BooleanExpression userNameEq = qparticipant.userName.eq(user.getName());
-            if (query.isPresent()) {
-                participants = participantRepository.findAll(userNameEq.and(query.get()), page);
-            } else {
-                participants = participantRepository.findAll(userNameEq, page);
-            }
-        }
-        if (participants == null) {
-            return ResponseEntity.status(HttpStatus.NO_CONTENT).body("Could not find any matching participants");
-        }
-        PagedResources<Participant> resources = getPagedResourcesFromPage(participants);
-        resources.add(linkTo(methodOn(ParticipantController.class).getAllForUser(user, page, filter)).withSelfRel());
-        return ResponseEntity.ok(resources);
-    }
-
     @PostMapping(path="/approveAll")
     public @ResponseBody HashMap<Long, String> approveAll(Principal user, @RequestBody ArrayList<Long> participantIds) {
         HashMap<Long, String> approvalIds = new HashMap<>();
@@ -203,7 +149,9 @@ class ParticipantController {
     @RequestMapping(path="/{id}/good", method = RequestMethod.GET)
     public ResponseEntity<?> goodParticipant(Principal user, @PathVariable("id") Long id) {
         int k = approveParticipant(id, approvalRepository, user);
-        return ResponseEntity.status(approvalStatusCode.get(k)).body(approvalStatusMessages.get(k));
+        HttpStatus status = approvalStatusCode.get(k);
+        String body = approvalStatusMessages.get(k);
+        return ResponseEntity.status(status).body(body);
     }
 
     public int approveParticipant(Long id, ApprovalRepository approvalRepository, Principal user) {
@@ -319,23 +267,22 @@ class ParticipantController {
     }
 
     @Transactional(readOnly=true)
-    @GetMapping(path = "/pending")
-    public ResponseEntity<?> getPendingForUser(Principal user, Pageable page, @Param("filter") Optional<String> filter) {
+    @GetMapping(path = "/")
+    public ResponseEntity<?> getAllForUser(Principal user, Pageable page, @Param("filter") Optional<String> filter) {
         Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
         QParticipant qparticipant = QParticipant.participant;
         Page<Participant> participants;
         Optional<BooleanExpression> query = Optional.empty();
         try {
-             query = getFiltering(filter, qparticipant);
+            query = getFiltering(filter, qparticipant);
         } catch(Exception e){
-             e.printStackTrace();
+            e.printStackTrace();
         }
         if (authorities.contains("ROLE_MANAGER") || authorities.contains("ROLE_ADMIN") || authorities.contains("ROLE_DIRECTOR")) {
-            BooleanExpression isPending = qparticipant.approvalStatus.lt(Approvals.FINAL).and(qparticipant.approvalStatus.goe(Approvals.TEAM));
             if (query.isPresent()) {
-                participants = participantRepository.findAll(isPending.and(query.get()), page);
+                participants = participantRepository.findAll(query.get(), page);
             } else {
-                participants = participantRepository.findAll(isPending, page);
+                participants = participantRepository.findAll(null, page);
             }
         } else if (authorities.contains("ROLE_PARTICIPANT_TEAM_APPROVAL")) {
             String userRole = null;
@@ -348,29 +295,89 @@ class ParticipantController {
             if (userRole == null) {
                 return ResponseEntity.status(org.springframework.http.HttpStatus.FORBIDDEN).body("Could not found correct user");
             }
+            BooleanExpression userRoleEq = qparticipant.roleName.eq(userRole);
+            if (query.isPresent()) {
+                participants = participantRepository.findAll(userRoleEq.and(query.get()), page);
+            } else {
+                participants = participantRepository.findAll(userRoleEq, page);
+            }
+        } else {
+            BooleanExpression userNameEq = qparticipant.userName.eq(user.getName());
+            if (query.isPresent()) {
+                participants = participantRepository.findAll(userNameEq.and(query.get()), page);
+            } else {
+                participants = participantRepository.findAll(userNameEq, page);
+            }
+        }
+        if (participants == null) {
+            return ResponseEntity.status(HttpStatus.NO_CONTENT).body("Could not find any matching participants");
+        }
+        PagedResources<Participant> resources = getPagedResourcesFromPage(participants);
+        resources.add(linkTo(methodOn(ParticipantController.class).getAllForUser(user, page, filter)).withSelfRel());
+        return ResponseEntity.ok(resources);
+    }
+
+    @Transactional(readOnly=true)
+    @GetMapping(path = "/pending")
+    public ResponseEntity<?> getPendingForUser(Principal user, Pageable page, @Param("filter") Optional<String> filter) {
+        return getResponseEntity(user, page, filter, true);
+    }
+
+    private ResponseEntity<?> getResponseEntity(Principal user, Pageable page, @Param("filter") Optional<String> filter, boolean pending) {
+        Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
+        QParticipant qparticipant = QParticipant.participant;
+        Page<Participant> participants;
+        Optional<BooleanExpression> query = Optional.empty();
+        try {
+             query = getFiltering(filter, qparticipant);
+        } catch(Exception e){
+             e.printStackTrace();
+        }
+        if (authorities.contains("ROLE_MANAGER") || authorities.contains("ROLE_ADMIN") || authorities.contains("ROLE_DIRECTOR")) {
+            BooleanExpression isPending = qparticipant.approvalStatus.lt(Approvals.FINAL).and(qparticipant.approvalStatus.goe(Approvals.TEAM));
+            if (query.isPresent() && pending) {
+                query = Optional.of(isPending.and(query.get()));
+            } else if (pending) {
+                query = Optional.of(isPending);
+            }
+        } else if (authorities.contains("ROLE_PARTICIPANT_TEAM_APPROVAL")) {
+            String userRole = null;
+            for (String role : authorities) {
+                if (role.startsWith("ROLE_TEAM_")) {
+                    userRole = role;
+                    break;
+                }
+            }
+            if (userRole == null) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Could not found correct user");
+            }
             BooleanExpression isNotTeamApproved = qparticipant.approvalStatus.lt(Approvals.TEAM);
             BooleanExpression isNotRejected = qparticipant.approvalStatus.gt(Approvals.REJECTED);
             BooleanExpression ifBelongsToTeam = qparticipant.roleName.eq(userRole);
             if (query.isPresent()) {
-                participants = participantRepository.findAll(
+                query = Optional.of(
                         ifBelongsToTeam.and(isNotTeamApproved)
-                                .and(isNotRejected)
-                                .and(query.get()),
-                        page);
+                                       .and(isNotRejected)
+                                       .and(query.get()));
             } else {
-                participants = participantRepository.findAll(ifBelongsToTeam.and(isNotTeamApproved).and(isNotRejected), page);
+                query = Optional.of(
+                        ifBelongsToTeam.and(isNotTeamApproved)
+                                       .and(isNotRejected));
             }
         } else {
             BooleanExpression isPending = qparticipant.approvalStatus.lt(Approvals.TEAM);
             BooleanExpression userEqualsTo = qparticipant.userName.eq(user.getName());
             if (query.isPresent()) {
-                participants = participantRepository.findAll(
-                    isPending.and(userEqualsTo.and(query.get())), page);
+                query = Optional.of(
+                        isPending.and(
+                                userEqualsTo.and(query.get()))
+                );
             } else {
-                participants = participantRepository.findAll(
-                    isPending.and(userEqualsTo), page);
+                query = Optional.of(isPending.and(userEqualsTo));
             }
         }
+        //
+        participants = participantRepository.findAll(query.get(), page);
         PagedResources<Participant> resources = getPagedResourcesFromPage(participants);
         resources.add(linkTo(methodOn(ParticipantController.class).getPendingForUser(user, page, filter)).withSelfRel());
         return ResponseEntity.ok(resources);
@@ -403,10 +410,8 @@ class ParticipantController {
                     eventRepository.save(event);
                     break;
                 } catch (Exception e) {
-                    System.out.printf("%s", e.getMessage());
                     tries++;
                     if (tries > 10) {
-                        System.out.printf("Failed to recover: %s", e.getMessage());
                         throw e;
                     }
                 }
