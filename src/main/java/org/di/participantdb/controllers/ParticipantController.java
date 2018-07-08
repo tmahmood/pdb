@@ -80,7 +80,7 @@ class ParticipantController {
     private final CommitteeRepository committeeRepository;
     private final ParticipantlogRepository participantlogRepository;
     private final HashMap<Integer, HttpStatus> approvalStatusCode;
-    private final HashMap<Long, String> approvalStatusMessages;
+    private final HashMap<Integer, String> approvalStatusMessages;
 
     @Autowired
     public ParticipantController(ParticipantRepository participantRepository,
@@ -101,10 +101,10 @@ class ParticipantController {
         this.partyRepository = partyRepository;
         this.committeeRepository = committeeRepository;
         approvalStatusMessages = new HashMap<>();
-        approvalStatusMessages.put(0L, "Success");
-        approvalStatusMessages.put(1L, "Could not find any matching participants");
-        approvalStatusMessages.put(2L, "You're not allowed to make change");
-        approvalStatusMessages.put(3L, "FAILED TO SAVE");
+        approvalStatusMessages.put(0, "Success");
+        approvalStatusMessages.put(1, "Could not find any matching participants");
+        approvalStatusMessages.put(2, "You're not allowed to make change");
+        approvalStatusMessages.put(3, "FAILED TO SAVE");
         approvalStatusCode = new HashMap<>();
         approvalStatusCode.put(0, HttpStatus.ACCEPTED);
         approvalStatusCode.put(1, HttpStatus.NOT_FOUND);
@@ -209,12 +209,11 @@ class ParticipantController {
     public int approveParticipant(Long id, ApprovalRepository approvalRepository, Principal user) {
         Participant participant = participantRepository.findById(id);
         if (participant == null) {
-            HashMap<String, String>  err = new HashMap<>();
+            HashMap<String, String> err = new HashMap<>();
             return 1;
         }
         approvalRepository.deletePreviousRejectedFields(participant);
         Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
-        HashMap<String, String> approvalIds = new HashMap<>();
         // is it being approved by team? or research. If participant role
         // and current user's role are same we can consider it's team level
         // approval. Only managers can approve to final, otherwise we
@@ -362,25 +361,21 @@ class ParticipantController {
                 participants = participantRepository.findAll(ifBelongsToTeam.and(isNotTeamApproved).and(isNotRejected), page);
             }
         } else {
-            BooleanExpression isPending = qparticipant.approvalStatus.lt(Approvals.TEAM); 
+            BooleanExpression isPending = qparticipant.approvalStatus.lt(Approvals.TEAM);
+            BooleanExpression userEqualsTo = qparticipant.userName.eq(user.getName());
             if (query.isPresent()) {
                 participants = participantRepository.findAll(
-                    isPending.and(
-                        qparticipant.userName.eq(user.getName()
-                    ).and(query.get())
-                ), page);
+                    isPending.and(userEqualsTo.and(query.get())), page);
             } else {
                 participants = participantRepository.findAll(
-                    isPending.and(
-                        qparticipant.userName.eq(user.getName()
-                    )
-                ), page);
+                    isPending.and(userEqualsTo), page);
             }
         }
         PagedResources<Participant> resources = getPagedResourcesFromPage(participants);
         resources.add(linkTo(methodOn(ParticipantController.class).getPendingForUser(user, page, filter)).withSelfRel());
         return ResponseEntity.ok(resources);
     }
+
     PagedResources<Participant> getPagedResourcesFromPage(Page<Participant> participants) {
         Collection<Participant> participantCollection = new ArrayList<>(participants.getContent());
         return new PagedResources<>(participantCollection, new PageMetadata(participants.getSize(), participants.getNumber(), participants.getTotalElements()));

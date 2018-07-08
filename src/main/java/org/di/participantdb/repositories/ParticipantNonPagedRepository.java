@@ -1,5 +1,7 @@
 package org.di.participantdb.repositories;
 
+import com.querydsl.core.types.Predicate;
+import org.di.participantdb.models.Event;
 import org.di.participantdb.models.Participant;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

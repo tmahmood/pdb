@@ -6,11 +6,12 @@ import org.springframework.data.repository.CrudRepository;
 
 
 import org.di.participantdb.models.Designation;
+import org.springframework.data.repository.query.Param;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 
 public interface DesignationRepository extends CrudRepository<Designation, Long> {
-    Designation findByName(String name);
+    Designation findByName(@Param("name") String name);
 
     @PreAuthorize("hasAuthority('ROLE_MANAGEMENT') ")
     @Modifying

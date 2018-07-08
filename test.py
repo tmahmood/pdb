@@ -1,6 +1,6 @@
-from pprint import pprint
 import faker
 import json
+import os
 import requests
 import sys
 import unittest
@@ -91,16 +91,11 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
 
     def tearDown(self):
         """close stuffs"""
-        for dummy in self.dummies:
-            url = BASE_URL + 'pdb/api/participants/%s' % dummy
-            self.session_entry.delete(url)
-        for desig in self.desig:
-            url = BASE_URL + 'pdb/api/participants/%s' % dummy
-            self.session_entry.delete(url)
         self.session_entry.close()
         self.session_team.close()
         self.session_mngt.close()
         self.session_bari.close()
+        os.system('__tests__/clean_test_data > /dev/null')
 
     def test_logged_in_user(self):
         """check if we have logged in correctly"""
@@ -158,6 +153,7 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         edata['participantDivision'] = 1
         edata['participantCityCorporation'] = 7
         edata['participantOrganization'] = _faker.company()
+        self.orgs.append(edata["participantOrganization"])
         edata['participantWard'] = "32"
         edata['whichAdministration'] = "CityCorp"
         response, participant, pid = self.create_a_participant(
@@ -504,19 +500,20 @@ class TestParticipantDatabaseSystems(unittest.TestCase):
         approve = PART_URL + pid + '/good'
         #
         response = self.session_team.get(approve)
-        json_d = response.json()
         assert response.status_code == 202
-        assert json_d == 'SUCCESS'  # team approved
+        json_d = response.json()
+        assert json_d == 'Success'  # team approved
         #
         response = self.session_mngt.get(approve)
         json_d = response.json()
         assert response.status_code == 202
-        assert json_d == 'SUCCESS'  # team approved
+        assert json_d == 'Success'  # team approved
         response = self.session_team.get(PART_URL + pid)
         assert response.json()['approvalStatus'] == 4
 
     def test_approval_notes(self):
         """we need better way to handle rejections (LOL)"""
         pass
+
 
 unittest.main()

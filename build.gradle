@@ -53,18 +53,17 @@ task webpack_prod(type: Exec) {
     commandLine "webpack", "--config", "webpack.prod.js", "src/main/js/index.tsx"
 }
 
-
 jar {
     baseName = 'pdb'
     version =  "${version}"
 }
 
 task doTest(type: Exec) {
+    commandLine '__tests__/clean_test_data'
     inputs.dir("src/main/")
     inputs.file("test.py")
     outputs.dir('build/')
     commandLine 'python', 'test.py'
-    commandLine 'sh', '__tests__/clean_test_data'
 }
 
 dependencies {
