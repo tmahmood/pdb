@@ -327,18 +327,18 @@ class ParticipantController {
         Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
         QParticipant qparticipant = QParticipant.participant;
         Page<Participant> participants;
-        Optional<BooleanExpression> query = Optional.empty();
+        Optional<BooleanExpression> conditions = Optional.empty();
         try {
-             query = getFiltering(filter, qparticipant);
+             conditions = getFiltering(filter, qparticipant);
         } catch(Exception e){
              e.printStackTrace();
         }
         if (authorities.contains("ROLE_MANAGER") || authorities.contains("ROLE_ADMIN") || authorities.contains("ROLE_DIRECTOR")) {
             BooleanExpression isPending = qparticipant.approvalStatus.lt(Approvals.FINAL).and(qparticipant.approvalStatus.goe(Approvals.TEAM));
-            if (query.isPresent() && pending) {
-                query = Optional.of(isPending.and(query.get()));
+            if (conditions.isPresent() && pending) {
+                conditions = Optional.of(isPending.and(conditions.get()));
             } else if (pending) {
-                query = Optional.of(isPending);
+                conditions = Optional.of(isPending);
             }
         } else if (authorities.contains("ROLE_PARTICIPANT_TEAM_APPROVAL")) {
             String userRole = null;
@@ -354,30 +354,30 @@ class ParticipantController {
             BooleanExpression isNotTeamApproved = qparticipant.approvalStatus.lt(Approvals.TEAM);
             BooleanExpression isNotRejected = qparticipant.approvalStatus.gt(Approvals.REJECTED);
             BooleanExpression ifBelongsToTeam = qparticipant.roleName.eq(userRole);
-            if (query.isPresent()) {
-                query = Optional.of(
+            if (conditions.isPresent()) {
+                conditions = Optional.of(
                         ifBelongsToTeam.and(isNotTeamApproved)
                                        .and(isNotRejected)
-                                       .and(query.get()));
+                                       .and(conditions.get()));
             } else {
-                query = Optional.of(
+                conditions = Optional.of(
                         ifBelongsToTeam.and(isNotTeamApproved)
                                        .and(isNotRejected));
             }
         } else {
             BooleanExpression isPending = qparticipant.approvalStatus.lt(Approvals.TEAM);
             BooleanExpression userEqualsTo = qparticipant.userName.eq(user.getName());
-            if (query.isPresent()) {
-                query = Optional.of(
+            if (conditions.isPresent()) {
+                conditions = Optional.of(
                         isPending.and(
-                                userEqualsTo.and(query.get()))
+                                userEqualsTo.and(conditions.get()))
                 );
             } else {
-                query = Optional.of(isPending.and(userEqualsTo));
+                conditions = Optional.of(isPending.and(userEqualsTo));
             }
         }
         //
-        participants = participantRepository.findAll(query.get(), page);
+        participants = participantRepository.findAll(conditions.get(), page);
         PagedResources<Participant> resources = getPagedResourcesFromPage(participants);
         resources.add(linkTo(methodOn(ParticipantController.class).getPendingForUser(user, page, filter)).withSelfRel());
         return ResponseEntity.ok(resources);
@@ -419,6 +419,7 @@ class ParticipantController {
         }
         Participant participant = new Participant();
         int approvalStatus = 1;
+        participant.setApprovalStatus(approvalStatus);
         if (participantId != null) { // are we editing
             participant = participantRepository.findById(participantId);
             approvalStatus = participant.getApprovalStatus();
@@ -439,6 +440,11 @@ class ParticipantController {
             // replaced by admin user
             // TODO we need to log all the changes
             participant.setUserName(user.getName());
+        }
+        if (participantId != null && (approvalStatus == 0 || approvalStatus == 1 || approvalStatus == 2)) {
+            participant.setApprovalStatus(2);
+        } else {
+            participant.setApprovalStatus(1);
         }
         participant.setPhone(newParticipant.participantPhone);
         participant.setName(newParticipant.participantName);
@@ -498,11 +504,6 @@ class ParticipantController {
                 participant.setCitycorporationId(newParticipant.participantCityCorporation);
                 participant.setMunicipalityId(0L);
             }
-        }
-        if (participantId != null && (approvalStatus == 0 || approvalStatus == 1 || approvalStatus == 2)) {
-            participant.setApprovalStatus(2);
-        } else {
-            participant.setApprovalStatus(1);
         }
         participantRepository.save(participant);
         return buildSuccessResponse(participant.getId(), "1");
