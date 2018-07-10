@@ -1,0 +1,185 @@
+package org.di.participantdb.controllers;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.io.BaseEncoding;
+import com.querydsl.core.types.dsl.BooleanExpression;
+import com.querydsl.core.types.dsl.DateTimePath;
+import com.querydsl.core.types.dsl.EnumPath;
+import com.querydsl.core.types.dsl.StringPath;
+import org.di.participantdb.enums.Gender;
+import org.di.participantdb.models.QParticipant;
+import org.springframework.data.repository.query.Param;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.AuthorityUtils;
+import java.io.IOException;
+import java.security.Principal;
+import java.util.*;
+
+public class ParticipantControllerBase {
+
+    Optional<BooleanExpression> getFiltering(Optional<String> filter, QParticipant qparticipant) throws IOException {
+        // filtering
+        // we receive filtering data as json
+        // {
+        //      "events": [
+        //                  { "value": "Some event name" }
+        //      ]
+        // }
+
+        if (!filter.isPresent()) {
+            return Optional.empty();
+        }
+        String filterData = new String(BaseEncoding.base64().decode(filter.get()), "UTF-8");
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode actualObj = mapper.readTree(filterData);
+        List<Optional<BooleanExpression>> queries = new ArrayList<>();
+        if (actualObj == null) {
+            return Optional.empty();
+        }
+        Optional<BooleanExpression> query;
+        query = buildQueryForGroup(actualObj, "events", qparticipant.event.eventName);
+        if (query.isPresent()) {
+            queries.add(query);
+        }
+        query = buildQueryForGroup(actualObj, "userName", qparticipant.userName);
+        if (query.isPresent()) {
+            queries.add(query);
+        }
+        query = buildQueryForGroup(actualObj, "teams", qparticipant.roleName);
+        if (query.isPresent()) {
+            queries.add(query);
+        }
+        query = buildQueryForGroup(actualObj, "committees", qparticipant.committee.name);
+        if (query.isPresent()) {
+            queries.add(query);
+        }
+        query = buildQueryForGroup(actualObj, "organizations", qparticipant.organization.name);
+        if (query.isPresent()) {
+            queries.add(query);
+        }
+        query = buildQueryForGroup(actualObj, "eventDate", qparticipant.event.eventDate);
+        if (query.isPresent()) {
+            queries.add(query);
+        }
+        query = buildQueryForGroup(actualObj, "gender", qparticipant.gender);
+        if (query.isPresent()) {
+            queries.add(query);
+        }
+        Optional<BooleanExpression> finalQuery = Optional.empty();
+        for (Optional<BooleanExpression> _query :
+                queries) {
+            finalQuery = finalQuery.map(booleanExpression -> Optional.of(
+                    booleanExpression.and(_query.get()))).orElse(_query);
+        }
+        return finalQuery;
+    }
+
+    private Optional<BooleanExpression> buildQueryForGroup(JsonNode actualObj, String filterKey, EnumPath<Gender> colPath) {
+        Optional<BooleanExpression> _query = Optional.empty();
+        for (final JsonNode objNode : actualObj.path(filterKey).findValues("value")) {
+            BooleanExpression q = colPath.eq(Gender.valueOf(objNode.asText()));
+            _query = appendToExistingQuery(_query, q);
+        }
+        return _query;
+    }
+
+    private Optional<BooleanExpression> buildQueryForGroup(JsonNode actualObj, String filterKey, DateTimePath<Date> colPath) {
+        Optional<BooleanExpression> _query = Optional.empty();
+        for (final JsonNode objNode : actualObj.path(filterKey).findValues("value")) {
+            String[] s = objNode.asText().split(":");
+            BooleanExpression q = colPath.goe(
+                    new Date(Long.parseLong(s[0]))
+            ).and(colPath.lt(
+                    new Date(Long.parseLong(s[1]))
+            ));
+            _query = appendToExistingQuery(_query, q);
+        }
+        return _query;
+    }
+
+
+    private Optional<BooleanExpression> buildQueryForGroup(JsonNode actualObj, String filterKey, StringPath colPath) {
+        Optional<BooleanExpression> _query = Optional.empty();
+        for (final JsonNode objNode : actualObj.path(filterKey).findValues("value")) {
+            BooleanExpression q = colPath.eq(
+                    objNode.asText()
+            );
+            _query = appendToExistingQuery(_query, q);
+        }
+        return _query;
+    }
+
+    private Optional<BooleanExpression> appendToExistingQuery(Optional<BooleanExpression> query, BooleanExpression q) {
+        query = query.map(booleanExpression -> Optional.of(booleanExpression.or(q))).orElseGet(() -> Optional.of(q));
+        return query;
+    }
+
+    Optional<BooleanExpression> getResponseEntity(Principal user, Optional<String> filter, boolean pending) {
+        Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
+        QParticipant qparticipant = QParticipant.participant;
+        Optional<BooleanExpression> conditions = Optional.empty();
+        try {
+            conditions = getFiltering(filter, qparticipant);
+        } catch(Exception e){
+            e.printStackTrace();
+        }
+        ///
+        if (userIsaManager(authorities)) {
+            BooleanExpression isPending = qparticipant.approvalStatus.lt(Approvals.FINAL)
+                                                        .and(qparticipant.approvalStatus.goe(Approvals.TEAM));
+            if (conditions.isPresent() && pending) {
+                conditions = Optional.of(isPending.and(conditions.get()));
+            } else if (pending) {
+                conditions = Optional.of(isPending);
+            }
+        } else if (isRoleTeamLeader(authorities)) {
+            String userRole = null;
+            for (String role : authorities) {
+                if (role.startsWith("ROLE_TEAM_")) {
+                    userRole = role;
+                    break;
+                }
+            }
+            if (userRole == null) {
+                return Optional.empty();
+            }
+            BooleanExpression isNotTeamApproved = qparticipant.approvalStatus.lt(Approvals.TEAM);
+            BooleanExpression isNotRejected = qparticipant.approvalStatus.gt(Approvals.REJECTED);
+            BooleanExpression ifBelongsToTeam = qparticipant.roleName.eq(userRole);
+            if (conditions.isPresent() && pending) {
+                conditions = Optional.of(
+                        ifBelongsToTeam.and(isNotTeamApproved)
+                                .and(isNotRejected)
+                                .and(conditions.get()));
+            } else if(pending) {
+                conditions = Optional.of(
+                        ifBelongsToTeam.and(isNotTeamApproved)
+                                .and(isNotRejected));
+            }
+        } else {
+            BooleanExpression isPending = qparticipant.approvalStatus.lt(Approvals.TEAM);
+            BooleanExpression userEqualsTo = qparticipant.userName.eq(user.getName());
+            if (conditions.isPresent() && pending) {
+                conditions = Optional.of(
+                        isPending.and(
+                                userEqualsTo.and(conditions.get()))
+                );
+            } else if (pending){
+                conditions = Optional.of(isPending.and(userEqualsTo));
+            } else {
+                conditions = Optional.of(userEqualsTo);
+            }
+        }
+        //
+        return conditions;
+    }
+
+    boolean isRoleTeamLeader(Set<String> authorities) {
+        return authorities.contains("ROLE_PARTICIPANT_TEAM_APPROVAL");
+    }
+
+    boolean userIsaManager(Set<String> authorities) {
+        return authorities.contains("ROLE_MANAGER") || authorities.contains("ROLE_ADMIN") || authorities.contains("ROLE_DIRECTOR");
+    }
+}

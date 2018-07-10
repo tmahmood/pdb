@@ -1,4 +1,4 @@
-defaultTasks 'webpack', 'build', 'doTest'
+defaultTasks 'webpack', 'build', 'copyBinary', 'doTest'
 
 
 buildscript {
@@ -24,6 +24,12 @@ apply plugin: 'io.spring.dependency-management'
 group = 'org.di'
 version = "${version}"
 sourceCompatibility = 1.8
+
+task copyBinary(type: Copy) {
+    from "build/libs/"
+    include "*.jar"
+    into "../docker/app/pdb"
+}
 
 repositories {
 	mavenCentral()

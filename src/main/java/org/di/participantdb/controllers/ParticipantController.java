@@ -1,11 +1,7 @@
 package org.di.participantdb.controllers;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.io.BaseEncoding;
 import com.querydsl.core.types.dsl.BooleanExpression;
-import com.querydsl.core.types.dsl.DateTimePath;
-import com.querydsl.core.types.dsl.StringPath;
 import lombok.Data;
 import org.di.participantdb.enums.Gender;
 import org.di.participantdb.models.*;
@@ -26,11 +22,9 @@ import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
-import java.io.IOException;
 import java.security.Principal;
 import java.util.*;
 
-import static java.util.stream.Collectors.toList;
 import static org.springframework.hateoas.mvc.ControllerLinkBuilder.linkTo;
 import static org.springframework.hateoas.mvc.ControllerLinkBuilder.methodOn;
 
@@ -70,7 +64,7 @@ class Approvals {
 
 @RepositoryRestController
 @RequestMapping(path = "/api/participants")
-class ParticipantController {
+class ParticipantController extends ParticipantControllerBase {
     private final ApprovalRepository approvalRepository;
     private final ParticipantRepository participantRepository;
     private final EventRepository eventRepository;
@@ -141,7 +135,6 @@ class ParticipantController {
             approvalIds.put(participantId, approvalStatusMessages.get(k));
         });
         return approvalIds;
-
     }
 
 
@@ -182,133 +175,34 @@ class ParticipantController {
         }
     }
 
-    private Optional<BooleanExpression> getFiltering(Optional<String> filter, QParticipant qparticipant) throws IOException {
-        // filtering
-        // we receive filtering data as json
-        // {
-        //      "events": [
-        //                  { "value": "Some event name" }
-        //      ]
-        // }
-
-        if (!filter.isPresent()) {
-            return Optional.empty();
-        }
-        String filterData = new String(BaseEncoding.base64().decode(filter.get()), "UTF-8");
-        ObjectMapper mapper = new ObjectMapper();
-        JsonNode actualObj = mapper.readTree(filterData);
-        List<Optional<BooleanExpression>> queries = new ArrayList<>();
-        if (actualObj == null) {
-            return Optional.empty();
-        }
-        Optional<BooleanExpression> query;
-        query = buildQueryForGroup(actualObj, "events", qparticipant.event.eventName);
-        if (query.isPresent()) {
-            queries.add(query);
-        }
-        query = buildQueryForGroup(actualObj, "userName", qparticipant.userName);
-        if (query.isPresent()) {
-            queries.add(query);
-        }
-        query = buildQueryForGroup(actualObj, "teams", qparticipant.roleName);
-        if (query.isPresent()) {
-            queries.add(query);
-        }
-        query = buildQueryForGroup(actualObj, "committees", qparticipant.committee.name);
-        if (query.isPresent()) {
-            queries.add(query);
-        }
-        query = buildQueryForGroup(actualObj, "organizations", qparticipant.organization.name);
-        if (query.isPresent()) {
-            queries.add(query);
-        }
-        query = buildQueryForGroup(actualObj, "eventDate", qparticipant.event.eventDate);
-        if (query.isPresent()) {
-            queries.add(query);
-        }
-        Optional<BooleanExpression> finalQuery = Optional.empty();
-        for (Optional<BooleanExpression> _query :
-                queries) {
-            finalQuery = finalQuery.map(booleanExpression -> Optional.of(
-                    booleanExpression.and(_query.get()))).orElse(_query);
-        }
-        return finalQuery;
-    }
-
-    private Optional<BooleanExpression> buildQueryForGroup(JsonNode actualObj, String filterKey, DateTimePath<Date> colPath) {
-        Optional<BooleanExpression> _query = Optional.empty();
-        for (final JsonNode objNode : actualObj.path(filterKey).findValues("value")) {
-            String[] s = objNode.asText().split(":");
-            BooleanExpression q = colPath.goe(
-                    new Date(Long.parseLong(s[0]))
-            ).and(colPath.lt(
-                    new Date(Long.parseLong(s[1]))
-            ));
-            _query = appendToExistingQuery(_query, q);
-        }
-        return _query;
-    }
-
-
-    private Optional<BooleanExpression> buildQueryForGroup(JsonNode actualObj, String filterKey, StringPath colPath) {
-        Optional<BooleanExpression> _query = Optional.empty();
-        for (final JsonNode objNode : actualObj.path(filterKey).findValues("value")) {
-            BooleanExpression q = colPath.eq(
-                    objNode.asText()
-            );
-            _query = appendToExistingQuery(_query, q);
-        }
-        return _query;
-    }
-
-    private Optional<BooleanExpression> appendToExistingQuery(Optional<BooleanExpression> query, BooleanExpression q) {
-        query = query.map(booleanExpression -> Optional.of(booleanExpression.or(q))).orElseGet(() -> Optional.of(q));
-        return query;
-    }
-
     @Transactional(readOnly=true)
     @GetMapping(path = "/")
     public ResponseEntity<?> getAllForUser(Principal user, Pageable page, @Param("filter") Optional<String> filter) {
+        Page<Participant> participants;
         Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
         QParticipant qparticipant = QParticipant.participant;
-        Page<Participant> participants;
-        Optional<BooleanExpression> query = Optional.empty();
+        Optional<BooleanExpression> conditions;
         try {
-            query = getFiltering(filter, qparticipant);
+            conditions = getFiltering(filter, qparticipant);
         } catch(Exception e){
             e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("Invalid filtering");
         }
-        if (authorities.contains("ROLE_MANAGER") || authorities.contains("ROLE_ADMIN") || authorities.contains("ROLE_DIRECTOR")) {
-            if (query.isPresent()) {
-                participants = participantRepository.findAll(query.get(), page);
-            } else {
-                participants = participantRepository.findAll(null, page);
+        if (isRoleTeamLeader(authorities)) {
+            conditions = getManagementConditions(conditions, authorities, qparticipant);
+            if (!conditions.isPresent()) {
+                return ResponseEntity.status(org.springframework.http.HttpStatus.FORBIDDEN)
+                                     .body("Could not found correct user");
             }
-        } else if (authorities.contains("ROLE_PARTICIPANT_TEAM_APPROVAL")) {
-            String userRole = null;
-            for (String role : authorities) {
-                if (role.startsWith("ROLE_TEAM_")) {
-                    userRole = role;
-                    break;
-                }
-            }
-            if (userRole == null) {
-                return ResponseEntity.status(org.springframework.http.HttpStatus.FORBIDDEN).body("Could not found correct user");
-            }
-            BooleanExpression userRoleEq = qparticipant.roleName.eq(userRole);
-            if (query.isPresent()) {
-                participants = participantRepository.findAll(userRoleEq.and(query.get()), page);
-            } else {
-                participants = participantRepository.findAll(userRoleEq, page);
-            }
-        } else {
+        } else if (!userIsaManager(authorities)){
             BooleanExpression userNameEq = qparticipant.userName.eq(user.getName());
-            if (query.isPresent()) {
-                participants = participantRepository.findAll(userNameEq.and(query.get()), page);
-            } else {
-                participants = participantRepository.findAll(userNameEq, page);
-            }
+            conditions = Optional.of(
+                    conditions.map(condition -> userNameEq.and(condition))
+                            .orElse(userNameEq)
+            );
         }
+        participants = participantRepository.findAll(conditions.orElse(null), page);
         if (participants == null) {
             return ResponseEntity.status(HttpStatus.NO_CONTENT).body("Could not find any matching participants");
         }
@@ -317,67 +211,30 @@ class ParticipantController {
         return ResponseEntity.ok(resources);
     }
 
+    private Optional<BooleanExpression> getManagementConditions(Optional<BooleanExpression> conditions, Set<String> authorities, QParticipant qparticipant) {
+        String userRole = null;
+        for (String role : authorities) {
+            if (role.startsWith("ROLE_TEAM_")) {
+                userRole = role;
+                break;
+            }
+        }
+        if (userRole == null) {
+            return Optional.empty();
+        }
+        BooleanExpression userRoleEq = qparticipant.roleName.eq(userRole);
+        return conditions.map(condition -> Optional.of(userRoleEq.and(condition)))
+                        .orElseGet(() -> Optional.of(userRoleEq));
+    }
+
     @Transactional(readOnly=true)
     @GetMapping(path = "/pending")
     public ResponseEntity<?> getPendingForUser(Principal user, Pageable page, @Param("filter") Optional<String> filter) {
-        return getResponseEntity(user, page, filter, true);
-    }
-
-    private ResponseEntity<?> getResponseEntity(Principal user, Pageable page, @Param("filter") Optional<String> filter, boolean pending) {
-        Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
-        QParticipant qparticipant = QParticipant.participant;
-        Page<Participant> participants;
-        Optional<BooleanExpression> conditions = Optional.empty();
-        try {
-             conditions = getFiltering(filter, qparticipant);
-        } catch(Exception e){
-             e.printStackTrace();
+        Optional<BooleanExpression> conditions = getResponseEntity(user, filter, true);
+        if(!conditions.isPresent())  {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Could not found correct user");
         }
-        if (authorities.contains("ROLE_MANAGER") || authorities.contains("ROLE_ADMIN") || authorities.contains("ROLE_DIRECTOR")) {
-            BooleanExpression isPending = qparticipant.approvalStatus.lt(Approvals.FINAL).and(qparticipant.approvalStatus.goe(Approvals.TEAM));
-            if (conditions.isPresent() && pending) {
-                conditions = Optional.of(isPending.and(conditions.get()));
-            } else if (pending) {
-                conditions = Optional.of(isPending);
-            }
-        } else if (authorities.contains("ROLE_PARTICIPANT_TEAM_APPROVAL")) {
-            String userRole = null;
-            for (String role : authorities) {
-                if (role.startsWith("ROLE_TEAM_")) {
-                    userRole = role;
-                    break;
-                }
-            }
-            if (userRole == null) {
-                return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Could not found correct user");
-            }
-            BooleanExpression isNotTeamApproved = qparticipant.approvalStatus.lt(Approvals.TEAM);
-            BooleanExpression isNotRejected = qparticipant.approvalStatus.gt(Approvals.REJECTED);
-            BooleanExpression ifBelongsToTeam = qparticipant.roleName.eq(userRole);
-            if (conditions.isPresent()) {
-                conditions = Optional.of(
-                        ifBelongsToTeam.and(isNotTeamApproved)
-                                       .and(isNotRejected)
-                                       .and(conditions.get()));
-            } else {
-                conditions = Optional.of(
-                        ifBelongsToTeam.and(isNotTeamApproved)
-                                       .and(isNotRejected));
-            }
-        } else {
-            BooleanExpression isPending = qparticipant.approvalStatus.lt(Approvals.TEAM);
-            BooleanExpression userEqualsTo = qparticipant.userName.eq(user.getName());
-            if (conditions.isPresent()) {
-                conditions = Optional.of(
-                        isPending.and(
-                                userEqualsTo.and(conditions.get()))
-                );
-            } else {
-                conditions = Optional.of(isPending.and(userEqualsTo));
-            }
-        }
-        //
-        participants = participantRepository.findAll(conditions.get(), page);
+        Page<Participant> participants = participantRepository.findAll(conditions.get(), page);
         PagedResources<Participant> resources = getPagedResourcesFromPage(participants);
         resources.add(linkTo(methodOn(ParticipantController.class).getPendingForUser(user, page, filter)).withSelfRel());
         return ResponseEntity.ok(resources);
@@ -388,10 +245,8 @@ class ParticipantController {
         return new PagedResources<>(participantCollection, new PageMetadata(participants.getSize(), participants.getNumber(), participants.getTotalElements()));
     }
 
-
     @PostMapping(path = "/save")
-    public @ResponseBody
-    HashMap<String, String> add(@RequestBody NewParticipantDetails newParticipant,
+    public @ResponseBody HashMap<String, String> add(@RequestBody NewParticipantDetails newParticipant,
                                 @RequestParam(name = "participantId", required = false) Long participantId,
                                 Principal user) {
         logParticipantEntry(newParticipant);

@@ -23,6 +23,8 @@ import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 import org.di.participantdb.enums.Gender;
 import org.hibernate.annotations.Type;
+
+import static javax.persistence.GenerationType.AUTO;
 import static javax.persistence.GenerationType.SEQUENCE;
 
 
@@ -32,7 +34,7 @@ import static javax.persistence.GenerationType.SEQUENCE;
 public class Participantlog extends AuditModel{
 
     @Id
-    @GeneratedValue(strategy = SEQUENCE, generator = "participantlog_generator")
+    @GeneratedValue(strategy = AUTO, generator = "participantlog_generator")
     @SequenceGenerator(name="participantlog_generator", sequenceName = "participantlog_seq", allocationSize=1)
     @Column(name = "id", updatable = false, nullable = false)
     private long id;

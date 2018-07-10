@@ -49,6 +49,10 @@ REQUIRED = {
         SHOW_INS,
         SHOW_UPZ | SHOW_INS,
         SHOW_THA | SHOW_INS,
+    ], 
+    'Union Word': [
+        SHOW_UPZ | SHOW_UNI | SHOW_WRD,
+        SHOW_UPZ | SHOW_THA | SHOW_UNI | SHOW_WRD,
     ]
 }
 
