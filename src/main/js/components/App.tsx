@@ -47,6 +47,7 @@ const initialState =  {
         upazilaUrl: BASE_URL + "/location/api/districts/__district_id__/upazilas",
         updateApprovalStatus: BASE_URL + "/pdb/api/approvals/update",
         userDetails: BASE_URL + "/pdb/user",
+        visibilityConditions: BASE_URL + "/pdb/api/visibilityConditions",
     },
     userDetails: {
         name: "",

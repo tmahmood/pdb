@@ -1,4 +1,4 @@
-defaultTasks 'webpack', 'build', 'copyBinary', 'doTest'
+defaultTasks 'webpack', 'build', 'copyBinary'
 
 
 buildscript {

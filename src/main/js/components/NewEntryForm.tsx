@@ -84,20 +84,21 @@ const DEF_UPZ:any =  DEFAULT | SHOW_UPZ;
 
 // this DOES NOT detarmines if the field is required or not, it's only to determine
 // which fields to be display.
-const COMMITTEE:any = {
-    'City':                         DEF_UPZ | SHOW_CCP | SHOW_THA | SHOW_WRD | SHOW_UNI,
-    'College':                      DEF_UPZ | SHOW_THA | SHOW_INS,
-    'College hall committee':       DEF_UPZ | SHOW_THA | SHOW_INS,
-    'DEFAULT':                      DEFAULT,
-    'District':                     DEFAULT,
-    'Municipality':                 DEF_UPZ | SHOW_MUN | SHOW_THA | SHOW_WRD | SHOW_UNI,
-    'Thana':                        DEF_UPZ | SHOW_ADM | SHOW_THA | SHOW_WRD | SHOW_UNI,
-    'Union':                        DEF_UPZ | SHOW_ADM | SHOW_THA | SHOW_WRD | SHOW_UNI,
-    'University':                   DEF_UPZ | SHOW_THA | SHOW_INS,
-    'University hall committee':    DEF_UPZ | SHOW_THA | SHOW_INS,
-    'Upazila':                      DEF_UPZ | SHOW_ADM | SHOW_THA | SHOW_WRD | SHOW_UNI,
-    'Ward':                         DEF_UPZ | SHOW_ADM | SHOW_THA | SHOW_WRD | SHOW_UNI,
-};
+// const COMMITTEE:any = {
+//     'City':                         DEF_UPZ | SHOW_CCP | SHOW_THA | SHOW_WRD | SHOW_UNI,
+//     'College':                      DEF_UPZ | SHOW_THA | SHOW_INS,
+//     'College hall committee':       DEF_UPZ | SHOW_THA | SHOW_INS,
+//     'DEFAULT':                      DEFAULT,
+//     'District':                     DEFAULT,
+//     'Municipality':                 DEF_UPZ | SHOW_MUN | SHOW_THA | SHOW_WRD | SHOW_UNI,
+//     'Thana':                        DEF_UPZ | SHOW_ADM | SHOW_THA | SHOW_WRD | SHOW_UNI,
+//     'Union':                        DEF_UPZ | SHOW_ADM | SHOW_THA | SHOW_WRD | SHOW_UNI,
+//     'University':                   DEF_UPZ | SHOW_THA | SHOW_INS,
+//     'University hall committee':    DEF_UPZ | SHOW_THA | SHOW_INS,
+//     'Upazila':                      DEF_UPZ | SHOW_ADM | SHOW_THA | SHOW_WRD | SHOW_UNI,
+//     'Ward':                         DEF_UPZ | SHOW_ADM | SHOW_THA | SHOW_WRD | SHOW_UNI,
+//     'Union Ward':                   DEF_UPZ | SHOW_WRD | SHOW_UNI,
+// };
 
 // const REQUIRED:any = {
 //     'Upazila': [
@@ -207,6 +208,22 @@ class NewEntryForm extends React.Component<any, any> {
                     requiredConditions: rq
                 });
             });
+        fetch(this.props.apiLinks.visibilityConditions, { credentials: 'include' })
+            .then(response => response.json())
+            .then(json => {
+                const reqConds:any = json._embedded.visibilityConditions;
+                const rq:any = {};
+                for(const ii of Object.keys(reqConds)) {
+                    const reqCond: any = reqConds[ii];
+                    if (!(reqCond.keyword in rq)) {
+                        rq[reqCond.keyword] = [];
+                    }
+                    rq[reqCond.keyword].push(reqCond.condition);
+                }
+                this.setState({
+                    visibilityConditions: rq
+                });
+            });
         // loading participant for editing
         if(this.props.match.params.id) {
             const url:string = PARTICIPANT + this.props.match.params.id;
@@ -222,6 +239,7 @@ class NewEntryForm extends React.Component<any, any> {
                   let whichAdministration: string = '';
                   if (!nonParty) {
                       // make sure set Administration correctly
+                      const COMMITTEE = this.state.visibilityConditions;
                       if(json.committeeName in COMMITTEE) {
                           if((COMMITTEE[json.committeeName] & SHOW_ADM) === SHOW_ADM){
                               whichAdministration = json.citycorporationId === 0 ?
@@ -412,8 +430,8 @@ class NewEntryForm extends React.Component<any, any> {
     // display fields according to a set of rules.
     // we'll display all the fields anyway. So this will be removed
     public whichFieldsToDisplay(currentCommittee:string) {
-        if (currentCommittee in COMMITTEE) {
-            return COMMITTEE[currentCommittee];
+        if (currentCommittee in this.state.visibilityConditions) {
+            return this.state.visibilityConditions[currentCommittee];
         }
         return SHOW_DIV | SHOW_DIS;
     }
