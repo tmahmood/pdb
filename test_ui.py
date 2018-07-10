@@ -6,6 +6,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from __tests__.participants import NewParticipantDistrictCommittee
 from __tests__.participants import EditingParticipant
+from time import sleep
 
 
 class TestUserInterface(unittest.TestCase):
@@ -73,8 +74,12 @@ class TestUserInterface(unittest.TestCase):
                        'participantDivision', 'participantPartyId',
                        'participantOrganization', ]:
                 elm.click()
+                print("Clicked ...")
+                sleep(2)
                 txt = elm.find_elements_by_css('input')[0]
-                txt.send_keys(data[key])
+                for char in data[key]:
+                    txt.send_keys(char)
+                    sleep(1)
                 txt.send_keys(Keys.ENTER)
             else:
                 elm.send_keys(data[key])
