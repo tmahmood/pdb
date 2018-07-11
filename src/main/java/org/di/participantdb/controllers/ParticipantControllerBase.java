@@ -75,6 +75,14 @@ public class ParticipantControllerBase {
         return finalQuery;
     }
 
+    Optional<BooleanExpression> findByPhoneNumber(JsonNode actualObj, QParticipant qParticipant) {
+        if (actualObj.path("phone") != null)  {
+            return Optional.of(qParticipant.phone.like(actualObj.asText()));
+        }
+        return Optional.empty();
+
+    }
+
     private Optional<BooleanExpression> buildQueryForGroup(JsonNode actualObj, String filterKey, EnumPath<Gender> colPath) {
         Optional<BooleanExpression> _query = Optional.empty();
         for (final JsonNode objNode : actualObj.path(filterKey).findValues("value")) {
@@ -130,11 +138,8 @@ public class ParticipantControllerBase {
             if(pending) {
                 BooleanExpression isPending = qparticipant.approvalStatus.lt(Approvals.FINAL)
                         .and(qparticipant.approvalStatus.goe(Approvals.TEAM));
-                if (conditions.isPresent()) {
-                    conditions = Optional.of(isPending.and(conditions.get()));
-                } else {
-                    conditions = Optional.of(isPending);
-                }
+                conditions = conditions.map(booleanExpression -> Optional.of(isPending.and(booleanExpression)))
+                        .orElseGet(() -> Optional.of(isPending));
             }
         } else if (isRoleTeamLeader(authorities)) {
             String userRole = null;
@@ -153,16 +158,12 @@ public class ParticipantControllerBase {
             if(pending) {
                 BooleanExpression isNotTeamApproved = qparticipant.approvalStatus.lt(Approvals.TEAM);
                 BooleanExpression isNotRejected = qparticipant.approvalStatus.gt(Approvals.REJECTED);
-                if (conditions.isPresent()) {
-                    conditions = Optional.of(
-                            ifBelongsToTeam.and(isNotTeamApproved)
-                                    .and(isNotRejected)
-                                    .and(conditions.get()));
-                } else {
-                    conditions = Optional.of(
-                            ifBelongsToTeam.and(isNotTeamApproved)
-                                    .and(isNotRejected));
-                }
+                conditions = conditions.map(booleanExpression -> Optional.of(
+                        ifBelongsToTeam.and(isNotTeamApproved)
+                                .and(isNotRejected)
+                                .and(booleanExpression))).orElseGet(() -> Optional.of(
+                        ifBelongsToTeam.and(isNotTeamApproved)
+                                .and(isNotRejected)));
             } else {
                 return conditions.map(condition -> Optional.of(ifBelongsToTeam.and(condition)))
                         .orElseGet(() -> Optional.of(ifBelongsToTeam));
@@ -170,14 +171,9 @@ public class ParticipantControllerBase {
         } else {
             BooleanExpression isPending = qparticipant.approvalStatus.lt(Approvals.TEAM);
             if(pending) {
-                if (conditions.isPresent()) {
-                    conditions = Optional.of(
-                            isPending.and(
-                                    userEqualsTo.and(conditions.get()))
-                    );
-                } else {
-                    conditions = Optional.of(isPending.and(userEqualsTo));
-                }
+                conditions = conditions.map(booleanExpression -> Optional.of(
+                        isPending.and(userEqualsTo.and(booleanExpression))
+                )).orElseGet(() -> Optional.of(isPending.and(userEqualsTo)));
             } else {
                 conditions = Optional.of(userEqualsTo);
             }

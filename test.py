@@ -109,6 +109,31 @@ class BaseTestClass(unittest.TestCase):
 
 class TestParticipantFiltering(BaseTestClass):
 
+    def test_filtering_by_phone(self):
+        """filter by phone"""
+        _faker = faker.Faker()
+        for i in range(30):
+            data = {'participantPhone':  _faker.numerify('01823232##')}
+            self.create_a_participant(self.session_entry, data)
+        self.create_participants(self.session_entry, 30)
+        search_param = {
+            'phone': '01823232%'
+        }
+        # search pending data from management, which should be 0
+        search_str = build_search_str(search_param)
+        url = PART_URL + '/?page=0&size=1000&filter=%s' % search_str
+        response = self.session_mngt.get(url)
+        assert response.status_code == 200
+        assert '_embedded' in response.json()
+        # manamgement will get participants upto team approved
+        # search pending data from management, which now should be 10
+        pat = response.json()['_embedded']['participants']
+        print(len(pat))
+        assert len(pat) == 30
+        url = PART_URL + '/?page=0&size=1000'
+        response = self.session_mngt.get(url)
+        assert len(response.json()['_embedded']['participants']) == 60
+
     def test_filtering_by_gender(self):
         """filter by event, pending"""
         self.create_participants(self.session_entry, 30)
