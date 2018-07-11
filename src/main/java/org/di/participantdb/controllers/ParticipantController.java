@@ -178,53 +178,11 @@ class ParticipantController extends ParticipantControllerBase {
     @Transactional(readOnly=true)
     @GetMapping(path = "/")
     public ResponseEntity<?> getAllForUser(Principal user, Pageable page, @Param("filter") Optional<String> filter) {
-        Page<Participant> participants;
-        Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
-        QParticipant qparticipant = QParticipant.participant;
-        Optional<BooleanExpression> conditions;
-        try {
-            conditions = getFiltering(filter, qparticipant);
-        } catch(Exception e){
-            e.printStackTrace();
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body("Invalid filtering");
-        }
-        if (isRoleTeamLeader(authorities)) {
-            conditions = getManagementConditions(conditions, authorities, qparticipant);
-            if (!conditions.isPresent()) {
-                return ResponseEntity.status(org.springframework.http.HttpStatus.FORBIDDEN)
-                                     .body("Could not found correct user");
-            }
-        } else if (!userIsaManager(authorities)){
-            BooleanExpression userNameEq = qparticipant.userName.eq(user.getName());
-            conditions = Optional.of(
-                    conditions.map(condition -> userNameEq.and(condition))
-                            .orElse(userNameEq)
-            );
-        }
-        participants = participantRepository.findAll(conditions.orElse(null), page);
-        if (participants == null) {
-            return ResponseEntity.status(HttpStatus.NO_CONTENT).body("Could not find any matching participants");
-        }
+        Optional<BooleanExpression> conditions = getResponseEntity(user, filter, false);
+        Page<Participant> participants = participantRepository.findAll(conditions.orElse(null), page);
         PagedResources<Participant> resources = getPagedResourcesFromPage(participants);
-        resources.add(linkTo(methodOn(ParticipantController.class).getAllForUser(user, page, filter)).withSelfRel());
+        resources.add(linkTo(methodOn(ParticipantController.class).getPendingForUser(user, page, filter)).withSelfRel());
         return ResponseEntity.ok(resources);
-    }
-
-    private Optional<BooleanExpression> getManagementConditions(Optional<BooleanExpression> conditions, Set<String> authorities, QParticipant qparticipant) {
-        String userRole = null;
-        for (String role : authorities) {
-            if (role.startsWith("ROLE_TEAM_")) {
-                userRole = role;
-                break;
-            }
-        }
-        if (userRole == null) {
-            return Optional.empty();
-        }
-        BooleanExpression userRoleEq = qparticipant.roleName.eq(userRole);
-        return conditions.map(condition -> Optional.of(userRoleEq.and(condition)))
-                        .orElseGet(() -> Optional.of(userRoleEq));
     }
 
     @Transactional(readOnly=true)

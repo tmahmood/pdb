@@ -124,14 +124,17 @@ public class ParticipantControllerBase {
         } catch(Exception e){
             e.printStackTrace();
         }
+        BooleanExpression userEqualsTo = qparticipant.userName.eq(user.getName());
         ///
         if (userIsaManager(authorities)) {
-            BooleanExpression isPending = qparticipant.approvalStatus.lt(Approvals.FINAL)
-                                                        .and(qparticipant.approvalStatus.goe(Approvals.TEAM));
-            if (conditions.isPresent() && pending) {
-                conditions = Optional.of(isPending.and(conditions.get()));
-            } else if (pending) {
-                conditions = Optional.of(isPending);
+            if(pending) {
+                BooleanExpression isPending = qparticipant.approvalStatus.lt(Approvals.FINAL)
+                        .and(qparticipant.approvalStatus.goe(Approvals.TEAM));
+                if (conditions.isPresent()) {
+                    conditions = Optional.of(isPending.and(conditions.get()));
+                } else {
+                    conditions = Optional.of(isPending);
+                }
             }
         } else if (isRoleTeamLeader(authorities)) {
             String userRole = null;
@@ -142,31 +145,39 @@ public class ParticipantControllerBase {
                 }
             }
             if (userRole == null) {
-                return Optional.empty();
+                // if user role is not mentioned, there's something not right,
+                // return only user based result
+                return Optional.of(userEqualsTo);
             }
-            BooleanExpression isNotTeamApproved = qparticipant.approvalStatus.lt(Approvals.TEAM);
-            BooleanExpression isNotRejected = qparticipant.approvalStatus.gt(Approvals.REJECTED);
             BooleanExpression ifBelongsToTeam = qparticipant.roleName.eq(userRole);
-            if (conditions.isPresent() && pending) {
-                conditions = Optional.of(
-                        ifBelongsToTeam.and(isNotTeamApproved)
-                                .and(isNotRejected)
-                                .and(conditions.get()));
-            } else if(pending) {
-                conditions = Optional.of(
-                        ifBelongsToTeam.and(isNotTeamApproved)
-                                .and(isNotRejected));
+            if(pending) {
+                BooleanExpression isNotTeamApproved = qparticipant.approvalStatus.lt(Approvals.TEAM);
+                BooleanExpression isNotRejected = qparticipant.approvalStatus.gt(Approvals.REJECTED);
+                if (conditions.isPresent()) {
+                    conditions = Optional.of(
+                            ifBelongsToTeam.and(isNotTeamApproved)
+                                    .and(isNotRejected)
+                                    .and(conditions.get()));
+                } else {
+                    conditions = Optional.of(
+                            ifBelongsToTeam.and(isNotTeamApproved)
+                                    .and(isNotRejected));
+                }
+            } else {
+                return conditions.map(condition -> Optional.of(ifBelongsToTeam.and(condition)))
+                        .orElseGet(() -> Optional.of(ifBelongsToTeam));
             }
         } else {
             BooleanExpression isPending = qparticipant.approvalStatus.lt(Approvals.TEAM);
-            BooleanExpression userEqualsTo = qparticipant.userName.eq(user.getName());
-            if (conditions.isPresent() && pending) {
-                conditions = Optional.of(
-                        isPending.and(
-                                userEqualsTo.and(conditions.get()))
-                );
-            } else if (pending){
-                conditions = Optional.of(isPending.and(userEqualsTo));
+            if(pending) {
+                if (conditions.isPresent()) {
+                    conditions = Optional.of(
+                            isPending.and(
+                                    userEqualsTo.and(conditions.get()))
+                    );
+                } else {
+                    conditions = Optional.of(isPending.and(userEqualsTo));
+                }
             } else {
                 conditions = Optional.of(userEqualsTo);
             }
@@ -182,4 +193,21 @@ public class ParticipantControllerBase {
     boolean userIsaManager(Set<String> authorities) {
         return authorities.contains("ROLE_MANAGER") || authorities.contains("ROLE_ADMIN") || authorities.contains("ROLE_DIRECTOR");
     }
+
+    Optional<BooleanExpression> getManagementConditions(Optional<BooleanExpression> conditions, Set<String> authorities, QParticipant qparticipant) {
+        String userRole = null;
+        for (String role : authorities) {
+            if (role.startsWith("ROLE_TEAM_")) {
+                userRole = role;
+                break;
+            }
+        }
+        if (userRole == null) {
+            return Optional.empty();
+        }
+        BooleanExpression userRoleEq = qparticipant.roleName.eq(userRole);
+        return conditions.map(condition -> Optional.of(userRoleEq.and(condition)))
+                .orElseGet(() -> Optional.of(userRoleEq));
+    }
+
 }
