@@ -1,7 +1,7 @@
 import * as moment from 'moment';
 import { extendMoment } from 'moment-range';
 import * as React from 'react';
-import { Button, Col, Row, Popover, PopoverBody, PopoverHeader } from 'reactstrap';
+import {Input, Button, Col, Row, Popover, PopoverBody, PopoverHeader } from 'reactstrap';
 import ErrorBoundary from './ErrorBoundary';
 
 import FilterRowSelect from './FilterRowSelect';
@@ -21,6 +21,7 @@ class Filter extends React.Component<any, IFilterState> {
     constructor(props: any) {
         super(props);
         this.updateFilter = this.updateFilter.bind(this);
+        this.onTextFilterChange = this.onTextFilterChange.bind(this);
         this.state = {
             filters: this.props.selectedFilters || {}
         }
@@ -34,6 +35,10 @@ class Filter extends React.Component<any, IFilterState> {
         this.props.updateFilters(filters);
     }
 
+    public onTextFilterChange(event:any) {
+        this.updateFilter(event.target.name, event.target.value);
+    }
+
     public render() {
         return <Popover isOpen={this.props.show} 
                         target={this.props.target}
@@ -42,13 +47,21 @@ class Filter extends React.Component<any, IFilterState> {
             <PopoverBody>
                 <div>
                     <Row>
-                        <Col md={12}>
+                        <Col md={6}>
                             <FilterRowSelect
                                 src="teams" url={this.props.apiLinks.teams}
                                 updateFilter={this.updateFilter}
                                 value={this.state.filters['teams']}
                                 getOption={this.filterTeamOptions()}
                                 placeholder="Select Team(s)" />
+                        </Col>
+                        <Col md={6}>
+                            <Input name="phone"
+                                   type="text"
+                                   onChange={this.onTextFilterChange} 
+                                   value={this.state.filters['phone'] || ''}
+                                   placeholder="Phone"
+                            />
                         </Col>
                     </Row>
                     <Row className="addSomeSpace">

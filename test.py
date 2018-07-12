@@ -117,7 +117,7 @@ class TestParticipantFiltering(BaseTestClass):
             self.create_a_participant(self.session_entry, data)
         self.create_participants(self.session_entry, 30)
         search_param = {
-            'phone': '01823232%'
+            'phone': '01823232'
         }
         # search pending data from management, which should be 0
         search_str = build_search_str(search_param)

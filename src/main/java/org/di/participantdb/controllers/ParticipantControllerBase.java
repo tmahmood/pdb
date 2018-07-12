@@ -66,6 +66,11 @@ public class ParticipantControllerBase {
         if (query.isPresent()) {
             queries.add(query);
         }
+        query = findByPhoneNumber(actualObj, qparticipant);
+        if (query.isPresent()) {
+            queries.add(query);
+        }
+        System.out.println(queries);
         Optional<BooleanExpression> finalQuery = Optional.empty();
         for (Optional<BooleanExpression> _query :
                 queries) {
@@ -76,8 +81,9 @@ public class ParticipantControllerBase {
     }
 
     Optional<BooleanExpression> findByPhoneNumber(JsonNode actualObj, QParticipant qParticipant) {
-        if (actualObj.path("phone") != null)  {
-            return Optional.of(qParticipant.phone.like(actualObj.asText()));
+        JsonNode phoneObj = actualObj.path("phone");
+        if (phoneObj!= null)  {
+            return Optional.of(qParticipant.phone.like("%" + phoneObj.asText() + "%"));
         }
         return Optional.empty();
 
