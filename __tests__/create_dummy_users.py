@@ -1,0 +1,62 @@
+import requests
+import urllib3
+try:
+    from __tests__.participants import NewParticipantDistrictCommittee
+except ModuleNotFoundError:
+    from participants import NewParticipantDistrictCommittee
+
+
+class ParticipantCreateHelper(object):
+    """helps create participant objects"""
+    def __init__(self, base_url):
+        super(ParticipantCreateHelper, self).__init__()
+        self.dummies = []
+        self.base_url = base_url
+        
+    def create_a_participant(self, req, extra_data=None):
+        """creating participant
+        """
+        participant = NewParticipantDistrictCommittee()
+        try:
+            participant.data = {**participant.data, **extra_data}
+        except TypeError:
+            pass
+        pdata = participant.data
+        response = req.post(
+            self.base_url + 'pdb/api/participants/save',
+            json=pdata, verify=False
+        )
+        assert response.status_code == 200
+        pid = response.json()["id"]
+        self.dummies.append(pid)
+        return response, participant, pid
+
+    def create_participants(self, req, n=1, data=None):
+        """create multiple participants """
+        responses = []
+        for i in range(n):
+            responses.append(self.create_a_participant(req, data))
+        return responses
+
+    def create_participants_for_team(self, req, team, n=1):
+        """create n number of participants"""
+        teamrole = {'participantRoleName': team}
+        return self.create_participants(req, n, teamrole)
+
+
+def main():
+    """Entry point"""
+    urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+    session_entry = requests.Session()
+    base_url = 'https://localhost:8094/'
+    session_entry.post(
+        base_url + 'login',
+        data={"username": "entry_raj", "password": "entry"},
+        verify=False
+    )
+    helper = ParticipantCreateHelper(base_url)
+    helper.create_participants(session_entry, n=100)
+
+
+if __name__ == '__main__':
+    main()

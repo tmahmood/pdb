@@ -8,6 +8,7 @@ import urllib3
 import base64
 from __tests__.participants import NewParticipantDistrictCommittee
 from __tests__.participants import EditingParticipant
+from __tests__.create_dummy_users import ParticipantCreateHelper
 
 BASE_URL = 'https://localhost:8094/'
 PART_URL = BASE_URL + 'pdb/api/participants/'
@@ -27,10 +28,7 @@ class BaseTestClass(unittest.TestCase):
     def setUp(self):
         urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
         self.session_entry = requests.Session()
-        self.dummies = []
-        self.desig = []
-        self.orgs = []
-        self.events = []
+        self.phelper = ParticipantCreateHelper(BASE_URL)
         self.session_entry.post(
             BASE_URL + 'login',
             data={"username": "entry_raj", "password": "entry"},
@@ -63,39 +61,6 @@ class BaseTestClass(unittest.TestCase):
         self.session_bari.close()
         os.system('__tests__/clean_test_data > /dev/null')
 
-    def create_a_participant(self, req, extra_data=None):
-        """creating participant
-        """
-        participant = NewParticipantDistrictCommittee()
-        try:
-            participant.data = {**participant.data, **extra_data}
-        except TypeError:
-            pass
-        pdata = participant.data
-        response = req.post(
-            BASE_URL + 'pdb/api/participants/save',
-            json=pdata,
-        )
-        assert response.status_code == 200
-        pid = response.json()["id"]
-        self.dummies.append(pid)
-        self.events.append(pdata['eventName'])
-        self.orgs.append(pdata['participantOrganization'])
-        self.desig.append(pdata['participantDesignation'])
-        return response, participant, pid
-
-    def create_participants(self, req, n=1, data=None):
-        """create multiple participants """
-        responses = []
-        for i in range(n):
-            responses.append(self.create_a_participant(req, data))
-        return responses
-
-    def create_participants_for_team(self, req, team, n=1):
-        """create n number of participants"""
-        teamrole = {'participantRoleName': team}
-        return self.create_participants(req, n, teamrole)
-
     def test_logged_in_user(self):
         """check if we have logged in correctly"""
         response = self.session_entry.get(
@@ -114,8 +79,8 @@ class TestParticipantFiltering(BaseTestClass):
         _faker = faker.Faker()
         for i in range(30):
             data = {'participantPhone':  _faker.numerify('01823232##')}
-            self.create_a_participant(self.session_entry, data)
-        self.create_participants(self.session_entry, 30)
+            self.phelper.create_a_participant(self.session_entry, data)
+        self.phelper.create_participants(self.session_entry, 30)
         search_param = {
             'phone': '01823232'
         }
@@ -128,7 +93,6 @@ class TestParticipantFiltering(BaseTestClass):
         # manamgement will get participants upto team approved
         # search pending data from management, which now should be 10
         pat = response.json()['_embedded']['participants']
-        print(len(pat))
         assert len(pat) == 30
         url = PART_URL + '/?page=0&size=1000'
         response = self.session_mngt.get(url)
@@ -136,7 +100,7 @@ class TestParticipantFiltering(BaseTestClass):
 
     def test_filtering_by_gender(self):
         """filter by event, pending"""
-        self.create_participants(self.session_entry, 30)
+        self.phelper.create_participants(self.session_entry, 30)
         search_param = {
             'gender': [
                 {"value": 'Female'},
@@ -153,7 +117,6 @@ class TestParticipantFiltering(BaseTestClass):
         data = response.json()['_embedded']['participants']
         for participant in data:
             assert participant['gender'] == 'Female'
-
         
     def test_filtering_by_event(self):
         """filter by event"""
@@ -165,8 +128,8 @@ class TestParticipantFiltering(BaseTestClass):
             'eventName': 'A Event For Test Pt-2',
             'eventDate': '2017-1-10'
         }
-        self.create_participants(self.session_entry, 5, event_info_1)
-        self.create_participants(self.session_entry, 5, event_info_2)
+        self.phelper.create_participants(self.session_entry, 5, event_info_1)
+        self.phelper.create_participants(self.session_entry, 5, event_info_2)
         search_param = {
             'events': [
                 {"value": 'A Event For Test Pt-1'},
@@ -197,8 +160,8 @@ class TestParticipantFiltering(BaseTestClass):
             'eventName': 'A Event For Test Pt-2',
             'eventDate': '2017-1-10'
         }
-        self.create_participants(self.session_entry, 5, event_info_1)
-        self.create_participants(self.session_entry, 5, event_info_2)
+        self.phelper.create_participants(self.session_entry, 5, event_info_1)
+        self.phelper.create_participants(self.session_entry, 5, event_info_2)
         search_param = {
             'events': [
                 {"value": 'A Event For Test Pt-1'},
@@ -221,7 +184,7 @@ class TestParticipantFiltering(BaseTestClass):
         approve_url = PART_URL + 'approveAll'
         response = self.session_team.post(
             approve_url,
-            data=json.dumps(self.dummies),
+            data=json.dumps(self.phelper.dummies),
             headers={
                 'Content-Type': 'application/json'
             }
@@ -243,8 +206,8 @@ class TestParticipantFiltering(BaseTestClass):
             'eventName': 'A Event For Test Pt-2',
             'eventDate': '2017-1-10'
         }
-        self.create_participants(self.session_entry, 5, event_info_1)
-        self.create_participants(self.session_entry, 5, event_info_2)
+        self.phelper.create_participants(self.session_entry, 5, event_info_1)
+        self.phelper.create_participants(self.session_entry, 5, event_info_2)
         search_param = {
             'events': [
                 {"value": 'A Event For Test Pt-1'},
@@ -261,7 +224,7 @@ class TestParticipantFiltering(BaseTestClass):
         approve_url = PART_URL + 'approveAll'
         response = self.session_team.post(
             approve_url,
-            data=json.dumps(self.dummies),
+            data=json.dumps(self.phelper.dummies),
             headers={
                 'Content-Type': 'application/json'
             }
@@ -279,8 +242,8 @@ class TestParticipantFiltering(BaseTestClass):
         p_info_2 = {
             'participantOrganization': 'Rebel Team',
         }
-        self.create_participants(self.session_entry, 5, p_info_2)
-        self.create_participants(self.session_entry, n=10)
+        self.phelper.create_participants(self.session_entry, 5, p_info_2)
+        self.phelper.create_participants(self.session_entry, n=10)
         search_param = {
             'organizations': [
                 {"value": 'Rebel Team'},
@@ -307,7 +270,7 @@ class TestParticipantFiltering(BaseTestClass):
             'eventDate': '2067-4-10',
             'participantCommittee': 'Rebel Strike Planner',
         }
-        self.create_participants(self.session_entry, 5, p_info_2)
+        self.phelper.create_participants(self.session_entry, 5, p_info_2)
         search_param = {
             'organizations': [
                 {"value": 'Rebel Team'},
@@ -331,7 +294,7 @@ class TestParticipantFiltering(BaseTestClass):
     def test_filtering_month(self):
         """filter by month"""
         # create a participant added a long time ago
-        response, participant, pid = self.create_a_participant(
+        response, participant, pid = self.phelper.create_a_participant(
             self.session_entry,
             {'eventDate': '2017-1-4'}
         )
@@ -357,7 +320,7 @@ class TestCreatingParticipants(BaseTestClass):
 
     def test_create_new_participant(self):
         """create a participant"""
-        response, participant, pid = self.create_a_participant(
+        response, participant, pid = self.phelper.create_a_participant(
             self.session_entry
         )
         response = self.session_entry.get(
@@ -369,7 +332,7 @@ class TestCreatingParticipants(BaseTestClass):
 
     def test_create_new_non_party_participant(self):
         """create a participant"""
-        response, participant, pid = self.create_a_participant(
+        response, participant, pid = self.phelper.create_a_participant(
                 self.session_entry, {
                     'participantPartyId': 1351,
                     'participantCommittee': ''
@@ -386,7 +349,7 @@ class TestCreatingParticipants(BaseTestClass):
     def test_editing(self):
         """Load from pending/rejected/revised entries, edit and check status
         """
-        respon, p, pid = self.create_a_participant(self.session_entry)
+        respon, p, pid = self.phelper.create_a_participant(self.session_entry)
         response = self.session_entry.get(
             BASE_URL + 'pdb/api/participants/%s' % pid,
             verify=False
@@ -418,10 +381,9 @@ class TestCreatingParticipants(BaseTestClass):
         edata['participantDivision'] = 1
         edata['participantCityCorporation'] = 7
         edata['participantOrganization'] = _faker.company()
-        self.orgs.append(edata["participantOrganization"])
         edata['participantWard'] = "32"
         edata['whichAdministration'] = "CityCorp"
-        response, participant, pid = self.create_a_participant(
+        response, participant, pid = self.phelper.create_a_participant(
             self.session_entry, edata
         )
         response = self.session_entry.get(
@@ -440,7 +402,7 @@ class TestListingParticipants(BaseTestClass):
     def test_patching_participant(self):
         """patch a participant"""
         # create a participant added a long time ago
-        response, participant, pid = self.create_a_participant(
+        response, participant, pid = self.phelper.create_a_participant(
             self.session_entry,
             {'eventDate': '2017-1-4'}
         )
@@ -456,7 +418,7 @@ class TestListingParticipants(BaseTestClass):
 
     def test_all_participants(self):
         """load entries made by the current user"""
-        self.create_participants(self.session_entry, n=10)
+        self.phelper.create_participants(self.session_entry, n=10)
         url = PART_URL + '?page=0&size=1000'
         response = self.session_mngt.get(url)
         assert response.status_code == 200
@@ -466,7 +428,7 @@ class TestListingParticipants(BaseTestClass):
 
     def test_with_my_entries(self):
         """load entries made by the current user"""
-        self.create_participants(self.session_entry, n=10)
+        self.phelper.create_participants(self.session_entry, n=10)
         url = PART_URL + '?page=0&size=1000'
         response = self.session_entry.get(url)
         assert response.status_code == 200
@@ -478,7 +440,7 @@ class TestListingParticipants(BaseTestClass):
         """load all participants belonging to team,
         regardless approval status"""
         # create test data
-        self.create_participants_for_team(
+        self.phelper.create_participants_for_team(
             self.session_entry,
             'ROLE_TEAM_NJSJ', n=10)
         url = BASE_URL + 'user'
@@ -499,7 +461,7 @@ class TestListingParticipants(BaseTestClass):
         load all participants belonging to multiple team, regardless
         approval status
         """
-        responses = self.create_participants(self.session_entry, n=30)
+        responses = self.phelper.create_participants(self.session_entry, n=30)
         for res, p, pid in responses:
             approve = PART_URL + pid + '/good'
             self.session_team.get(approve)
@@ -524,11 +486,11 @@ class TestListingPendingParticipants(BaseTestClass):
 
     def test_pending_participants_by_teams(self):
         """newly/revised entries"""
-        self.create_participants_for_team(
+        self.phelper.create_participants_for_team(
             self.session_entry, 'ROLE_TEAM_NJSJ', n=5)
-        self.create_participants_for_team(
+        self.phelper.create_participants_for_team(
             self.session_entry, 'ROLE_TEAM_MNE', n=5)
-        self.create_participants_for_team(
+        self.phelper.create_participants_for_team(
             self.session_entry, 'ROLE_TEAM_FELLOWSHIP', n=5)
         search_param = {
             'teams': [
@@ -570,7 +532,7 @@ class TestListingPendingParticipants(BaseTestClass):
 
     def test_pending_participant_for_management(self):
         """pending participants approved by teams"""
-        responses = self.create_participants(self.session_entry, n=10)
+        responses = self.phelper.create_participants(self.session_entry, n=10)
         for res, p, pid in responses:
             approve = PART_URL + pid + '/good'
             self.session_team.get(approve)
@@ -595,7 +557,7 @@ class TestListingPendingParticipants(BaseTestClass):
         load pending participants, make sure team name is same as user and
         approval status is either 1 or 2
         """
-        self.create_participants_for_team(
+        self.phelper.create_participants_for_team(
             self.session_entry, 'ROLE_TEAM_NJSJ', n=10)
         url = BASE_URL + 'user'
         response = self.session_team.get(url)
@@ -614,7 +576,7 @@ class TestListingPendingParticipants(BaseTestClass):
         test loading pending participants for data entry user, this user can
         only see rejected, new and revised entries in their pending list
         """
-        self.create_participants(self.session_bari, n=10)
+        self.phelper.create_participants(self.session_bari, n=10)
         url = BASE_URL + 'user'
         response = self.session_bari.get(url)
         assert 'ROLE_DATA_ENTRY' in response.json()['roles']
@@ -632,7 +594,7 @@ class TestApprovingParticipants(BaseTestClass):
     """do some testing now"""
     def test_approving_single_participant(self):
         """approve participants"""
-        response, p, pid = self.create_a_participant(self.session_entry)
+        response, p, pid = self.phelper.create_a_participant(self.session_entry)
         approve = PART_URL + pid + '/good'
         #
         response = self.session_team.get(approve)
@@ -649,11 +611,11 @@ class TestApprovingParticipants(BaseTestClass):
 
     def test_approving_multiple_participants(self):
         """approve multiple participants at once"""
-        self.create_participants(self.session_entry, 5)
+        self.phelper.create_participants(self.session_entry, 5)
         approve_url = PART_URL + 'approveAll'
         response = self.session_team.post(
             approve_url,
-            data=json.dumps(self.dummies),
+            data=json.dumps(self.phelper.dummies),
             headers={
                 'Content-Type': 'application/json'
             }
