@@ -10,9 +10,9 @@ from __tests__.participants import NewParticipantDistrictCommittee
 from __tests__.participants import EditingParticipant
 from __tests__.create_dummy_users import ParticipantCreateHelper
 
-BASE_URL = 'https://localhost:8094/'
-PART_URL = BASE_URL + 'pdb/api/participants/'
-PEND_URL = BASE_URL + 'pdb/api/participants/pending'
+BASE_URL = 'https://localhost:8090/'
+PART_URL = BASE_URL + 'api/participants/'
+PEND_URL = BASE_URL + 'api/participants/pending'
 
 
 def build_search_str(search_param):
@@ -64,7 +64,7 @@ class BaseTestClass(unittest.TestCase):
     def test_logged_in_user(self):
         """check if we have logged in correctly"""
         response = self.session_entry.get(
-            BASE_URL + 'pdb/user',
+            BASE_URL + 'user',
             verify=False
         )
         json_data = response.json()
@@ -324,7 +324,7 @@ class TestCreatingParticipants(BaseTestClass):
             self.session_entry
         )
         response = self.session_entry.get(
-            BASE_URL + 'pdb/api/participants/' + response.json()["id"],
+            BASE_URL + 'api/participants/' + response.json()["id"],
         )
         loaded = response.json()
         assert loaded["phone"] == participant.data["participantPhone"]
@@ -339,7 +339,7 @@ class TestCreatingParticipants(BaseTestClass):
                 }
         )
         response = self.session_entry.get(
-            BASE_URL + 'pdb/api/participants/' + response.json()["id"],
+            BASE_URL + 'api/participants/' + response.json()["id"],
         )
         loaded = response.json()
         assert loaded["partyName"] == 'NonParty'
@@ -351,20 +351,20 @@ class TestCreatingParticipants(BaseTestClass):
         """
         respon, p, pid = self.phelper.create_a_participant(self.session_entry)
         response = self.session_entry.get(
-            BASE_URL + 'pdb/api/participants/%s' % pid,
+            BASE_URL + 'api/participants/%s' % pid,
             verify=False
         )
         participant = EditingParticipant(response.json())
         assert participant.data["userName"] == 'entry_raj'
         assert participant.id == participant.json["participantId"]
         response = self.session_entry.post(
-            BASE_URL + 'pdb/api/participants/save?participantId=%s'
+            BASE_URL + 'api/participants/save?participantId=%s'
             % participant.id,
             json=participant.data
         )
         assert response.status_code == 200
         response = self.session_entry.get(
-            BASE_URL + 'pdb/api/participants/%s' % participant.id,
+            BASE_URL + 'api/participants/%s' % participant.id,
         )
         loaded = response.json()
         assert loaded["phone"] == participant.data["participantPhone"]
@@ -387,7 +387,7 @@ class TestCreatingParticipants(BaseTestClass):
             self.session_entry, edata
         )
         response = self.session_entry.get(
-            BASE_URL + 'pdb/api/participants/' + response.json()["id"],
+            BASE_URL + 'api/participants/' + response.json()["id"],
         )
         loaded = response.json()
         assert loaded["phone"] == participant.data["participantPhone"]
@@ -406,7 +406,7 @@ class TestListingParticipants(BaseTestClass):
             self.session_entry,
             {'eventDate': '2017-1-4'}
         )
-        url = "https://localhost:8094/pdb/api/participants/" + pid
+        url = "https://localhost:8090/api/participants/" + pid
         response = self.session_entry.patch(
             url, data=json.dumps({'approvalStatus': 4}),
             headers={

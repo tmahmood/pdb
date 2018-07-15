@@ -10,14 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 public interface ParticipantNonPagedRepository extends CrudRepository<Participant, Long>, QueryDslPredicateExecutor<Participant> {
 
-    Participant findById(Long id);
-
-
     @Transactional(readOnly=true)
     @PreAuthorize("hasAuthority('ROLE_USER')")
     Iterable<Participant> findAll(Predicate predicate);
-
-
-    @Transactional(readOnly=true)
-    Participant findByPhoneContainingAndEvent(String phone, Event event);
 }

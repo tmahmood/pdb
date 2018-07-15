@@ -47,10 +47,6 @@ public class ParticipantExportController extends ParticipantControllerBase {
         });
     }
 
-    Resources<Participant> getResource(List<Participant> participants) {
-        return new Resources<>(participants);
-    }
-
     @Transactional(readOnly=true)
     @RequestMapping(value = "/all", method = RequestMethod.GET)
     public void getAllForUser(Principal user, @Param("filter") Optional<String> filter, HttpServletResponse response) throws IOException {

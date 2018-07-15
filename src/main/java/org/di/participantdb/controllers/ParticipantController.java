@@ -112,6 +112,7 @@ class ParticipantController extends ParticipantControllerBase {
         vals.put("id", Long.toString(id));
         return vals;
     }
+
     //
     // * DATA_ENTRY_USER
     //   * Only view entries made by the user

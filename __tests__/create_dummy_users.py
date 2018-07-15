@@ -23,7 +23,7 @@ class ParticipantCreateHelper(object):
             pass
         pdata = participant.data
         response = req.post(
-            self.base_url + 'pdb/api/participants/save',
+            self.base_url + 'api/participants/save',
             json=pdata, verify=False
         )
         assert response.status_code == 200
@@ -48,7 +48,7 @@ def main():
     """Entry point"""
     urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
     session_entry = requests.Session()
-    base_url = 'https://localhost:8094/'
+    base_url = 'https://localhost:8090/'
     session_entry.post(
         base_url + 'login',
         data={"username": "entry_raj", "password": "entry"},

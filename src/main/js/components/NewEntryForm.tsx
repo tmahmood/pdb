@@ -5,8 +5,6 @@ import FormFields from 'reactjs_dynamic_form';
 import { Alert, Button, Form } from 'reactstrap';
 
 
-const PARTICIPANT = "/pdb/api/participants/";
-
 ////////////////////////////////////////////////////////
 //      | DV | DI | UP | UN | MU | CC | TH | WR | WA |//
 //      | 1  | 2  | 4  | 8  | 16 | 32 | 64 | 128| 256|//
@@ -223,73 +221,78 @@ class NewEntryForm extends React.Component<any, any> {
                 this.setState({
                     visibilityConditions: rq
                 });
+                // loading participant for editing
+                if(this.props.match.params.id) {
+                    this.loadUserDetails();
+                }
             });
-        // loading participant for editing
-        if(this.props.match.params.id) {
-            const url:string = PARTICIPANT + this.props.match.params.id;
-            fetch(url, { credentials: 'include',
-                headers: { 'Content-Type': 'application/json' },
-                method: 'get',
-            }).then(response => response.json())
-              .then(json => {
-                  // set date correctly
-                  const d = new Date(Date.parse(json.eventDate));
-                  const dateAsString = this.procDate(d);
-                  const nonParty:boolean = json.partyName === "NonParty";
-                  let whichAdministration: string = '';
-                  if (!nonParty) {
-                      // make sure set Administration correctly
-                      const COMMITTEE = this.state.visibilityConditions;
-                      if(json.committeeName in COMMITTEE) {
-                          if((COMMITTEE[json.committeeName] & SHOW_ADM) === SHOW_ADM){
-                              whichAdministration = json.citycorporationId === 0 ?
-                                                        "Municipality" : "CityCorp";
-                          }
-                      }
-                  }
-                  const whatToShow = this.whichFieldsToDisplay(json.committeeName);
-                  parent.setState({
-                      current: {
-                        eventDate: dateAsString || '',
-                        eventName: json.eventName || '',
-                        participantAge: json.age || '',
-                        participantApprovalStatus: json.approvalStatus || '',
-                        participantCityCorporation: json.citycorporationId || '',
-                        participantCommittee: json.committeeName || '',
-                        participantDeleted: json.deleted,
-                        participantDesignation: json.designationName || '',
-                        participantDistrict: json.districtId || '',
-                        participantDivision: json.divisionId || '',
-                        participantEmail: json.email || '',
-                        participantGender: json.gender || '',
-                        participantId: json.participantId || '',
-                        participantMunicipality: json.municipalityId || '',
-                        participantName: json.name || '',
-                        participantOrganization: json.organizationName || '',
-                        participantPartyId: json.partyId || '',
-                        participantPhone: json.phone || '',
-                        participantRoleName: json.roleName || '',
-                        participantUnion: json.unionId || '',
-                        participantUnionWard: json.unionWard || '',
-                        participantUpazila: json.upazilaId || '',
-                        participantUserName: json.userName || '',
-                        participantWard: json.ward || '',
-                        whichAdministration: whichAdministration || '',
-                      },
-                      editingParticipant: true,
-                      nonParty,
-                      phoneIsValid: true,
-                      updatePending: true,
-                      whatToShow,
-                  });
-              });
-        }
         if(!this.state.loaded) {
             this.forceUpdate();
             this.setState({
                 loaded: true
             });
         }
+    }
+
+    loadUserDetails() {
+        const url:string = this.props.apiLinks.allParticipants + this.props.match.params.id;
+        fetch(url, { credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            method: 'get',
+        }).then(response => response.json())
+          .then(json => {
+              // set date correctly
+              const d = new Date(Date.parse(json.eventDate));
+              const dateAsString = this.procDate(d);
+              const nonParty:boolean = json.partyName === "NonParty";
+              let whichAdministration: string = '';
+              if (!nonParty) {
+                  // make sure set Administration correctly
+                  const COMMITTEE = this.state.visibilityConditions;
+                  if(json.committeeName in COMMITTEE) {
+                      if((COMMITTEE[json.committeeName] & SHOW_ADM) === SHOW_ADM){
+                          whichAdministration = json.citycorporationId === 0 ?
+                                                    "Municipality" : "CityCorp";
+                      }
+                  }
+              }
+              const whatToShow = this.whichFieldsToDisplay(json.committeeName);
+              this.setState({
+                  current: {
+                    eventDate: dateAsString || '',
+                    eventName: json.eventName || '',
+                    participantAge: json.age || '',
+                    participantApprovalStatus: json.approvalStatus || '',
+                    participantCityCorporation: json.citycorporationId || '',
+                    participantCommittee: json.committeeName || '',
+                    participantDeleted: json.deleted,
+                    participantDesignation: json.designationName || '',
+                    participantDistrict: json.districtId || '',
+                    participantDivision: json.divisionId || '',
+                    participantEmail: json.email || '',
+                    participantGender: json.gender || '',
+                    participantId: json.participantId || '',
+                    participantMunicipality: json.municipalityId || '',
+                    participantName: json.name || '',
+                    participantOrganization: json.organizationName || '',
+                    participantPartyId: json.partyId || '',
+                    participantPhone: json.phone || '',
+                    participantRoleName: json.roleName || '',
+                    participantUnion: json.unionId || '',
+                    participantUnionWard: json.unionWard || '',
+                    participantThana: json.thanaId || '',
+                    participantUpazila: json.upazilaId || '',
+                    participantUserName: json.userName || '',
+                    participantWard: json.ward || '',
+                    whichAdministration: whichAdministration || '',
+                  },
+                  editingParticipant: true,
+                  nonParty,
+                  phoneIsValid: true,
+                  updatePending: true,
+                  whatToShow,
+              });
+          });
     }
 
     public checkForChange(fields: string[]) {
@@ -414,7 +417,7 @@ class NewEntryForm extends React.Component<any, any> {
                 setTimeout(() => {
                     parent.setState(parent.setDefaultState());
                     this.setState({ resetting: false });
-                    this.props.history.push('/pdb/create');
+                    this.props.history.push('/create');
                     this.forceUpdate();
                 }, 2000);
             } else {
