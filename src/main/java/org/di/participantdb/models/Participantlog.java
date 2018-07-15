@@ -1,15 +1,17 @@
 package org.di.participantdb.models;
 
+import com.google.common.io.BaseEncoding;
 import lombok.Data;
 import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
 
+import java.io.UnsupportedEncodingException;
+
 import static javax.persistence.GenerationType.AUTO;
 
 
 
-@Data
 @Entity
 @Table(name="participantlogs")
 public class Participantlog extends AuditModel{
@@ -20,8 +22,22 @@ public class Participantlog extends AuditModel{
     @Column(name = "id", updatable = false, nullable = false)
     private long id;
 
-    @Lob
-    @Column
-    @Type(type="org.hibernate.type.MaterializedClobType")
     private String participantData;
+
+    public String getParticipantData() {
+        try {
+            String txt = new String(BaseEncoding.base64().decode(participantData), "UTF-8");
+            System.out.println(txt);
+            return txt;
+        } catch (UnsupportedEncodingException e) {
+            e.printStackTrace();
+        }
+        return "";
+    }
+
+    public void setParticipantData(String participantData) {
+
+        String encodedData = BaseEncoding.base64().encode(participantData.getBytes());
+        this.participantData = encodedData;
+    }
 }

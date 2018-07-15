@@ -1,7 +1,17 @@
 #!/bin/bash
+QUERY=$(cat<<EOF
+truncate pdb.organizations cascade;
+truncate pdb.designations cascade;
+truncate pdb.events cascade;
+truncate pdb.participantlogs cascade;
+truncate pdb.participants cascade;
+ALTER SEQUENCE pdb.participant_seq RESTART WITH 1;
+ALTER SEQUENCE pdb.event_seq RESTART WITH 1;
+ALTER SEQUENCE pdb.designation_seq RESTART WITH 1;
+ALTER SEQUENCE pdb.organization_seq RESTART WITH 1;
+ALTER SEQUENCE pdb.participantlog_seq RESTART WITH 1;
+EOF
+)
+echo "$QUERY";
 
-psql -hlocalhost -U postgres -w <<< "delete from pdb.events ev where ev.id not in (select event_id from pdb.participants);"
-psql -hlocalhost -U postgres -w <<< "delete from pdb.designations ev where ev.id not in (select designation_id from pdb.participants);"
-psql -hlocalhost -U postgres -w <<< "delete from pdb.organizations ev where ev.id not in (select organization_id from pdb.participants);"
-psql -hlocalhost -U postgres -w <<< "delete from pdb.approvals;"
-psql -hlocalhost -U postgres -w <<< "delete from pdb.participants;"
+psql -hlocalhost -U postgres -w <<< "$QUERY" >/dev/null 2>&1

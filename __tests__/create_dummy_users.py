@@ -54,8 +54,13 @@ def main():
         data={"username": "entry_raj", "password": "entry"},
         verify=False
     )
+    import sys
+    try:
+        n = sys.argv[2]
+    except IndexError:
+        n = 100
     helper = ParticipantCreateHelper(base_url)
-    helper.create_participants(session_entry, n=100)
+    helper.create_participants(session_entry, n=n)
 
 
 if __name__ == '__main__':

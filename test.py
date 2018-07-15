@@ -37,13 +37,13 @@ class BaseTestClass(unittest.TestCase):
         self.session_team = requests.Session()
         self.session_team.post(
             BASE_URL + 'login',
-            data={"username": "lipika", "password": "lbpw"},
+            data={"username": "lipika", "password": "TUqd6Nxz82Ja"},
             verify=False
         )
         self.session_mngt = requests.Session()
         self.session_mngt.post(
             BASE_URL + 'login',
-            data={"username": "manager", "password": "manager"},
+            data={"username": "manager", "password": "F4R2uunztGLGikY8iDb"},
             verify=False
         )
         self.session_bari = requests.Session()
@@ -328,8 +328,6 @@ class TestCreatingParticipants(BaseTestClass):
         )
         loaded = response.json()
         assert loaded['dateCreated']
-        print(loaded)
-        assert loaded['dateUpdated']
 
     def test_create_new_participant(self):
         """create a participant"""
@@ -382,6 +380,7 @@ class TestCreatingParticipants(BaseTestClass):
         loaded = response.json()
         assert loaded["phone"] == participant.data["participantPhone"]
         assert loaded["approvalStatus"] == 2
+        assert loaded['dateUpdated']
 
     def test_with_city_corporation(self):
         """data entry with extra information
