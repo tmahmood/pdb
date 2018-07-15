@@ -1,21 +1,18 @@
 package org.di.participantdb.controllers;
+import org.di.participantdb.models.Citycorporation;
+import org.di.participantdb.models.Division;
+import org.di.participantdb.repositories.CitycorporationRepository;
+import org.di.participantdb.repositories.DivisionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.RequestBody;
-import javax.servlet.http.HttpServletResponse;
-import org.di.participantdb.models.*;
-import org.di.participantdb.repositories.*;
-import java.util.List;
+
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
-import org.di.participantdb.Location;
+import java.util.List;
 
 class CityCorp {
     String name;

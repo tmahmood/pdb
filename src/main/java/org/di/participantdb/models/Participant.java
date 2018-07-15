@@ -20,11 +20,14 @@ import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
+
+import lombok.Data;
 import org.di.participantdb.enums.Gender;
 import static javax.persistence.GenerationType.AUTO;
 
 
 
+@Data
 @Entity
 @Table(name="participants")
 public class Participant extends AuditModel {
@@ -54,7 +57,6 @@ public class Participant extends AuditModel {
     @JoinColumn(name="party_id", referencedColumnName="id")
     private Party party;
 
-
     @ManyToOne(optional=false)
     @JoinColumn(name="organization_id", referencedColumnName="id")
     private Organization organization;
@@ -63,26 +65,36 @@ public class Participant extends AuditModel {
     @JoinColumn(name="committee_id", referencedColumnName="id")
     private Committee committee;
 
-    @Column(name="district_id")
-    long districtId;
+    @ManyToOne(optional = false)
+    @JoinColumn(name="district_id", referencedColumnName = "id")
+    District district;
 
-    @Column(name="division_id")
-    long divisionId;
+    @ManyToOne(optional = false)
+    @JoinColumn(name="division_id", referencedColumnName = "id")
+    Division division;
 
-    @Column(name="upazila_id")
-    long upazilaId;
+    @ManyToOne
+    @JoinColumn(name="upazila_id", referencedColumnName = "id")
+    Upazila upazila;
 
-    @Column(name="thana_id")
-    private Long thanaId;
+    @ManyToOne
+    @JoinColumn(name="thana_id", referencedColumnName = "id")
+    private Thana thana;
 
-    @Column(name="municipality_id")
-    Long municipalityId;
+    @ManyToOne
+    @JoinColumn(name="municipality_id", referencedColumnName = "id")
+    Municipality municipality;
 
-    @Column(name="citycorporation_id")
-    private long citycorporationId;
+    @ManyToOne
+    @JoinColumn(name="citycorporation_id", referencedColumnName = "id")
+    private Citycorporation citycorporation;
 
-    @Column(name="union_id")
-    private Long unionId;
+    @ManyToOne
+    @JoinColumn(name="union_id", referencedColumnName = "id")
+    private Union union;
+
+    String ward;
+    String instituteName;
 
     @ManyToOne(optional=false)
     @JoinColumn(name="event_id", referencedColumnName="id")
@@ -101,16 +113,8 @@ public class Participant extends AuditModel {
     private List<Approval> approval;
     
     private boolean deleted = false;
-    
-    // {{{
-    public void setApprovalStatus(int approvalStatus) {
-        this.approvalStatus = approvalStatus;
-    }
-    
-    public int getApprovalStatus() {
-        return approvalStatus;
-    }
 
+    // {{{
     public String getEventName(){
         return event.getEventName();
     }
@@ -119,100 +123,24 @@ public class Participant extends AuditModel {
         return event.getEventDate();
     }
 
-    public long getId() {
-        return id;
-    }
-
     public long getParticipantId() {
         return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public Designation getDesignation() {
-        return designation;
     }
 
     public String getDesignationName() {
         return designation.getName();
     }
 
-    public void setDesignation(Designation designation) {
-        this.designation = designation;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public String getPhone() {
-        return phone;
-    }
-
-    public void setPhone(String phone) {
-        this.phone = phone;
-    }
-
-    public Gender getGender() {
-        return gender;
-    }
-
-    public void setGender(Gender gender) {
-        this.gender = gender;
-    }
-
-    public int getAge() {
-        return age;
-    }
-
-    public void setAge(int age) {
-        this.age = age;
-    }
-
-    public Party getParty() {
-        return party;
-    }
-
-    public void setParty(Party party) {
-        this.party = party;
-    }
-
     public String getPartyName() {
         return party.getName();
     }
 
-    public long getPartyId() {
+    public Long getPartyId() {
         return party.getId();
-    }
-
-    public Organization getOrganization() {
-        return organization;
-    }
-
-    public void setOrganization(Organization organization) {
-        this.organization = organization;
     }
 
     public String getOrganizationName() {
         return this.organization.getName();
-    }
-
-    public Committee getCommittee() {
-        return committee;
-    }
-
-    public void setCommittee(Committee committee) {
-        this.committee = committee;
     }
 
     public String getCommitteeName() {
@@ -223,113 +151,80 @@ public class Participant extends AuditModel {
         }
     }
 
-    public long getDistrictId() {
-        return districtId;
+    public Long getDivisionId() {
+        return division.getId();
     }
 
-    public void setDistrictId(long districtId) {
-        this.districtId = districtId;
+    public Long getDistrictId() {
+        return district.getId();
     }
 
-    public long getDivisionId() {
-        return divisionId;
+    public Long getUpazilaId() {
+        if (upazila != null) {
+            return upazila.getId();
+        }
+        return null;
     }
 
-    public void setDivisionId(long divisionId) {
-        this.divisionId = divisionId;
-    }
-
-    public long getUpazilaId() {
-        return upazilaId;
-    }
-
-    public void setUpazilaId(long upazilaId) {
-        this.upazilaId = upazilaId;
-    }
-
-    public Long getMunicipalityId() {
-        return municipalityId;
-    }
-
-    public void setMunicipalityId(long municipalityId) {
-        this.municipalityId = municipalityId;
-    }
-
-    public long getCitycorporationId() {
-        return citycorporationId;
-    }
-
-    public void setCitycorporationId(long citycorporationId) {
-        this.citycorporationId = citycorporationId;
+    public Long getThanaId() {
+        if (thana != null) {
+            return thana.getId();
+        }
+        return null;
     }
 
     public Long getUnionId() {
-        return unionId;
+        if (union != null) {
+            return union.getId();
+        }
+        return null;
     }
 
-    public void setUnionId(long unionId) {
-        this.unionId = unionId;
+    public Long getMunicipalityId() {
+        if (municipality != null) {
+            return municipality.getId();
+        }
+        return null;
     }
 
-    public Event getEvent() {
-        return event;
-    }
-
-    public void setEvent(Event event) {
-        this.event = event;
-    }
-    
-    public void setDeleted(boolean deleted) {
-        this.deleted = deleted;
-    }
-    
-    public boolean getDeleted() {
-        return deleted;
-    }
-    
-    public void setRoleName(String roleName) {
-        this.roleName = roleName;
-    }
-    
-    public String getRoleName() {
-        return roleName;
-    }
-
-    public void setUserName(String userName) {
-        this.userName = userName;
-    }
-    
-    public String getUserName() {
-        return userName;
-    }
-    
-    public void setThanaId(Long thanaId) {
-        this.thanaId = thanaId;
-    }
-    
-    public Long getThanaId() {
-        return thanaId;
-    }
-    
-    private String ward;
-    
-    public void setWard(String ward) {
-        this.ward = ward;
-    }
-    
-    public String getWard() {
-        return ward;
-    }
-    
-    private String instituteName;
-    
-    public void setInstitutename(String instituteName) {
-        this.instituteName = instituteName;
-    }
-    
-    public String getInstitutename() {
-        return instituteName;
+    public Long getCitycorporationId() {
+        if (citycorporation != null) {
+            return citycorporation.getId();
+        }
+        return null;
     }
     // }}}
 
+    public String getDivisionName() {
+        return division.getName();
+    }
+
+    public String getDistrictName() {
+        return district.getName();
+    }
+
+    public String getUpazilaName() {
+        if (upazila != null) return upazila.getName();
+        return null;
+    }
+
+    public String getUnionName() {
+        if (union != null) return union.getName();
+        return null;
+    }
+
+    public String getMunicipalityName() {
+        if (municipality != null) return municipality.getName();
+        return null;
+    }
+
+    public String getCitycorporationName() {
+        if (citycorporation != null) return citycorporation.getName();
+        return null;
+    }
+
+    public String getThanaName() {
+        if (thana != null) return thana.getName();
+        return null;
+    }
 }

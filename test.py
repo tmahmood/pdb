@@ -318,6 +318,19 @@ class TestParticipantFiltering(BaseTestClass):
 class TestCreatingParticipants(BaseTestClass):
     """do some testing now"""
 
+    def test_problem_with_date_created(self):
+        """create a participant"""
+        response, participant, pid = self.phelper.create_a_participant(
+            self.session_entry
+        )
+        response = self.session_entry.get(
+            BASE_URL + 'api/participants/' + response.json()["id"],
+        )
+        loaded = response.json()
+        assert loaded['dateCreated']
+        print(loaded)
+        assert loaded['dateUpdated']
+
     def test_create_new_participant(self):
         """create a participant"""
         response, participant, pid = self.phelper.create_a_participant(

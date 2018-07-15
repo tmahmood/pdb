@@ -72,6 +72,13 @@ class ParticipantController extends ParticipantControllerBase {
     private final OrganizationRepository organizationRepository;
     private final PartyRepository partyRepository;
     private final CommitteeRepository committeeRepository;
+    private final DivisionRepository divisionRepository;
+    private final DistrictRepository districtRepository;
+    private final UpazilaRepository upazilaRepository;
+    private final UnionRepository unionRepository;
+    private final ThanaRepository thanaRepository;
+    private final CitycorporationRepository citycorporationRepository;
+    private final MunicipalityRepository municipalityRepository;
     private final ParticipantlogRepository participantlogRepository;
     private final HashMap<Integer, HttpStatus> approvalStatusCode;
     private final HashMap<Integer, String> approvalStatusMessages;
@@ -84,7 +91,15 @@ class ParticipantController extends ParticipantControllerBase {
                                  PartyRepository partyRepository,
                                  CommitteeRepository committeeRepository,
                                  ParticipantlogRepository participantlogRepository,
-                                 ApprovalRepository approvalRepository
+                                 ApprovalRepository approvalRepository,
+                                 DivisionRepository divisionRepository,
+                                 DistrictRepository districtRepository,
+                                 UpazilaRepository upazilaRepository,
+                                 UnionRepository unionRepository,
+                                 ThanaRepository thanaRepository,
+                                 CitycorporationRepository citycorporationRepository,
+                                 MunicipalityRepository municipalityRepository
+
     ) {
         this.participantRepository = participantRepository;
         this.approvalRepository = approvalRepository;
@@ -94,6 +109,13 @@ class ParticipantController extends ParticipantControllerBase {
         this.organizationRepository = organizationRepository;
         this.partyRepository = partyRepository;
         this.committeeRepository = committeeRepository;
+        this.divisionRepository = divisionRepository;
+        this.districtRepository = districtRepository;
+        this.upazilaRepository = upazilaRepository;
+        this.unionRepository = unionRepository;
+        this.thanaRepository = thanaRepository;
+        this.citycorporationRepository = citycorporationRepository;
+        this.municipalityRepository = municipalityRepository;
         approvalStatusMessages = new HashMap<>();
         approvalStatusMessages.put(0, "Success");
         approvalStatusMessages.put(1, "Could not find any matching participants");
@@ -277,8 +299,8 @@ class ParticipantController extends ParticipantControllerBase {
         participant.setDesignation(designation);
         // division, districts are fetched from location server, so only ID is
         // saved, we link them in JS code through API calls
-        participant.setDivisionId(newParticipant.participantDivision);
-        participant.setDistrictId(newParticipant.participantDistrict);
+        participant.setDivision(divisionRepository.findOne(newParticipant.participantDivision));
+        participant.setDistrict(districtRepository.findOne(newParticipant.participantDistrict));
         Party party = partyRepository.findById(newParticipant.participantPartyId);
         // Organization can be created as same as Designation
         Organization org = organizationRepository.findByNameAndParty(newParticipant.participantOrganization, party);
@@ -289,11 +311,11 @@ class ParticipantController extends ParticipantControllerBase {
             organizationRepository.save(org);
         }
         participant.setOrganization(org);
-        participant.setThanaId(newParticipant.participantThana);
+        participant.setThana(thanaRepository.findOne(newParticipant.participantThana));
         participant.setWard(newParticipant.participantWard);
-        participant.setUnionId(newParticipant.participantUnion);
+        participant.setUnion(unionRepository.findOne(newParticipant.participantUnion));
         participant.setParty(party);
-        participant.setInstitutename(newParticipant.participantWhichCommittee);
+        participant.setInstituteName(newParticipant.participantWhichCommittee);
         participant.setRoleName(newParticipant.participantRoleName);
         // if Participant is non-party, no need to go through rest of the process
         if (party.getName().equals("NonParty")) {
@@ -301,7 +323,7 @@ class ParticipantController extends ParticipantControllerBase {
             return buildSuccessResponse(participant.getId(), "2");
         }
         // Political Party dependant data
-        participant.setUpazilaId(newParticipant.participantUpazila);
+        participant.setUpazila(upazilaRepository.findOne(newParticipant.participantUpazila));
         Committee committee = committeeRepository.findByName(newParticipant.participantCommittee);
         if (committee == null) {
             committee = new Committee();
@@ -312,11 +334,11 @@ class ParticipantController extends ParticipantControllerBase {
         participant.setCommittee(committee);
         if (newParticipant.whichAdministration != null) {
             if (newParticipant.whichAdministration.equals("Municipality")) {
-                participant.setMunicipalityId(newParticipant.participantMunicipality);
-                participant.setCitycorporationId(0L);
+                participant.setMunicipality(municipalityRepository.findOne(newParticipant.participantMunicipality));
+                participant.setCitycorporation(null);
             } else {
-                participant.setCitycorporationId(newParticipant.participantCityCorporation);
-                participant.setMunicipalityId(0L);
+                participant.setCitycorporation(citycorporationRepository.findOne(newParticipant.participantCityCorporation));
+                participant.setMunicipality(null);
             }
         }
         participantRepository.save(participant);
@@ -329,7 +351,7 @@ class ParticipantController extends ParticipantControllerBase {
         try {
             String jsonInString = mapper.writeValueAsString(newParticipant);
             Participantlog participantLog = new Participantlog();
-            participantLog.setParticipantdata(jsonInString);
+            participantLog.setParticipantData(jsonInString);
             participantlogRepository.save(participantLog);
         } catch (Exception e) {
             e.printStackTrace();
