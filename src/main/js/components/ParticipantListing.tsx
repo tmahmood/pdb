@@ -61,12 +61,41 @@ const TEAM_ROLES = [
     'ROLE_TEAM_MNE',
 ];
 
-const REL_FIELDS = ['eventName', 'eventDate',
-    'designationName', 'organizationName',
-    'partyName', 'committeeName', 'participantId'];
+const REL_FIELDS = [
+    'eventName',
+    'eventDate',
+    'designationName',
+    'organizationName',
+    'partyName',
+    'committeeName',
+    'participantId',
+    'divisionName',
+    'districtName',
+    'upazilaName',
+    'unionName',
+    'municipalityName',
+    'citycorporationName',
+    'thanaName',
+];
 // }}}
 //
 
+const RELATED: any = {
+    eventName: 'event.eventName',
+    eventDate: 'event.eventDate',
+    committeeName: 'committee.name',
+    designationName: 'designation.name',
+    organizationName: 'organization.name',
+    partyName: 'party.name',
+    participantId: 'id',
+    divisionName: 'division.name',
+    districtName: 'district.name',
+    upazilaName: 'upazila.name',
+    unionName: 'union.name',
+    municipalityName: 'municipality.name',
+    citycorporationName: 'citycorporation.name',
+    thanaName: 'thana.name',
+}
 
 interface IParticipantListingState {
     actionType: any,
@@ -123,6 +152,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
     // {{{ life cycle
     constructor(props: any) {
         super(props);
+        this.exportCurrentFilter = this.exportCurrentFilter.bind(this);
         this.fetchData = this.fetchData.bind(this);
         this.refreshTable = this.refreshTable.bind(this);
         this.updateSelectedRows = this.updateSelectedRows.bind(this);
@@ -174,44 +204,8 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         });
     }
 
-    public componentWillMount() {
-        this.update();
-    }
-
     // }}}
     // {{{ updating
-    public update() {
-        fetch(this.props.apiLinks.allDivisions, { credentials: 'include' })
-            .then((response: any) => {
-                return response.json();
-            })
-            .then(json => {
-                this.setState({
-                    locations: this.buildLocationTree(json),
-                })
-            });
-        fetch(this.props.apiLinks.cityCorporations, { credentials: 'include' })
-            .then(response => response.json())
-            .then(json => {
-                this.setState({
-                    cityCorps: this.buildCityCorporationTreeByDivisions(json),
-                })
-            });
-        fetch(this.props.apiLinks.municipalities, { credentials: 'include' })
-            .then(response => response.json())
-            .then(json => {
-                this.setState({
-                    municipalities: this.buildMunicipalityTreeByDistricts(json._embedded.municipalities),
-                })
-            });
-        fetch(this.props.apiLinks.thanas, { credentials: 'include' })
-            .then(response => response.json())
-            .then(json => {
-                this.setState({
-                    thanas: this.buildThanaTreeByDistricts(json._embedded.thanas),
-                })
-            });
-    }
 
     public procDate(d: Date) {
         const mt = d.getMonth() + 1;
@@ -241,60 +235,6 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         this.setState({ rejected });
     }
 
-    public fetchData(state: any, instance: any) {
-        let pageSize: string = state.pageSize;
-        let page: string = state.page;
-        let sorting: string = '';
-        // check if we are coming back from edit page, if yes then we need to reload
-        // the page where we were last time.
-        if (localStorage.getItem('usePreviousUrl') !== 'yes') {
-            const sortlist: string[] = [];
-            const related: any = {
-                committeeName: 'committee.name',
-                designationName: 'designation.name',
-                eventDate: 'event.eventDate',
-                eventName: 'event.eventName',
-                organizationName: 'organization.name',
-                partyName: 'party.name',
-                participantId: 'id',
-            }
-            state.sorted.map((elm: any) => {
-                let s: string = '';
-                if (REL_FIELDS.indexOf(elm.id) >= 0) {
-                    s = related[elm.id];
-                } else {
-                    s = elm.id;
-                }
-                if (s !== undefined) {
-                    sortlist.push(`sort=${s},${!elm.desc ? "asc" : "desc"}`);
-                }
-            });
-            sorting = sortlist.join("&");
-            // setter
-            localStorage.setItem('pageSize', state.pageSize);
-            localStorage.setItem('sorting', sorting);
-            localStorage.setItem('page', state.page);
-        } else {
-            localStorage.setItem('usePreviousUrl', 'no');
-            sorting = localStorage.getItem('sorting') || '';
-            pageSize = localStorage.getItem('pageSize') || '0';
-            page = localStorage.getItem('page') || '0';
-            instance.setState({ 'page': page });
-        }
-        const filters = this.state.filters;
-        // we have some filters
-        let filterb64 = '';
-        if (filters !== {}) {
-            filterb64 = this.b64EncodeUnicode(JSON.stringify(filters));
-        }
-        this.loadPageData(page, pageSize, sorting, filterb64);
-        this.setState({
-            loading: true,
-            reactTableInstance: instance,
-            tableState: state,
-        });
-    }
-
     public whichUrlToUse(page: string, pageSize: string, sorting: string, filters?: string) {
         let url: string;
         if (this.props.pending) {
@@ -305,6 +245,58 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         return url
     }
 
+    public getSorting(state: any) {
+        const sortlist: string[] = [];
+        state.sorted.map((elm: any) => {
+            let s: string = '';
+            if (REL_FIELDS.indexOf(elm.id) >= 0) {
+                s = RELATED[elm.id];
+            } else {
+                s = elm.id;
+            }
+            if (s !== undefined) {
+                sortlist.push(`sort=${s},${!elm.desc ? "asc" : "desc"}`);
+            }
+        });
+        return sortlist.join('&');
+    }
+
+    public getFiltering() {
+        const filters = this.state.filters;
+        // we have some filters
+        if (filters !== {}) {
+            return this.b64EncodeUnicode(JSON.stringify(filters));
+        }
+        return '';
+    }
+
+    public fetchData(state: any, instance: any) {
+        let pageSize: string = state.pageSize;
+        let page: string = state.page;
+        let sorting: string = '';
+        // check if we are coming back from edit page, if yes then we need to reload
+        // the page where we were last time.
+        if (localStorage.getItem('usePreviousUrl') !== 'yes') {
+            sorting = this.getSorting(state);
+            localStorage.setItem('pageSize', state.pageSize);
+            localStorage.setItem('sorting', sorting);
+            localStorage.setItem('page', state.page);
+        } else {
+            localStorage.setItem('usePreviousUrl', 'no');
+            sorting = localStorage.getItem('sorting') || '';
+            pageSize = localStorage.getItem('pageSize') || '0';
+            page = localStorage.getItem('page') || '0';
+            instance.setState({ 'page': page });
+        }
+        var filterb64 = this.getFiltering();
+        const url: string = this.whichUrlToUse(page, pageSize, sorting, filterb64);
+        this.loadPageData(url);
+        this.setState({
+            loading: true,
+            reactTableInstance: instance,
+            tableState: state,
+        });
+    }
 
     public b64EncodeUnicode(str: string) {
         return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, (match: any, p1: any) => {
@@ -312,9 +304,8 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         }))
     }
 
-    public loadPageData(page: string, pageSize: string, sorting: string, filterb64: string) {
+    public loadPageData(url: string) {
         this.setState({ participants: null });
-        const url: string = this.whichUrlToUse(page, pageSize, sorting, filterb64);
         // first load participants
         fetch(url, { credentials: 'include' })
             .then(response => response.json())
@@ -454,7 +445,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
     public getActionColumns() {
         const parent = this;
         const cols = [];
-        this.checkField(PTID) && cols.push({ Header: '#', accessor: 'participantId', width: 20 });
+        this.checkField(PTID) && cols.push({ Header: '#', accessor: 'participantId', width: 30 });
         this.checkField(TEAM) && cols.push({ Header: 'Team', width: 60, accessor: 'roleName', Cell: (cellInfo: any) => cellInfo.value.replace("ROLE_TEAM_", '') });
         this.checkField(STAT) && cols.push({ Header: 'Status', accessor: 'approvalStatus', width: 80, Cell: (props: any) => <ApprovalStatus approvalStatus={props.value} /> });
         this.checkField(ACTN) && cols.push({ Header: 'Action', className: 'action', width: 160, Cell: (props: any) => <ParticipantAction cellInfo={props} rejected={parent.state.rejected}
@@ -468,41 +459,6 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         this.checkField(ENAM) && cols.push(this.getHeader('Event Name', 'eventName'));
         this.checkField(EDAT) && cols.push(this.getHeader('Event Date', 'eventDate', (cellInfo: any, props: any) => <SimpleDate date={cellInfo.original.eventDate} />, 100));
         return cols;
-    }
-
-    public getThanaView(cellInfo: any) {
-        const parent = this;
-        return <ErrorBoundary><ThanaView thanas={parent.state.thanas}
-            {...cellInfo.original}
-            {...parent.props}
-            locations={parent.state.locations} />
-        </ErrorBoundary>
-    }
-
-    public getCityCorpView(cellInfo: any) {
-        const parent = this;
-        return <ErrorBoundary>
-            <CityCorpView {...cellInfo.original} {...parent.props}
-                locations={parent.state.locations}
-                cityCorps={parent.state.cityCorps} />
-        </ErrorBoundary>
-    }
-
-    public getMunicipalityView(cellInfo: any) {
-        const parent = this;
-        return <ErrorBoundary><MunicipalityView
-            municipalities={parent.state.municipalities}
-            {...cellInfo.original} {...parent.props}
-            locations={parent.state.locations} />
-        </ErrorBoundary>
-    }
-
-    public getUnionView(cellInfo: any) {
-        const parent = this;
-        return <ErrorBoundary>
-                    <UnionView unionId={cellInfo.original.unionId}
-                                {...parent.props} />
-               </ErrorBoundary>
     }
 
     public getParticipantColumns() {
@@ -547,6 +503,18 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         this.setState({filters});
         this.refreshTable();
     }
+
+    public exportCurrentFilter(event:any) {
+        var filters = this.getFiltering();
+        var url: string = '';
+        if (this.props.pending) {
+            url = `${this.props.apiLinks.participantExportPending}?filter=${filters}`;
+        } else {
+            url = `${this.props.apiLinks.participantExportAll}?filter=${filters}`;
+        }
+        window.open(url, '_blank');
+    }
+
     /// }}}
     // {{{ rendering
     public render() {
@@ -565,23 +533,23 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         const { pageDetails, ...state } = this.state;
         return <React.Fragment>
             <Row>
-                {parent.showSaveChangesButton(props) && 
-                <Col md={2}>
-                        <ButtonGroup>
-                            <Button color="success" onClick={this.onMarkAsApprovedClick} size="sm">
-                                <i className="fas fa-check" />{' '}Approve all in this page
-                            </Button>
-                        </ButtonGroup>
-                </Col>}
-                <Col md={2}>
-                    <Button size="sm" id="SearchFilterBtn" onClick={this.showSearchFilterSelection} color="primary"><i className="fas fa-search" />{' '}Search</Button>
+                <Col md={4}>
+                    <Button size="sm" id="SearchFilterBtn" onClick={this.showSearchFilterSelection} color={this.state.filters ? "primary": "warning"}>
+                        <i className="fas fa-search" />{' '}Filter</Button>{' '}
+                    <Button size="sm" onClick={this.exportCurrentFilter} color="secondary"><i className="fas fa-save" />{' '}Export</Button>
                     <Filter updateFilters={this.updateFilters} {...props}
                             toggle={this.showSearchFilterSelection}
                             selectedFilters={this.state.filters}
                             onFilterApply={this.refreshTable}  
                             target="SearchFilterBtn"
-                            show={this.state.selectingFilter} />
-                </Col>
+                            show={this.state.selectingFilter} />{' '}
+                    {parent.showSaveChangesButton(props) && 
+                            <ButtonGroup>
+                                <Button color="success" onClick={this.onMarkAsApprovedClick} size="sm">
+                                    <i className="fas fa-check" />{' '}Approve all in this page
+                                </Button>
+                            </ButtonGroup>}
+                    </Col>
             </Row>
             <Row className="addSomeSpace">
                 <ColumnVisibility checkField={this.checkField} onHideColumnClick={this.onHideColumnClick}/>
@@ -605,9 +573,6 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
                     {...this.state.participants[this.state.currentSelectedRow]}
                     rejected={this.state.rejected}
                     {...this.props}
-                    locations={this.state.locations}
-                    cityCorps={this.state.cityCorps}
-                    municipalities={this.state.municipalities}
                     updateRejectedRow={this.updateRejectedRow} 
                     />}
         </React.Fragment>
@@ -620,66 +585,6 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
 
     // }}}
     // {{{ building data
-    public buildLocationTree(locations: any) {
-        const updatedLocations: any = {};
-        for (const ii of Object.keys(locations)) {
-            const location = locations[ii]
-            const updatedLocation = { ...location };
-            if (location.locations !== null) {
-                updatedLocation.locations = this.buildLocationTree(location.locations);
-            }
-            updatedLocations[location.id] = updatedLocation;
-        }
-        return updatedLocations;
-    }
-
-    public buildCityCorporationTreeByDivisions(divisions: any) {
-        const updatedCityCorpsTree: any = {};
-        for (const ii of Object.keys(divisions)) {
-            const division: any = divisions[ii];
-            const updatedCityCorps: any = {};
-            for (const kk of Object.keys(division.citycorporations)) {
-                const cc = division.citycorporations[kk];
-                updatedCityCorps[cc.id] = cc;
-            }
-            updatedCityCorpsTree[division.id] = {
-                citycorporations: updatedCityCorps,
-                id: division.id,
-                name: ii,
-            }
-        }
-        return updatedCityCorpsTree;
-    }
-
-    public buildMunicipalityTreeByDistricts(municipalities: any) {
-        const updatedMunicipalityTree: any = {};
-        for (const ii of Object.keys(municipalities)) {
-            const municipality: any = municipalities[ii];
-            const districtId: number = municipality.districtId;
-            const municipalityId: number = municipality.municipalityId;
-            if (!(districtId in updatedMunicipalityTree)) {
-                updatedMunicipalityTree[districtId] = {};
-            }
-            updatedMunicipalityTree[districtId][municipalityId] = municipality;
-        }
-        return updatedMunicipalityTree;
-    }
-
-    public buildThanaTreeByDistricts(thanas: any) {
-        const updatedThanaTree: any = {};
-        for (const ii of Object.keys(thanas)) {
-            const thana: any = thanas[ii];
-            const districtId: number = thana.districtId;
-            const thanaId: number = thana.thanaId;
-            if (!(districtId in updatedThanaTree)) {
-                updatedThanaTree[districtId] = {};
-            }
-            updatedThanaTree[districtId][thanaId] = thana;
-        }
-        return updatedThanaTree;
-    }
-
-
     public refreshTable(event?: any) {
         this.fetchData(this.state.tableState, this.state.reactTableInstance)
     }

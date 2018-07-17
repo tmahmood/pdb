@@ -25,7 +25,7 @@ import static javax.persistence.GenerationType.SEQUENCE;
 
 @Entity
 @Table(name="roles", schema = "di")
-public class Role {
+public class Role implements Serializable {
 
     @Id
     @GeneratedValue(strategy = SEQUENCE, generator = "role_generator")

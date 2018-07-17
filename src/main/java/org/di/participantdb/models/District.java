@@ -3,6 +3,7 @@ package org.di.participantdb.models;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -26,7 +27,7 @@ import static javax.persistence.GenerationType.SEQUENCE;
 
 @Entity
 @Table(name="districts", schema = "location")
-public class District implements LocationInterface {
+public class District implements LocationInterface, Serializable {
 
     @Id
     @GeneratedValue(strategy = SEQUENCE, generator = "district_generator")

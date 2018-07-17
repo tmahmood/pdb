@@ -48,7 +48,7 @@ def main():
     """Entry point"""
     urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
     session_entry = requests.Session()
-    base_url = 'https://localhost:8090/'
+    base_url = 'https://localhost:8094/'
     session_entry.post(
         base_url + 'login',
         data={"username": "entry_raj", "password": "entry"},

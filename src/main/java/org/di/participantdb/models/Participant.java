@@ -1,5 +1,6 @@
 package org.di.participantdb.models;
 
+import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
 import javax.persistence.CascadeType;
@@ -30,7 +31,7 @@ import static javax.persistence.GenerationType.AUTO;
 @Data
 @Entity
 @Table(name="participants")
-public class Participant extends AuditModel {
+public class Participant extends AuditModel implements Serializable {
 
     @Id
     @GeneratedValue(strategy = AUTO, generator = "participant_generator")
@@ -123,7 +124,7 @@ public class Participant extends AuditModel {
         return event.getEventDate();
     }
 
-    public long getParticipantId() {
+    public Long getParticipantId() {
         return id;
     }
 

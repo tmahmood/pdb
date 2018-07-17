@@ -1,5 +1,6 @@
 package org.di.participantdb.models;
 
+import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
 import javax.persistence.CascadeType;
@@ -22,7 +23,7 @@ import static javax.persistence.GenerationType.SEQUENCE;
 
 @Entity
 @Table(name="thanas", schema = "location")
-public class Thana {
+public class Thana implements Serializable {
 
     @Id
     @GeneratedValue(strategy = SEQUENCE, generator = "thana_generator")

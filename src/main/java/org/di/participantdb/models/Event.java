@@ -7,6 +7,7 @@ import javax.persistence.Table;
 import javax.persistence.Column;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
+import java.io.Serializable;
 import java.util.List;
 import javax.persistence.ManyToMany;
 import javax.persistence.OneToMany;
@@ -23,7 +24,7 @@ import static javax.persistence.GenerationType.SEQUENCE;
 
 @Entity
 @Table(name="events", uniqueConstraints={@UniqueConstraint(columnNames = {"event_name" , "event_date"})})
-public class Event {
+public class Event implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "GEN_EVENT")

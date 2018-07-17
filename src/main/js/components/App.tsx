@@ -36,6 +36,8 @@ const initialState =  {
         participantCreate: BASE_URL + '/create',
         participantDelete: BASE_URL + '/api/participants/',
         participantEdit: BASE_URL + "/edit/",
+        participantExportAll: BASE_URL + '/participants/export/all',
+        participantExportPending: BASE_URL + '/participants/export/pending',
         parties: BASE_URL + "/api/parties",
         partiesWithOrgs: BASE_URL + "/api/parties/withOrgs",
         requiredConditions: BASE_URL + '/api/requiredConditions/',

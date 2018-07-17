@@ -1,6 +1,8 @@
 package org.di.participantdb.models;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+
+import java.io.Serializable;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -29,7 +31,7 @@ import static javax.persistence.GenerationType.SEQUENCE;
 
 @Entity
 @Table(name="upazilas", schema = "location")
-public class Upazila implements LocationInterface {
+public class Upazila implements LocationInterface, Serializable {
 
     @Id
     @GeneratedValue(strategy = SEQUENCE, generator = "upazila_generator")

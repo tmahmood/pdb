@@ -6,6 +6,7 @@ import javax.persistence.Table;
 import javax.persistence.Column;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
+import java.io.Serializable;
 import java.util.List;
 import javax.persistence.ManyToMany;
 import javax.persistence.OneToMany;
@@ -20,7 +21,7 @@ import static javax.persistence.GenerationType.SEQUENCE;
 
 @Entity
 @Table(name="designations")
-public class Designation {
+public class Designation implements Serializable {
 
     @Id
     @GeneratedValue(strategy = SEQUENCE, generator = "designation_generator")

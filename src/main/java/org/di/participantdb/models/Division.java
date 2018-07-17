@@ -6,6 +6,7 @@ import javax.persistence.Table;
 import javax.persistence.Column;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
+import java.io.Serializable;
 import java.util.Collection;
 import java.util.List;
 import java.util.ArrayList;
@@ -23,7 +24,7 @@ import static javax.persistence.GenerationType.SEQUENCE;
 
 @Entity
 @Table(name="divisions", schema = "location")
-public class Division implements LocationInterface {
+public class Division implements LocationInterface, Serializable {
 
     @Id
     @GeneratedValue(strategy = SEQUENCE, generator = "division_generator")

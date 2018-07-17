@@ -59,7 +59,7 @@ class ColumnVisibility extends React.Component<any, any> {
                     </ButtonGroup>{' '}
                     <ButtonGroup>
                         <Button color="secondary" size="sm" onClick={props.onHideColumnClick} value={DIVS} active={props.checkField(DIVS)}>division</Button>
-                        <Button color="secondary" size="sm" onClick={props.onHideColumnClick} value={NAME} active={props.checkField(NAME)}>dis</Button>
+                        <Button color="secondary" size="sm" onClick={props.onHideColumnClick} value={DIST} active={props.checkField(DIST)}>dis</Button>
                     </ButtonGroup>{' '}
                     <ButtonGroup>
                         <Button color="secondary" size="sm" onClick={props.onHideColumnClick} value={UPZL} active={props.checkField(UPZL)}>upz</Button>

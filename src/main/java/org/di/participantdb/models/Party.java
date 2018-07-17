@@ -1,5 +1,6 @@
 package org.di.participantdb.models;
 
+import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
 import javax.persistence.CascadeType;
@@ -20,7 +21,7 @@ import static javax.persistence.GenerationType.SEQUENCE;
 
 @Entity
 @Table(name="parties")
-public class Party {
+public class Party implements Serializable {
 
     @Id
     @GeneratedValue(strategy = SEQUENCE, generator = "party_generator")

@@ -41,6 +41,10 @@ idea {
     }
 }
 
+task restartDocker(type: Exec) {
+    commandLine "docker-compose", "restart"
+}
+
 task yarn(type: Exec) {
     commandLine "yarn", "install"
 }

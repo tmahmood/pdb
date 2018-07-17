@@ -1,5 +1,6 @@
 package org.di.participantdb.models;
 
+import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
 import javax.persistence.CascadeType;
@@ -18,6 +19,7 @@ import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 import javax.persistence.UniqueConstraint;
+import javax.sql.rowset.serial.SerialArray;
 
 import static javax.persistence.GenerationType.AUTO;
 import static javax.persistence.GenerationType.SEQUENCE;
@@ -25,7 +27,7 @@ import static javax.persistence.GenerationType.SEQUENCE;
 
 @Entity
 @Table(name="organizations", uniqueConstraints=@UniqueConstraint(columnNames={"name", "party_id"}))
-public class Organization {
+public class Organization implements Serializable {
 
     @Id
     @GeneratedValue(strategy = AUTO, generator = "organization_generator")

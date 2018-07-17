@@ -1,9 +1,11 @@
 package org.di.participantdb.controllers;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreType;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import com.fasterxml.jackson.dataformat.csv.CsvMapper;
 import com.fasterxml.jackson.dataformat.csv.CsvSchema;
 import com.querydsl.core.types.dsl.BooleanExpression;
+import org.di.participantdb.formats.ParticipantMixin;
 import org.di.participantdb.models.Participant;
 import org.di.participantdb.repositories.ParticipantNonPagedRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,16 +37,17 @@ public class ParticipantExportController extends ParticipantControllerBase {
     void generateCSVFromResult(Iterable<Participant> participants, PrintWriter out) throws IOException {
         // create mapper and schema
         CsvMapper mapper = new CsvMapper();
-        CsvSchema schema = mapper.schemaFor(Participant.class);
-        schema = schema.withColumnSeparator('\t');
-        ObjectWriter obj = mapper.writer(schema.withUseHeader(true));
-        participants.forEach(participant -> {
-            try {
-                out.print(obj.writeValueAsString(participant));
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-        });
+        mapper.addMixIn(Participant.class, ParticipantMixin.class);
+        CsvSchema schema = mapper
+                .schemaFor(Participant.class)
+                .withHeader();
+
+        ObjectWriter obj = mapper.writer(schema);
+        try {
+            out.print(obj.writeValueAsString(participants));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     @Transactional(readOnly=true)
