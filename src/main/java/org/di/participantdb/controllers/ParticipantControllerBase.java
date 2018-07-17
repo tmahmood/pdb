@@ -1,5 +1,6 @@
 package org.di.participantdb.controllers;
 
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.io.BaseEncoding;
@@ -58,7 +59,7 @@ public class ParticipantControllerBase {
         if (query.isPresent()) {
             queries.add(query);
         }
-        query = buildQueryForGroup(actualObj, "eventDate", qparticipant.event.eventDate);
+        query = buildQueryForDate(actualObj, qparticipant.event.eventDate);
         if (query.isPresent()) {
             queries.add(query);
         }
@@ -76,6 +77,7 @@ public class ParticipantControllerBase {
             finalQuery = finalQuery.map(booleanExpression -> Optional.of(
                     booleanExpression.and(_query.get()))).orElse(_query);
         }
+        System.out.println(finalQuery);
         return finalQuery;
     }
 
@@ -87,7 +89,6 @@ public class ParticipantControllerBase {
             }
         }
         return Optional.empty();
-
     }
 
     private Optional<BooleanExpression> buildQueryForGroup(JsonNode actualObj, String filterKey, EnumPath<Gender> colPath) {
@@ -99,20 +100,36 @@ public class ParticipantControllerBase {
         return _query;
     }
 
-    private Optional<BooleanExpression> buildQueryForGroup(JsonNode actualObj, String filterKey, DateTimePath<Date> colPath) {
-        Optional<BooleanExpression> _query = Optional.empty();
-        for (final JsonNode objNode : actualObj.path(filterKey).findValues("value")) {
-            String[] s = objNode.asText().split(":");
-            BooleanExpression q = colPath.goe(
-                    new Date(Long.parseLong(s[0]))
-            ).and(colPath.lt(
-                    new Date(Long.parseLong(s[1]))
-            ));
-            _query = appendToExistingQuery(_query, q);
+    Optional<Long> getDateFromString(JsonNode actualObj, String field) {
+        try {
+            String obj = actualObj.findValue(field).asText();
+            return Optional.of(Long.parseLong(obj));
+        } catch(NullPointerException ne) {
         }
-        return _query;
+        return Optional.empty();
     }
 
+    private Optional<BooleanExpression> buildQueryForDate(JsonNode actualObj, DateTimePath<Date> colPath) {
+        Optional<Long> startDate = getDateFromString(actualObj, "eventDateStart");
+        Optional<Long> endDate = getDateFromString(actualObj, "eventDateEnd");
+        if (!(startDate.isPresent() || endDate.isPresent())) {
+            return Optional.empty();
+        }
+        BooleanExpression q;
+        if (startDate.isPresent() && endDate.isPresent()) {
+            q = colPath.goe(new Date(startDate.get()))
+                       .and(colPath.loe(new Date(endDate.get())
+            ));
+        } else if(startDate.isPresent()) {
+            System.out.println(startDate);
+            q = colPath.eq(new Date(startDate.get()));
+        } else if(endDate.isPresent()) {
+            q = colPath.eq(new Date(endDate.get()));
+        } else {
+            return Optional.empty();
+        }
+        return Optional.of(q);
+    }
 
     private Optional<BooleanExpression> buildQueryForGroup(JsonNode actualObj, String filterKey, StringPath colPath) {
         Optional<BooleanExpression> _query = Optional.empty();

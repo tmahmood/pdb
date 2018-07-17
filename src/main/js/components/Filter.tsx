@@ -22,6 +22,7 @@ class Filter extends React.Component<any, IFilterState> {
         super(props);
         this.updateFilter = this.updateFilter.bind(this);
         this.onTextFilterChange = this.onTextFilterChange.bind(this);
+        this.onDateFilterChange = this.onDateFilterChange.bind(this);
         this.state = {
             filters: this.props.selectedFilters || {}
         }
@@ -38,6 +39,11 @@ class Filter extends React.Component<any, IFilterState> {
     public onTextFilterChange(event:any) {
         this.updateFilter(event.target.name, event.target.value);
     }
+
+    public onDateFilterChange(event:any) {
+        this.updateFilter(event.target.name, moment(event.target.value));
+    }
+
 
     public render() {
         return <Popover isOpen={this.props.show} 
@@ -65,13 +71,20 @@ class Filter extends React.Component<any, IFilterState> {
                         </Col>
                     </Row>
                     <Row className="addSomeSpace">
-                        <Col md={12}>
-                            <FilterRowSelect src="eventDate" notRemote={true}
-                                updateFilter={this.updateFilter}
-                                value={this.state.filters['eventDate']}
-                                buildItems={this.filterEventBuildItems()}
-                                getOption={this.filterEventDateOptions()}
-                                placeholder="Select Month(s)"
+                        <Col md={6}>
+                            <Input name="eventDateStart"
+                                   type="date"
+                                   onChange={this.onDateFilterChange} 
+                                   value={this.state.filters['eventDateStart']}
+                                   placeholder="Select Date/Start Date"
+                            />
+                        </Col>
+                        <Col md={6}>
+                            <Input name="eventDateEnd"
+                                   type="date"
+                                   onChange={this.onDateFilterChange} 
+                                   value={this.state.filters['eventDateEnd']}
+                                   placeholder="Select Date/End Date"
                             />
                         </Col>
                     </Row>

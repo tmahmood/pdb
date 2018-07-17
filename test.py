@@ -1,3 +1,4 @@
+from pprint import pprint
 import faker
 import json
 import os
@@ -294,17 +295,50 @@ class TestParticipantFiltering(BaseTestClass):
         assert data
         assert len(data) == 5
 
-    def test_filtering_month(self):
+    def test_filtering_by_day(self):
         """filter by month"""
         # create a participant added a long time ago
         response, participant, pid = self.phelper.create_a_participant(
             self.session_entry,
             {'eventDate': '2017-1-4'}
         )
+        response = self.session_mngt.get(PART_URL)
+        pprint(response.json())
+        response = self.phelper.create_participants(
+            self.session_entry,
+            n=10,
+            data={'eventDate': '2018-3-4'}
+        )
         search_param = {
-            'eventDate': [
-                {"value": '1483207200000:1485885600000'},
-            ],
+            'eventDateStart': '1483466400000',
+        }
+        search_str = build_search_str(search_param)
+        url = PART_URL + '/?page=0&size=1000&filter=%s' % search_str
+        response = self.session_mngt.get(url)
+        assert response.status_code == 200
+        print(response.json())
+        assert '_embedded' in response.json()
+        data = response.json()['_embedded']['participants']
+        assert data
+        assert len(data) == 1
+        # 2018-04-03T00:00:00.000+0000
+        assert data[0]['eventDate'] == '2017-01-04T00:00:00.000+0000'
+
+    def test_filtering_by_range(self):
+        """filter by month"""
+        # create a participant added a long time ago
+        # 'eventDateStart': '1483207200000:1485885600000',
+        response = self.phelper.create_participants(
+            self.session_entry, n=2, data={'eventDate': '2017-1-3'})
+        response = self.phelper.create_participants(
+            self.session_entry, n=4, data={'eventDate': '2017-1-2'})
+        response = self.phelper.create_participants(
+            self.session_entry, n=4, data={'eventDate': '2017-1-1'})
+        response = self.phelper.create_participants(
+            self.session_entry, n=4, data={'eventDate': '2017-1-8'})
+        search_param = {
+            'eventDateStart': '1483207200000',
+            'eventDateEnd': '1483466400000',
         }
         search_str = build_search_str(search_param)
         url = PART_URL + '/?page=0&size=1000&filter=%s' % search_str
@@ -312,10 +346,7 @@ class TestParticipantFiltering(BaseTestClass):
         assert response.status_code == 200
         assert '_embedded' in response.json()
         data = response.json()['_embedded']['participants']
-        assert data
-        assert len(data) == 1
-        # 2018-04-03T00:00:00.000+0000
-        assert data[0]['eventDate'] == '2017-01-04T00:00:00.000+0000'
+        assert len(data) == 10
 
 
 class TestCreatingParticipants(BaseTestClass):
