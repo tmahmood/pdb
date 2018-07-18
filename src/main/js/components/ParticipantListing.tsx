@@ -448,7 +448,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         this.checkField(PTID) && cols.push({ Header: '#', accessor: 'participantId', width: 30 });
         this.checkField(TEAM) && cols.push({ Header: 'Team', width: 60, accessor: 'roleName', Cell: (cellInfo: any) => cellInfo.value.replace("ROLE_TEAM_", '') });
         this.checkField(STAT) && cols.push({ Header: 'Status', accessor: 'approvalStatus', width: 80, Cell: (props: any) => <ApprovalStatus approvalStatus={props.value} /> });
-        this.checkField(ACTN) && cols.push({ Header: 'Action', className: 'action', width: 160, Cell: (props: any) => <ParticipantAction cellInfo={props} rejected={parent.state.rejected}
+        this.checkField(ACTN) && cols.push({ Header: 'Action', className: 'action', width: 160, Cell: (props: any) => <ParticipantAction userDetails={this.props.userDetails} cellInfo={props} rejected={parent.state.rejected}
                                         {...parent.props} refreshTable={parent.refreshTable} showReviewWindow={parent.showReviewWindow} />});
         this.checkField(USER) && cols.push({ Header: 'User', accessor: 'userName', width: 80 });
         return cols;
@@ -534,7 +534,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         return <React.Fragment>
             <Row>
                 <Col md={4}>
-                    <Button size="sm" id="SearchFilterBtn" onClick={this.showSearchFilterSelection} color={this.state.filters ? "primary": "warning"}>
+                    <Button size="sm" id="SearchFilterBtn" onClick={this.showSearchFilterSelection} color="primary">
                         <i className="fas fa-search" />{' '}Filter</Button>{' '}
                     <Button size="sm" onClick={this.exportCurrentFilter} color="secondary"><i className="fas fa-save" />{' '}Export</Button>
                     <Filter updateFilters={this.updateFilters} {...props}

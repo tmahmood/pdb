@@ -41,11 +41,17 @@ class Filter extends React.Component<any, IFilterState> {
     }
 
     public onDateFilterChange(event:any) {
-        this.updateFilter(event.target.name, moment(event.target.value));
+        this.updateFilter(
+            event.target.name,
+            moment(event.target.value).valueOf() || ''
+        );
     }
 
 
     public render() {
+        const filters = this.state.filters;
+        var startDate = filters['eventDateStart'] != '' ? moment(filters['eventDateStart']).format('YYYY-MM-DD') : '';
+        var endDate = filters['eventDateEnd'] != '' ? moment(filters['eventDateEnd']).format('YYYY-MM-DD') : '';
         return <Popover isOpen={this.props.show} 
                         target={this.props.target}
                         toggle={this.props.toggle}>
@@ -75,7 +81,7 @@ class Filter extends React.Component<any, IFilterState> {
                             <Input name="eventDateStart"
                                    type="date"
                                    onChange={this.onDateFilterChange} 
-                                   value={this.state.filters['eventDateStart']}
+                                   value={startDate}
                                    placeholder="Select Date/Start Date"
                             />
                         </Col>
@@ -83,7 +89,7 @@ class Filter extends React.Component<any, IFilterState> {
                             <Input name="eventDateEnd"
                                    type="date"
                                    onChange={this.onDateFilterChange} 
-                                   value={this.state.filters['eventDateEnd']}
+                                   value={endDate}
                                    placeholder="Select Date/End Date"
                             />
                         </Col>
@@ -121,6 +127,19 @@ class Filter extends React.Component<any, IFilterState> {
                             />
                         </Col>
                     </Row>
+                    <Row className="addSomeSpace">
+                        <Col md={12}>
+                            <FilterRowSelect
+                                notRemote={true}
+                                src="gender" 
+                                value={this.state.filters['gender'] || ''}
+                                updateFilter={this.updateFilter}
+                                buildItems={this.filterGenderItems}
+                                getOption={this.filterGenderOptions()}
+                                placeholder="Select Gender"
+                            />
+                        </Col>
+                    </Row>
                 </div>
                 <div className="addSomeSpace">
                     <Button onClick={this.props.onFilterApply}
@@ -149,32 +168,29 @@ class Filter extends React.Component<any, IFilterState> {
         };
     }
 
+    private filterGenderOptions() {
+        return (opt: any) => {
+            return {
+                label: opt,
+                value: opt
+            };
+        };
+    }
+
+    private filterGenderItems() {
+        return [
+            "Male",
+            "Female"
+        ];
+    }
+
+
     private filterEventsOptions() {
         return (opt: any) => {
             return {
                 label: opt.eventName,
                 value: opt.eventName,
             };
-        };
-    }
-
-    private filterEventDateOptions() {
-        return (opt: any) => {
-            const beforeMonth = moment(opt).subtract(1, 'months').endOf("month");
-            const afterMonth = moment(opt).add(1, 'months').startOf('month');
-            return {
-                label: opt,
-                value: beforeMonth + ':' + afterMonth,
-            };
-        };
-    }
-
-    private filterEventBuildItems() {
-        return () => {
-            const range = rangeMoment.range(moment('2017-1-1'), moment());
-            const rangeList = Array.from(range.by('month'));
-            const monthList = rangeList.map(m => m.format('YYYY-MM'));
-            return monthList;
         };
     }
 

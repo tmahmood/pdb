@@ -1,4 +1,3 @@
-from pprint import pprint
 import faker
 import json
 import os
@@ -303,7 +302,6 @@ class TestParticipantFiltering(BaseTestClass):
             {'eventDate': '2017-1-4'}
         )
         response = self.session_mngt.get(PART_URL)
-        pprint(response.json())
         response = self.phelper.create_participants(
             self.session_entry,
             n=10,
@@ -316,7 +314,6 @@ class TestParticipantFiltering(BaseTestClass):
         url = PART_URL + '/?page=0&size=1000&filter=%s' % search_str
         response = self.session_mngt.get(url)
         assert response.status_code == 200
-        print(response.json())
         assert '_embedded' in response.json()
         data = response.json()['_embedded']['participants']
         assert data
@@ -452,7 +449,7 @@ class TestListingParticipants(BaseTestClass):
             self.session_entry,
             {'eventDate': '2017-1-4'}
         )
-        url = "https://localhost:8090/api/participants/" + pid
+        url = BASE_URL + "api/participants/" + pid
         response = self.session_entry.patch(
             url, data=json.dumps({'approvalStatus': 4}),
             headers={

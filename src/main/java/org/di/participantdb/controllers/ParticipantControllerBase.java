@@ -15,6 +15,10 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.AuthorityUtils;
 import java.io.IOException;
 import java.security.Principal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.Period;
+import java.time.ZoneId;
 import java.util.*;
 
 public class ParticipantControllerBase {
@@ -72,8 +76,7 @@ public class ParticipantControllerBase {
             queries.add(query);
         }
         Optional<BooleanExpression> finalQuery = Optional.empty();
-        for (Optional<BooleanExpression> _query :
-                queries) {
+        for (Optional<BooleanExpression> _query : queries) {
             finalQuery = finalQuery.map(booleanExpression -> Optional.of(
                     booleanExpression.and(_query.get()))).orElse(_query);
         }
@@ -105,6 +108,7 @@ public class ParticipantControllerBase {
             String obj = actualObj.findValue(field).asText();
             return Optional.of(Long.parseLong(obj));
         } catch(NullPointerException ne) {
+        } catch (NumberFormatException nfe) {
         }
         return Optional.empty();
     }
@@ -121,10 +125,22 @@ public class ParticipantControllerBase {
                        .and(colPath.loe(new Date(endDate.get())
             ));
         } else if(startDate.isPresent()) {
-            System.out.println(startDate);
-            q = colPath.eq(new Date(startDate.get()));
+            // some reason eq does not work, so we do some date
+            // calculation using localdate and convert it to date
+            LocalDate sd = Instant.ofEpochMilli(startDate.get()).atZone(ZoneId.systemDefault()).toLocalDate();
+            Date aDayBefore = Date.from(
+                    sd.minusDays(1)
+                            .atStartOfDay(ZoneId.systemDefault())
+                            .toInstant()
+            );
+            Date aDayLater = Date.from(
+                    sd.plusDays(1)
+                            .atStartOfDay(ZoneId.systemDefault())
+                            .toInstant()
+            );
+            q = colPath.between(aDayBefore, aDayLater);
         } else if(endDate.isPresent()) {
-            q = colPath.eq(new Date(endDate.get()));
+            q = colPath.loe(new Date(endDate.get()));
         } else {
             return Optional.empty();
         }
@@ -199,7 +215,9 @@ public class ParticipantControllerBase {
                         isPending.and(userEqualsTo.and(booleanExpression))
                 )).orElseGet(() -> Optional.of(isPending.and(userEqualsTo)));
             } else {
-                conditions = Optional.of(userEqualsTo);
+                conditions = conditions.map(booleanExpression ->
+                        Optional.of(userEqualsTo.and(booleanExpression)
+                )).orElseGet(() -> Optional.of(userEqualsTo));
             }
         }
         //

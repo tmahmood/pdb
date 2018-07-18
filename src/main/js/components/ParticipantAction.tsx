@@ -30,13 +30,14 @@ class ParticipantAction extends React.Component<any, IActionState> {
             color = "danger";
         }
         return <ButtonGroup>
+        {! (this.props.userDetails.roles.indexOf('ROLE_DATA_ENTRY') >= 0) &&
             <ButtonReviewParticipant index={cellInfo.index} action="approve" color="success"
                 updateCurrentSelectedRow={this.updateCurrentSelectedRow}
                 extra={cellInfo.original.participantId}
-                pending={props.pending} icon="fas fa-check" />{' '}
+                pending={props.pending} icon="fas fa-check" />}
             <ButtonReviewParticipant index={cellInfo.index} action="review" id={"ParticipantReviewBtn" + cellInfo.index}
                 updateCurrentSelectedRow={this.updateCurrentSelectedRow}
-                pending={props.pending} icon="fas fa-search" color={color} />{' '}
+                pending={props.pending} icon="fas fa-search" color={color} />
             <ButtonReviewParticipant index={cellInfo.index} action="edit" color="primary"
                 updateCurrentSelectedRow={this.updateCurrentSelectedRow}
                 pending={props.pending} icon="fas fa-edit"
