@@ -128,15 +128,26 @@ class Filter extends React.Component<any, IFilterState> {
                         </Col>
                     </Row>
                     <Row className="addSomeSpace">
-                        <Col md={12}>
+                        <Col md={6}>
                             <FilterRowSelect
                                 notRemote={true}
                                 src="gender" 
                                 value={this.state.filters['gender'] || ''}
                                 updateFilter={this.updateFilter}
-                                buildItems={this.filterGenderItems}
+                                buildItems={this.buildGenderItems}
                                 getOption={this.filterGenderOptions()}
                                 placeholder="Select Gender"
+                            />
+                        </Col>
+                        <Col md={6}>
+                            <FilterRowSelect
+                                notRemote={true}
+                                src="approvalStatus" 
+                                value={this.state.filters['approvalStatus'] || ''}
+                                updateFilter={this.updateFilter}
+                                buildItems={this.buildApprovalOptions}
+                                getOption={this.filterApprovalOptions()}
+                                placeholder="Select Approval Status"
                             />
                         </Col>
                     </Row>
@@ -177,10 +188,29 @@ class Filter extends React.Component<any, IFilterState> {
         };
     }
 
-    private filterGenderItems() {
+    private buildGenderItems() {
         return [
             "Male",
             "Female"
+        ];
+    }
+
+    private filterApprovalOptions() {
+        return (opt: any) => {
+            return {
+                label: opt[1],
+                value: opt[0]
+            };
+        };
+    }
+
+    private buildApprovalOptions() {
+        return [
+            [0, "Rejected"],
+            [1, "New"],
+            [2, "Revised"],
+            [3, "Team"],
+            [4, "Final"],
         ];
     }
 

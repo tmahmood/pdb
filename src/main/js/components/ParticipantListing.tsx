@@ -391,7 +391,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         }
         this.setState({
             rowSelected: !this.state.rowSelected,
-            currentSelectedRow: -1,
+            currentSelectedRow: null,
         });
     }
 

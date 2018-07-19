@@ -4,10 +4,7 @@ import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.io.BaseEncoding;
-import com.querydsl.core.types.dsl.BooleanExpression;
-import com.querydsl.core.types.dsl.DateTimePath;
-import com.querydsl.core.types.dsl.EnumPath;
-import com.querydsl.core.types.dsl.StringPath;
+import com.querydsl.core.types.dsl.*;
 import org.di.participantdb.enums.Gender;
 import org.di.participantdb.models.QParticipant;
 import org.springframework.data.repository.query.Param;
@@ -71,6 +68,10 @@ public class ParticipantControllerBase {
         if (query.isPresent()) {
             queries.add(query);
         }
+        query = buildQueryForGroup(actualObj, qparticipant.approvalStatus);
+        if (query.isPresent()) {
+            queries.add(query);
+        }
         query = findByPhoneNumber(actualObj, qparticipant);
         if (query.isPresent()) {
             queries.add(query);
@@ -80,8 +81,18 @@ public class ParticipantControllerBase {
             finalQuery = finalQuery.map(booleanExpression -> Optional.of(
                     booleanExpression.and(_query.get()))).orElse(_query);
         }
-        System.out.println(finalQuery);
         return finalQuery;
+    }
+
+    private Optional<BooleanExpression> buildQueryForGroup(JsonNode actualObj, NumberPath<Integer> approvalStatus) {
+        Optional<BooleanExpression> _query = Optional.empty();
+        for (final JsonNode objNode : actualObj.path("approvalStatus").findValues("value")) {
+            BooleanExpression q = approvalStatus.eq(
+                    objNode.asInt()
+            );
+            _query = appendToExistingQuery(_query, q);
+        }
+        return _query;
     }
 
     Optional<BooleanExpression> findByPhoneNumber(JsonNode actualObj, QParticipant qParticipant) {
