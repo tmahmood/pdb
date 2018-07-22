@@ -1,0 +1,16 @@
+version: "3"
+services:
+    java:
+      container_name: openjdk-pdb
+      restart: always
+      image: openjdk:8
+      volumes:
+        - ./run/:/opt/app/
+      ports:
+        - "8094:8094"
+      working_dir: /opt/app/
+      command: bash -c "ls | grep .jar | xargs java -jar -Dspring.profiles.active=docker"
+networks:
+  default:
+    external:
+      name: pdb

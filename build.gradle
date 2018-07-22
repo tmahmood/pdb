@@ -1,5 +1,4 @@
-defaultTasks 'webpack', 'build', 'copyBinary'
-
+defaultTasks 'webpack', 'build', 'copyBinary', 'restartDocker'
 
 buildscript {
 	ext {
@@ -27,8 +26,8 @@ sourceCompatibility = 1.8
 
 task copyBinary(type: Copy) {
     from "build/libs/"
-    include "*.jar"
-    into "../docker/app/pdb"
+    include "pdb-${version}.jar"
+    into "run"
 }
 
 repositories {
@@ -42,6 +41,7 @@ idea {
 }
 
 task restartDocker(type: Exec) {
+    outputs.file("run/pdb-${version}.jar")
     commandLine "docker-compose", "restart"
 }
 

@@ -10,7 +10,7 @@ from __tests__.participants import NewParticipantDistrictCommittee
 from __tests__.participants import EditingParticipant
 from __tests__.create_dummy_users import ParticipantCreateHelper
 
-BASE_URL = 'https://localhost:8094/'
+BASE_URL = 'https://localhost:8090/'
 PART_URL = BASE_URL + 'api/participants/'
 PEND_URL = BASE_URL + 'api/participants/pending'
 APRV_URL = BASE_URL + 'api/approvals/'
