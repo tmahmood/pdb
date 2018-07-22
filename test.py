@@ -13,6 +13,7 @@ from __tests__.create_dummy_users import ParticipantCreateHelper
 BASE_URL = 'https://localhost:8094/'
 PART_URL = BASE_URL + 'api/participants/'
 PEND_URL = BASE_URL + 'api/participants/pending'
+APRV_URL = BASE_URL + 'api/approvals/'
 
 
 def build_search_str(search_param):
@@ -637,9 +638,10 @@ class TestApprovingParticipants(BaseTestClass):
     """do some testing now"""
     def test_approving_single_participant(self):
         """approve participants"""
-        response, p, pid = self.phelper.create_a_participant(self.session_entry)
+        response, p, pid = self.phelper.create_a_participant(
+            self.session_entry)
         approve = PART_URL + pid + '/good'
-        #
+        # approve it
         response = self.session_team.get(approve)
         assert response.status_code == 202
         json_d = response.json()
@@ -672,6 +674,35 @@ class TestApprovingParticipants(BaseTestClass):
         assert data
         assert len(data) == 5
 
+    def test_participant_rejection(self):
+        """reject participant with note"""
+        response, p, pid = self.phelper.create_a_participant(
+            self.session_entry)
+        url = APRV_URL + 'update'
+        data = dict(
+                zip([int(pid)], [{'rejected': {
+                    'ward': 'Check WRD',
+                    'gender': 'Check GNDR'
+
+                }}]))
+        response = self.session_team.post(
+            url, json.dumps(data),
+            headers={
+                'Content-Type': 'application/json'
+            })
+        jdata = response.json()
+        assert jdata
+        assert pid in jdata
+        note_ids = jdata[pid]
+        for note_id in note_ids:
+            url = APRV_URL + note_id
+            print(url)
+            response = self.session_mngt.get(url)
+            assert response.status_code == 200
+            note_data = response.json()
+            assert note_data['note'] in ['Check WRD', 'Check GNDR']
+            note_data['fieldName'] in ['ward', 'gender']
+        
     def test_approval_notes(self):
         """we need better way to handle rejections (LOL)"""
         pass
