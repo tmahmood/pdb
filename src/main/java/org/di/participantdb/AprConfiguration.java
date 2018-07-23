@@ -13,7 +13,7 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration
 public class AprConfiguration {
-    @Value("${server.tomcat.apr.enabled:false}")
+    @Value("${server.tomcat.apr.enabled:true}")
     private boolean enabled;
 
     @Bean
