@@ -4,6 +4,7 @@ import org.apache.catalina.LifecycleListener;
 import org.apache.catalina.core.AprLifecycleListener;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.embedded.EmbeddedServletContainerFactory;
+import org.springframework.boot.context.embedded.Ssl;
 import org.springframework.boot.context.embedded.tomcat.TomcatEmbeddedServletContainerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,7 +14,7 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration
 public class AprConfiguration {
-    @Value("${server.tomcat.apr.enabled:true}")
+    @Value("${server.tomcat.apr.enabled:false}")
     private boolean enabled;
 
     @Bean
@@ -22,6 +23,7 @@ public class AprConfiguration {
         if (enabled) {
             LifecycleListener arpLifecycle = new AprLifecycleListener();
             container.setProtocol("org.apache.coyote.http11.Http11AprProtocol");
+
             container.addContextLifecycleListeners(arpLifecycle);
         }
 
