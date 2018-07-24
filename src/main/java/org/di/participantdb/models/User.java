@@ -1,26 +1,10 @@
 package org.di.participantdb.models;
 
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.Table;
-import javax.persistence.Column;
-import javax.persistence.Temporal;
-import javax.persistence.TemporalType;
-import java.util.List;
-import java.util.Set;
-import javax.persistence.ManyToMany;
-import javax.persistence.FetchType;
-import javax.persistence.JoinTable;
-import javax.persistence.OneToMany;
-import javax.persistence.ManyToOne;
-import javax.persistence.JoinColumn;
-import javax.persistence.CascadeType;
+import javax.persistence.*;
 import java.util.Date;
-import org.di.participantdb.models.Role;
-import javax.persistence.GeneratedValue;
-import javax.persistence.SequenceGenerator;
-import javax.persistence.GenerationType;
-import static javax.persistence.GenerationType.SEQUENCE;
+import java.util.Set;
+
+import static javax.persistence.GenerationType.AUTO;
 
 @Entity
 @Table(name="users", schema = "di")
@@ -29,7 +13,7 @@ public class User {
     private static final long serialVersionUID = 1L;
 
     @Id
-    @GeneratedValue(strategy = SEQUENCE, generator = "user_generator")
+    @GeneratedValue(strategy = AUTO, generator = "user_generator")
     @SequenceGenerator(name="user_generator", sequenceName = "user_seq", allocationSize=50)
     @Column(name = "id", updatable = false, nullable = false)
     private long id;
