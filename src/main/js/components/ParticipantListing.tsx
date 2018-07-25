@@ -478,7 +478,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         this.checkField(MUNC) && cols.push(parent.getHeader('Municipality', 'municipalityName'));
         this.checkField(UNIN) && cols.push(parent.getHeader('Union', 'unionName'));
         this.checkField(WARD) && cols.push(parent.getHeader('Ward', 'ward', undefined, 30));
-        this.checkField(INST) && cols.push(parent.getHeader('Institute', 'institutename', undefined, 30));
+        this.checkField(INST) && cols.push(parent.getHeader('Institute', 'instituteName', undefined, 30));
         this.checkField(AGE_) && cols.push(parent.getHeader('Age', 'age', undefined, 30));
         this.checkField(GEND) && cols.push(parent.getHeader('Gender', 'gender', undefined, 70));
         this.checkField(PHON) && cols.push(parent.getHeader('Phone', 'phone'));
