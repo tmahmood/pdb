@@ -1,4 +1,4 @@
-defaultTasks 'webpack', 'build', 'copyBinary', 'restartDocker'
+defaultTasks 'clean', 'webpack', 'build', 'copyBinary', 'restartDocker'
 
 buildscript {
 	ext {

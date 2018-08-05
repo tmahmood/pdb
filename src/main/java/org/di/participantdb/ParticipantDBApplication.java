@@ -3,13 +3,8 @@ package org.di.participantdb;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.cache.annotation.EnableCaching;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
-import org.springframework.data.web.config.EnableSpringDataWebSupport;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.AuthorityUtils;
-import org.springframework.session.data.redis.config.annotation.web.http.EnableRedisHttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,7 +17,7 @@ import java.util.Map;
 
 @SpringBootApplication
 @Controller
-public class ParticipantdbApplication  {
+public class ParticipantDBApplication {
 
     @GetMapping(value = "/{path:[^\\.]*}")
     public String redirect() {
@@ -39,7 +34,7 @@ public class ParticipantdbApplication  {
     }
 
 	public static void main(String[] args) {
-		SpringApplication.run(ParticipantdbApplication.class, args);
+		SpringApplication.run(ParticipantDBApplication.class, args);
 	}
 
 }

@@ -35,51 +35,22 @@ public class ParticipantControllerBase {
         String filterData = new String(BaseEncoding.base64().decode(filter.get()), "UTF-8");
         ObjectMapper mapper = new ObjectMapper();
         JsonNode actualObj = mapper.readTree(filterData);
-        List<Optional<BooleanExpression>> queries = new ArrayList<>();
+        List<BooleanExpression> queries = new ArrayList<>();
         if (actualObj == null) {
             return Optional.empty();
         }
-        Optional<BooleanExpression> query;
-        query = buildQueryForGroup(actualObj, "events", qparticipant.event.eventName);
-        if (query.isPresent()) {
-            queries.add(query);
-        }
-        query = buildQueryForGroup(actualObj, "userName", qparticipant.userName);
-        if (query.isPresent()) {
-            queries.add(query);
-        }
-        query = buildQueryForGroup(actualObj, "teams", qparticipant.roleName);
-        if (query.isPresent()) {
-            queries.add(query);
-        }
-        query = buildQueryForGroup(actualObj, "committees", qparticipant.committee.name);
-        if (query.isPresent()) {
-            queries.add(query);
-        }
-        query = buildQueryForGroup(actualObj, "organizations", qparticipant.organization.name);
-        if (query.isPresent()) {
-            queries.add(query);
-        }
-        query = buildQueryForDate(actualObj, qparticipant.event.eventDate);
-        if (query.isPresent()) {
-            queries.add(query);
-        }
-        query = buildQueryForGroup(actualObj, "gender", qparticipant.gender);
-        if (query.isPresent()) {
-            queries.add(query);
-        }
-        query = buildQueryForGroup(actualObj, qparticipant.approvalStatus);
-        if (query.isPresent()) {
-            queries.add(query);
-        }
-        query = findByPhoneNumber(actualObj, qparticipant);
-        if (query.isPresent()) {
-            queries.add(query);
-        }
+        buildQueryForGroup(actualObj, "events", qparticipant.event.eventName).ifPresent(queries::add);
+        buildQueryForGroup(actualObj, "userName", qparticipant.userName).ifPresent(queries::add);
+        buildQueryForGroup(actualObj, "teams", qparticipant.roleName).ifPresent(queries::add);
+        buildQueryForGroup(actualObj, "committees", qparticipant.committee.name).ifPresent(queries::add);
+        buildQueryForGroup(actualObj, "organizations", qparticipant.organization.name).ifPresent(queries::add);
+        buildQueryForDate(actualObj, qparticipant.event.eventDate).ifPresent(queries::add);
+        buildQueryForGroup(actualObj, "gender", qparticipant.gender).ifPresent(queries::add);
+        buildQueryForGroup(actualObj, qparticipant.approvalStatus).ifPresent(queries::add);
+        findByPhoneNumber(actualObj, qparticipant).ifPresent(queries::add);
         Optional<BooleanExpression> finalQuery = Optional.empty();
-        for (Optional<BooleanExpression> _query : queries) {
-            finalQuery = finalQuery.map(booleanExpression -> Optional.of(
-                    booleanExpression.and(_query.get()))).orElse(_query);
+        for (BooleanExpression _query : queries) {
+            finalQuery = Optional.ofNullable(finalQuery.map(q -> q.and(_query)).orElse(_query));
         }
         return finalQuery;
     }

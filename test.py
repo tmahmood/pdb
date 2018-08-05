@@ -10,7 +10,7 @@ from __tests__.participants import NewParticipantDistrictCommittee
 from __tests__.participants import EditingParticipant
 from __tests__.create_dummy_users import ParticipantCreateHelper
 
-BASE_URL = 'https://localhost:8090/'
+BASE_URL = 'https://localhost:8094/'
 PART_URL = BASE_URL + 'api/participants/'
 PEND_URL = BASE_URL + 'api/participants/pending'
 APRV_URL = BASE_URL + 'api/approvals/'
@@ -103,7 +103,7 @@ class TestParticipantFiltering(BaseTestClass):
         assert len(response.json()['_embedded']['participants']) == 60
 
     def test_filtering_by_gender(self):
-        """filter by event, pending"""
+        """filter by gender"""
         self.phelper.create_participants(self.session_entry, 30)
         search_param = {
             'gender': [
@@ -693,10 +693,8 @@ class TestApprovingParticipants(BaseTestClass):
         jdata = response.json()
         assert jdata
         assert pid in jdata
-        note_ids = jdata[pid]
-        for note_id in note_ids:
-            url = APRV_URL + note_id
-            print(url)
+        for note_id in jdata:
+            url = '%s%s' % (APRV_URL, jdata[note_id])
             response = self.session_mngt.get(url)
             assert response.status_code == 200
             note_data = response.json()

@@ -20,7 +20,6 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.security.Principal;
-import java.util.List;
 import java.util.Optional;
 
 @Controller
@@ -32,6 +31,13 @@ public class ParticipantExportController extends ParticipantControllerBase {
     @Autowired
     public ParticipantExportController(ParticipantNonPagedRepository participantRepository) {
         this.participantRepository = participantRepository;
+    }
+
+    @Transactional(readOnly = true)
+    @RequestMapping(value="/report")
+    public void report(Principal user, @Param("filter") Optional<String> filter, HttpServletResponse response) {
+
+
     }
 
     void generateCSVFromResult(Iterable<Participant> participants, PrintWriter out) throws IOException {
