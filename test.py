@@ -1,3 +1,4 @@
+from collections import defaultdict, OrderedDict
 import faker
 import json
 import os
@@ -390,7 +391,7 @@ class TestCreatingParticipants(BaseTestClass):
         assert loaded["approvalStatus"] == 1
 
     def test_editing(self):
-        """Load from pending/rejected/revised entries, edit and check status
+        """Load from pending/rejected/rptsed entries, edit and check status
         """
         respon, p, pid = self.phelper.create_a_participant(self.session_entry)
         response = self.session_entry.get(
@@ -529,7 +530,7 @@ class TestListingPendingParticipants(BaseTestClass):
     """do some testing now"""
 
     def test_pending_participants_by_teams(self):
-        """newly/revised entries"""
+        """newly/rptsed entries"""
         self.phelper.create_participants_for_team(
             self.session_entry, 'ROLE_TEAM_NJSJ', n=5)
         self.phelper.create_participants_for_team(
@@ -618,7 +619,7 @@ class TestListingPendingParticipants(BaseTestClass):
     def test_pending_participant_for_entry(self):
         """
         test loading pending participants for data entry user, this user can
-        only see rejected, new and revised entries in their pending list
+        only see rejected, new and rptsed entries in their pending list
         """
         self.phelper.create_participants(self.session_bari, n=10)
         url = BASE_URL + 'user'
@@ -704,6 +705,66 @@ class TestApprovingParticipants(BaseTestClass):
     def test_approval_notes(self):
         """we need better way to handle rejections (LOL)"""
         pass
+
+
+class TestReporting(BaseTestClass):
+    """do some testing now"""
+
+    def create_and_count(self, pt, count, n=5):
+        """create data and count"""
+        resps = self.phelper.create_participants(self.session_entry, n, pt)
+        parties = {1201: 'AL', 1251: 'BNP', 1301: 'JP', 1351: 'NonParty'}
+        for resp in resps:
+            t = resp[1].data['participantRoleName']
+            p = parties[resp[1].data['participantPartyId']]
+            g = resp[1].data['participantGender']
+            try:
+                count['%s %s %s' % (t, g, p)] += 1
+            except KeyError:
+                count['%s %s %s' % (t, g, p)] = 1
+        
+
+    def test_reporting_by_month(self):
+        url = PART_URL + 'report?month=1483207200000'
+        pt_1 = {'participantRoleName': 'ROLE_TEAM_MNE',
+                'eventDate': '2017-1-4'}
+        pt_2 = {'participantRoleName': 'ROLE_TEAM_NJSJ',
+                'eventDate': '2017-1-15'}
+        pt_3 = {'participantRoleName': 'ROLE_TEAM_FELLOWSHIP',
+                'eventDate': '2017-1-08'}
+        pt_4 = {'participantRoleName': 'ROLE_TEAM_PARTY_TRAINING',
+                'eventDate': '2017-1-20'}
+        count = {}
+        self.create_and_count(pt_1, count)
+        self.create_and_count(pt_2, count)
+        self.create_and_count(pt_3, count)
+        self.create_and_count(pt_4, count)
+        pt_5 = {'participantRoleName': 'ROLE_TEAM_PARTY_TRAINING',
+                'eventDate': '2018-2-20'}
+        self.phelper.create_participants(self.session_entry, 5, pt_5)
+        result = []
+        for entry in count:
+            k = entry.split(' ')
+            k.append(count[entry])
+            result.append(
+                dict(
+                    zip(['roleName', 'gender', 'party.name', 'count'], k)
+                )
+            )
+        resp = self.session_mngt.get(url)
+        assert resp.status_code == 200
+        result.sort(key=lambda x: x['party.name'])
+        result.sort(key=lambda x: x['roleName'])
+        result.sort(key=lambda x: x['gender'])
+        result_str = json.dumps(result, sort_keys=True)
+        jsn = resp.json()
+        jsn.sort(key=lambda x: x['party.name'])
+        jsn.sort(key=lambda x: x['roleName'])
+        jsn.sort(key=lambda x: x['gender'])
+        jsn = json.dumps(jsn, sort_keys=True)
+        print(jsn)
+        print(result_str)
+        assert jsn == result_str
 
 
 unittest.main()

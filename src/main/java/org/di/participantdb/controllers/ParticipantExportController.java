@@ -1,25 +1,29 @@
 package org.di.participantdb.controllers;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreType;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import com.fasterxml.jackson.dataformat.csv.CsvMapper;
 import com.fasterxml.jackson.dataformat.csv.CsvSchema;
 import com.querydsl.core.types.dsl.BooleanExpression;
+import com.querydsl.jpa.impl.JPAQuery;
 import org.di.participantdb.formats.ParticipantMixin;
 import org.di.participantdb.models.Participant;
+import org.di.participantdb.models.QParticipant;
 import org.di.participantdb.repositories.ParticipantNonPagedRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.repository.query.Param;
-import org.springframework.hateoas.Resources;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.ResponseBody;
 
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.security.Principal;
+import java.util.List;
 import java.util.Optional;
 
 @Controller
@@ -28,16 +32,10 @@ public class ParticipantExportController extends ParticipantControllerBase {
     private final ParticipantNonPagedRepository participantRepository;
 
 
+
     @Autowired
     public ParticipantExportController(ParticipantNonPagedRepository participantRepository) {
         this.participantRepository = participantRepository;
-    }
-
-    @Transactional(readOnly = true)
-    @RequestMapping(value="/report")
-    public void report(Principal user, @Param("filter") Optional<String> filter, HttpServletResponse response) {
-
-
     }
 
     void generateCSVFromResult(Iterable<Participant> participants, PrintWriter out) throws IOException {
@@ -47,7 +45,6 @@ public class ParticipantExportController extends ParticipantControllerBase {
         CsvSchema schema = mapper
                 .schemaFor(Participant.class)
                 .withHeader();
-
         ObjectWriter obj = mapper.writer(schema);
         try {
             out.print(obj.writeValueAsString(participants));

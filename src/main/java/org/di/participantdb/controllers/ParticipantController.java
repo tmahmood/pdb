@@ -1,7 +1,12 @@
 package org.di.participantdb.controllers;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.querydsl.core.Tuple;
 import com.querydsl.core.types.dsl.BooleanExpression;
+import com.querydsl.jpa.impl.JPAQuery;
 import lombok.Data;
 import org.di.participantdb.enums.Gender;
 import org.di.participantdb.models.*;
@@ -22,7 +27,14 @@ import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import javax.persistence.TupleElement;
+import javax.servlet.http.HttpServletResponse;
 import java.security.Principal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.*;
 
 import static org.springframework.hateoas.mvc.ControllerLinkBuilder.linkTo;
@@ -82,6 +94,11 @@ class ParticipantController extends ParticipantControllerBase {
     private final ParticipantlogRepository participantlogRepository;
     private final HashMap<Integer, HttpStatus> approvalStatusCode;
     private final HashMap<Integer, String> approvalStatusMessages;
+
+    QParticipant qParticipant = QParticipant.participant;
+
+    @PersistenceContext
+    EntityManager em;
 
     @Autowired
     public ParticipantController(ParticipantRepository participantRepository,
@@ -225,6 +242,46 @@ class ParticipantController extends ParticipantControllerBase {
         Collection<Participant> participantCollection = new ArrayList<>(participants.getContent());
         return new PagedResources<>(participantCollection, new PageMetadata(participants.getSize(), participants.getNumber(), participants.getTotalElements()));
     }
+
+    @Transactional(readOnly = true)
+    @RequestMapping(value="/report")
+    public @ResponseBody
+    List<?> report(Principal user, @Param("month") Long month, HttpServletResponse response) {
+        JPAQuery<?> query = new JPAQuery<Void>(em);
+        // select p.name, gender, role_name, count(*) from pdb.participants pt
+        // join pdb.parties p on pt.party_id = p.id group by p.name, pt.role_name,
+        // pt.gender order by role_name, p.name, gender
+        LocalDate sd = Instant.ofEpochMilli(month)
+                .atZone(ZoneId.systemDefault())
+                .toLocalDate();
+        Date nextMonth = Date.from(
+                sd.plusMonths(1)
+                        .atStartOfDay(ZoneId.systemDefault())
+                        .toInstant()
+        );
+        Date fDate = new Date(month);
+        List<Tuple> fetch = query.from(qParticipant)
+                .select(qParticipant.roleName, qParticipant.gender, qParticipant.party.name, qParticipant.count())
+                .where(qParticipant.event.eventDate.between(fDate, nextMonth))
+                .groupBy(qParticipant.roleName, qParticipant.gender, qParticipant.party.name)
+                .fetch();
+        return _toJson(fetch);
+    }
+
+	private List<ObjectNode> _toJson(List<Tuple> results) {
+        List<ObjectNode> json = new ArrayList<>();
+        ObjectMapper mapper = new ObjectMapper();
+        for (Tuple t : results) {
+            ObjectNode one = mapper.createObjectNode();
+            one.put("roleName", t.get(qParticipant.roleName));
+            one.put("gender", String.valueOf(t.get(qParticipant.gender)));
+            one.put("party.name", t.get(qParticipant.party.name));
+            one.put("count", t.get(3, Long.class));
+            json.add(one);
+        }
+        return json;
+    }
+
 
     @PostMapping(path = "/save")
     public @ResponseBody HashMap<String, String> add(@RequestBody NewParticipantDetails newParticipant,

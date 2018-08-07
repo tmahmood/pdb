@@ -40,8 +40,9 @@ idea {
     }
 }
 
+
 task restartDocker(type: Exec) {
-    outputs.file("run/pdb-${version}.jar")
+    inputs.file("run/pdb-${version}.jar")
     commandLine "docker-compose", "restart"
 }
 
