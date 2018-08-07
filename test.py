@@ -762,8 +762,6 @@ class TestReporting(BaseTestClass):
         jsn.sort(key=lambda x: x['roleName'])
         jsn.sort(key=lambda x: x['gender'])
         jsn = json.dumps(jsn, sort_keys=True)
-        print(jsn)
-        print(result_str)
         assert jsn == result_str
 
 

@@ -6,6 +6,7 @@ import { Container, Nav, Navbar, NavbarBrand, NavItem } from 'reactstrap';
 import NewEntryForm from './NewEntryForm';
 import ParticipantListing from './ParticipantListing';
 import User from './User';
+import Reporting from './Report';
 
 const BASE_URL = '';
 const LOCATION_URL = '';
@@ -106,6 +107,11 @@ class App extends React.Component<any, State> {
                                     className="nav-link"
                                     to="/pending">Pending Participants</NavLink>
                             </NavItem>
+                            <NavItem>
+                                <NavLink key="report" activeClassName="active"
+                                    className="nav-link"
+                                    to="/report">Report</NavLink>
+                            </NavItem>
                             {this.state.userDetails && this.state.userDetails.roles.indexOf("ROLE_DATA_ENTRY") > -1 &&
                                 <NavItem>
                                     <NavLink key="newParticipantDetails"
@@ -133,6 +139,8 @@ class App extends React.Component<any, State> {
                                     render={this.participantListingPending(parent)} />
                                 <Route path={"/create"}
                                     render={this.newEntryForm(parent)} />
+                                <Route path={"/report"}
+                                    render={this.report(parent)} />
                                 <Route path={"/logout"}
                                     render={this.logoutLink(parent)} />
                                 <Route path={"/edit/:id"}
@@ -150,6 +158,10 @@ class App extends React.Component<any, State> {
 
     private logoutLink(parent: this): ((props: RouteComponentProps<any, StaticContext>) => React.ReactNode) | undefined {
         return (props: any) => <User apiLinks={parent.state.apiLinks} {...props} />;
+    }
+
+    private report(parent: this): ((props: RouteComponentProps<any, StaticContext>) => React.ReactNode) | undefined {
+        return (props: any) => <Reporting {...parent.state} {...props} />;
     }
 
     private newEntryForm(parent: this): ((props: RouteComponentProps<any, StaticContext>) => React.ReactNode) | undefined {
