@@ -75,7 +75,7 @@ class BaseTestClass(unittest.TestCase):
         json_data = response.json()
         assert json_data['name'] == 'entry_raj'
 
-        
+
 
 class TestParticipantFiltering(BaseTestClass):
 
@@ -301,7 +301,7 @@ class TestParticipantFiltering(BaseTestClass):
         # create a participant added a long time ago
         response, participant, pid = self.phelper.create_a_participant(
             self.session_entry,
-            {'eventDate': '2017-1-4'}
+            {'eventDate': '2017-1-8'}
         )
         response = self.session_mngt.get(PART_URL)
         response = self.phelper.create_participants(
@@ -310,7 +310,7 @@ class TestParticipantFiltering(BaseTestClass):
             data={'eventDate': '2018-3-4'}
         )
         search_param = {
-            'eventDateStart': '1483466400000',
+            'eventDateStart': '1483866400000',
         }
         search_str = build_search_str(search_param)
         url = PART_URL + '/?page=0&size=1000&filter=%s' % search_str
@@ -321,7 +321,7 @@ class TestParticipantFiltering(BaseTestClass):
         assert data
         assert len(data) == 1
         # 2018-04-03T00:00:00.000+0000
-        assert data[0]['eventDate'] == '2017-01-04T00:00:00.000+0000'
+        assert data[0]['eventDate'] == '2017-01-08T00:00:00.000+0000'
 
     def test_filtering_by_range(self):
         """filter by month"""

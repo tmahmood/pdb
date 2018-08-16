@@ -416,7 +416,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
             headers: { 'Content-Type': 'application/json' },
             method: 'post',
         })
-        .then(response => response.json())
+        .then(response: any => response.json())
         .then(json => this.refreshTable());
     }
 

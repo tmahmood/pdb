@@ -111,12 +111,11 @@ public class ParticipantControllerBase {
             // calculation using localdate and convert it to date
             LocalDate sd = Instant.ofEpochMilli(startDate.get()).atZone(ZoneId.systemDefault()).toLocalDate();
             Date aDayBefore = Date.from(
-                    sd.minusDays(1)
-                            .atStartOfDay(ZoneId.systemDefault())
+                    sd.atStartOfDay(ZoneId.systemDefault())
                             .toInstant()
             );
             Date aDayLater = Date.from(
-                    sd.plusDays(1)
+                    sd.plusDays(2)
                             .atStartOfDay(ZoneId.systemDefault())
                             .toInstant()
             );
