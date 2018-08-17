@@ -149,25 +149,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
 
     readonly state: IParticipantListingState = initialState;
     
-    // {{{ life cycle
-    constructor(props: any) {
-        super(props);
-        this.exportCurrentFilter = this.exportCurrentFilter.bind(this);
-        this.fetchData = this.fetchData.bind(this);
-        this.refreshTable = this.refreshTable.bind(this);
-        this.updateSelectedRows = this.updateSelectedRows.bind(this);
-        this.updateFilters = this.updateFilters.bind(this);
-        this.toggleIsOpen = this.toggleIsOpen.bind(this);
-        this.updateRejectedRow = this.updateRejectedRow.bind(this);
-        this.showSearchFilterSelection = this.showSearchFilterSelection.bind(this);
-        this.getActionColumns = this.getActionColumns.bind(this);
-        this.onMarkAsApprovedClick = this.onMarkAsApprovedClick.bind(this);
-        this.showReviewWindow = this.showReviewWindow.bind(this);
-        this.checkField = this.checkField.bind(this);
-        this.onHideColumnClick = this.onHideColumnClick.bind(this);
-    }
-
-    public onHideColumnClick(event: any) {
+    public onHideColumnClick = (event: any) => {
         const item: number = event.target.value;
         let showColumns: number = this.state.showColumns;
         showColumns ^= item;
@@ -176,18 +158,17 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
     }
 
 
-    public checkField(whichField: number) {
+    public checkField = (whichField: number) => {
         return (whichField & this.state.showColumns) === whichField;
     }
 
-    public showSearchFilterSelection() {
+    public showSearchFilterSelection = () => {
         this.setState({
             selectingFilter: !this.state.selectingFilter,
         });
-
     }
 
-    public showReviewWindow(index:number, actionType:string) {
+    public showReviewWindow = (index:number, actionType:string) => {
         this.setState({
                 actionType,
                 currentSelectedRow: index,
@@ -213,7 +194,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         return d.getFullYear() + "-" + month;
     }
 
-    public updateRejectedRow(field: string, note: string) {
+    public updateRejectedRow = (field: string, note: string) => {
         const rejected: any = this.state.rejected;
         let colRejected: any = {};
         const pid: number = this.state.participants[this.state.currentSelectedRow].participantId;
@@ -270,7 +251,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         return '';
     }
 
-    public fetchData(state: any, instance: any) {
+    public fetchData = (state: any, instance: any) => {
         let pageSize: string = state.pageSize;
         let page: string = state.page;
         let sorting: string = '';
@@ -348,7 +329,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
             });
     }
 
-    public updateSelectedRows(id: any, isSelected: boolean, to: string) {
+    public updateSelectedRows = (id: any, isSelected: boolean, to: string) => {
         const selectedRows = this.state.selectedRows;
         this.remove(selectedRows.approve, id);
         this.remove(selectedRows.reject, id);
@@ -368,7 +349,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
 
     /// }}}
     // {{{ states
-    public toggleIsOpen() {
+    public toggleIsOpen = () => {
         if (this.state.currentSelectedRow >= 0 && this.props.userDetails.roles.indexOf('ROLE_DATA_ENTRY') < 0) {
             const pid: number = this.state.participants[this.state.currentSelectedRow].participantId;
             if (pid in this.state.rejected) {
@@ -409,14 +390,14 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         return list;
     }
 
-    public onMarkAsApprovedClick(event:any) {
+    public onMarkAsApprovedClick = (event:any) => {
         fetch(this.props.apiLinks.markAllApproved, {
             body: JSON.stringify(this.state.participants.map((p:any)=> p.participantId)),
             credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
             method: 'post',
         })
-        .then(response: any => response.json())
+        .then(response => response.json())
         .then(json => this.refreshTable());
     }
 
@@ -442,7 +423,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         return d;
     }
 
-    public getActionColumns() {
+    public getActionColumns = () => {
         const parent = this;
         const cols = [];
         this.checkField(PTID) && cols.push({ Header: '#', accessor: 'participantId', width: 30 });
@@ -504,7 +485,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         this.refreshTable();
     }
 
-    public exportCurrentFilter(event:any) {
+    public exportCurrentFilter = (event:any) => {
         var filters = this.getFiltering();
         var url: string = '';
         if (this.props.pending) {
@@ -579,13 +560,13 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
     }
 
 
-    public updateFilters(filters: any) {
+    public updateFilters = (filters: any) => {
         this.setState({ filters });
     }
 
     // }}}
     // {{{ building data
-    public refreshTable(event?: any) {
+    public refreshTable = (event?: any) => {
         this.fetchData(this.state.tableState, this.state.reactTableInstance)
     }
     // }}}
