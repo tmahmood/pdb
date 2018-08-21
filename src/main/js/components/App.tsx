@@ -11,7 +11,7 @@ import Reporting from './Report';
 const BASE_URL = '';
 const LOCATION_URL = '';
 type State = typeof initialState;
-const initialState =  {
+const initialState = {
     apiLinks: {
         allDivisions: LOCATION_URL + "/api/divisions/all",
         allOrgs: BASE_URL + '/api/organizations/',
@@ -41,6 +41,7 @@ const initialState =  {
         participantExportPending: BASE_URL + '/participants/export/pending',
         parties: BASE_URL + "/api/parties",
         partiesWithOrgs: BASE_URL + "/api/parties/withOrgs",
+        reporting: BASE_URL + '/api/participants/report',
         requiredConditions: BASE_URL + '/api/requiredConditions/',
         saveParticipant: BASE_URL + "/api/participants/save",
         teams: BASE_URL + "/api/teams",
