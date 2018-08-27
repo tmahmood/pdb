@@ -11,7 +11,7 @@ from __tests__.participants import NewParticipantDistrictCommittee
 from __tests__.participants import EditingParticipant
 from __tests__.create_dummy_users import ParticipantCreateHelper
 
-BASE_URL = 'https://localhost:8094/'
+BASE_URL = 'https://localhost:8090/'
 PART_URL = BASE_URL + 'api/participants/'
 PEND_URL = BASE_URL + 'api/participants/pending'
 APRV_URL = BASE_URL + 'api/approvals/'
@@ -20,9 +20,9 @@ APRV_URL = BASE_URL + 'api/approvals/'
 def build_search_str(search_param):
     """build filter"""
     return base64.b64encode(
-            bytes(
-                json.dumps(search_param), 'utf-8')
-            ).decode('utf-8')
+        bytes(
+            json.dumps(search_param), 'utf-8')
+    ).decode('utf-8')
 
 
 class BaseTestClass(unittest.TestCase):
@@ -73,8 +73,7 @@ class BaseTestClass(unittest.TestCase):
             verify=False
         )
         json_data = response.json()
-        assert json_data['name'] == 'entry_raj'
-
+        self.assertEqual(json_data['name'], 'entry_raj')
 
 
 class TestParticipantFiltering(BaseTestClass):
@@ -93,15 +92,15 @@ class TestParticipantFiltering(BaseTestClass):
         search_str = build_search_str(search_param)
         url = PART_URL + '/?page=0&size=1000&filter=%s' % search_str
         response = self.session_mngt.get(url)
-        assert response.status_code == 200
-        assert '_embedded' in response.json()
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('_embedded', response.json())
         # manamgement will get participants upto team approved
         # search pending data from management, which now should be 10
         pat = response.json()['_embedded']['participants']
         assert len(pat) == 30
         url = PART_URL + '/?page=0&size=1000'
         response = self.session_mngt.get(url)
-        assert len(response.json()['_embedded']['participants']) == 60
+        self.assertEqual(len(response.json()['_embedded']['participants']), 60)
 
     def test_filtering_by_gender(self):
         """filter by gender"""
@@ -115,14 +114,14 @@ class TestParticipantFiltering(BaseTestClass):
         search_str = build_search_str(search_param)
         url = PART_URL + '/?page=0&size=1000&filter=%s' % search_str
         response = self.session_mngt.get(url)
-        assert response.status_code == 200
-        assert '_embedded' in response.json()
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('_embedded', response.json())
         # manamgement will get participants upto team approved
         # search pending data from management, which now should be 10
         data = response.json()['_embedded']['participants']
         for participant in data:
-            assert participant['gender'] == 'Female'
-        
+            self.assertEqual(participant['gender'], 'Female')
+
     def test_filtering_by_event(self):
         """filter by event"""
         event_info_1 = {
@@ -144,10 +143,10 @@ class TestParticipantFiltering(BaseTestClass):
         search_str = build_search_str(search_param)
         url = PART_URL + '?page=0&size=1000&filter=%s' % search_str
         response = self.session_mngt.get(url)
-        assert response.status_code == 200
-        assert '_embedded' in response.json()
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('_embedded', response.json())
         data = response.json()['_embedded']['participants']
-        assert data
+        self.assertIsNotNone(data)
         for parti in data:
             a1 = parti['eventName'] \
                 == search_param['events'][0]['value']
@@ -377,10 +376,10 @@ class TestCreatingParticipants(BaseTestClass):
     def test_create_new_non_party_participant(self):
         """create a participant"""
         response, participant, pid = self.phelper.create_a_participant(
-                self.session_entry, {
-                    'participantPartyId': 1351,
-                    'participantCommittee': ''
-                }
+            self.session_entry, {
+                'participantPartyId': 1351,
+                'participantCommittee': ''
+            }
         )
         response = self.session_entry.get(
             BASE_URL + 'api/participants/' + response.json()["id"],
@@ -637,6 +636,7 @@ class TestListingPendingParticipants(BaseTestClass):
 
 class TestApprovingParticipants(BaseTestClass):
     """do some testing now"""
+
     def test_approving_single_participant(self):
         """approve participants"""
         response, p, pid = self.phelper.create_a_participant(
@@ -681,11 +681,11 @@ class TestApprovingParticipants(BaseTestClass):
             self.session_entry)
         url = APRV_URL + 'update'
         data = dict(
-                zip([int(pid)], [{'rejected': {
-                    'ward': 'Check WRD',
-                    'gender': 'Check GNDR'
+            zip([int(pid)], [{'rejected': {
+                'ward': 'Check WRD',
+                'gender': 'Check GNDR'
 
-                }}]))
+            }}]))
         response = self.session_team.post(
             url, json.dumps(data),
             headers={
@@ -701,7 +701,7 @@ class TestApprovingParticipants(BaseTestClass):
             note_data = response.json()
             assert note_data['note'] in ['Check WRD', 'Check GNDR']
             note_data['fieldName'] in ['ward', 'gender']
-        
+
     def test_approval_notes(self):
         """we need better way to handle rejections (LOL)"""
         pass
@@ -710,9 +710,12 @@ class TestApprovingParticipants(BaseTestClass):
 class TestReporting(BaseTestClass):
     """do some testing now"""
 
-    def create_and_count(self, pt, count, n=5):
+    def __create_and_count(self, pt, count, n=5, by_whom=None):
         """create data and count"""
-        resps = self.phelper.create_participants(self.session_entry, n, pt)
+        if by_whom:
+            resps = self.phelper.create_participants(by_whom, n, pt)
+        else:
+            resps = self.phelper.create_participants(self.session_entry, n, pt)
         parties = {1201: 'AL', 1251: 'BNP', 1301: 'JP', 1351: 'NonParty'}
         for resp in resps:
             t = resp[1].data['participantRoleName']
@@ -722,9 +725,8 @@ class TestReporting(BaseTestClass):
                 count['%s %s %s' % (t, g, p)] += 1
             except KeyError:
                 count['%s %s %s' % (t, g, p)] = 1
-        
 
-    def test_reporting_by_month(self):
+    def test_reporting_by_month_for_manager(self):
         url = PART_URL + 'report?month=1483207200000'
         pt_1 = {'participantRoleName': 'ROLE_TEAM_MNE',
                 'eventDate': '2017-1-4'}
@@ -735,13 +737,44 @@ class TestReporting(BaseTestClass):
         pt_4 = {'participantRoleName': 'ROLE_TEAM_PARTY_TRAINING',
                 'eventDate': '2017-1-20'}
         count = {}
-        self.create_and_count(pt_1, count)
-        self.create_and_count(pt_2, count)
-        self.create_and_count(pt_3, count)
-        self.create_and_count(pt_4, count)
+        self.__create_and_count(pt_1, count)
+        self.__create_and_count(pt_2, count)
+        self.__create_and_count(pt_3, count)
+        self.__create_and_count(pt_4, count)
         pt_5 = {'participantRoleName': 'ROLE_TEAM_PARTY_TRAINING',
                 'eventDate': '2018-2-20'}
         self.phelper.create_participants(self.session_entry, 5, pt_5)
+        jsn, result_str = self.__compare_results(url, self.session_mngt, count)
+        self.assertEqual(jsn, result_str)
+
+    def test_reporting_by_month_for_entry(self):
+        url = PART_URL + 'report?month=1483207200000'
+        count_se = {}
+        pt_1 = {'participantRoleName': 'ROLE_TEAM_MNE',
+                'eventDate': '2017-1-4'}
+        pt_2 = {'participantRoleName': 'ROLE_TEAM_NJSJ',
+                'eventDate': '2017-1-15'}
+        pt_3 = {'participantRoleName': 'ROLE_TEAM_FELLOWSHIP',
+                'eventDate': '2017-1-08'}
+        pt_4 = {'participantRoleName': 'ROLE_TEAM_PARTY_TRAINING',
+                'eventDate': '2017-1-20'}
+        self.__create_and_count(pt_1, count_se, by_whom=self.session_entry)
+        self.__create_and_count(pt_2, count_se, by_whom=self.session_entry)
+        self.__create_and_count(pt_3, count_se, by_whom=self.session_entry)
+        self.__create_and_count(pt_4, count_se, by_whom=self.session_entry)
+        count_rb = {}
+        self.__create_and_count(pt_1, count_rb, by_whom=self.session_bari)
+        self.__create_and_count(pt_2, count_rb, by_whom=self.session_bari)
+        self.__create_and_count(pt_3, count_rb, by_whom=self.session_bari)
+        self.__create_and_count(pt_4, count_rb, by_whom=self.session_bari)
+        jsn, result_str = self.__compare_results(
+            url, self.session_entry, count_se)
+        self.assertEqual(jsn, result_str)
+        jsn, result_str = self.__compare_results(
+            url, self.session_bari, count_rb)
+        self.assertEqual(jsn, result_str)
+
+    def __compare_results(self, url, forwhom, count):
         result = []
         for entry in count:
             k = entry.split(' ')
@@ -751,8 +784,7 @@ class TestReporting(BaseTestClass):
                     zip(['roleName', 'gender', 'party.name', 'count'], k)
                 )
             )
-        resp = self.session_mngt.get(url)
-        assert resp.status_code == 200
+        resp = forwhom.get(url)
         result.sort(key=lambda x: x['party.name'])
         result.sort(key=lambda x: x['roleName'])
         result.sort(key=lambda x: x['gender'])
@@ -762,7 +794,7 @@ class TestReporting(BaseTestClass):
         jsn.sort(key=lambda x: x['roleName'])
         jsn.sort(key=lambda x: x['gender'])
         jsn = json.dumps(jsn, sort_keys=True)
-        assert jsn == result_str
+        return jsn, result_str
 
 
 unittest.main()

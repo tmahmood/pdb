@@ -13,12 +13,17 @@ import io.restassured.filter.session.SessionFilter;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 import io.restassured.specification.ResponseSpecification;
+import org.di.participantdb.models.Participant;
+import org.di.participantdb.repositories.ParticipantRepository;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.http.MockHttpOutputMessage;
+import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.context.WebApplicationContext;
@@ -36,44 +41,12 @@ import static org.springframework.test.web.servlet.setup.MockMvcBuilders.*;
 @SpringBootTest
 public class ParticipantdbApplicationTests {
 
-
-    // private MockMvc mockMvc;
-
-
-    // @Before
-    // public void setup() {
-    //     this.mockMvc = webAppContextSetup(webApplicationContext).build();
-    // }
-
-
     @Autowired
     private WebApplicationContext webApplicationContext;
 
 	@Test
 	public void contextLoads() {
 	}
-    
-    //@Test
-    //public void storeInformation() throws Exception {
-    //    RestAssured.baseURI = "https://localhost:8094/";
-    //    RestAssured.useRelaxedHTTPSValidation();
-    //    SessionFilter sessionFilter = new SessionFilter();
-    //    RestAssured.enableLoggingOfRequestAndResponseIfValidationFails();
-    //    RestAssured.given()
-    //           .log().all()
-    //           .filter(sessionFilter)
-    //           .formParam("username", "admin")
-    //           .formParam("password", "admin")
-    //           .formParam("submit", "Login")
-    //       .when()
-    //           .post("/login")
-    //       .then()
-    //           .statusCode(302);
-    //    RestAssured.given()
-    //        .log().all()
-    //        .filter(sessionFilter)
-    //        .get("/pdb/user")
-    //        .then()
-    //        .body("name", equalTo("admin"));
-    //}
+
+
 }

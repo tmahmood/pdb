@@ -23,12 +23,14 @@ import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 
 import lombok.Data;
+import lombok.experimental.Accessors;
 import org.di.participantdb.enums.Gender;
 import static javax.persistence.GenerationType.AUTO;
 
 
 
 @Data
+@Accessors(chain = true)
 @Entity
 @Table(name="participants")
 public class Participant extends AuditModel implements Serializable {

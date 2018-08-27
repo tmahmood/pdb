@@ -70,7 +70,9 @@ jar {
 }
 
 task doTest(type: Exec) {
+    commandLine "docker-compose", "down" 
     commandLine '__tests__/clean_test_data'
+    commandLine "docker-compose", "-f", "docker-compose-test.yml", "up", "-d"
     inputs.dir("src/main/")
     inputs.file("test.py")
     outputs.dir('build/')
@@ -78,8 +80,9 @@ task doTest(type: Exec) {
         commandLine 'python', 'test.py', project.property('fnc')
     } else {
         commandLine 'python', 'test.py'
-
     }
+    commandLine "docker-compose", "-f", "docker-compose-test.yml", "down" 
+    commandLine "docker-compose", "up", "-d"
 }
 
 dependencies {

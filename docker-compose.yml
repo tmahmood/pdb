@@ -2,7 +2,6 @@ version: "3"
 services:
     java:
       container_name: openjdk-pdb
-      restart: always
       image: openjdk:8
       volumes:
         - ./run/:/opt/app/

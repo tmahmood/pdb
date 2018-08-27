@@ -247,6 +247,7 @@ class ParticipantController extends ParticipantControllerBase {
     @RequestMapping(value="/report")
     public @ResponseBody
     List<?> report(Principal user, @Param("month") Long month, HttpServletResponse response) {
+        Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
         JPAQuery<?> query = new JPAQuery<Void>(em);
         // select p.name, gender, role_name, count(*) from pdb.participants pt
         // join pdb.parties p on pt.party_id = p.id group by p.name, pt.role_name,
@@ -260,11 +261,31 @@ class ParticipantController extends ParticipantControllerBase {
                         .toInstant()
         );
         Date fDate = new Date(month);
-        List<Tuple> fetch = query.from(qParticipant)
+        JPAQuery<Tuple> tupleJPAQuery = query.from(qParticipant)
                 .select(qParticipant.roleName, qParticipant.gender, qParticipant.party.name, qParticipant.count())
                 .where(qParticipant.event.eventDate.between(fDate, nextMonth))
-                .groupBy(qParticipant.roleName, qParticipant.gender, qParticipant.party.name)
-                .fetch();
+                .groupBy(qParticipant.roleName, qParticipant.gender, qParticipant.party.name);
+        BooleanExpression userEqualsTo = qParticipant.userName.eq(user.getName());
+        if (isRoleTeamLeader(authorities)) {
+            String userRole = null;
+            for (String role : authorities) {
+                if (role.startsWith("ROLE_TEAM_")) {
+                    userRole = role;
+                    break;
+                }
+            }
+            if (userRole == null) {
+                // if user role is not mentioned, there's something not right,
+                // return only user based result
+                tupleJPAQuery = tupleJPAQuery.where(userEqualsTo);
+            } else {
+                BooleanExpression ifBelongsToTeam = qParticipant.roleName.eq(userRole);
+                tupleJPAQuery = tupleJPAQuery.where(ifBelongsToTeam);
+            }
+        } else if(!userIsaManager(authorities)) {
+            tupleJPAQuery = tupleJPAQuery.where(userEqualsTo);
+        }
+        List<Tuple> fetch = tupleJPAQuery.fetch();
         return _toJson(fetch);
     }
 
