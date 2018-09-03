@@ -11,10 +11,11 @@ from __tests__.participants import NewParticipantDistrictCommittee
 from __tests__.participants import EditingParticipant
 from __tests__.create_dummy_users import ParticipantCreateHelper
 
-BASE_URL = 'https://localhost:8090/'
+BASE_URL = 'https://localhost:8094/'
 PART_URL = BASE_URL + 'api/participants/'
 PEND_URL = BASE_URL + 'api/participants/pending'
 APRV_URL = BASE_URL + 'api/approvals/'
+EVNT_URL = BASE_URL + 'api/events/'
 
 
 def build_search_str(search_param):
@@ -298,7 +299,7 @@ class TestParticipantFiltering(BaseTestClass):
     def test_filtering_by_day(self):
         """filter by month"""
         # create a participant added a long time ago
-        response, participant, pid = self.phelper.create_a_participant(
+        response, _, _ = self.phelper.create_a_participant(
             self.session_entry,
             {'eventDate': '2017-1-8'}
         )
@@ -352,7 +353,7 @@ class TestCreatingParticipants(BaseTestClass):
 
     def test_problem_with_date_created(self):
         """create a participant"""
-        response, participant, pid = self.phelper.create_a_participant(
+        response, _, _ = self.phelper.create_a_participant(
             self.session_entry
         )
         response = self.session_entry.get(
@@ -363,7 +364,7 @@ class TestCreatingParticipants(BaseTestClass):
 
     def test_create_new_participant(self):
         """create a participant"""
-        response, participant, pid = self.phelper.create_a_participant(
+        response, participant, _ = self.phelper.create_a_participant(
             self.session_entry
         )
         response = self.session_entry.get(
@@ -375,7 +376,7 @@ class TestCreatingParticipants(BaseTestClass):
 
     def test_create_new_non_party_participant(self):
         """create a participant"""
-        response, participant, pid = self.phelper.create_a_participant(
+        response, participant, _ = self.phelper.create_a_participant(
             self.session_entry, {
                 'participantPartyId': 1351,
                 'participantCommittee': ''
@@ -392,7 +393,7 @@ class TestCreatingParticipants(BaseTestClass):
     def test_editing(self):
         """Load from pending/rejected/rptsed entries, edit and check status
         """
-        respon, p, pid = self.phelper.create_a_participant(self.session_entry)
+        _, _, pid = self.phelper.create_a_participant(self.session_entry)
         response = self.session_entry.get(
             BASE_URL + 'api/participants/%s' % pid,
             verify=False
@@ -446,7 +447,7 @@ class TestListingParticipants(BaseTestClass):
     def test_patching_participant(self):
         """patch a participant"""
         # create a participant added a long time ago
-        response, participant, pid = self.phelper.create_a_participant(
+        response, _, pid = self.phelper.create_a_participant(
             self.session_entry,
             {'eventDate': '2017-1-4'}
         )
@@ -506,7 +507,7 @@ class TestListingParticipants(BaseTestClass):
         approval status
         """
         responses = self.phelper.create_participants(self.session_entry, n=30)
-        for res, p, pid in responses:
+        for _, _, pid in responses:
             approve = PART_URL + pid + '/good'
             self.session_team.get(approve)
         url = BASE_URL + 'user'
@@ -795,6 +796,36 @@ class TestReporting(BaseTestClass):
         jsn.sort(key=lambda x: x['gender'])
         jsn = json.dumps(jsn, sort_keys=True)
         return jsn, result_str
+
+
+class TestEventListing(BaseTestClass):
+
+    def test_filtering_by_date_range(self):
+        """filter event by date range"""
+        # create participants for 2 events in same month
+        self.phelper.create_participants(
+            self.session_entry,
+            n=2,
+            data={'eventName': 'Event032', 'eventDate': '2018-3-4'}
+        )
+        self.phelper.create_participants(
+            self.session_entry,
+            n=2,
+            data={'eventName': 'Event043', 'eventDate': '2018-3-10'}
+        )
+        self.phelper.create_participants(
+            self.session_entry,
+            n=2,
+            data={'eventName': 'Event049', 'eventDate': '2018-5-10'}
+        )
+        response = self.session_mngt.get(EVNT_URL)
+        url = EVNT_URL + 'search/forDateRange?startDate=2018-3-4&endDate=2018-3-10'
+        response = self.session_mngt.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('_embedded', response.json())
+        data = response.json()['_embedded']['events']
+        self.assertIsNotNone(data)
+        self.assertEqual(len(data), 2)
 
 
 unittest.main()

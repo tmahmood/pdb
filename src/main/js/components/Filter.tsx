@@ -1,7 +1,7 @@
 import * as moment from 'moment';
 import { extendMoment } from 'moment-range';
 import * as React from 'react';
-import {Input, Button, Col, Row, Popover, PopoverBody, PopoverHeader } from 'reactstrap';
+import { Input, Button, Col, Row, Popover, PopoverBody, PopoverHeader } from 'reactstrap';
 import ErrorBoundary from './ErrorBoundary';
 
 import FilterRowSelect from './FilterRowSelect';
@@ -9,7 +9,7 @@ import FilterRowSelect from './FilterRowSelect';
 const rangeMoment = extendMoment(moment);
 
 interface IFilterState {
-    filters?: {[id:string]: any}
+    filters?: { [id: string]: any }
 }
 
 class Filter extends React.Component<any, IFilterState> {
@@ -36,25 +36,28 @@ class Filter extends React.Component<any, IFilterState> {
         this.props.updateFilters(filters);
     }
 
-    public onTextFilterChange(event:any) {
+    public onTextFilterChange(event: any) {
         this.updateFilter(event.target.name, event.target.value);
     }
 
-    public onDateFilterChange(event:any) {
+    public onDateFilterChange(event: any) {
         this.updateFilter(
             event.target.name,
             moment(event.target.value).valueOf() || ''
         );
     }
 
-
     public render() {
         const filters = this.state.filters;
         var startDate = filters['eventDateStart'] != '' ? moment(filters['eventDateStart']).format('YYYY-MM-DD') : '';
         var endDate = filters['eventDateEnd'] != '' ? moment(filters['eventDateEnd']).format('YYYY-MM-DD') : '';
-        return <Popover isOpen={this.props.show} 
-                        target={this.props.target}
-                        toggle={this.props.toggle}>
+        let eventUrlWithDates =  this.props.apiLinks.events;
+        if (startDate != '' && endDate != '') {
+            eventUrlWithDates = `${this.props.apiLinks.events}/search/forDateRange?startDate=${startDate}&endDate=${endDate}`;
+        }
+        return <Popover isOpen={this.props.show}
+            target={this.props.target}
+            toggle={this.props.toggle}>
             <PopoverHeader>Select search filters</PopoverHeader>
             <PopoverBody>
                 <div>
@@ -69,35 +72,35 @@ class Filter extends React.Component<any, IFilterState> {
                         </Col>
                         <Col md={6}>
                             <Input name="phone"
-                                   type="text"
-                                   onChange={this.onTextFilterChange} 
-                                   value={this.state.filters['phone'] || ''}
-                                   placeholder="Phone"
+                                type="text"
+                                onChange={this.onTextFilterChange}
+                                value={this.state.filters['phone'] || ''}
+                                placeholder="Phone"
                             />
                         </Col>
                     </Row>
                     <Row className="addSomeSpace">
                         <Col md={6}>
                             <Input name="eventDateStart"
-                                   type="date"
-                                   onChange={this.onDateFilterChange} 
-                                   value={startDate}
-                                   placeholder="Select Date/Start Date"
+                                type="date"
+                                onChange={this.onDateFilterChange}
+                                value={startDate}
+                                placeholder="Select Date/Start Date"
                             />
                         </Col>
                         <Col md={6}>
                             <Input name="eventDateEnd"
-                                   type="date"
-                                   onChange={this.onDateFilterChange} 
-                                   value={endDate}
-                                   placeholder="Select Date/End Date"
+                                type="date"
+                                onChange={this.onDateFilterChange}
+                                value={endDate}
+                                placeholder="Select Date/End Date"
                             />
                         </Col>
                     </Row>
                     <Row className="addSomeSpace">
                         <Col md={12}>
                             <FilterRowSelect
-                                src="events" url={this.props.apiLinks.events}
+                                src="events" url={eventUrlWithDates}
                                 updateFilter={this.updateFilter}
                                 value={this.state.filters['events']}
                                 getOption={this.filterEventsOptions()}
@@ -131,7 +134,7 @@ class Filter extends React.Component<any, IFilterState> {
                         <Col md={6}>
                             <FilterRowSelect
                                 notRemote={true}
-                                src="gender" 
+                                src="gender"
                                 value={this.state.filters['gender'] || ''}
                                 updateFilter={this.updateFilter}
                                 buildItems={this.buildGenderItems}
@@ -142,7 +145,7 @@ class Filter extends React.Component<any, IFilterState> {
                         <Col md={6}>
                             <FilterRowSelect
                                 notRemote={true}
-                                src="approvalStatus" 
+                                src="approvalStatus"
                                 value={this.state.filters['approvalStatus'] || ''}
                                 updateFilter={this.updateFilter}
                                 buildItems={this.buildApprovalOptions}
@@ -154,8 +157,8 @@ class Filter extends React.Component<any, IFilterState> {
                 </div>
                 <div className="addSomeSpace">
                     <Button onClick={this.props.onFilterApply}
-                            color="success" size="sm">
-                            Apply</Button>
+                        color="success" size="sm">
+                        Apply</Button>
                 </div>
             </PopoverBody>
         </Popover>
