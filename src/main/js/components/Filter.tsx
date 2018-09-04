@@ -20,15 +20,12 @@ class Filter extends React.Component<any, IFilterState> {
 
     constructor(props: any) {
         super(props);
-        this.updateFilter = this.updateFilter.bind(this);
-        this.onTextFilterChange = this.onTextFilterChange.bind(this);
-        this.onDateFilterChange = this.onDateFilterChange.bind(this);
         this.state = {
             filters: this.props.selectedFilters || {}
         }
     }
 
-    public updateFilter(src: string, val: any) {
+    public updateFilter = (src: string, val: any) => {
         const filters = this.state.filters;
         filters[src] = val;
         this.setState({ filters });
@@ -36,11 +33,11 @@ class Filter extends React.Component<any, IFilterState> {
         this.props.updateFilters(filters);
     }
 
-    public onTextFilterChange(event: any) {
+    public onTextFilterChange = (event: any) => {
         this.updateFilter(event.target.name, event.target.value);
     }
 
-    public onDateFilterChange(event: any) {
+    public onDateFilterChange = (event: any) => {
         this.updateFilter(
             event.target.name,
             moment(event.target.value).valueOf() || ''
@@ -114,7 +111,7 @@ class Filter extends React.Component<any, IFilterState> {
                                 src="organizations" url={this.props.apiLinks.allOrgs}
                                 updateFilter={this.updateFilter}
                                 value={this.state.filters['organizations']}
-                                getOption={this.filterOrganizationsOptions()}
+                                getOption={this.filterCommonOptions()}
                                 placeholder="Select Org(s)"
                             />
                         </Col>
@@ -125,7 +122,7 @@ class Filter extends React.Component<any, IFilterState> {
                                 src="committees" url={this.props.apiLinks.committee}
                                 value={this.state.filters['committees']}
                                 updateFilter={this.updateFilter}
-                                getOption={this.filterCommitteeOptions()}
+                                getOption={this.filterCommonOptions()}
                                 placeholder="Select Committee(s)"
                             />
                         </Col>
@@ -164,16 +161,7 @@ class Filter extends React.Component<any, IFilterState> {
         </Popover>
     }
 
-    private filterCommitteeOptions() {
-        return (opt: any) => {
-            return {
-                label: opt.name,
-                value: opt.name,
-            };
-        };
-    }
-
-    private filterOrganizationsOptions() {
+    private filterCommonOptions() {
         return (opt: any) => {
             return {
                 label: opt.name,

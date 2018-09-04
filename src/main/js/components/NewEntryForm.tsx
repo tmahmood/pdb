@@ -247,13 +247,12 @@ class NewEntryForm extends React.Component<any, any> {
               const nonParty:boolean = json.partyName === "NonParty";
               let whichAdministration: string = '';
               if (!nonParty) {
-                  // make sure set Administration correctly
-                  const COMMITTEE = this.state.visibilityConditions;
-                  if(json.committeeName in COMMITTEE) {
-                      if((COMMITTEE[json.committeeName] & SHOW_ADM) === SHOW_ADM){
-                          whichAdministration = json.citycorporationId === 0 ?
-                                                    "Municipality" : "CityCorp";
-                      }
+                  if ([0, '', null].indexOf(json.citycorporationId) < 0) {
+                      whichAdministration = 'CityCorp';
+                  } else if ([0, '', null].indexOf(json.municipalityId) < 0) {
+                      whichAdministration = 'Municipality';
+                  } else {
+                      whichAdministration = '';
                   }
               }
               const whatToShow = this.whichFieldsToDisplay(json.committeeName);

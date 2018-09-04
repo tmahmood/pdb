@@ -7,9 +7,8 @@ import sys
 import unittest
 import urllib3
 import base64
-from __tests__.participants import NewParticipantDistrictCommittee
-from __tests__.participants import EditingParticipant
 from __tests__.create_dummy_users import ParticipantCreateHelper
+from __tests__.participants import EditingParticipant
 
 BASE_URL = 'https://localhost:8094/'
 PART_URL = BASE_URL + 'api/participants/'
@@ -241,6 +240,31 @@ class TestParticipantFiltering(BaseTestClass):
         assert response.status_code == 200
         data = response.json()['_embedded']['participants']
         assert len(data) == 10
+
+    def test_filtering_by_division_district(self):
+        """filter by region"""
+        p_info_2 = {
+            'participantDivision': 2,
+            'participantDistrict': 7
+        }
+        self.phelper.create_participants(self.session_entry, 5, p_info_2)
+        self.phelper.create_participants(self.session_entry, n=10)
+        search_param = {
+            'districts': [
+                {"value": 7},
+            ]
+        }
+        search_str = build_search_str(search_param)
+        url = PART_URL + '?page=0&size=1000&filter=%s' % search_str
+        response = self.session_mngt.get(url)
+        assert response.status_code == 200
+        assert '_embedded' in response.json()
+        data = response.json()['_embedded']['participants']
+        assert data
+        assert len(data) == 5
+        for parti in data:
+            assert parti['districtId'] ==\
+                search_param['district'][0]['value']
 
     def test_filtering_by_organizations(self):
         """filter by organization"""
