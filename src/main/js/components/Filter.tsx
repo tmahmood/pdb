@@ -52,6 +52,13 @@ class Filter extends React.Component<any, IFilterState> {
         if (startDate != '' && endDate != '') {
             eventUrlWithDates = `${this.props.apiLinks.events}/search/forDateRange?startDate=${startDate}&endDate=${endDate}`;
         }
+        let districtUrls = [];
+        if (this.state.filters['divisions'].length > 0) {
+            let filterParent= this.state.filters['divisions'];
+            districtUrls = filterParent.map((div: any) => {
+                return this.props.apiLinks['districtUrl'].replace('__division_id__', div['value'])
+            });
+        }
         return <Popover isOpen={this.props.show}
             target={this.props.target}
             toggle={this.props.toggle}>
@@ -117,6 +124,26 @@ class Filter extends React.Component<any, IFilterState> {
                         </Col>
                     </Row>
                     <Row className="addSomeSpace">
+                        <Col md={6}>
+                            <FilterRowSelect
+                                src="divisions" url={this.props.apiLinks.divisions}
+                                value={this.state.filters['divisions']}
+                                updateFilter={this.updateFilter}
+                                getOption={this.filterDivisionOption()}
+                                placeholder="Select Divisions"
+                            />
+                        </Col>
+                        <Col md={6}>
+                            <FilterRowSelect
+                                src="districts" urls={districtUrls}
+                                value={this.state.filters['districts']}
+                                updateFilter={this.updateFilter}
+                                getOption={this.filterDistrictOption()}
+                                placeholder="Select Districts"
+                            />
+                        </Col>
+                    </Row>
+                    <Row className="addSomeSpace">
                         <Col md={12}>
                             <FilterRowSelect
                                 src="committees" url={this.props.apiLinks.committee}
@@ -160,6 +187,25 @@ class Filter extends React.Component<any, IFilterState> {
             </PopoverBody>
         </Popover>
     }
+
+    private filterDivisionOption() {
+        return (opt: any) => {
+            return {
+                label: opt.name,
+                value: opt.divisionId,
+            };
+        };
+    }
+
+    private filterDistrictOption() {
+        return (opt: any) => {
+            return {
+                label: opt.name,
+                value: opt.districtId,
+            };
+        };
+    }
+
 
     private filterCommonOptions() {
         return (opt: any) => {

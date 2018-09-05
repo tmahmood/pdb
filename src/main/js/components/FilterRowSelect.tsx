@@ -18,27 +18,42 @@ class FilterRowSelect extends React.Component<any, IFilterRowSelectState> {
         }
     }
 
+    public fetchUrlJSONResponse(url: string, onReceive:any) {
+        fetch(url, { credentials: 'include' })
+            .then((response: any ) => response.json())
+            .then((json) => onReceive(json))
+    }
+
     public componentWillMount() {
-        const parent = this;
-        if (this.props.notRemote) {
+        const props = this.props;
+        if (props.notRemote) {
             const listing = this.props.buildItems();
             this.setState({
-               items: listing.map((v:any) => parent.props.getOption(v))
+               items: listing.map((v:any) => props.getOption(v))
             });
             return;
         }
-        fetch(this.props.url, { credentials: 'include' })
-            .then((response: any) => {
-                return response.json();
-            })
-            .then(json => {
-                const items = json._embedded[parent.props.src].map((item: any) => {
-                    return parent.props.getOption(item);
+        if(props.urls) {
+            props.urls.map((url: string) => {
+                this.fetchUrlJSONResponse(url, (json:any) => {
+                    let items:any = this.state.items;
+                    if(items === undefined) {
+                        items = [];
+                    }
+                    items = items.concat(json._embedded[props.src].map((item: any) => {
+                        return props.getOption(item);
+                    }));
+                    this.setState({ items })
                 });
-                this.setState({
-                    items
-                })
             });
+        } else {
+            this.fetchUrlJSONResponse(props.url, (json: any) => {
+                const items = json._embedded[props.src].map((item: any) => {
+                    return props.getOption(item);
+                });
+                this.setState({ items })
+            });
+        }
     }
 
     public handleSelectChange(value:any) {

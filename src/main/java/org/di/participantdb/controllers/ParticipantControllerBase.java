@@ -44,6 +44,8 @@ public class ParticipantControllerBase {
         buildQueryForGroup(actualObj, "teams", qparticipant.roleName).ifPresent(queries::add);
         buildQueryForGroup(actualObj, "committees", qparticipant.committee.name).ifPresent(queries::add);
         buildQueryForGroup(actualObj, "organizations", qparticipant.organization.name).ifPresent(queries::add);
+        buildQueryForGroup(actualObj, "divisions", qparticipant.division.id).ifPresent(queries::add);
+        buildQueryForGroup(actualObj, "districts", qparticipant.district.id).ifPresent(queries::add);
         buildQueryForDate(actualObj, qparticipant.event.eventDate).ifPresent(queries::add);
         buildQueryForGroup(actualObj, "gender", qparticipant.gender).ifPresent(queries::add);
         buildQueryForGroup(actualObj, qparticipant.approvalStatus).ifPresent(queries::add);
@@ -53,6 +55,17 @@ public class ParticipantControllerBase {
             finalQuery = Optional.ofNullable(finalQuery.map(q -> q.and(_query)).orElse(_query));
         }
         return finalQuery;
+    }
+
+    private Optional<BooleanExpression> buildQueryForGroup(JsonNode actualObj, String filterKey, NumberPath<Long> numVal) {
+        Optional<BooleanExpression> _query = Optional.empty();
+        for (final JsonNode objNode : actualObj.path(filterKey).findValues("value")) {
+            BooleanExpression q = numVal.eq(
+                    objNode.asLong()
+            );
+            _query = appendToExistingQuery(_query, q);
+        }
+        return _query;
     }
 
     private Optional<BooleanExpression> buildQueryForGroup(JsonNode actualObj, NumberPath<Integer> approvalStatus) {

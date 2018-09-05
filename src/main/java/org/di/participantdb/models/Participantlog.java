@@ -25,9 +25,12 @@ public class Participantlog extends AuditModel{
     private String participantData;
 
     public String getParticipantData() {
+        if (id < 1318) {
+            return participantData;
+        }
+
         try {
             String txt = new String(BaseEncoding.base64().decode(participantData), "UTF-8");
-            System.out.println(txt);
             return txt;
         } catch (UnsupportedEncodingException e) {
             e.printStackTrace();

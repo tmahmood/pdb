@@ -243,28 +243,34 @@ class TestParticipantFiltering(BaseTestClass):
 
     def test_filtering_by_division_district(self):
         """filter by region"""
+        p_info_1 = {
+            'participantDivision': 2,
+            'participantDistrict': 4
+        }
         p_info_2 = {
             'participantDivision': 2,
             'participantDistrict': 7
         }
+        self.phelper.create_participants(self.session_entry, 5, p_info_1)
         self.phelper.create_participants(self.session_entry, 5, p_info_2)
-        self.phelper.create_participants(self.session_entry, n=10)
         search_param = {
-            'districts': [
-                {"value": 7},
+            'divisions': [
+                {"value": 2},
             ]
         }
         search_str = build_search_str(search_param)
         url = PART_URL + '?page=0&size=1000&filter=%s' % search_str
         response = self.session_mngt.get(url)
-        assert response.status_code == 200
-        assert '_embedded' in response.json()
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('_embedded', response.json())
         data = response.json()['_embedded']['participants']
-        assert data
-        assert len(data) == 5
+        self.assertIsNotNone(data)
+        self.assertIs(len(data), 10)
         for parti in data:
-            assert parti['districtId'] ==\
-                search_param['district'][0]['value']
+            self.assertEqual(
+                parti['districtId'],
+                search_param['districts'][0]['value']
+            )
 
     def test_filtering_by_organizations(self):
         """filter by organization"""
