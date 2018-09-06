@@ -26,9 +26,8 @@ class Filter extends React.Component<any, IFilterState> {
     }
 
     public updateFilter = (src: string, val: any) => {
-        const filters = this.state.filters;
+        let filters = this.state.filters;
         filters[src] = val;
-        this.setState({ filters });
         localStorage.setItem('filtering', JSON.stringify(filters));
         this.props.updateFilters(filters);
     }
@@ -45,19 +44,21 @@ class Filter extends React.Component<any, IFilterState> {
     }
 
     public render() {
-        const filters = this.state.filters;
+        const filters = this.props.selectedFilters;
+        let districtUrls = [];
+        let eventUrlWithDates =  this.props.apiLinks.events;
         var startDate = filters['eventDateStart'] != '' ? moment(filters['eventDateStart']).format('YYYY-MM-DD') : '';
         var endDate = filters['eventDateEnd'] != '' ? moment(filters['eventDateEnd']).format('YYYY-MM-DD') : '';
-        let eventUrlWithDates =  this.props.apiLinks.events;
         if (startDate != '' && endDate != '') {
             eventUrlWithDates = `${this.props.apiLinks.events}/search/forDateRange?startDate=${startDate}&endDate=${endDate}`;
         }
-        let districtUrls = [];
-        if (this.state.filters['divisions'].length > 0) {
-            let filterParent= this.state.filters['divisions'];
-            districtUrls = filterParent.map((div: any) => {
-                return this.props.apiLinks['districtUrl'].replace('__division_id__', div['value'])
-            });
+        if(filters) {
+            if (filters['divisions'] && this.state.filters['divisions'].length > 0) {
+                let filterParent= this.state.filters['divisions'];
+                districtUrls = filterParent.map((div: any) => {
+                    return this.props.apiLinks['districtUrl'].replace('__division_id__', div['value'])
+                });
+            }
         }
         return <Popover isOpen={this.props.show}
             target={this.props.target}
@@ -75,9 +76,8 @@ class Filter extends React.Component<any, IFilterState> {
                                 placeholder="Select Team(s)" />
                         </Col>
                         <Col md={6}>
-                            <Input name="phone"
-                                type="text"
-                                onChange={this.onTextFilterChange}
+                            <Input name="phone" type="text"
+                                uonChange={this.onTextFilterChange}
                                 value={this.state.filters['phone'] || ''}
                                 placeholder="Phone"
                             />

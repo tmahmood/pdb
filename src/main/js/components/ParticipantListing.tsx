@@ -104,7 +104,7 @@ interface IParticipantListingState {
     cityCorps: any,
     currentSelectedRow: any,
     doneLoading: boolean,
-    filters?: {[id:string]:string},
+    filters?: {[id:string]:any},
     hasError: boolean,
     limit: number,
     locations: any,
@@ -157,23 +157,11 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         this.setState({ showColumns });
     }
 
-
-    public checkField = (whichField: number) => {
-        return (whichField & this.state.showColumns) === whichField;
-    }
-
-    public showSearchFilterSelection = () => {
-        this.setState({
-            selectingFilter: !this.state.selectingFilter,
-        });
-    }
+    public checkField = (whichField: number) => { return (whichField & this.state.showColumns) === whichField; } 
+    public showSearchFilterSelection = () => { this.setState({ selectingFilter: !this.state.selectingFilter, }); }
 
     public showReviewWindow = (index:number, actionType:string) => {
-        this.setState({
-                actionType,
-                currentSelectedRow: index,
-                rowSelected: true,
-            });
+        this.setState({ actionType, currentSelectedRow: index, rowSelected: true, });
     }
 
     public componentDidCatch(error: any, errorInfo: any) {
@@ -285,48 +273,46 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         }))
     }
 
+    public fetchJSONData(url: string, onReceive:any) {
+        return fetch(url, { credentials: 'include' })
+            .then(response => response.json())
+            .then(json => onReceive(json));
+    }
+
     public loadPageData(url: string) {
         this.setState({ participants: null });
         // first load participants
-        fetch(url, { credentials: 'include' })
-            .then(response => response.json())
-            .then(json => {
+        this.fetchJSONData(url, (json: any) => {
                 this.setState({
-                    loading: false,
-                    pageDetails: json.page,
-                    pages: json.page.totalPages,
-                    participants: json._embedded.participants,
+                    loading: false, pageDetails: json.page,
+                    pages: json.page.totalPages, participants: json._embedded.participants,
                 });
             }).catch((error) => {
                 this.setState({ loading: false });
             });
         // find the rejected ones and highlight the rejected fields
-        fetch(this.props.apiLinks.approvals, { credentials: 'include' })
-            .then(response => response.json())
-            .then(json => {
-                const data = json._embedded.approvals;
-                const rejected: any = this.state.rejected;
-                const reviewedBy: any = [];
-                data.forEach((elm: any) => {
-                    // add user name who reviewed the data
-                    if (reviewedBy.indexOf(elm.userName) < 0) {
-                        reviewedBy.push(elm.userName);
+        this.fetchJSONData(this.props.apiLinks.approvals, (json:any) => {
+            const data = json._embedded.approvals;
+            const rejected: any = this.state.rejected;
+            const reviewedBy: any = [];
+            data.forEach((elm: any) => {
+                // add user name who reviewed the data
+                if (reviewedBy.indexOf(elm.userName) < 0) {
+                    reviewedBy.push(elm.userName);
+                }
+                if (elm.participantId in rejected) {
+                    rejected[elm.participantId].rejected[elm.fieldName] = elm.note;
+                } else {
+                    const r: any = {}
+                    r[elm.fieldName] = elm.note;
+                    rejected[elm.participantId] = {
+                        id: elm.participantId,
+                        rejected: r
                     }
-                    if (elm.participantId in rejected) {
-                        rejected[elm.participantId].rejected[elm.fieldName] = elm.note;
-                    } else {
-                        const r: any = {}
-                        r[elm.fieldName] = elm.note;
-                        rejected[elm.participantId] = {
-                            id: elm.participantId,
-                            rejected: r
-                        }
-                    }
-                });
-                this.setState({
-                    rejected
-                });
+                }
             });
+            this.setState({ rejected });
+        });
     }
 
     public updateSelectedRows = (id: any, isSelected: boolean, to: string) => {
@@ -376,9 +362,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         });
     }
 
-    toggleSearchOpen() {
-
-    }
+    toggleSearchOpen() { }
 
     // }}}
     // {{{ others
@@ -408,11 +392,8 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         const d: any = {
             Cell: (cellInfo: any) => {
                 let vw: any = cellInfo.original[accessor];
-                if (view) {
-                    vw = view(cellInfo, parent.props);
-                }
-                return <TableColumn value={vw} fieldName={accessor}
-                    id={cellInfo.original.participantId} />
+                if (view) { vw = view(cellInfo, parent.props); }
+                return <TableColumn value={vw} fieldName={accessor} id={cellInfo.original.participantId} />
             },
             Header: headerName,
             accessor,
@@ -429,8 +410,10 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         this.checkField(PTID) && cols.push({ Header: '#', accessor: 'participantId', width: 30 });
         this.checkField(TEAM) && cols.push({ Header: 'Team', width: 60, accessor: 'roleName', Cell: (cellInfo: any) => cellInfo.value.replace("ROLE_TEAM_", '') });
         this.checkField(STAT) && cols.push({ Header: 'Status', accessor: 'approvalStatus', width: 80, Cell: (props: any) => <ApprovalStatus approvalStatus={props.value} /> });
-        this.checkField(ACTN) && cols.push({ Header: 'Action', className: 'action', width: 160, Cell: (props: any) => <ParticipantAction userDetails={this.props.userDetails} cellInfo={props} rejected={parent.state.rejected}
-                                        {...parent.props} refreshTable={parent.refreshTable} showReviewWindow={parent.showReviewWindow} />});
+        this.checkField(ACTN) && cols.push({ Header: 'Action', className: 'action', width: 160, 
+            Cell: (props: any) => <ParticipantAction userDetails={this.props.userDetails} cellInfo={props}
+                                    rejected={parent.state.rejected} {...parent.props} 
+                                    refreshTable={parent.refreshTable} showReviewWindow={parent.showReviewWindow} />});
         this.checkField(USER) && cols.push({ Header: 'User', accessor: 'userName', width: 80 });
         return cols;
     }
@@ -515,8 +498,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         return <React.Fragment>
             <Row>
                 <Col md={4}>
-                    <Button size="sm" id="SearchFilterBtn" onClick={this.showSearchFilterSelection} color="primary">
-                        <i className="fas fa-search" />{' '}Filter</Button>{' '}
+                    <Button size="sm" id="SearchFilterBtn" onClick={this.showSearchFilterSelection} color="primary"><i className="fas fa-search" />{' '}Filter</Button>{' '}
                     <Button size="sm" onClick={this.exportCurrentFilter} color="secondary"><i className="fas fa-save" />{' '}Export</Button>
                     <Filter updateFilters={this.updateFilters} {...props}
                             toggle={this.showSearchFilterSelection}
@@ -524,13 +506,11 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
                             onFilterApply={this.refreshTable}  
                             target="SearchFilterBtn"
                             show={this.state.selectingFilter} />{' '}
-                    {parent.showSaveChangesButton(props) && 
-                            <ButtonGroup>
-                                <Button color="success" onClick={this.onMarkAsApprovedClick} size="sm">
-                                    <i className="fas fa-check" />{' '}Approve all in this page
-                                </Button>
-                            </ButtonGroup>}
-                    </Col>
+                    {parent.showSaveChangesButton(props) && <ButtonGroup>
+                        <Button color="success" onClick={this.onMarkAsApprovedClick} size="sm">
+                            <i className="fas fa-check" />{' '}Approve all in this page
+                        </Button></ButtonGroup>}
+                </Col>
             </Row>
             <Row className="addSomeSpace">
                 <ColumnVisibility checkField={this.checkField} onHideColumnClick={this.onHideColumnClick}/>
@@ -548,21 +528,14 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
                         </ErrorBoundary>
                     </Col>
                 </Row>
-            {this.state.currentSelectedRow !== null && <RejectField show={this.state.rowSelected} 
-                    toggle={this.toggleIsOpen}
-                    target={this.state.currentSelectedRow} 
-                    {...this.state.participants[this.state.currentSelectedRow]}
-                    rejected={this.state.rejected}
-                    {...this.props}
-                    updateRejectedRow={this.updateRejectedRow} 
+            {this.state.currentSelectedRow !== null && <RejectField show={this.state.rowSelected} toggle={this.toggleIsOpen}
+                    target={this.state.currentSelectedRow} {...this.state.participants[this.state.currentSelectedRow]}
+                    rejected={this.state.rejected} {...this.props} updateRejectedRow={this.updateRejectedRow} 
                     />}
         </React.Fragment>
     }
 
-
-    public updateFilters = (filters: any) => {
-        this.setState({ filters });
-    }
+    public updateFilters = (filters: any) => { this.setState({ filters }); }
 
     // }}}
     // {{{ building data
