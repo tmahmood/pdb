@@ -189,8 +189,8 @@ class NewEntryForm extends React.Component<any, any> {
     }
 
     public componentDidMount() {
-        const parent:any = this;
-        fetch(this.props.apiLinks.requiredConditions, { credentials: 'include' })
+        const props = this.props;
+        fetch(props.apiLinks.requiredConditions, { credentials: 'include' })
             .then(response => response.json())
             .then(json => {
                 const reqConds:any = json._embedded.requiredConditions;
@@ -206,7 +206,7 @@ class NewEntryForm extends React.Component<any, any> {
                     requiredConditions: rq
                 });
             });
-        fetch(this.props.apiLinks.visibilityConditions, { credentials: 'include' })
+        fetch(props.apiLinks.visibilityConditions, { credentials: 'include' })
             .then(response => response.json())
             .then(json => {
                 const reqConds:any = json._embedded.visibilityConditions;
@@ -218,11 +218,9 @@ class NewEntryForm extends React.Component<any, any> {
                     }
                     rq[reqCond.keyword].push(reqCond.condition);
                 }
-                this.setState({
-                    visibilityConditions: rq
-                });
+                this.setState({ visibilityConditions: rq });
                 // loading participant for editing
-                if(this.props.match.params.id) {
+                if(props.match.params.id) {
                     this.loadUserDetails();
                 }
             });
@@ -283,6 +281,7 @@ class NewEntryForm extends React.Component<any, any> {
                     participantUpazila: json.upazilaId || '',
                     participantUserName: json.userName || '',
                     participantWard: json.ward || '',
+                    participantWhichCommittee: json.instituteName || '',
                     whichAdministration: whichAdministration || '',
                   },
                   editingParticipant: true,

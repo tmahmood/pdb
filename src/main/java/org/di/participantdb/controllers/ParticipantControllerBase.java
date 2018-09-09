@@ -20,7 +20,7 @@ import java.util.*;
 
 public class ParticipantControllerBase {
 
-    Optional<BooleanExpression> getFiltering(Optional<String> filter, QParticipant qparticipant) throws IOException {
+    private Optional<BooleanExpression> getFiltering(Optional<String> filter, QParticipant qparticipant) throws IOException {
         // filtering
         // we receive filtering data as json
         // {

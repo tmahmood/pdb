@@ -3,7 +3,6 @@ import faker
 import json
 import os
 import requests
-import sys
 import unittest
 import urllib3
 import base64
@@ -858,4 +857,5 @@ class TestEventListing(BaseTestClass):
         self.assertEqual(len(data), 2)
 
 
-unittest.main()
+if __name__ == "__main__":
+    unittest.main()
