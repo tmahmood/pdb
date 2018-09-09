@@ -531,7 +531,7 @@ class NewEntryForm extends React.Component<any, any> {
                 size: [6, 6],
             }, {
                 fields: [{
-                    caption: "Gender*", field: "participantGender",
+                    caption: "Gender *", field: "participantGender",
                     clearable: true,
                     fieldType: "select",
                     options: GENDER,
@@ -563,8 +563,8 @@ class NewEntryForm extends React.Component<any, any> {
                     caption: 'Organization *',
                     changeCondition: () => ['all', "participantPartyId"].indexOf(parent.state.whatChanged) >= 0,
                     clearable: true,
-                    feedback: <small>{"If you don't find Organization, Designation, Committee in the list, type it and click 'Create Option'"}</small>,
-                    field: 'participantOrganization', fieldType: 'create',
+                    field: 'participantOrganization',
+                    fieldType: this.isNonParty() ? 'create' : 'select',
                     optionFunc: (org: any) => ({ label: org.name, value: org.name }),
                     source: () => {
                         if (parent.state.current.participantPartyId === null || parent.state.current.participantPartyId === '') {
