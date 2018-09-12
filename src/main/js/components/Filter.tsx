@@ -77,7 +77,7 @@ class Filter extends React.Component<any, IFilterState> {
                         </Col>
                         <Col md={6}>
                             <Input name="phone" type="text"
-                                uonChange={this.onTextFilterChange}
+                                onChange={this.onTextFilterChange}
                                 value={this.state.filters['phone'] || ''}
                                 placeholder="Phone"
                             />
