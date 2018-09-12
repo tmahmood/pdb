@@ -1,5 +1,8 @@
 package org.di.participantdb.models;
 
+import lombok.Data;
+import lombok.experimental.Accessors;
+
 import javax.persistence.Entity;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
@@ -22,9 +25,12 @@ import javax.persistence.GenerationType;
 import static javax.persistence.GenerationType.SEQUENCE;
 
 
+
+@Accessors(chain = true)
+@Data
 @Entity
 @Table(name="events", uniqueConstraints={@UniqueConstraint(columnNames = {"event_name" , "event_date"})})
-public class Event implements Serializable {
+public class Event extends AuditModel {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "GEN_EVENT")
@@ -32,18 +38,7 @@ public class Event implements Serializable {
     @Column(name = "id", insertable=false, updatable = false)
     private long id;
 
-    public Event(String eventName, Date eventDate) {
-        this.eventName = eventName;
-        this.eventDate = eventDate;
-    }
-
-    @Column(name="date_updated", insertable = false, updatable = true, columnDefinition="TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
-    @Temporal(TemporalType.TIMESTAMP)
-    private Date dateUpdated;
-
-    @Column(name="date_created", insertable = false, updatable = false, columnDefinition="TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
-    @Temporal(TemporalType.TIMESTAMP)
-    private Date dateCreated;
+    public Event() { }
 
     @Column(name="event_name")
     String eventName;
@@ -51,45 +46,13 @@ public class Event implements Serializable {
     @Column(name="event_date")
     Date eventDate;
 
-    public Event() {
-    }
+    @Column(name="role_name")
+    private String roleName;
 
-    public long getId() {
-        return id;
-    }
-
-    public Date getDateUpdated() {
-        return dateUpdated;
-    }
-
-    public void setDateUpdated(Date dateUpdated) {
-        this.dateUpdated = dateUpdated;
-    }
-
-    public String getEventName() {
-        return eventName;
-    }
-
-    public void setEventName(String eventName) {
+    public Event(String eventName, Date eventDate, String roleName) {
         this.eventName = eventName;
-    }
-
-    public Date getEventDate() {
-        return eventDate;
-    }
-
-    public void setEventDate(Date eventDate) {
         this.eventDate = eventDate;
+        this.roleName = roleName;
     }
 
-    // @OneToMany(mappedBy="event", targetEntity=Participant.class, cascade=CascadeType.ALL)
-    // private List<Participant> participants;
-
-    // public List<Participant> getParticipants() {
-    //     return participants;
-    // }
-
-    // public void setParticipants(List<Participant> participants) {
-    //     this.participants = participants;
-    // }
 }

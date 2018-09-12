@@ -89,8 +89,7 @@ class ParticipantController extends ParticipantControllerBase {
     private final CitycorporationRepository citycorporationRepository;
     private final MunicipalityRepository municipalityRepository;
     private final ParticipantlogRepository participantlogRepository;
-    private final HashMap<Integer, HttpStatus> approvalStatusCode;
-    private final HashMap<Integer, String> approvalStatusMessages;
+    private final HashMap<HttpStatus, String> approvalStatusMessages;
 
     QParticipant qParticipant = QParticipant.participant;
 
@@ -130,16 +129,12 @@ class ParticipantController extends ParticipantControllerBase {
         this.thanaRepository = thanaRepository;
         this.citycorporationRepository = citycorporationRepository;
         this.municipalityRepository = municipalityRepository;
-        approvalStatusMessages = new HashMap<>();
-        approvalStatusMessages.put(0, "Success");
-        approvalStatusMessages.put(1, "Could not find any matching participants");
-        approvalStatusMessages.put(2, "You're not allowed to make change");
-        approvalStatusMessages.put(3, "FAILED TO SAVE");
-        approvalStatusCode = new HashMap<>();
-        approvalStatusCode.put(0, HttpStatus.ACCEPTED);
-        approvalStatusCode.put(1, HttpStatus.NOT_FOUND);
-        approvalStatusCode.put(2, HttpStatus.FORBIDDEN);
-        approvalStatusCode.put(3, HttpStatus.BAD_REQUEST);
+
+        approvalStatusMessages = new HashMap<HttpStatus, String>();
+        approvalStatusMessages.put(HttpStatus.ACCEPTED, "Success");
+        approvalStatusMessages.put(HttpStatus.NOT_FOUND, "Could not find any matching participants");
+        approvalStatusMessages.put(HttpStatus.FORBIDDEN, "You're not allowed to make change");
+        approvalStatusMessages.put(HttpStatus.BAD_REQUEST, "FAILED TO SAVE");
     }
 
     HashMap<String, String> buildSuccessResponse(Long id, String status) {
@@ -165,33 +160,53 @@ class ParticipantController extends ParticipantControllerBase {
     @PostMapping(path="/approveAll")
     public @ResponseBody HashMap<Long, String> approveAll(Principal user, @RequestBody ArrayList<Long> participantIds) {
         HashMap<Long, String> approvalIds = new HashMap<>();
-        Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
         // go through all the approvals
         participantIds.forEach((participantId) -> {
-            int k = approveParticipant(participantId, approvalRepository, user);
+            HttpStatus k = approveParticipant(participantId, approvalRepository, user);
             approvalIds.put(participantId, approvalStatusMessages.get(k));
         });
         return approvalIds;
     }
 
+    public ResponseEntity<?> returnResponse(HttpStatus status) {
+        String body = approvalStatusMessages.get(status);
+        return ResponseEntity.status(status).body(body);
+    }
+
+    @RestResource
+    @RequestMapping(path="/{id}/trash", method = RequestMethod.GET)
+    public ResponseEntity<?> softDelete(Principal user, @PathVariable("id") Long id) {
+        Participant participant = participantRepository.findById(id);
+        participant.setDeleted(true);
+        participantRepository.save(participant);
+        return returnResponse(HttpStatus.ACCEPTED);
+    }
+
+    @RestResource
+    @RequestMapping(path="/{id}/restore", method = RequestMethod.GET)
+    public ResponseEntity<?> restoreFromTrash(Principal user, @PathVariable("id") Long id) {
+        Participant participant = participantRepository.findById(id);
+        participant.setDeleted(false);
+        participantRepository.save(participant);
+        return returnResponse(HttpStatus.ACCEPTED);
+    }
 
     @RestResource
     @RequestMapping(path="/{id}/good", method = RequestMethod.GET)
     public ResponseEntity<?> goodParticipant(Principal user, @PathVariable("id") Long id) {
-        int k = approveParticipant(id, approvalRepository, user);
-        HttpStatus status = approvalStatusCode.get(k);
-        String body = approvalStatusMessages.get(k);
-        return ResponseEntity.status(status).body(body);
+        HttpStatus k = approveParticipant(id, approvalRepository, user);
+        return returnResponse(k);
     }
 
-    private int approveParticipant(Long id, ApprovalRepository approvalRepository, Principal user) {
+    private HttpStatus approveParticipant(Long id, ApprovalRepository approvalRepository, Principal user) {
         Participant participant = participantRepository.findById(id);
         if (participant == null) {
             HashMap<String, String> err = new HashMap<>();
-            return 1;
+            return HttpStatus.NOT_FOUND;
         }
         approvalRepository.deletePreviousRejectedFields(participant);
-        Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
+        //
+        Set<String> authorities = getAuthorities(user);
         // is it being approved by team? or research. If participant role
         // and current user's role are same we can consider it's team level
         // approval. Only managers can approve to final, otherwise we
@@ -202,37 +217,41 @@ class ParticipantController extends ParticipantControllerBase {
             participant.setApprovalStatus(4);
         } else {
             // user do not have permission to make change, Set it as error
-            return 2;
+            return HttpStatus.FORBIDDEN;
         }
         try {
             participantRepository.save(participant);
-            return 0;
+            return HttpStatus.ACCEPTED;
         } catch (Exception ex) {
-            return 3;
+            return HttpStatus.BAD_REQUEST;
         }
     }
 
-    @Transactional(readOnly=true)
-    @GetMapping(path = "/")
-    public ResponseEntity<?> getAllForUser(Principal user, Pageable page, @Param("filter") Optional<String> filter) {
-        Optional<BooleanExpression> conditions = getResponseEntity(user, filter, false);
+    ResponseEntity<PagedResources<Participant>> returnResult(Pageable page, Principal user, Optional<String> filter, boolean isDeleted, boolean pending) {
+        Optional<BooleanExpression> conditions = getResponseEntity(user, filter, pending, isDeleted);
         Page<Participant> participants = participantRepository.findAll(conditions.orElse(null), page);
         PagedResources<Participant> resources = getPagedResourcesFromPage(participants);
         resources.add(linkTo(methodOn(ParticipantController.class).getPendingForUser(user, page, filter)).withSelfRel());
         return ResponseEntity.ok(resources);
     }
 
+
+    @RestResource
+    @RequestMapping(path="/trash", method = RequestMethod.GET)
+    public ResponseEntity<?> fromTrash(Principal user, Pageable page, @Param("filter") Optional<String> filter) {
+        return returnResult(page, user, filter, true, false);
+    }
+
+    @Transactional(readOnly=true)
+    @GetMapping(path = "/")
+    public ResponseEntity<?> getAllForUser(Principal user, Pageable page, @Param("filter") Optional<String> filter) {
+        return returnResult(page, user, filter, false, false);
+    }
+
     @Transactional(readOnly=true)
     @GetMapping(path = "/pending")
     public ResponseEntity<?> getPendingForUser(Principal user, Pageable page, @Param("filter") Optional<String> filter) {
-        Optional<BooleanExpression> conditions = getResponseEntity(user, filter, true);
-        if(!conditions.isPresent())  {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Could not found correct user");
-        }
-        Page<Participant> participants = participantRepository.findAll(conditions.get(), page);
-        PagedResources<Participant> resources = getPagedResourcesFromPage(participants);
-        resources.add(linkTo(methodOn(ParticipantController.class).getPendingForUser(user, page, filter)).withSelfRel());
-        return ResponseEntity.ok(resources);
+        return returnResult(page, user, filter, false, true);
     }
 
     PagedResources<Participant> getPagedResourcesFromPage(Page<Participant> participants) {
@@ -265,7 +284,7 @@ class ParticipantController extends ParticipantControllerBase {
         Event event = eventRepository.findByEventNameAndEventDate(newParticipant.eventName, newParticipant.eventDate);
         // create the event if does not exist in the database
         if (event == null) {
-            event = new Event(newParticipant.eventName, newParticipant.eventDate);
+            event = new Event(newParticipant.eventName, newParticipant.eventDate, newParticipant.participantRoleName);
             // THIS IS A BAD CODE
             // hibernate sequences are sometimes not synced with the database, which causes constraint error. which is
             // annoying, so this hack keep trying to get the sequence to sync with database ignoring the pkey error
@@ -432,5 +451,15 @@ class ParticipantController extends ParticipantControllerBase {
         List<Tuple> fetch = tupleJPAQuery.fetch();
         return _toJson(fetch);
     }
+
+
+    // select
+    // p.name, gender, role_name, ev.event_name, count(*)
+    // from pdb.participants pt
+    // join pdb.parties p on pt.party_id = p.id
+    // join pdb.events ev on pt.event_id = ev.id
+    // group by p.name, pt.role_name, pt.gender, event_name
+    // order by role_name, p.name, gender, event_name
+
 
 }

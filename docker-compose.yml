@@ -8,7 +8,7 @@ services:
       ports:
         - "8094:8094"
       working_dir: /opt/app/
-      command: bash -c "ls | grep .jar | xargs java -jar -Dspring.profiles.active=docker"
+      command: bash -c "find . -type f -printf '%p\n' | sort -r | head -n 1 | xargs java -jar -Dspring.profiles.active=docker"
 networks:
   default:
     external:

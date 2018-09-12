@@ -1,5 +1,8 @@
 package org.di.participantdb.models;
 
+import lombok.Data;
+import lombok.experimental.Accessors;
+
 import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
@@ -25,9 +28,11 @@ import static javax.persistence.GenerationType.AUTO;
 import static javax.persistence.GenerationType.SEQUENCE;
 
 
+@Data
+@Accessors(chain = true)
 @Entity
 @Table(name="organizations", uniqueConstraints=@UniqueConstraint(columnNames={"name", "party_id"}))
-public class Organization implements Serializable {
+public class Organization extends AuditModel {
 
     @Id
     @GeneratedValue(strategy = AUTO, generator = "organization_generator")
@@ -35,58 +40,10 @@ public class Organization implements Serializable {
     @Column(name="id", updatable = false, nullable = false)
     private long id;
 
-    @Column(name="date_updated")
-    @Temporal(TemporalType.TIMESTAMP)
-    private Date dateUpdated;
-
-
     @Column
     String name;
 
-    @ManyToOne(optional=true)
+    @ManyToOne
     @JoinColumn(name="party_id", referencedColumnName="id")
     private Party party;
-
-    public long getId() {
-        return id;
-    }
-
-    public long getOrganizationId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public Party getParty() {
-        return party;
-    }
-
-    public void setParty(Party party) {
-        this.party = party;
-    }
-
-    // @OneToMany(mappedBy="organization", targetEntity=Participant.class, cascade=CascadeType.ALL)
-    // private List<Participant> participants;
-
-    // public List<Participant> getParticipants() {
-    //     return participants;
-    // }
-
-    // public void setParticipants(List<Participant> participants) {
-    //     this.participants = participants;
-    // }
-
-    public Date getDateUpdated() {
-        return dateUpdated;
-    }
-
-    public void setDateUpdated(Date dateUpdated) {
-        this.dateUpdated = dateUpdated;
-    }
 }

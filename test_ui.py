@@ -4,8 +4,8 @@ from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from __tests__.participants import NewParticipantDistrictCommittee
-from __tests__.participants import EditingParticipant
+from ftest.participants import NewParticipantDistrictCommittee
+from ftest.participants import EditingParticipant
 from time import sleep
 
 

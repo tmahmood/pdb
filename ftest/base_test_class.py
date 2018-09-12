@@ -46,13 +46,3 @@ class BaseTestClass(unittest.TestCase):
         self.session_mngt.close()
         self.session_bari.close()
         os.system('ftest/clean_test_data > /dev/null')
-
-    def test_logged_in_user(self):
-        """check if we have logged in correctly"""
-        response = self.session_entry.get(
-            BASE_URL + 'user',
-            verify=False
-        )
-        json_data = response.json()
-        self.assertEqual(json_data['name'], 'entry_raj')
-

@@ -30,6 +30,7 @@ task copyBinary(type: Copy) {
     into "run"
 }
 
+
 repositories {
 	mavenCentral()
 }
@@ -39,7 +40,6 @@ idea {
         sourceDirs += file($/build/classes/java/main/org/di/participantdb/models/$)
     }
 }
-
 
 task restartDocker(type: Exec) {
     inputs.file("run/pdb-${version}.jar")
@@ -70,13 +70,27 @@ jar {
 }
 
 task doTest(type: Exec) {
-    commandLine '__tests__/clean_test_data'
+    commandLine 'ftest/clean_test_data'
     inputs.dir("build/")
-    inputs.file("test.py")
-    if (project.hasProperty("fnc")) {
-        commandLine 'python', 'test.py', project.property('fnc')
-    } else {
-        commandLine 'python', 'test.py'
+    inputs.file("ftest/test.py")
+    commandLine 'nosetests', '-v', '--nologcapture', 'ftest'
+}
+
+task doFileTest(type: Exec) {
+    commandLine 'ftest/clean_test_data'
+    inputs.dir("build/")
+    inputs.file("ftest/test.py")
+    if(project.hasProperty("f")) {
+        commandLine 'nosetests', '-v', '--nologcapture', 'ftest/' + project.property('f') + '.py'
+    }
+}
+
+task doSingleTest(type: Exec) {
+    commandLine 'ftest/clean_test_data'
+    inputs.dir("build/")
+    inputs.file("ftest/test.py")
+    if(project.hasProperty("f") && project.hasProperty("c") && project.hasProperty("m")) {
+        commandLine 'nosetests', '-v', '--nologcapture', 'ftest/' + project.property('f') + '.py:' + project.property('c') + '.' + project.property('m')
     }
 }
 

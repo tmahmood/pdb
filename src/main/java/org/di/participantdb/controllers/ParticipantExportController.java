@@ -53,7 +53,7 @@ public class ParticipantExportController extends ParticipantControllerBase {
         response.addHeader("Content-Type", "application/csv");
         response.addHeader("Content-Disposition", "attachment; filename=all.csv");
         response.setCharacterEncoding("UTF-8");
-        Optional<BooleanExpression> conditions = getResponseEntity(user, filter, false);
+        Optional<BooleanExpression> conditions = getResponseEntity(user, filter, false, false);
         Iterable<Participant> participants = participantRepository.findAll(conditions.orElse(null));
         generateCSVFromResult(participants, response.getWriter());
     }
@@ -64,7 +64,7 @@ public class ParticipantExportController extends ParticipantControllerBase {
         response.addHeader("Content-Type", "application/csv");
         response.addHeader("Content-Disposition", "attachment; filename=all.csv");
         response.setCharacterEncoding("UTF-8");
-        Optional<BooleanExpression> conditions = getResponseEntity(user, filter, true);
+        Optional<BooleanExpression> conditions = getResponseEntity(user, filter, true, false);
         if(!conditions.isPresent())  {
             throw new IOException();
         }
