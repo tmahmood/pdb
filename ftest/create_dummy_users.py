@@ -1,7 +1,7 @@
 import requests
 import urllib3
 try:
-    from __tests__.participants import NewParticipantDistrictCommittee
+    from ftest.participants import NewParticipantDistrictCommittee
 except ModuleNotFoundError:
     from participants import NewParticipantDistrictCommittee
 
