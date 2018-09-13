@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import FormFields from 'reactjs_dynamic_form';
-import { Alert, Button, Form } from 'reactstrap';
+import {Alert, Button, Form} from 'reactstrap';
 
 
 ////////////////////////////////////////////////////////
@@ -540,7 +540,10 @@ class NewEntryForm extends React.Component<any, any> {
                     caption: "Party *", changeCondition: () => ['all', null, ''].indexOf(parent.state.whatChanged) >= 0,
                     clearable: true,
                     field: 'participantPartyId', fieldType: "select",
-                    optionFunc: (party: any) => ({ label: party.name, value: party.partyId, }),
+                    optionFunc: (party: any) => ({
+                        label: party.name,
+                        value: Number(party._links.self['href'].split('/').pop())
+                    }),
                     source: props.apiLinks.parties,
                     value: this.state.current.participantPartyId,
                 }],
