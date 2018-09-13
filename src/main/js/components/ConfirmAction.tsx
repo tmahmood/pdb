@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Button, Modal, ModalBody, ModalFooter, ModalHeader } from 'reactstrap';
+import {Button, Modal, ModalBody, ModalFooter, ModalHeader} from 'reactstrap';
 
 
 interface IConfirmActionState {
@@ -11,25 +11,23 @@ class ConfirmAction extends React.Component<any, IConfirmActionState> {
     state: IConfirmActionState;
     constructor(props: any) {
         super(props);
-        this.toggle = this.toggle.bind(this);
-        this.confirmDelete = this.confirmDelete.bind(this);
         this.state = {
           modal: false
         }
     }
 
-    public toggle() {
+    public toggle = () => {
       this.setState({
         modal: !this.state.modal
       });
     }
 
-    public confirmDelete() {
+    public confirmDelete = () => {
       this.setState({
         modal: false
       });
       const props = this.props;
-      props.confirmAction(props.index, props.action, props.extra);
+        props.confirmAction(props.index, props.extra);
     }
 
     public render() {

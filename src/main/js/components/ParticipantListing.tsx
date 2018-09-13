@@ -3,23 +3,13 @@
 // {{{ imports and consts
 import * as React from 'react';
 import ReactTable from 'react-table';
-import { Button, ButtonGroup, Col, Row } from 'reactstrap';
+import {Button, ButtonGroup, Col, Row} from 'reactstrap';
 
 import ApprovalStatus from './ApprovalStatus';
-import ButtonReviewParticipant from './ButtonReviewParticipant';
-import CityCorpView from './CityCorpView';
-import ConfirmAction from './ConfirmAction';
-import DistrictView from './DistrictView';
-import DivisionView from './DivisionView';
 import ErrorBoundary from './ErrorBoundary';
 import Filter from './Filter';
-import MunicipalityView from './MunicipalityView';
-import ParticipantDetails from './ParticipantDetails';
 import SimpleDate from './SimpleDate';
 import TableColumn from './TableColumn';
-import ThanaView from './ThanaView';
-import UnionView from './UnionView';
-import UpazilaView from './UpazilaView';
 import ParticipantAction from './ParticipantAction';
 import RejectField from './RejectField';
 import ColumnVisibility from './ColumnVisibility'
@@ -208,6 +198,8 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         let url: string;
         if (this.props.pending) {
             url = `${this.props.apiLinks.allPending}?page=${page}&size=${pageSize}&${sorting}&filter=${filters}`;
+        } else if (this.props.trash) {
+            url = `${this.props.apiLinks.listingTrash}?page=${page}&size=${pageSize}&${sorting}&filter=${filters}`;
         } else {
             url = `${this.props.apiLinks.allParticipants}?page=${page}&size=${pageSize}&${sorting}&filter=${filters}`;
         }
@@ -498,18 +490,30 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         return <React.Fragment>
             <Row>
                 <Col md={4}>
-                    <Button size="sm" id="SearchFilterBtn" onClick={this.showSearchFilterSelection} color="primary"><i className="fas fa-search" />{' '}Filter</Button>{' '}
-                    <Button size="sm" onClick={this.exportCurrentFilter} color="secondary"><i className="fas fa-save" />{' '}Export</Button>
-                    <Filter updateFilters={this.updateFilters} {...props}
-                            toggle={this.showSearchFilterSelection}
-                            selectedFilters={this.state.filters}
-                            onFilterApply={this.refreshTable}  
-                            target="SearchFilterBtn"
-                            show={this.state.selectingFilter} />{' '}
-                    {parent.showSaveChangesButton(props) && <ButtonGroup>
-                        <Button color="success" onClick={this.onMarkAsApprovedClick} size="sm">
-                            <i className="fas fa-check" />{' '}Approve all in this page
-                        </Button></ButtonGroup>}
+                    <ButtonGroup>
+                        {!props.trash &&
+                        <React.Fragment>
+                            <Button size="sm" id="SearchFilterBtn" onClick={this.showSearchFilterSelection}
+                                    color="primary"><i
+                                className="fas fa-search"/>{' '}Filter</Button>
+                            {' '}
+                        </React.Fragment>
+                        }
+                        <Button size="sm" onClick={this.exportCurrentFilter} color="secondary"><i
+                            className="fas fa-save"/>{' '}Export</Button>
+                        {!props.trash && <React.Fragment>
+                            <Filter updateFilters={this.updateFilters} {...props}
+                                    toggle={this.showSearchFilterSelection}
+                                    selectedFilters={this.state.filters}
+                                    onFilterApply={this.refreshTable}
+                                    target="SearchFilterBtn"
+                                    show={this.state.selectingFilter}/>{' '}
+                        </React.Fragment>}
+                        {parent.showSaveChangesButton(props) && <ButtonGroup>
+                            <Button color="success" onClick={this.onMarkAsApprovedClick} size="sm">
+                                <i className="fas fa-check"/>{' '}Approve all in this page
+                            </Button></ButtonGroup>}
+                    </ButtonGroup>
                 </Col>
             </Row>
             <Row className="addSomeSpace">

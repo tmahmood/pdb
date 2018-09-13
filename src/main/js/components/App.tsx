@@ -1,7 +1,7 @@
 import * as React from 'react';
-import { RouteComponentProps, StaticContext } from 'react-router';
-import { BrowserRouter as Router, NavLink, Redirect, Route } from 'react-router-dom';
-import { Container, Nav, Navbar, NavbarBrand, NavItem } from 'reactstrap';
+import {RouteComponentProps, StaticContext} from 'react-router';
+import {BrowserRouter as Router, NavLink, Redirect, Route} from 'react-router-dom';
+import {Container, Nav, Navbar, NavbarBrand, NavItem} from 'reactstrap';
 
 import NewEntryForm from './NewEntryForm';
 import ParticipantListing from './ParticipantListing';
@@ -27,6 +27,7 @@ const initialState = {
         divisions: LOCATION_URL + "/api/divisions",
         events: BASE_URL + '/api/events/',
         listing: BASE_URL + "/api/participants/byrole",
+        listingTrash: LOCATION_URL + '/api/participants/trash',
         logout: BASE_URL + "/logout",
         markAllApproved: BASE_URL + "/api/participants/approveAll",
         municipalities: LOCATION_URL + '/api/municipalities',
@@ -43,10 +44,12 @@ const initialState = {
         partiesWithOrgs: BASE_URL + "/api/parties/withOrgs",
         reporting: BASE_URL + '/api/participants/report',
         requiredConditions: BASE_URL + '/api/requiredConditions/',
+        restoreParticipantUrl: LOCATION_URL + '/api/participants/__participant_id__/restore',
         saveParticipant: BASE_URL + "/api/participants/save",
         teams: BASE_URL + "/api/teams",
         thanaUrl: LOCATION_URL + '/api/districts/__district_id__/thanas',
         thanas: LOCATION_URL + '/api/thanas',
+        trashParticipantUrl: LOCATION_URL + '/api/participants/__participant_id__/trash',
         unionUrl: LOCATION_URL + '/api/upazilas/__upazila_id__/unions',
         unions: LOCATION_URL + '/api/unions/',
         upazilaUrl: LOCATION_URL + "/api/districts/__district_id__/upazilas",
@@ -113,6 +116,11 @@ class App extends React.Component<any, State> {
                                     className="nav-link"
                                     to="/report">Report</NavLink>
                             </NavItem>
+                            <NavItem>
+                                <NavLink key="trash" activeClassName="active"
+                                         className="nav-link"
+                                         to="/trash">Trash</NavLink>
+                            </NavItem>
                             {this.state.userDetails && this.state.userDetails.roles.indexOf("ROLE_DATA_ENTRY") > -1 &&
                                 <NavItem>
                                     <NavLink key="newParticipantDetails"
@@ -142,6 +150,8 @@ class App extends React.Component<any, State> {
                                     render={this.newEntryForm(parent)} />
                                 <Route path={"/report"}
                                     render={this.report(parent)} />
+                                <Route path={"/trash"}
+                                       render={this.trash(parent)}/>
                                 <Route path={"/logout"}
                                     render={this.logoutLink(parent)} />
                                 <Route path={"/edit/:id"}
@@ -167,6 +177,10 @@ class App extends React.Component<any, State> {
 
     private newEntryForm(parent: this): ((props: RouteComponentProps<any, StaticContext>) => React.ReactNode) | undefined {
         return (props: any) => <NewEntryForm {...parent.state} {...props} />;
+    }
+
+    private trash(parent: this): ((props: RouteComponentProps<any, StaticContext>) => React.ReactNode) | undefined {
+        return (props: any) => <ParticipantListing {...parent.state} {...props} trash={true}/>;
     }
 
     private participantListingPending(parent: this): ((props: RouteComponentProps<any, StaticContext>) => React.ReactNode) | undefined {
