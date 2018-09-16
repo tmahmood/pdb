@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 public interface EventRepository extends CrudRepository<Event, Long> {
 
-    Event findByEventNameAndEventDate(String eventName, Date eventDate);
+    Event findByEventNameLowerAndEventDate(String eventNameLower, Date eventDate);
 
     @RestResource(path="forMonth", rel="forMonth")
     @Query("SELECT e FROM Event e where to_char(date_trunc('month', eventDate), 'YYYY-MM') = :month")

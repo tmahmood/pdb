@@ -1,9 +1,9 @@
 import requests
 import urllib3
 try:
-    from ftest.participants import NewParticipantDistrictCommittee
+    from ftest.participants import NewParticipantDistrictCommittee, set_event_date
 except ModuleNotFoundError:
-    from participants import NewParticipantDistrictCommittee
+    from participants import NewParticipantDistrictCommittee, set_event_date
 
 
 class ParticipantCreateHelper(object):
@@ -22,10 +22,13 @@ class ParticipantCreateHelper(object):
         except TypeError:
             pass
         pdata = participant.data
+        if extra_data and 'eventDate' in extra_data:
+            pdata['eventDate'] = set_event_date(extra_data['eventDate'])
         response = req.post(
             self.base_url + 'api/participants/save',
             json=pdata, verify=False
         )
+        print(response.content)
         assert response.status_code == 200
         pid = response.json()["id"]
         self.dummies.append(pid)

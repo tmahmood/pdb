@@ -2,38 +2,31 @@ import faker
 import datetime
 from dateutil import parser
 
+
+def set_event_date(date_str):
+    return datetime.datetime.strftime(
+        parser.parse(date_str),
+        "%Y-%m-%d")
+
+
 class EditingParticipant(object):
     """docstring for EditingParticipant"""
     def __init__(self, json):
         super(EditingParticipant, self).__init__()
         self.json = json
         self.id = json["participantId"]
-        self.data = {}
-        self.data['eventName'] = json['eventName']
-        self.data['eventDate'] = datetime.datetime.strftime(
-            parser.parse(json['eventDate']),
-            "%Y-%m-%d")
-        self.data['participantName'] = json['name']
-        self.data['participantDesignation'] = json['designationName']
-        self.data['participantEmail'] = json['email']
-        self.data['participantPhone'] = json['phone']
-        self.data['participantGender'] = json['gender']
-        self.data['participantAge'] = json['age']
-        self.data['participantPartyId'] = json['partyId']
-        self.data['participantOrganization'] = json['organizationName']
-        self.data['participantCommittee'] = json['committeeName']
-        self.data['participantWhichCommittee'] = None
-        self.data['participantDivision'] = json['divisionId']
-        self.data['participantDistrict'] = json['districtId']
-        self.data['participantUpazila'] = json['upazilaId']
-        self.data['whichAdministration'] = None
-        self.data['participantMunicipality'] = json['municipalityId']
-        self.data['participantCityCorporation'] = json['citycorporationId']
-        self.data['participantUnion'] = json['unionId']
-        self.data['participantRoleName'] = json['roleName']
-        self.data['participantThana'] = json['thanaId']
-        self.data['participantWard'] = json['ward']
-        self.data['userName'] = json['userName']
+        self.data = {'eventName': json['eventName'], 'eventDate': set_event_date(json['eventDate']),
+                     'participantName': json['name'], 'participantDesignation': json['designationName'],
+                     'participantEmail': json['email'], 'participantPhone': json['phone'],
+                     'participantGender': json['gender'], 'participantAge': json['age'],
+                     'participantPartyId': json['partyId'], 'participantOrganization': json['organizationName'],
+                     'participantCommittee': json['committeeName'], 'participantWhichCommittee': None,
+                     'participantDivision': json['divisionId'], 'participantDistrict': json['districtId'],
+                     'participantUpazila': json['upazilaId'], 'whichAdministration': None,
+                     'participantMunicipality': json['municipalityId'],
+                     'participantCityCorporation': json['citycorporationId'], 'participantUnion': json['unionId'],
+                     'participantRoleName': json['roleName'], 'participantThana': json['thanaId'],
+                     'participantWard': json['ward'], 'userName': json['userName']}
 
 
 class NewParticipantDistrictCommittee:
@@ -44,7 +37,8 @@ class NewParticipantDistrictCommittee:
         self.data['eventName'] = ' '.join(fake.words())
         self.data['eventDate'] = datetime.datetime.strftime(
             fake.past_datetime(start_date="-190d", tzinfo=None),
-            "%Y-%m-%d")
+            "%Y-%m-%d"
+        )
         self.data['participantName'] = fake.first_name()
         self.data['participantDesignation'] = fake.job()
         self.data['participantEmail'] = None

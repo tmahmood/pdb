@@ -9,7 +9,7 @@ class TestCreatingParticipants(BaseTestClass):
     """do some testing now"""
 
     def test_problem_with_date_created(self):
-        """create a participant"""
+        """create a participant check date issue"""
         response, _, _ = self.phelper.create_a_participant(
             self.session_entry
         )
@@ -32,7 +32,7 @@ class TestCreatingParticipants(BaseTestClass):
         self.assertEqual(loaded["approvalStatus"], 1)
 
     def test_create_new_non_party_participant(self):
-        """create a participant"""
+        """create a non-party participant"""
         response, participant, _ = self.phelper.create_a_participant(
             self.session_entry, {
                 'participantPartyId': 1351,
@@ -48,7 +48,7 @@ class TestCreatingParticipants(BaseTestClass):
         self.assertEqual(loaded["approvalStatus"], 1)
 
     def test_editing(self):
-        """Load from pending/rejected/rptsed entries, edit and check status
+        """Load from pending/rejected/revised entries, edit and check status
         """
         _, _, pid = self.phelper.create_a_participant(self.session_entry)
         response = self.session_entry.get(
@@ -76,15 +76,10 @@ class TestCreatingParticipants(BaseTestClass):
         """data entry with extra information
         """
         _faker = faker.Faker()
-        edata = {}
-        edata['participantCommittee'] = "City"
-        edata['participantDesignation'] = "Organizing Secretary"
-        edata['participantDistrict'] = 1
-        edata['participantDivision'] = 1
-        edata['participantCityCorporation'] = 7
-        edata['participantOrganization'] = _faker.company()
-        edata['participantWard'] = "32"
-        edata['whichAdministration'] = "CityCorp"
+        edata = {'participantCommittee': "City", 'participantDesignation': "Organizing Secretary",
+                 'participantDistrict': 1, 'participantDivision': 1, 'participantCityCorporation': 7,
+                 'participantOrganization': _faker.company(), 'participantWard': "32",
+                 'whichAdministration': "CityCorp"}
         response, participant, pid = self.phelper.create_a_participant(
             self.session_entry, edata
         )
@@ -97,4 +92,29 @@ class TestCreatingParticipants(BaseTestClass):
         self.assertEqual(loaded['citycorporationId'], 7)
         self.assertEqual(loaded['ward'], "32")
 
+    def test_event_names_with_extra_spacing(self):
+        """create a participant with events name with different space and case"""
+        response, participant, _ = self.phelper.create_a_participant(
+            self.session_entry, extra_data={
+                'eventName': 'Something  Something',
+                'eventDate': '2018-3-4'
+            }
+        )
+        self.session_entry.get(
+            BASE_URL + 'api/participants/' + response.json()["id"],
+        )
 
+        response = self.session_entry.get(f'{BASE_URL}api/events')
+        list_of_events = response.json()['_embedded']['events']
+        self.assertEqual(list_of_events[0]['eventName'], 'Something Something')
+        self.phelper.create_a_participant(
+            self.session_entry, extra_data={
+                'eventName': ' Something  something ',
+                'eventDate': '2018-3-4'
+            }
+        )
+        response = self.session_entry.get(f'{BASE_URL}api/events')
+        list_of_events = response.json()['_embedded']['events']
+        print(list_of_events)
+        self.assertTrue(len(list_of_events), 1)
+        self.assertEqual(list_of_events[0]['eventName'], 'Something Something')
