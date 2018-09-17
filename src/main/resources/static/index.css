@@ -81,3 +81,11 @@ span.error {
     font-weight: bold;
     color: #E0E0E0;
 }
+
+.statusOnRight {
+    text-align: right !important;
+    font-weight: bold;
+    text-transform: uppercase;
+    color: gray;
+
+}

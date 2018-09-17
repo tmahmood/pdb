@@ -8,6 +8,7 @@ import org.di.participantdb.enums.Gender;
 import org.di.participantdb.models.QParticipant;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.AuthorityUtils;
+
 import java.io.IOException;
 import java.security.Principal;
 import java.time.Instant;
@@ -112,9 +113,14 @@ public class ParticipantControllerBase {
         }
         BooleanExpression q;
         if (startDate.isPresent() && endDate.isPresent()) {
+            LocalDate ed = Instant.ofEpochMilli(endDate.get()).atZone(ZoneId.systemDefault()).toLocalDate();
+            Date aDayLater = Date.from(
+                    ed.plusDays(2)
+                            .atStartOfDay(ZoneId.systemDefault())
+                            .toInstant()
+            );
             q = colPath.goe(new Date(startDate.get()))
-                       .and(colPath.loe(new Date(endDate.get())
-            ));
+                    .and(colPath.loe(aDayLater));
         } else if(startDate.isPresent()) {
             // some reason eq does not work, so we do some date
             // calculation using localdate and convert it to date

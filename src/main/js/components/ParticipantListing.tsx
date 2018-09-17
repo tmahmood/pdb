@@ -111,6 +111,7 @@ interface IParticipantListingState {
     loading?: boolean,
     tableState?: any,
     reactTableInstance?:any,
+    totalItems: number,
 }
 
 const initialState:IParticipantListingState = {
@@ -133,6 +134,7 @@ const initialState:IParticipantListingState = {
     showColumns: localStorage.getItem('showColumns') == null ? 4194303 : +localStorage.getItem('showColumns'),
     thanas: null,
     participants: null,
+    totalItems: 0,
 };
 
 class ParticipantListing extends React.Component<any, IParticipantListingState> {
@@ -277,7 +279,9 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         this.fetchJSONData(url, (json: any) => {
                 this.setState({
                     loading: false, pageDetails: json.page,
-                    pages: json.page.totalPages, participants: json._embedded.participants,
+                    pages: json.page.totalPages,
+                    participants: json._embedded.participants,
+                    totalItems: json.page.totalElements
                 });
             }).catch((error) => {
                 this.setState({ loading: false });
@@ -515,6 +519,11 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
                             </Button></ButtonGroup>}
                     </ButtonGroup>
                 </Col>
+                <Col md={4}>
+                </Col>
+                <Col md={4}>
+                    <span className='statusOnRight'>Total Participants Found: {this.state.totalItems}</span>
+                </Col>
             </Row>
             <Row className="addSomeSpace">
                 <ColumnVisibility checkField={this.checkField} onHideColumnClick={this.onHideColumnClick}/>
@@ -532,6 +541,8 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
                         </ErrorBoundary>
                     </Col>
                 </Row>
+            <Row>
+            </Row>
             {this.state.currentSelectedRow !== null && <RejectField show={this.state.rowSelected} toggle={this.toggleIsOpen}
                     target={this.state.currentSelectedRow} {...this.state.participants[this.state.currentSelectedRow]}
                     rejected={this.state.rejected} {...this.props} updateRejectedRow={this.updateRejectedRow} 
