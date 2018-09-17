@@ -1,12 +1,12 @@
 import unittest
-from selenium import webdriver
-from selenium.webdriver.common.keys import Keys
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
-from ftest.participants import NewParticipantDistrictCommittee
-from ftest.participants import EditingParticipant
 from time import sleep
+
+from ftest.participants import NewParticipantDistrictCommittee
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
 
 
 class TestUserInterface(unittest.TestCase):

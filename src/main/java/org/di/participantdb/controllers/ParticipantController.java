@@ -8,7 +8,6 @@ import com.querydsl.jpa.impl.JPAQuery;
 import lombok.Data;
 import org.di.participantdb.enums.Gender;
 import org.di.participantdb.models.*;
-import org.di.participantdb.models.QParticipant;
 import org.di.participantdb.repositories.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -16,7 +15,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.rest.core.annotation.RestResource;
 import org.springframework.data.rest.webmvc.RepositoryRestController;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.hateoas.PagedResources;
 import org.springframework.hateoas.PagedResources.PageMetadata;
 import org.springframework.http.HttpStatus;
@@ -131,7 +129,7 @@ class ParticipantController extends ParticipantControllerBase {
         this.citycorporationRepository = citycorporationRepository;
         this.municipalityRepository = municipalityRepository;
 
-        approvalStatusMessages = new HashMap<HttpStatus, String>();
+        approvalStatusMessages = new HashMap<>();
         approvalStatusMessages.put(HttpStatus.ACCEPTED, "Success");
         approvalStatusMessages.put(HttpStatus.NOT_FOUND, "Could not find any matching participants");
         approvalStatusMessages.put(HttpStatus.FORBIDDEN, "You're not allowed to make change");

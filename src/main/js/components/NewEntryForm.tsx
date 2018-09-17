@@ -305,6 +305,8 @@ class NewEntryForm extends React.Component<any, any> {
             { status: [null, ''].indexOf(current.eventName)                 < 0,  msg: "Event Name" },
             { status: [null, ''].indexOf(current.eventDate)                 < 0,  msg: "Event Date" },
             { status: [null, ''].indexOf(current.participantRoleName)       < 0,  msg: "Team" },
+            {status: [null, ''].indexOf(current.participantAge) < 0, msg: "Age"},
+            {status: current.participantAge >= 18 && current.participantAge < 80, msg: "Invalid Age"},
             { status: [null, ''].indexOf(current.participantPhone)          < 0,  msg: "Phone" },
             { status: [null, ''].indexOf(current.participantGender)         < 0,  msg: "Gender" },
             { status: [null, ''].indexOf(current.participantOrganization)   < 0,  msg: "Organization" },
@@ -736,7 +738,7 @@ class NewEntryForm extends React.Component<any, any> {
                     value: parent.state.current.participantThana,
                     visible: (this.state.whatToShow & SHOW_THA) === SHOW_THA,
                 }, {
-                    caption: 'Ward', field: 'participantWard', fieldType: 'text',
+                    caption: 'Ward', field: 'participantWard', fieldType: 'number',
                     value: parent.state.current.participantWard,
                     visible: (this.state.whatToShow & SHOW_WRD) === SHOW_WRD,
                 }],
@@ -821,19 +823,21 @@ class NewEntryForm extends React.Component<any, any> {
             <Alert color={this.state.notice.color}>
                 {this.state.notice.message}
             </Alert>}
-            {this.state.resetting ? <Alert color="secondary">Resetting form, please wait!</Alert> : 
-            <Form key="ParticipantInputForm">
-                <FormFields fields={fields} key="whateverItWas" />
-            </Form>}
-            <hr />
-            {this.state.hasError &&
-            <Alert color="danger">
-                {this.state.message}
-            </Alert>}
-            <Button size="lg" color="success"
-                onClick={this.handleNewParticipantClick} >
-                Save Participant
-            </Button>
+            {this.state.resetting ? <Alert color="secondary">Resetting form, please wait!</Alert> :
+                <React.Fragment>
+                    <Form key="ParticipantInputForm">
+                        <FormFields fields={fields} key="whateverItWas"/>
+                    </Form>
+                    <hr/>
+                    {this.state.hasError &&
+                    <Alert color="danger">
+                        {this.state.message}
+                    </Alert>}
+                    <Button size="lg" color="success"
+                            onClick={this.handleNewParticipantClick}>
+                        Save Participant
+                    </Button>
+                </React.Fragment>}
         </React.Fragment>
     }
 
