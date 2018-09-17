@@ -17,10 +17,11 @@ def do_main():
     user_name = sys.argv[1]
     urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
     session_entry = requests.Session()
-    if 'PROD' in os.environ and os.environ['PROD'] == 1:
-        base_url = 'http://106.187.49.19:8094/'
+    if 'PROD' in os.environ and os.environ['PROD'] == '1':
+        base_url = 'https://106.187.49.19:8094/'
     else:
         base_url = 'https://localhost:8094/'
+    print(f"Using {base_url}")
     session_entry.post(
         base_url + 'login',
         data={"username": f"{user_name}", "password": f"{USERS[user_name]}"},
