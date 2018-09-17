@@ -16,6 +16,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.rest.core.annotation.RestResource;
 import org.springframework.data.rest.webmvc.RepositoryRestController;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.hateoas.PagedResources;
 import org.springframework.hateoas.PagedResources.PageMetadata;
 import org.springframework.http.HttpStatus;
@@ -281,7 +282,11 @@ class ParticipantController extends ParticipantControllerBase {
         logParticipantEntry(newParticipant);
         // find event name and date from given event information, names are supposed
         // to be unique and of similar format
-        Event event = eventRepository.findByEventNameAndEventDate(newParticipant.eventName, newParticipant.eventDate);
+        Event event = eventRepository.findByEventNameLowerAndEventDate(
+                // clean the event name, remove extra whitespace and make it lower, so it's easier to check uniqueness
+                // of the event name
+                newParticipant.eventName.toLowerCase().trim().replaceAll("( )+", " "),
+                newParticipant.eventDate);
         // create the event if does not exist in the database
         if (event == null) {
             event = new Event(newParticipant.eventName, newParticipant.eventDate, newParticipant.participantRoleName);
