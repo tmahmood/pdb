@@ -1,6 +1,8 @@
 package org.di.participantdb.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Data;
+import lombok.ToString;
 import lombok.experimental.Accessors;
 
 import javax.persistence.*;
@@ -10,6 +12,7 @@ import static javax.persistence.GenerationType.AUTO;
 
 @Data
 @Accessors(chain = true)
+@ToString(exclude = "party")
 @Entity
 @Table(name="organizations", uniqueConstraints=@UniqueConstraint(columnNames={"name", "party_id"}))
 public class Organization extends AuditModel {
@@ -24,6 +27,7 @@ public class Organization extends AuditModel {
     String name;
 
     @ManyToOne
+    @JsonIgnoreProperties({"organizations", "getOrganizations"})
     @JoinColumn(name="party_id", referencedColumnName="id")
     private Party party;
 

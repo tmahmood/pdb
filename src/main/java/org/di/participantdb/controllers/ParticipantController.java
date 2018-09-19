@@ -8,6 +8,7 @@ import com.querydsl.jpa.impl.JPAQuery;
 import lombok.Data;
 import org.di.participantdb.enums.Gender;
 import org.di.participantdb.models.*;
+import org.di.participantdb.models.QParticipant;
 import org.di.participantdb.repositories.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;

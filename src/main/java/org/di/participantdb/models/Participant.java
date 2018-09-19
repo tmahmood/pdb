@@ -1,5 +1,6 @@
 package org.di.participantdb.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.di.participantdb.enums.Gender;
@@ -40,10 +41,12 @@ public class Participant extends AuditModel implements Serializable {
 
     int age;
 
+    @JsonIgnoreProperties("organizations")
     @ManyToOne(optional=false)
     @JoinColumn(name="party_id", referencedColumnName="id")
     private Party party;
 
+    @JsonIgnoreProperties("party")
     @ManyToOne(optional=false)
     @JoinColumn(name="organization_id", referencedColumnName="id")
     private Organization organization;

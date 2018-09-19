@@ -1,5 +1,6 @@
 package org.di.participantdb.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.experimental.Accessors;
@@ -25,8 +26,9 @@ public class Party extends AuditModel {
     @Column(unique = true)
     String name;
 
-    @OneToMany(mappedBy = "party", targetEntity = Organization.class, cascade = CascadeType.ALL)
     @JsonProperty("organizations")
+    @JsonIgnoreProperties({"party", "getParty"})
+    @OneToMany(mappedBy = "party", targetEntity = Organization.class, cascade = CascadeType.ALL)
     private List<Organization> organizations;
 
 }

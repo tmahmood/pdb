@@ -1,7 +1,11 @@
 import json
 
-from ftest.base_test_class import BaseTestClass
-from ftest.test import PART_URL
+from ftest import PART_URL
+
+try:
+    from ftest.base_test_class import BaseTestClass
+except ImportError:
+    from base_test_class import BaseTestClass
 
 
 class TestReporting(BaseTestClass):
@@ -46,21 +50,42 @@ class TestReporting(BaseTestClass):
 
     def test_reporting_by_event_monthly_for_team(self):
         # find result
-        result = {
-            [
-                {"name": "AL", "eventName": "Event 01", "count": 5, "Gender": "Female"},
-                {"name": "AL", "eventName": "Event 02", "count": 6, "Gender": "Female"},
-                {"name": "AL", "eventName": "Event 03", "count": 3, "Gender": "Female"},
-                {"name": "AL", "eventName": "Event 04", "count": 1, "Gender": "Female"},
-                {"name": "AL", "eventName": "Event 05", "count": 8, "Gender": "Female"},
-                {"name": "AL", "eventName": "Event 01", "count": 7, "Gender": "Male"},
-                {"name": "AL", "eventName": "Event 02", "count": 2, "Gender": "Male"},
-                {"name": "AL", "eventName": "Event 03", "count": 4, "Gender": "Male"},
-                {"name": "AL", "eventName": "Event 04", "count": 4, "Gender": "Male"},
-                {"name": "AL", "eventName": "Event 05", "count": 8, "Gender": "Male"},
-            ]
-        }
-        self.session_mngt.get()
+        expected_result = [
+            {"count": 7, "eventName": "Event 01", "gender": "Male", "party": "AL", "roleName": "ROLE_TEAM_NJSJ"},
+            {"count": 2, "eventName": "Event 02", "gender": "Male", "party": "BNP", "roleName": "ROLE_TEAM_NJSJ"},
+            {"count": 4, "eventName": "Event 03", "gender": "Male", "party": "AL", "roleName": "ROLE_TEAM_NJSJ"},
+            {"count": 4, "eventName": "Event 04", "gender": "Male", "party": "BNP", "roleName": "ROLE_TEAM_NJSJ"},
+            {"count": 5, "eventName": "Event 01", "gender": "Female", "party": "AL", "roleName": "ROLE_TEAM_NJSJ"},
+            {"count": 6, "eventName": "Event 02", "gender": "Female", "party": "BNP", "roleName": "ROLE_TEAM_NJSJ"},
+            {"count": 3, "eventName": "Event 03", "gender": "Female", "party": "AL", "roleName": "ROLE_TEAM_NJSJ"},
+            {"count": 1, "eventName": "Event 04", "gender": "Female", "party": "BNP", "roleName": "ROLE_TEAM_NJSJ"},
+        ]
+        pt_1 = {'participantRoleName': 'ROLE_TEAM_NJSJ', 'eventName': 'Event 01', 'gender': 'Male',
+                'participantPartyId': 1201, 'eventDate': '2017-1-4'}
+        self.phelper.create_participants(self.session_entry, 7, data=pt_1)
+        pt_1['gender'] = 'Female'
+        self.phelper.create_participants(self.session_entry, 5, data=pt_1)
+
+        pt_2 = {'participantRoleName': 'ROLE_TEAM_NJSJ', 'eventName': 'Event 02', 'gender': 'Male',
+                'participantPartyId': 1251, 'eventDate': '2017-1-4'}
+        self.phelper.create_participants(self.session_entry, 2, data=pt_2)
+        pt_2['gender'] = 'Female'
+        self.phelper.create_participants(self.session_entry, 6, data=pt_2)
+
+        pt_3 = {'participantRoleName': 'ROLE_TEAM_NJSJ', 'eventName': 'Event 03', 'gender': 'Male',
+                'participantPartyId': 1201, 'eventDate': '2017-1-4'}
+        self.phelper.create_participants(self.session_entry, 4, data=pt_3)
+        pt_3['gender'] = 'Female'
+        self.phelper.create_participants(self.session_entry, 3, data=pt_3)
+
+        pt_4 = {'participantRoleName': 'ROLE_TEAM_NJSJ', 'eventName': 'Event 04', 'gender': 'Male',
+                'participantPartyId': 1251, 'eventDate': '2017-1-4'}
+        self.phelper.create_participants(self.session_entry, 4, data=pt_4)
+        pt_4['gender'] = 'Female'
+        self.phelper.create_participants(self.session_entry, 1, data=pt_4)
+        url = PART_URL + 'teamReport?month=1483207200000'
+        result = self.session_mngt.get(url)
+        self.assertEqual(result.json(), expected_result)
 
     def test_reporting_by_month_for_entry(self):
         url = PART_URL + 'report?month=1483207200000'

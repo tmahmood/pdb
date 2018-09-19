@@ -1,5 +1,6 @@
-import faker
 import datetime
+
+import faker
 from dateutil import parser
 
 
@@ -42,7 +43,7 @@ class NewParticipantDistrictCommittee:
         self.data['participantName'] = fake.first_name()
         self.data['participantDesignation'] = fake.job()
         self.data['participantEmail'] = None
-        self.data['participantPhone'] = fake.numerify('##########')
+        self.data['participantPhone'] = fake.numerify('###########')
         self.data['participantGender'] = fake.word(["Male", "Female"])
         self.data['participantAge'] = fake.random_number(2, fix_len=True)
         self.data['participantPartyId'] = fake.random_element([1201, 1251, 1301])

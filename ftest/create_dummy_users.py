@@ -28,7 +28,6 @@ class ParticipantCreateHelper(object):
             self.base_url + 'api/participants/save',
             json=pdata, verify=False
         )
-        print(response.content)
         assert response.status_code == 200
         pid = response.json()["id"]
         self.dummies.append(pid)
