@@ -10,6 +10,26 @@ from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
+PARTIES = {
+    1201: "AL",
+    1251: "BNP",
+    1301: "JP",
+    1351: "NonParty",
+}
+ROLES = {
+    "ROLE_TEAM_NJSJ": "Narir Joy",
+    "ROLE_TEAM_PARTY_TRAINING": "Political",
+    "ROLE_TEAM_FELLOWSHIP": "Fellowship",
+    "ROLE_TEAM_MNE": "Research",
+}
+
+ENTRY_KEYS = ['eventName', 'eventDate', 'participantName', 'participantRoleName', 'participantEmail',
+              'participantPartyId', 'participantPhone', 'participantGender', 'participantAge',
+              'participantOrganization', 'participantDesignation', 'participantCommittee',
+              'participantWhichCommittee', 'participantDivision', 'participantDistrict', 'participantUpazila',
+              'whichAdministration', 'participantMunicipality', 'participantCityCorporation', 'participantUnion',
+              'participantThana', 'participantWard']
+
 
 class TestUserInterface(BaseTestClass):
     """do some testing now"""
@@ -45,20 +65,11 @@ class TestUserInterface(BaseTestClass):
                 (By.CLASS_NAME, "nav-link")
             )
         )
-        element = self.driver.find_element(
-            By.XPATH,
-            '//div[@class="rt-tr-group"]'
-        )
+        element = self.driver.find_element(By.XPATH, '//div[@class="rt-tr-group"]')
         self.assertIsNotNone(element)
 
     def test_form_entry(self):
         """data entry form"""
-        keys = ['eventName', 'eventDate', 'participantName', 'participantRoleName', 'participantEmail',
-                'participantPartyId', 'participantPhone', 'participantGender', 'participantAge',
-                'participantOrganization', 'participantDesignation', 'participantCommittee',
-                'participantWhichCommittee', 'participantDivision', 'participantDistrict', 'participantUpazila',
-                'whichAdministration', 'participantMunicipality', 'participantCityCorporation', 'participantUnion',
-                'participantThana', 'participantWard']
         participant = NewParticipantDistrictCommittee()
         org_data = {
             'name': participant.data['participantOrganization'],
@@ -84,42 +95,23 @@ class TestUserInterface(BaseTestClass):
                 (By.CLASS_NAME, "form-control")
             )
         )
-        save_btn = self.driver.find_element(
-            By.XPATH,
-            '//button[@class="btn btn-success btn-lg"]'
-        )
-        parties = {
-            1201: "AL",
-            1251: "BNP",
-            1301: "JP",
-            1351: "NonParty",
-        }
-        roles = {
-            "ROLE_TEAM_NJSJ": "Narir Joy",
-            "ROLE_TEAM_PARTY_TRAINING": "Political",
-            "ROLE_TEAM_FELLOWSHIP": "Fellowship",
-            "ROLE_TEAM_MNE": "Research",
-        }
+        save_btn = self.driver.find_element(By.XPATH, '//button[@class="btn btn-success btn-lg"]')
         self.assertIsNotNone(save_btn)
         self.assertEqual(save_btn.text, 'Save Participant')
         data = participant.data
-        for key in keys:
+        for key in ENTRY_KEYS:
             if data[key] is None:
                 continue
             elm = self.driver.find_element_by_id(key)
-            if key in ['participantDesignation', 'participantCommittee',
-                       'participantGender', 'participantRoleName',
-                       'participantUpazila', 'participantUnion',
-                       'participantThana', 'participantDivision',
-                       'participantDistrict', 'participantPartyId',
-                       'participantOrganization']:
+            if key in ['participantDesignation', 'participantCommittee', 'participantGender', 'participantRoleName',
+                       'participantUpazila', 'participantUnion', 'participantThana', 'participantDivision',
+                       'participantDistrict', 'participantPartyId', 'participantOrganization']:
                 elm.click()
-                sleep(1)
                 txt = elm.find_elements_by_tag_name('input')[0]
                 if key == 'participantPartyId':
-                    chars = parties[data[key]]
+                    chars = PARTIES[data[key]]
                 elif key == 'participantRoleName':
-                    chars = roles[data[key]]
+                    chars = ROLES[data[key]]
                 elif key == 'participantDivision':
                     chars = division
                 elif key == 'participantDistrict':
@@ -130,10 +122,8 @@ class TestUserInterface(BaseTestClass):
                 for char in chars:
                     txt.send_keys(char)
                 txt.send_keys(Keys.ENTER)
-                sleep(1)
             else:
                 elm.send_keys(data[key])
-                sleep(1)
         save_btn.click()
 
 

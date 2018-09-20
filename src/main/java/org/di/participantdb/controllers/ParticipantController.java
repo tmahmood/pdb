@@ -20,8 +20,6 @@ import org.springframework.hateoas.PagedResources;
 import org.springframework.hateoas.PagedResources.PageMetadata;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
@@ -157,8 +155,9 @@ class ParticipantController extends ParticipantControllerBase {
     //   * Edit/Delete all entries
     //   * Only Approve Team level approved data
 
-    @PostMapping(path="/approveAll")
-    public @ResponseBody HashMap<Long, String> approveAll(Principal user, @RequestBody ArrayList<Long> participantIds) {
+    @PostMapping(path = "/approveAll")
+    public @ResponseBody
+    HashMap<Long, String> approveAll(Principal user, @RequestBody ArrayList<Long> participantIds) {
         HashMap<Long, String> approvalIds = new HashMap<>();
         // go through all the approvals
         participantIds.forEach((participantId) -> {
@@ -174,7 +173,7 @@ class ParticipantController extends ParticipantControllerBase {
     }
 
     @RestResource
-    @RequestMapping(path="/{id}/trash", method = RequestMethod.GET)
+    @RequestMapping(path = "/{id}/trash", method = RequestMethod.GET)
     public ResponseEntity<?> softDelete(Principal user, @PathVariable("id") Long id) {
         Participant participant = participantRepository.findById(id);
         participant.setDeleted(true);
@@ -183,7 +182,7 @@ class ParticipantController extends ParticipantControllerBase {
     }
 
     @RestResource
-    @RequestMapping(path="/{id}/restore", method = RequestMethod.GET)
+    @RequestMapping(path = "/{id}/restore", method = RequestMethod.GET)
     public ResponseEntity<?> restoreFromTrash(Principal user, @PathVariable("id") Long id) {
         Participant participant = participantRepository.findById(id);
         participant.setDeleted(false);
@@ -192,7 +191,7 @@ class ParticipantController extends ParticipantControllerBase {
     }
 
     @RestResource
-    @RequestMapping(path="/{id}/good", method = RequestMethod.GET)
+    @RequestMapping(path = "/{id}/good", method = RequestMethod.GET)
     public ResponseEntity<?> goodParticipant(Principal user, @PathVariable("id") Long id) {
         HttpStatus k = approveParticipant(id, approvalRepository, user);
         return returnResponse(k);
@@ -213,7 +212,7 @@ class ParticipantController extends ParticipantControllerBase {
         // consider it as a problem
         if (authorities.contains(participant.getRoleName()) && participant.getApprovalStatus() <= 3) {
             participant.setApprovalStatus(3);
-        } else if(authorities.contains("ROLE_MANAGER")) {
+        } else if (authorities.contains("ROLE_MANAGER")) {
             participant.setApprovalStatus(4);
         } else {
             // user do not have permission to make change, Set it as error
@@ -237,18 +236,18 @@ class ParticipantController extends ParticipantControllerBase {
 
 
     @RestResource
-    @RequestMapping(path="/trash", method = RequestMethod.GET)
+    @RequestMapping(path = "/trash", method = RequestMethod.GET)
     public ResponseEntity<?> fromTrash(Principal user, Pageable page, @Param("filter") Optional<String> filter) {
         return returnResult(page, user, filter, true, false);
     }
 
-    @Transactional(readOnly=true)
+    @Transactional(readOnly = true)
     @GetMapping(path = "/")
     public ResponseEntity<?> getAllForUser(Principal user, Pageable page, @Param("filter") Optional<String> filter) {
         return returnResult(page, user, filter, false, false);
     }
 
-    @Transactional(readOnly=true)
+    @Transactional(readOnly = true)
     @GetMapping(path = "/pending")
     public ResponseEntity<?> getPendingForUser(Principal user, Pageable page, @Param("filter") Optional<String> filter) {
         return returnResult(page, user, filter, false, true);
@@ -259,52 +258,88 @@ class ParticipantController extends ParticipantControllerBase {
         return new PagedResources<>(participantCollection, new PageMetadata(participants.getSize(), participants.getNumber(), participants.getTotalElements()));
     }
 
-	private List<ObjectNode> _toJson(List<Tuple> results) {
-        List<ObjectNode> json = new ArrayList<>();
-        ObjectMapper mapper = new ObjectMapper();
-        for (Tuple t : results) {
-            ObjectNode one = mapper.createObjectNode();
-            one.put("roleName", t.get(qParticipant.roleName));
-            one.put("gender", String.valueOf(t.get(qParticipant.gender)));
-            one.put("party.name", t.get(qParticipant.party.name));
-            one.put("count", t.get(3, Long.class));
-            json.add(one);
-        }
-        return json;
-    }
-
-
     @PostMapping(path = "/save")
-    public @ResponseBody HashMap<String, String> add(@RequestBody NewParticipantDetails newParticipant,
+    public @ResponseBody
+    HashMap<String, String> add(@RequestBody NewParticipantDetails newParticipant,
                                 @RequestParam(name = "participantId", required = false) Long participantId,
                                 Principal user) {
         logParticipantEntry(newParticipant);
         // find event name and date from given event information, names are supposed
         // to be unique and of similar format
-        Event event = eventRepository.findByEventNameLowerAndEventDate(
-                // clean the event name, remove extra whitespace and make it lower, so it's easier to check uniqueness
-                // of the event name
-                newParticipant.eventName.toLowerCase().trim().replaceAll("( )+", " "),
-                newParticipant.eventDate);
-        // create the event if does not exist in the database
-        if (event == null) {
-            event = new Event(newParticipant.eventName, newParticipant.eventDate, newParticipant.participantRoleName);
-            // THIS IS A BAD CODE
-            // hibernate sequences are sometimes not synced with the database, which causes constraint error. which is
-            // annoying, so this hack keep trying to get the sequence to sync with database ignoring the pkey error
-            int tries = 0;
-            while (true) {
-                try {
-                    eventRepository.save(event);
-                    break;
-                } catch (Exception e) {
-                    tries++;
-                    if (tries > 10) {
-                        throw e;
-                    }
-                }
+        Event event = createEvent(newParticipant);
+        Participant participant = makeParticipantWithRequiredFields(event, newParticipant, participantId, user);
+        /*
+        Designation can be created on the fly, so we check if the Designation
+        exist in the database or not. Create if it does not exists
+        */
+        //TODO: Must check after removing extra whitespace and using lower case
+        participant.setDesignation(getDesignation(newParticipant));
+        // division, districts are fetched from location server, so only ID is
+        // saved, we link them in JS code through API calls
+        Party party = partyRepository.findById(newParticipant.participantPartyId);
+        // Organization can be created as same as Designation
+        participant
+                .setOrganization(getOrganization(newParticipant, party))
+                .setThana(thanaRepository.findOne(newParticipant.participantThana))
+                .setWard(newParticipant.participantWard)
+                .setUnion(unionRepository.findOne(newParticipant.participantUnion))
+                .setParty(party).setInstituteName(newParticipant.participantWhichCommittee)
+                .setRoleName(newParticipant.participantRoleName);
+        // if Participant is non-party, no need to go through rest of the process
+        if (party.getName().equals("NonParty")) {
+            participantRepository.save(participant);
+            return buildSuccessResponse(participant.getId(), "2");
+        }
+        // Political Party dependant data
+        participant.setUpazila(upazilaRepository.findOne(newParticipant.participantUpazila));
+        participant.setCommittee(getCommittee(newParticipant));
+        if (newParticipant.whichAdministration != null) {
+            if (newParticipant.whichAdministration.equals("Municipality")) {
+                participant.setMunicipality(municipalityRepository.findOne(newParticipant.participantMunicipality));
+                participant.setCitycorporation(null);
+            } else {
+                participant.setCitycorporation(citycorporationRepository.findOne(newParticipant.participantCityCorporation));
+                participant.setMunicipality(null);
             }
         }
+        participantRepository.save(participant);
+        return buildSuccessResponse(participant.getId(), "1");
+    }
+
+    private Designation getDesignation(NewParticipantDetails newParticipant) {
+        Designation designation = designationRepository.findByName(newParticipant.participantDesignation);
+        if (designation == null) {
+            designation = new Designation(newParticipant.participantDesignation);
+            designationRepository.save(designation);
+        }
+        return designation;
+    }
+
+    private Committee getCommittee(NewParticipantDetails newParticipant) {
+        Committee committee = committeeRepository.findByName(newParticipant.participantCommittee);
+        if (committee == null) {
+            committee = new Committee();
+            committee.setName(newParticipant.participantCommittee);
+            committee.setExtraDetails(false);
+            committeeRepository.save(committee);
+        }
+        return  committee;
+    }
+
+    private Organization getOrganization(NewParticipantDetails newParticipant, Party party) {
+        Organization org = organizationRepository.findByNameAndParty(
+                newParticipant.participantOrganization,
+                party);
+        if (org == null) {
+            org = new Organization();
+            org.setName(newParticipant.participantOrganization);
+            org.setParty(party);
+            organizationRepository.save(org);
+        }
+        return org;
+    }
+
+    private Participant makeParticipantWithRequiredFields(Event event, NewParticipantDetails newParticipant, Long participantId, Principal user) {
         Participant participant = new Participant();
         int approvalStatus = 1;
         participant.setApprovalStatus(approvalStatus);
@@ -334,67 +369,42 @@ class ParticipantController extends ParticipantControllerBase {
         } else {
             participant.setApprovalStatus(1);
         }
-        participant.setPhone(newParticipant.participantPhone);
-        participant.setName(newParticipant.participantName);
-        participant.setEvent(event);
-        participant.setAge(newParticipant.participantAge);
-        participant.setGender(newParticipant.participantGender);
-        participant.setEmail(newParticipant.participantEmail);
-        participant.setPhone(newParticipant.participantPhone);
-        // Designation can be created on the fly, so we check if the Designation
-        // exist in the database or not. Create if it does not exists
-        Designation designation = designationRepository.findByName(newParticipant.participantDesignation);
-        if (designation == null) {
-            designation = new Designation(newParticipant.participantDesignation);
-            designationRepository.save(designation);
-        }
-        participant.setDesignation(designation);
-        // division, districts are fetched from location server, so only ID is
-        // saved, we link them in JS code through API calls
-        participant.setDivision(divisionRepository.findOne(newParticipant.participantDivision));
-        participant.setDistrict(districtRepository.findOne(newParticipant.participantDistrict));
-        Party party = partyRepository.findById(newParticipant.participantPartyId);
-        // Organization can be created as same as Designation
-        Organization org = organizationRepository.findByNameAndParty(newParticipant.participantOrganization, party);
-        if (org == null) {
-            org = new Organization();
-            org.setName(newParticipant.participantOrganization);
-            org.setParty(party);
-            organizationRepository.save(org);
-        }
-        participant.setOrganization(org);
-        participant.setThana(thanaRepository.findOne(newParticipant.participantThana));
-        participant.setWard(newParticipant.participantWard);
-        participant.setUnion(unionRepository.findOne(newParticipant.participantUnion));
-        participant.setParty(party);
-        participant.setInstituteName(newParticipant.participantWhichCommittee);
-        participant.setRoleName(newParticipant.participantRoleName);
-        // if Participant is non-party, no need to go through rest of the process
-        if (party.getName().equals("NonParty")) {
-            participantRepository.save(participant);
-            return buildSuccessResponse(participant.getId(), "2");
-        }
-        // Political Party dependant data
-        participant.setUpazila(upazilaRepository.findOne(newParticipant.participantUpazila));
-        Committee committee = committeeRepository.findByName(newParticipant.participantCommittee);
-        if (committee == null) {
-            committee = new Committee();
-            committee.setName(newParticipant.participantCommittee);
-            committee.setExtraDetails(false);
-            committeeRepository.save(committee);
-        }
-        participant.setCommittee(committee);
-        if (newParticipant.whichAdministration != null) {
-            if (newParticipant.whichAdministration.equals("Municipality")) {
-                participant.setMunicipality(municipalityRepository.findOne(newParticipant.participantMunicipality));
-                participant.setCitycorporation(null);
-            } else {
-                participant.setCitycorporation(citycorporationRepository.findOne(newParticipant.participantCityCorporation));
-                participant.setMunicipality(null);
+        participant.setPhone(newParticipant.participantPhone)
+                .setName(newParticipant.participantName)
+                .setEvent(event).setAge(newParticipant.participantAge)
+                .setGender(newParticipant.participantGender).setEmail(newParticipant.participantEmail)
+                .setPhone(newParticipant.participantPhone)
+                .setDivision(divisionRepository.findOne(newParticipant.participantDivision))
+                .setDistrict(districtRepository.findOne(newParticipant.participantDistrict));
+        return participant;
+    }
+
+    private Event createEvent(NewParticipantDetails newParticipant) {
+        Event event = eventRepository.findByEventNameLowerAndEventDate(
+                // clean the event name, remove extra whitespace and make it lower, so it's easier to check uniqueness
+                // of the event name
+                newParticipant.eventName.toLowerCase().trim().replaceAll("( )+", " "),
+                newParticipant.eventDate);
+        // create the event if does not exist in the database
+        if (event == null) {
+            event = new Event(newParticipant.eventName, newParticipant.eventDate, newParticipant.participantRoleName);
+            // THIS IS A BAD CODE
+            // hibernate sequences are sometimes not synced with the database, which causes constraint error. which is
+            // annoying, so this hack keep trying to get the sequence to sync with database ignoring the pkey error
+            int tries = 0;
+            while (true) {
+                try {
+                    eventRepository.save(event);
+                    break;
+                } catch (Exception e) {
+                    tries++;
+                    if (tries > 10) {
+                        throw e;
+                    }
+                }
             }
         }
-        participantRepository.save(participant);
-        return buildSuccessResponse(participant.getId(), "1");
+        return event;
     }
 
     private void logParticipantEntry(NewParticipantDetails newParticipant) {
@@ -411,27 +421,51 @@ class ParticipantController extends ParticipantControllerBase {
     }
 
     @Transactional(readOnly = true)
-    @RequestMapping(value="/report")
+    @RequestMapping(value = "/report")
     public @ResponseBody
     List<?> report(Principal user, @Param("month") Long month, HttpServletResponse response) {
-        Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
         JPAQuery<?> query = new JPAQuery<Void>(em);
+        BooleanExpression filterByDateRange = createDateRangeFilter(month);
         // select p.name, gender, role_name, count(*) from pdb.participants pt
         // join pdb.parties p on pt.party_id = p.id group by p.name, pt.role_name,
         // pt.gender order by role_name, p.name, gender
-        LocalDate sd = Instant.ofEpochMilli(month)
-                .atZone(ZoneId.systemDefault())
-                .toLocalDate();
-        Date nextMonth = Date.from(
-                sd.plusMonths(1)
-                        .atStartOfDay(ZoneId.systemDefault())
-                        .toInstant()
-        );
-        Date fDate = new Date(month);
         JPAQuery<Tuple> tupleJPAQuery = query.from(qParticipant)
                 .select(qParticipant.roleName, qParticipant.gender, qParticipant.party.name, qParticipant.count())
-                .where(qParticipant.event.eventDate.between(fDate, nextMonth))
+                .where(filterByDateRange)
                 .groupBy(qParticipant.roleName, qParticipant.gender, qParticipant.party.name);
+        getFinalJPAQuery(tupleJPAQuery, user);
+        List<Tuple> fetch = tupleJPAQuery.fetch();
+        return _toJson(fetch, false);
+    }
+
+    @Transactional(readOnly = true)
+    @RequestMapping(value = "/teamReport")
+    public @ResponseBody
+    List<?> teamReport(Principal user, @Param("month") Long month, HttpServletResponse response) {
+        JPAQuery<?> query = new JPAQuery<Void>(em);
+        BooleanExpression filterByDateRange = createDateRangeFilter(month);
+        // select
+        // p.name, gender, role_name, ev.event_name, count(*)
+        // from pdb.participants pt
+        // join pdb.parties p on pt.party_id = p.id
+        // join pdb.events ev on pt.event_id = ev.id
+        // group by p.name, pt.role_name, pt.gender, event_name
+        // order by role_name, p.name, gender, event_name
+        JPAQuery<Tuple> tupleJPAQuery = query.from(qParticipant)
+                .select(qParticipant.event.eventName, qParticipant.roleName, qParticipant.gender, qParticipant.party.name, qParticipant.count())
+                .where(filterByDateRange)
+                .groupBy(qParticipant.roleName, qParticipant.event.eventName, qParticipant.gender, qParticipant.party.name);
+        tupleJPAQuery.orderBy(
+                qParticipant.event.eventName.asc(),
+                qParticipant.gender.asc()
+        );
+        getFinalJPAQuery(tupleJPAQuery, user);
+        List<Tuple> fetch = tupleJPAQuery.fetch();
+        return _toJson(fetch, true);
+    }
+
+    private void getFinalJPAQuery(JPAQuery<Tuple> tupleJPAQuery, Principal user) {
+        Set<String> authorities = getAuthorities(user);
         BooleanExpression userEqualsTo = qParticipant.userName.eq(user.getName());
         if (isRoleTeamLeader(authorities)) {
             String userRole = null;
@@ -444,26 +478,52 @@ class ParticipantController extends ParticipantControllerBase {
             if (userRole == null) {
                 // if user role is not mentioned, there's something not right,
                 // return only user based result
-                tupleJPAQuery = tupleJPAQuery.where(userEqualsTo);
+                tupleJPAQuery.where(userEqualsTo);
             } else {
                 BooleanExpression ifBelongsToTeam = qParticipant.roleName.eq(userRole);
-                tupleJPAQuery = tupleJPAQuery.where(ifBelongsToTeam);
+                tupleJPAQuery.where(ifBelongsToTeam);
             }
-        } else if(!userIsaManager(authorities)) {
-            tupleJPAQuery = tupleJPAQuery.where(userEqualsTo);
+        } else if (!userIsaManager(authorities)) {
+            tupleJPAQuery.where(userEqualsTo);
         }
-        List<Tuple> fetch = tupleJPAQuery.fetch();
-        return _toJson(fetch);
+    }
+
+    private BooleanExpression createDateRangeFilter(Long month) {
+        LocalDate sd = Instant.ofEpochMilli(month)
+                .atZone(ZoneId.systemDefault())
+                .toLocalDate();
+        Date nextMonth = Date.from(
+                sd.plusMonths(1)
+                        .atStartOfDay(ZoneId.systemDefault())
+                        .toInstant()
+        );
+        Date fDate = new Date(month);
+        return qParticipant.event.eventDate.between(fDate, nextMonth);
     }
 
 
-    // select
-    // p.name, gender, role_name, ev.event_name, count(*)
-    // from pdb.participants pt
-    // join pdb.parties p on pt.party_id = p.id
-    // join pdb.events ev on pt.event_id = ev.id
-    // group by p.name, pt.role_name, pt.gender, event_name
-    // order by role_name, p.name, gender, event_name
+    private List<ObjectNode> _toJson(List<Tuple> results, boolean withEvent) {
+        List<ObjectNode> json = new ArrayList<>();
+        ObjectMapper mapper = new ObjectMapper();
+        for (Tuple t : results) {
+            ObjectNode one = mapper.createObjectNode();
+            if (!withEvent) {
+                one.put("roleName", t.get(qParticipant.roleName));
+            } else {
+                one.put("roleName", t.get(qParticipant.roleName));
+                one.put("eventName", t.get(qParticipant.event.eventName));
+            }
+            one.put("gender", String.valueOf(t.get(qParticipant.gender)));
+            one.put("party.name", t.get(qParticipant.party.name));
+            if(!withEvent) {
+                one.put("count", t.get(3, Long.class));
+            } else {
+                one.put("count", t.get(4, Long.class));
+            }
+            json.add(one);
+        }
+        return json;
+    }
 
 
 }
