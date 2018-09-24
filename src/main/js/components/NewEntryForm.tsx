@@ -306,7 +306,7 @@ class NewEntryForm extends React.Component<any, any> {
             { status: [null, ''].indexOf(current.eventDate)                 < 0,  msg: "Event Date" },
             { status: [null, ''].indexOf(current.participantRoleName)       < 0,  msg: "Team" },
             {status: [null, ''].indexOf(current.participantAge) < 0, msg: "Age"},
-            {status: current.participantAge >= 18 && current.participantAge < 80, msg: "Invalid Age"},
+            {status: current.participantAge >= 10 && current.participantAge < 80, msg: "Invalid Age"},
             { status: [null, ''].indexOf(current.participantPhone)          < 0,  msg: "Phone" },
             { status: [null, ''].indexOf(current.participantGender)         < 0,  msg: "Gender" },
             { status: [null, ''].indexOf(current.participantOrganization)   < 0,  msg: "Organization" },
