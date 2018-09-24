@@ -22,6 +22,8 @@ public interface ParticipantRepository extends PagingAndSortingRepository<Partic
     @Transactional(readOnly=true)
     Page<Participant> findAll(Predicate predicate, Pageable page);
 
+    @Transactional(readOnly=true)
+    Page<Participant> findByOrderByIdAsc(Predicate predicate, Pageable page);
 
     @Transactional(readOnly=true)
     Participant findByPhoneContainingAndEvent(String phone, Event event);

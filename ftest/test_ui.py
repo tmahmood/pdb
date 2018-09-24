@@ -1,21 +1,23 @@
 import unittest
 from time import sleep
 
-from ftest import BASE_URL
-from ftest.base_test_class import BaseTestClass
-from ftest.participants import NewParticipantDistrictCommittee
 from selenium import webdriver
+from selenium.common.exceptions import NoSuchElementException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
-PARTIES = {
-    1201: "AL",
-    1251: "BNP",
-    1301: "JP",
-    1351: "NonParty",
-}
+try:
+    from ftest import BASE_URL
+    from ftest.base_test_class import BaseTestClass
+    from ftest.participants import NewParticipantDistrictCommittee
+except ModuleNotFoundError:
+    import BASE_URL
+    import BaseTestClass
+    import NewParticipantDistrictCommittee
+
+PARTIES = { 1201: "AL", 1251: "BNP", 1301: "JP", 1351: "NonParty", 1352: "WPB", 1353: "JASAD", 1354: "CPB", }
 ROLES = {
     "ROLE_TEAM_NJSJ": "Narir Joy",
     "ROLE_TEAM_PARTY_TRAINING": "Political",
@@ -58,7 +60,7 @@ class TestUserInterface(BaseTestClass):
         self.driver.close()
 
     def test_ui_table_loading(self):
-        """test browser based login"""
+        """Check if table is loading correctly"""
         self.driver.get(f"{BASE_URL}all")
         WebDriverWait(self.driver, 10).until(
             EC.presence_of_element_located(
@@ -78,19 +80,14 @@ class TestUserInterface(BaseTestClass):
         response = self.session_mngt.post(f"{BASE_URL}api/organizations", json=org_data)
         self.assertEqual(response.status_code, 201, response.content)
 
-        response = self.session_mngt.get(f"{BASE_URL}api/organizations")
-        self.assertEqual(response.status_code, 200, response.content)
-        self.assertEqual(1, len(response.json()['_embedded']['organizations']), response.content)
-
         response = self.session_mngt.get(f"{BASE_URL}api/divisions/{participant.data['participantDivision']}")
         division = response.json()['name']
 
         response = self.session_mngt.get(f"{BASE_URL}api/districts/{participant.data['participantDistrict']}")
         district = response.json()['name']
-        self.driver.get(f"{BASE_URL}api/organizations")
-        sleep(10)
+
         self.driver.get(f"{BASE_URL}create")
-        WebDriverWait(self.driver, 10).until(
+        WebDriverWait(self.driver, 3).until(
             EC.presence_of_element_located(
                 (By.CLASS_NAME, "form-control")
             )
@@ -118,13 +115,42 @@ class TestUserInterface(BaseTestClass):
                     chars = district
                 else:
                     chars = data[key]
-
                 for char in chars:
                     txt.send_keys(char)
                 txt.send_keys(Keys.ENTER)
             else:
                 elm.send_keys(data[key])
         save_btn.click()
+        self.assertEqual(self.driver.current_url, f'{BASE_URL}create')
+        try:
+            self.assertFalse(
+                self.driver.find_element_by_class_name('alert alert-danger fade show').is_displayed()
+            )
+        except NoSuchElementException:
+            pass
+
+    def test_report_display(self):
+        self.create_event_data_for_reporting()
+        self.driver.get(f'{BASE_URL}report')
+        self.click_select_box('reportMonth', 'Jan')
+        self.click_select_box('reportYear', '2017')
+        btn = self.driver.find_element_by_tag_name('button')
+        btn.click()
+        sleep(2)
+        # get the last table
+        table = self.driver.find_elements_by_xpath("//div[@class='row']//table").pop(1)
+        last_row = table.find_elements_by_tag_name('tr').pop()
+        th = last_row.find_elements_by_tag_name('th').pop()
+        self.assertEqual(th.text, '32')
+        #
+
+
+    def click_select_box(self, elm_id, inp):
+        elm = self.driver.find_element_by_id(elm_id)
+        elm.click()
+        txt = elm.find_element_by_tag_name('input')
+        txt.send_keys(inp)
+        txt.send_keys(Keys.ENTER)
 
 
 if __name__ == '__main__':

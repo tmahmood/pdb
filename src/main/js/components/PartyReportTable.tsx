@@ -8,16 +8,14 @@ class PartyReportTable extends React.Component<any, any> {
         const props = this.props;
         let totalMale = 0;
         let totalFemale = 0;
-        let cs = props.printHeader ? 4 : 3;
+        let cs = 3;
 
-        return <Col md={props.printHeader ? 3 : 2}>
-            <Table bordered size="sm" className="smallTable fixedSizeTable">
+        return <React.Fragment>
                 <thead>
                     <tr>
                         <th colSpan={cs}>{props.tableKey}</th>
                     </tr>
                     <tr>
-                        {props.printHeader && <th></th>}
                         <th>Male</th>
                         <th>Female</th>
                         <th>Total</th>
@@ -29,7 +27,6 @@ class PartyReportTable extends React.Component<any, any> {
                         totalFemale += party.Female;
                         totalMale += party.Male;
                         return <tr>
-                            {props.printHeader && <th scope="row">{key}</th>}
                             <td>{party.Male}</td>
                             <td>{party.Female}</td>
                             <th>{party.Male + party.Female}</th>
@@ -38,14 +35,12 @@ class PartyReportTable extends React.Component<any, any> {
                 </tbody>
                 <tfoot>
                     <tr>
-                        {props.printHeader && <th></th>}
                         <th>{totalMale}</th>
                         <th>{totalFemale}</th>
                         <th>{totalMale + totalFemale}</th>
                     </tr>
                 </tfoot>
-            </Table>
-        </Col>
+        </React.Fragment>
     }
 }
 

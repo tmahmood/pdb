@@ -4,12 +4,53 @@ import unittest
 import urllib3
 from ftest.create_dummy_users import ParticipantCreateHelper
 from ftest.test import BASE_URL
+import json
+
+
+def compare_results(url, for_whom, count):
+    result = []
+    for entry in count:
+        k = entry.split(' ')
+        k.append(count[entry])
+        result.append(
+            dict(
+                zip(['roleName', 'gender', 'party.name', 'count'], k)
+            )
+        )
+    resp = for_whom.get(url)
+    result.sort(key=lambda x: x['party.name'])
+    result.sort(key=lambda x: x['roleName'])
+    result.sort(key=lambda x: x['gender'])
+    result_str = json.dumps(result, sort_keys=True)
+    jsn = resp.json()
+    jsn.sort(key=lambda x: x['party.name'])
+    jsn.sort(key=lambda x: x['roleName'])
+    jsn.sort(key=lambda x: x['gender'])
+    jsn = json.dumps(jsn, sort_keys=True)
+    return jsn, result_str
 
 
 class BaseTestClass(unittest.TestCase):
     """
     base test class
     """
+
+    def create_and_count(self, pt, count, n=5, by_whom=None):
+        """create data and count"""
+        if by_whom:
+            resps = self.phelper.create_participants(by_whom, n, pt)
+        else:
+            resps = self.phelper.create_participants(self.session_entry, n, pt)
+        parties = {1201: 'AL', 1251: 'BNP', 1301: 'JP', 1351: 'NonParty'}
+        for resp in resps:
+            t = resp[1].data['participantRoleName']
+            p = parties[resp[1].data['participantPartyId']]
+            g = resp[1].data['participantGender']
+            try:
+                count['%s %s %s' % (t, g, p)] += 1
+            except KeyError:
+                count['%s %s %s' % (t, g, p)] = 1
+
 
     def setUp(self):
         urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -46,3 +87,40 @@ class BaseTestClass(unittest.TestCase):
         self.session_mngt.close()
         self.session_bari.close()
         os.system('ftest/clean_test_data > /dev/null')
+
+    def create_event_data_for_reporting(self):
+        pt_1 = {'participantRoleName': 'ROLE_TEAM_NJSJ', 'eventName': 'Event 01', 'participantGender': 'Male',
+                'participantPartyId': 1201, 'eventDate': '2017-1-4'}
+        self.phelper.create_participants(self.session_entry, 4, data=pt_1)
+        pt_1['participantGender'] = 'Female'
+        self.phelper.create_participants(self.session_entry, 3, data=pt_1)
+
+        pt_2 = {'participantRoleName': 'ROLE_TEAM_NJSJ', 'eventName': 'Event 02', 'participantGender': 'Male',
+                'participantPartyId': 1251, 'eventDate': '2017-1-4'}
+        self.phelper.create_participants(self.session_entry, 2, data=pt_2)
+        pt_2['participantGender'] = 'Female'
+        self.phelper.create_participants(self.session_entry, 4, data=pt_2)
+
+        pt_3 = {'participantRoleName': 'ROLE_TEAM_NJSJ', 'eventName': 'Event 03', 'participantGender': 'Male',
+                'participantPartyId': 1301, 'eventDate': '2017-1-4'}
+        self.phelper.create_participants(self.session_entry, 3, data=pt_3)
+        pt_3['participantGender'] = 'Female'
+        self.phelper.create_participants(self.session_entry, 3, data=pt_3)
+
+        pt_4 = {'participantRoleName': 'ROLE_TEAM_NJSJ', 'eventName': 'Event 04', 'participantGender': 'Male',
+                'participantPartyId': 1351, 'eventDate': '2017-1-4'}
+        self.phelper.create_participants(self.session_entry, 3, data=pt_4)
+        pt_4['participantGender'] = 'Female'
+        self.phelper.create_participants(self.session_entry, 1, data=pt_4)
+
+        pt_5 = {'participantRoleName': 'ROLE_TEAM_NJSJ', 'eventName': 'Event 05', 'participantGender': 'Male',
+                'participantPartyId': 1352, 'eventDate': '2017-1-4'}
+        self.phelper.create_participants(self.session_entry, 3, data=pt_5)
+        pt_5['participantGender'] = 'Female'
+        self.phelper.create_participants(self.session_entry, 1, data=pt_5)
+
+        pt_6 = {'participantRoleName': 'ROLE_TEAM_NJSJ', 'eventName': 'Event 06', 'participantGender': 'Male',
+                'participantPartyId': 1353, 'eventDate': '2017-1-4'}
+        self.phelper.create_participants(self.session_entry, 3, data=pt_6)
+        pt_6['participantGender'] = 'Female'
+        self.phelper.create_participants(self.session_entry, 2, data=pt_6)

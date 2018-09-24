@@ -9,7 +9,7 @@ const initialState = {
     year: new Date().getFullYear(),
     years: [2016],
     whatChanged: {},
-    groupedData: {},
+    dataGroupedByRole: {},
     allTotal: {}
 }
 
@@ -44,7 +44,10 @@ class Report extends React.Component<any, State> {
                     "AL": this.getRoles(),
                     "BNP": this.getRoles(),
                     "JP": this.getRoles(),
-                    "NonParty": this.getRoles()
+                    "NonParty": this.getRoles(),
+                    "WPB": this.getRoles(),
+                    "JASAD": this.getRoles(),
+                    "CPB": this.getRoles(),
                 };
                 let allTotal: any = this.getRoles();
                 if (responseData) {
@@ -56,7 +59,7 @@ class Report extends React.Component<any, State> {
                     });
                 }
                 this.setState({
-                    groupedData: groupedData,
+                    dataGroupedByRole: groupedData,
                     allTotal: allTotal
                 });
             });
@@ -115,8 +118,8 @@ class Report extends React.Component<any, State> {
     }
 
     public render() {
-        const listing = this.state.groupedData && Object.keys(this.state.groupedData).map((key: any, index: number) => {
-            return <PartyReportTable tableKey={key} data={this.state.groupedData[key]} printHeader={index == 0} />
+        const listing = this.state.dataGroupedByRole && Object.keys(this.state.dataGroupedByRole).map((key: any, index: number) => {
+            return <PartyReportTable tableKey={key} data={this.state.dataGroupedByRole[key]} />
         });
         return <React.Fragment>
             <Row>
@@ -132,7 +135,9 @@ class Report extends React.Component<any, State> {
             </Row>
             <Row>
                 {listing}
-                <PartyReportTable tableKey="Total" data={this.state.allTotal} printHeader={false} />
+                <Table bordered size="sm" className="smallTable fixedSizeTable">
+                    <PartyReportTable tableKey="Total" data={this.state.allTotal} printHeader={false} />
+                </Table>
             </Row>
         </React.Fragment>
     }

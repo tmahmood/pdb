@@ -1,4 +1,5 @@
 import datetime
+import random
 
 import faker
 from dateutil import parser
@@ -14,7 +15,7 @@ class EditingParticipant(object):
     """docstring for EditingParticipant"""
     def __init__(self, json):
         super(EditingParticipant, self).__init__()
-        self.json = json
+        self.json = jsoN
         self.id = json["participantId"]
         self.data = {'eventName': json['eventName'], 'eventDate': set_event_date(json['eventDate']),
                      'participantName': json['name'], 'participantDesignation': json['designationName'],
@@ -45,8 +46,8 @@ class NewParticipantDistrictCommittee:
         self.data['participantEmail'] = None
         self.data['participantPhone'] = fake.numerify('###########')
         self.data['participantGender'] = fake.word(["Male", "Female"])
-        self.data['participantAge'] = fake.random_number(2, fix_len=True)
-        self.data['participantPartyId'] = fake.random_element([1201, 1251, 1301])
+        self.data['participantAge'] = random.randint(18, 75)
+        self.data['participantPartyId'] = fake.random_element([1201, 1251, 1301, 1352, 1352, 1353])
         self.data['participantOrganization'] = fake.company()
         self.data['participantCommittee'] = 'District'
         self.data['participantWhichCommittee'] = None
