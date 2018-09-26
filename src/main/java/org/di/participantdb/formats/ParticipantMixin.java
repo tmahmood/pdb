@@ -6,6 +6,7 @@ import org.di.participantdb.models.*;
 import java.util.Date;
 
 @JsonPropertyOrder ({
+        "Id",
         "Event",
         "Event Date",
         "Name",
@@ -24,6 +25,9 @@ import java.util.Date;
 public abstract class ParticipantMixin {
 
     @JsonIgnore boolean deleted;
+
+    @JsonProperty("Id")
+    abstract Long getId();
     @JsonProperty("Event") abstract String getEventName();
     @JsonProperty("Event Date")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+6")
