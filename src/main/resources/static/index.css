@@ -89,3 +89,7 @@ span.error {
     color: gray;
 
 }
+
+.numbersOnRight {
+    text-align: right;
+}

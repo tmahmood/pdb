@@ -47,6 +47,7 @@ const initialState = {
         restoreParticipantUrl: LOCATION_URL + '/api/participants/__participant_id__/restore',
         saveParticipant: BASE_URL + "/api/participants/save",
         teams: BASE_URL + "/api/teams",
+        teamReporting: BASE_URL + '/api/participants/teamReport',
         thanaUrl: LOCATION_URL + '/api/districts/__district_id__/thanas',
         thanas: LOCATION_URL + '/api/thanas',
         trashParticipantUrl: LOCATION_URL + '/api/participants/__participant_id__/trash',
