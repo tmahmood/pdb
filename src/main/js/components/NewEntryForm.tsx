@@ -136,10 +136,6 @@ class NewEntryForm extends React.Component<any, any> {
         if(props.match.params.id) {
             localStorage.setItem('usePreviousUrl', 'yes');
         }
-        this.updateCurrentFieldWithValue = this.updateCurrentFieldWithValue.bind(this);
-        this.handleNewParticipantClick = this.handleNewParticipantClick.bind(this);
-        this.updateOrganizationUrl = this.updateOrganizationUrl.bind(this);
-        this.handlePhoneChange = this.handlePhoneChange.bind(this);
         this.state = this.setDefaultState();
     }
 
@@ -148,7 +144,7 @@ class NewEntryForm extends React.Component<any, any> {
         return (this.state.requiredConditions & field) === field;
     }
 
-    public handlePhoneChange(event: any) {
+    public handlePhoneChange = (event: any) => {
         this.checkPhone(event.target.value);
 
     }
@@ -376,7 +372,7 @@ class NewEntryForm extends React.Component<any, any> {
         }
     }
 
-    public handleNewParticipantClick() {
+    public handleNewParticipantClick = () => {
         if(!this.validEntries()) {
             return;
         }
@@ -439,7 +435,7 @@ class NewEntryForm extends React.Component<any, any> {
         return SHOW_DIV | SHOW_DIS;
     }
 
-    public updateCurrentFieldWithValue(field:any, fval:any, opt:any, original:any) {
+    public updateCurrentFieldWithValue = (field: any, fval: any, opt: any, original: any) => {
         let val = fval;
         const c = this.state.current;
         const s = this.state.selectedValues;
@@ -479,7 +475,7 @@ class NewEntryForm extends React.Component<any, any> {
         this.setState({ current: c, whatChanged, selectedValues: s });
     }
 
-    public updateOrganizationUrl(url:string, nonParty: boolean) {
+    public updateOrganizationUrl = (url: string, nonParty: boolean) => {
         this.setState({ 
             nonParty,
             organizationUrl: url,

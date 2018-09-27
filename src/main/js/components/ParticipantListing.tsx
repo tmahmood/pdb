@@ -131,7 +131,7 @@ const initialState:IParticipantListingState = {
     rejected: {},
     rowSelected: false,
     selectedRows: { 'approve': [], 'reject': [] },
-    showColumns: localStorage.getItem('showColumns') == null ? 4194303 : +localStorage.getItem('showColumns'),
+    showColumns: localStorage.getItem('showColumns') == null ? 33554431 : +localStorage.getItem('showColumns'),
     thanas: null,
     participants: null,
     totalItems: 0,
@@ -208,21 +208,6 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         return url
     }
 
-    public getSorting(state: any) {
-        const sortlist: string[] = [];
-        state.sorted.map((elm: any) => {
-            let s: string = '';
-            if (REL_FIELDS.indexOf(elm.id) >= 0) {
-                s = RELATED[elm.id];
-            } else {
-                s = elm.id;
-            }
-            if (s !== undefined) {
-                sortlist.push(`sort=${s},${!elm.desc ? "asc" : "desc"}`);
-            }
-        });
-        return sortlist.join('&');
-    }
 
     public getFiltering() {
         const filters = this.state.filters;
@@ -246,7 +231,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
             localStorage.setItem('page', state.page);
         } else {
             localStorage.setItem('usePreviousUrl', 'no');
-            sorting = localStorage.getItem('sorting') || '';
+            sorting = localStorage.getItem('sorting') || 'sort=id,asc';
             pageSize = localStorage.getItem('pageSize') || '0';
             page = localStorage.getItem('page') || '0';
             instance.setState({ 'page': page });
@@ -259,6 +244,26 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
             reactTableInstance: instance,
             tableState: state,
         });
+    }
+
+    public getSorting(state: any) {
+        const sortlist: string[] = [];
+        state.sorted.map((elm: any) => {
+            let s: string = '';
+            if (REL_FIELDS.indexOf(elm.id) >= 0) {
+                s = RELATED[elm.id];
+            } else {
+                s = elm.id;
+            }
+            if (s !== undefined) {
+                sortlist.push(`sort=${s},${!elm.desc ? "asc" : "desc"}`);
+            }
+        });
+        if (sortlist.length > 0) {
+            return sortlist.join('&');
+        } else {
+            return 'sort=id,asc';
+        }
     }
 
     public b64EncodeUnicode(str: string) {
