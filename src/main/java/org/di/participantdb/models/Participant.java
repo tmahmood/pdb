@@ -55,10 +55,12 @@ public class Participant extends AuditModel implements Serializable {
     @JoinColumn(name="committee_id", referencedColumnName="id")
     private Committee committee;
 
+    @JsonIgnoreProperties({"upazila"})
     @ManyToOne(optional = false)
     @JoinColumn(name="district_id", referencedColumnName = "id")
     District district;
 
+    @JsonIgnoreProperties({"division"})
     @ManyToOne(optional = false)
     @JoinColumn(name="division_id", referencedColumnName = "id")
     Division division;

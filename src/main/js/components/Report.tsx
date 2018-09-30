@@ -92,6 +92,7 @@ class Report extends React.Component<any, State> {
             defaults: {
                 headers: { credentials: "include" },
                 whatChanged: this.state.whatChanged,
+                inline: true
             },
             layout: [{
                 fields: [{

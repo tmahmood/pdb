@@ -135,13 +135,6 @@ class ParticipantController extends ParticipantControllerBase {
         approvalStatusMessages.put(HttpStatus.BAD_REQUEST, "FAILED TO SAVE");
     }
 
-    HashMap<String, String> buildSuccessResponse(Long id, String status) {
-        HashMap<String, String> vals = new HashMap<>();
-        vals.put("status", status);
-        vals.put("id", Long.toString(id));
-        return vals;
-    }
-
     //
     // * DATA_ENTRY_USER
     //   * Only view entries made by the user
@@ -260,9 +253,9 @@ class ParticipantController extends ParticipantControllerBase {
 
     @PostMapping(path = "/save")
     public @ResponseBody
-    HashMap<String, String> add(@RequestBody NewParticipantDetails newParticipant,
-                                @RequestParam(name = "participantId", required = false) Long participantId,
-                                Principal user) {
+    Participant add(@RequestBody NewParticipantDetails newParticipant,
+                    @RequestParam(name = "participantId", required = false) Long participantId,
+                    Principal user) {
         logParticipantEntry(newParticipant);
         // find event name and date from given event information, names are supposed
         // to be unique and of similar format
@@ -288,7 +281,7 @@ class ParticipantController extends ParticipantControllerBase {
         // if Participant is non-party, no need to go through rest of the process
         if (party.getName().equals("NonParty")) {
             participantRepository.save(participant);
-            return buildSuccessResponse(participant.getId(), "2");
+            return participant;
         }
         // Political Party dependant data
         participant.setUpazila(upazilaRepository.findOne(newParticipant.participantUpazila));
@@ -303,7 +296,7 @@ class ParticipantController extends ParticipantControllerBase {
             }
         }
         participantRepository.save(participant);
-        return buildSuccessResponse(participant.getId(), "1");
+        return participant;
     }
 
     private Designation getDesignation(NewParticipantDetails newParticipant) {

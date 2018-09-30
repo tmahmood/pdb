@@ -13,6 +13,7 @@ import TableColumn from './TableColumn';
 import ParticipantAction from './ParticipantAction';
 import RejectField from './RejectField';
 import ColumnVisibility from './ColumnVisibility'
+import NewEntryForm from "./NewEntryForm";
 
 
 const TEAM = 1;
@@ -42,49 +43,26 @@ const INST = 1 << 23;
 const PTID = 1 << 24;
 
 const TEAM_ROLES = [
-    "ROLE_MANAGER",
-    "ROLE_STAGE_1",
-    "ROLE_STAGE_2",
-    'ROLE_TEAM_NJSJ',
-    'ROLE_TEAM_FELLOWSHIP',
-    'ROLE_TEAM_PARTY_TRAINING',
-    'ROLE_TEAM_MNE',
+    "ROLE_MANAGER", "ROLE_STAGE_1", "ROLE_STAGE_2", 'ROLE_TEAM_NJSJ',
+    'ROLE_TEAM_FELLOWSHIP', 'ROLE_TEAM_PARTY_TRAINING', 'ROLE_TEAM_MNE',
 ];
 
 const REL_FIELDS = [
-    'eventName',
-    'eventDate',
-    'designationName',
-    'organizationName',
-    'partyName',
-    'committeeName',
-    'participantId',
-    'divisionName',
-    'districtName',
-    'upazilaName',
-    'unionName',
-    'municipalityName',
-    'citycorporationName',
-    'thanaName',
+    'eventName', 'eventDate', 'designationName',
+    'organizationName', 'partyName', 'committeeName',
+    'participantId', 'divisionName', 'districtName',
+    'upazilaName', 'unionName', 'municipalityName',
+    'citycorporationName', 'thanaName',
 ];
 // }}}
 //
 
 const RELATED: any = {
-    eventName: 'event.eventName',
-    eventDate: 'event.eventDate',
-    committeeName: 'committee.name',
-    designationName: 'designation.name',
-    organizationName: 'organization.name',
-    partyName: 'party.name',
-    participantId: 'id',
-    divisionName: 'division.name',
-    districtName: 'district.name',
-    upazilaName: 'upazila.name',
-    unionName: 'union.name',
-    municipalityName: 'municipality.name',
-    citycorporationName: 'citycorporation.name',
-    thanaName: 'thana.name',
+    eventName: 'event.eventName', eventDate: 'event.eventDate', editing_id: null,
+    committeeName: 'committee.name', designationName: 'designation.name', organizationName: 'organization.name',
+    partyName: 'party.name', participantId: 'id', divisionName: 'division.name',
+    districtName: 'district.name', upazilaName: 'upazila.name', unionName: 'union.name',
+    municipalityName: 'municipality.name', citycorporationName: 'citycorporation.name', thanaName: 'thana.name',
 }
 
 interface IParticipantListingState {
@@ -94,7 +72,10 @@ interface IParticipantListingState {
     cityCorps: any,
     currentSelectedRow: any,
     doneLoading: boolean,
-    filters?: {[id:string]:any},
+    editing: boolean,
+    editing_id?: string,
+    editing_row?: number,
+    filters?: { [id: string]: any },
     hasError: boolean,
     limit: number,
     locations: any,
@@ -110,7 +91,7 @@ interface IParticipantListingState {
     thanas: any,
     loading?: boolean,
     tableState?: any,
-    reactTableInstance?:any,
+    reactTableInstance?: any,
     totalItems: number,
 }
 
@@ -135,12 +116,43 @@ const initialState:IParticipantListingState = {
     thanas: null,
     participants: null,
     totalItems: 0,
+    editing: false,
 };
 
 class ParticipantListing extends React.Component<any, IParticipantListingState> {
 
     readonly state: IParticipantListingState = initialState;
-    
+
+    // events
+
+    public closeEditWindow = (updated_participant_data: any) => {
+        let state = this.state;
+        let rtData = state.reactTableInstance.state.data;
+        let row_data = rtData[state.editing_row];
+        let changes: number = 0;
+        for (let k in updated_participant_data) {
+            if (row_data.hasOwnProperty(k)) {
+                if (updated_participant_data[k] !== row_data[k]) {
+                    row_data[k] = updated_participant_data[k];
+                    changes++;
+                }
+            }
+        }
+        rtData[state.editing_row] = row_data;
+        if (changes > 0) {
+            state.reactTableInstance.setState({data: rtData});
+        }
+        this.setState({editing: false, editing_id: null, editing_row: null});
+    }
+
+    public showEditWindow = (index: number, id: string) => {
+        this.setState({editing: true, editing_id: id, editing_row: index})
+    }
+
+    public updateFilters = (filters: any) => {
+        this.setState({filters});
+    }
+
     public onHideColumnClick = (event: any) => {
         const item: number = event.target.value;
         let showColumns: number = this.state.showColumns;
@@ -154,24 +166,6 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
 
     public showReviewWindow = (index:number, actionType:string) => {
         this.setState({ actionType, currentSelectedRow: index, rowSelected: true, });
-    }
-
-    public componentDidCatch(error: any, errorInfo: any) {
-        this.setState({
-            doneLoading: false,
-            error,
-            errorInfo,
-            hasError: true,
-        });
-    }
-
-    // }}}
-    // {{{ updating
-
-    public procDate(d: Date) {
-        const mt = d.getMonth() + 1;
-        const month: any = mt >= 10 ? mt : "0" + mt;
-        return d.getFullYear() + "-" + month;
     }
 
     public updateRejectedRow = (field: string, note: string) => {
@@ -196,28 +190,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         this.setState({ rejected });
     }
 
-    public whichUrlToUse(page: string, pageSize: string, sorting: string, filters?: string) {
-        let url: string;
-        if (this.props.pending) {
-            url = `${this.props.apiLinks.allPending}?page=${page}&size=${pageSize}&${sorting}&filter=${filters}`;
-        } else if (this.props.trash) {
-            url = `${this.props.apiLinks.listingTrash}?page=${page}&size=${pageSize}&${sorting}&filter=${filters}`;
-        } else {
-            url = `${this.props.apiLinks.allParticipants}?page=${page}&size=${pageSize}&${sorting}&filter=${filters}`;
-        }
-        return url
-    }
-
-
-    public getFiltering() {
-        const filters = this.state.filters;
-        // we have some filters
-        if (filters !== {}) {
-            return this.b64EncodeUnicode(JSON.stringify(filters));
-        }
-        return '';
-    }
-
+    // end events
     public fetchData = (state: any, instance: any) => {
         let pageSize: string = state.pageSize;
         let page: string = state.page;
@@ -242,8 +215,42 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         this.setState({
             loading: true,
             reactTableInstance: instance,
-            tableState: state,
+            tableState: instance.state,
         });
+    }
+
+    // }}}
+    // {{{ updating
+
+    public componentDidCatch(error: any, errorInfo: any) {
+        this.setState({doneLoading: false, error, errorInfo, hasError: true,});
+    }
+
+    public getFiltering() {
+        const filters = this.state.filters;
+        // we have some filters
+        if (filters !== {}) {
+            return this.b64EncodeUnicode(JSON.stringify(filters));
+        }
+        return '';
+    }
+
+    public procDate(d: Date) {
+        const mt = d.getMonth() + 1;
+        const month: any = mt >= 10 ? mt : "0" + mt;
+        return d.getFullYear() + "-" + month;
+    }
+
+    public whichUrlToUse(page: string, pageSize: string, sorting: string, filters?: string) {
+        let url: string;
+        if (this.props.pending) {
+            url = `${this.props.apiLinks.allPending}?page=${page}&size=${pageSize}&${sorting}&filter=${filters}`;
+        } else if (this.props.trash) {
+            url = `${this.props.apiLinks.listingTrash}?page=${page}&size=${pageSize}&${sorting}&filter=${filters}`;
+        } else {
+            url = `${this.props.apiLinks.allParticipants}?page=${page}&size=${pageSize}&${sorting}&filter=${filters}`;
+        }
+        return url
     }
 
     public getSorting(state: any) {
@@ -363,8 +370,6 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         });
     }
 
-    toggleSearchOpen() { }
-
     // }}}
     // {{{ others
     public remove(list: any, item: any) {
@@ -405,31 +410,24 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         return d;
     }
 
-    public getActionColumns = () => {
-        const parent = this;
-        const cols = [];
-        this.checkField(PTID) && cols.push({ Header: '#', accessor: 'participantId', width: 30 });
-        this.checkField(TEAM) && cols.push({ Header: 'Team', width: 60, accessor: 'roleName', Cell: (cellInfo: any) => cellInfo.value.replace("ROLE_TEAM_", '') });
-        this.checkField(STAT) && cols.push({ Header: 'Status', accessor: 'approvalStatus', width: 80, Cell: (props: any) => <ApprovalStatus approvalStatus={props.value} /> });
-        this.checkField(ACTN) && cols.push({ Header: 'Action', className: 'action', width: 160, 
-            Cell: (props: any) => <ParticipantAction userDetails={this.props.userDetails} cellInfo={props}
-                                    rejected={parent.state.rejected} {...parent.props} 
-                                    refreshTable={parent.refreshTable} showReviewWindow={parent.showReviewWindow} />});
-        this.checkField(USER) && cols.push({ Header: 'User', accessor: 'userName', width: 80 });
-        return cols;
-    }
-
-    public getEventColumns() {
-        const cols = []
-        this.checkField(ENAM) && cols.push(this.getHeader('Event Name', 'eventName'));
-        this.checkField(EDAT) && cols.push(this.getHeader('Event Date', 'eventDate', (cellInfo: any, props: any) => <SimpleDate date={cellInfo.original.eventDate} />, 100));
-        return cols;
-    }
-
     public getParticipantColumns() {
         const parent = this;
-        const props = parent.props;
         const cols = [];
+        this.checkField(PTID) && cols.push({Header: '#', accessor: 'participantId', width: 80});
+        this.checkField(TEAM) && cols.push({ Header: 'Team', width: 60, accessor: 'roleName', Cell: (cellInfo: any) => cellInfo.value.replace("ROLE_TEAM_", '') });
+        this.checkField(STAT) && cols.push({ Header: 'Status', accessor: 'approvalStatus', width: 80, Cell: (props: any) => <ApprovalStatus approvalStatus={props.value} /> });
+        this.checkField(ACTN) && cols.push({
+            Header: 'Action', className: 'action', width: 160,
+            Cell: (props: any) => <ParticipantAction userDetails={this.props.userDetails} cellInfo={props}
+                                                     rejected={parent.state.rejected} {...parent.props}
+                                                     showEditWindow={parent.showEditWindow}
+                                                     refreshTable={parent.refreshTable}
+                                                     showReviewWindow={parent.showReviewWindow}
+            />
+        });
+        this.checkField(USER) && cols.push({ Header: 'User', accessor: 'userName', width: 80 });
+        this.checkField(ENAM) && cols.push(this.getHeader('Event Name', 'eventName'));
+        this.checkField(EDAT) && cols.push(this.getHeader('Event Date', 'eventDate', (cellInfo: any, props: any) => <SimpleDate date={cellInfo.original.eventDate} />, 100));
         this.checkField(NAME) && cols.push(parent.getHeader('Name', 'name'));
         this.checkField(DESG) && cols.push(parent.getHeader('Designation', 'designationName'));
         this.checkField(PRTY) && cols.push(parent.getHeader('Party', 'partyName', undefined, 30));
@@ -462,8 +460,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
     }
 
     public onClearFilter() {
-        let filters = this.state.filters;
-        filters = {}
+        let filters = {};
         localStorage.setItem('filtering', JSON.stringify({}));
         this.setState({filters});
         this.refreshTable();
@@ -490,11 +487,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         const parent = this;
         const props = this.props;
         // prepare table and columns
-        const columns = [
-            { Header: 'Approval', headerClassName: 'header-class', columns: parent.getActionColumns() },
-            { Header: 'Event', headerClassName: 'header-class', columns: parent.getEventColumns() },
-            { Header: 'Party Member Details', headerClassName: 'header-class', columns: parent.getParticipantColumns() },
-        ];
+        const columns = parent.getParticipantColumns();
         const { pageDetails, ...state } = this.state;
         return <React.Fragment>
             <Row>
@@ -536,7 +529,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
             <div>
             </div>
                 <Row className="addSomeSpace">
-                    <Col md={12}>
+                    <Col md={state.editing ? 2 : 12}>
                         <ErrorBoundary>
                             <ReactTable data={state.participants || []} className="-striped -highlight"
                                 loading={state.loading} columns={columns} pages={state.pages}
@@ -545,6 +538,11 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
                             />
                         </ErrorBoundary>
                     </Col>
+                    {state.editing &&
+                    <Col md={10} className="borderAdded">
+                        <NewEntryForm {...this.props} id={state.editing_id} doneEditing={this.closeEditWindow}/>
+                    </Col>
+                    }
                 </Row>
             <Row>
             </Row>
@@ -554,9 +552,6 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
                     />}
         </React.Fragment>
     }
-
-    public updateFilters = (filters: any) => { this.setState({ filters }); }
-
     // }}}
     // {{{ building data
     public refreshTable = (event?: any) => {

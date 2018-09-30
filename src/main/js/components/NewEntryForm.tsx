@@ -4,32 +4,6 @@ import * as React from 'react';
 import FormFields from 'reactjs_dynamic_form';
 import {Alert, Button, Form} from 'reactstrap';
 
-
-////////////////////////////////////////////////////////
-//      | DV | DI | UP | UN | MU | CC | TH | WR | WA |//
-//      | 1  | 2  | 4  | 8  | 16 | 32 | 64 | 128| 256|//
-// -----|----|----|----|----|----|----|----|----|----|//
-// DVC  | 1  | 0  | 0  | 0  | 0  | 0  | 0  | 0  | 1  |//
-// -----|----|----|----|----|----|----|----|----|----|//
-// DIC  | 1  | 1  | 0  | 0  | 0  | 0  | 0  | 0  | 1  |//
-// -----|----|----|----|----|----|----|----|----|----|//
-// UZC  | 1  | 1  | 1  | 0  | 0  | 0  | 0  | 0  | 1  |//
-// -----|----|----|----|----|----|----|----|----|----|//
-// UNC  | 1  | 1  | 1  | 1  | 1  | 1  | 0  | 0  | 1  |//
-// -----|----|----|----|----|----|----|----|----|----|//
-// THC  | 1  | 1  | 0  | 0  | 1  | 1  | 0  | 0  | 1  |//
-// -----|----|----|----|----|----|----|----|----|----|//
-// WRC  | 1  | 1  | 1  | 0  | 1  | 1  | 0  | 1  | 1  |//
-// -----|----|----|----|----|----|----|----|----|----|//
-// CCC  | 1  | 1  | 0  | 0  | 0  | 1  | 1  | 1  | 1  |//
-// -----|----|----|----|----|----|----|----|----|----|//
-// MUC  | 1  | 1  | 0  | 0  | 1  | 0  | 1  | 1  | 1  |//
-// -----|----|----|----|----|----|----|----|----|----|//
-//      | DV | DI | UP | UN | MU | CC | TH | WR | WA |//
-//      | 1  | 2  | 4  | 8  | 16 | 32 | 64 | 128| 256|//
-////////////////////////////////////////////////////////
-//
-
 const GENDER =  [
     { label: "Male", value: "Male" },
     { label: "Female", value: "Female" }
@@ -65,78 +39,67 @@ const SHOW_VALS = [
     [SHOW_INS, 'Institute'],
 ];
 
-// const D_EV_NAME = 1;
-// const D_EV_DATE = 2;
-// const D_EV_TEAM = 4;
-// const D_PT_NAME = 8;
-// const D_PT_AGE_ = 16;
-// const D_PT_GEND = 32;
-// const D_PT_PART = 64;
-// const D_PT_PHON = 128;
-// const D_PT_ORGN = 256;
-// const D_PT_DESG = 512;
-
-
 const DEFAULT:any =  SHOW_DIV | SHOW_DIS;
 const DEF_UPZ:any =  DEFAULT | SHOW_UPZ;
 
-// this DOES NOT detarmines if the field is required or not, it's only to determine
-// which fields to be display.
-// const COMMITTEE:any = {
-//     'City':                         DEF_UPZ | SHOW_CCP | SHOW_THA | SHOW_WRD | SHOW_UNI,
-//     'College':                      DEF_UPZ | SHOW_THA | SHOW_INS,
-//     'College hall committee':       DEF_UPZ | SHOW_THA | SHOW_INS,
-//     'DEFAULT':                      DEFAULT,
-//     'District':                     DEFAULT,
-//     'Municipality':                 DEF_UPZ | SHOW_MUN | SHOW_THA | SHOW_WRD | SHOW_UNI,
-//     'Thana':                        DEF_UPZ | SHOW_ADM | SHOW_THA | SHOW_WRD | SHOW_UNI,
-//     'Union':                        DEF_UPZ | SHOW_ADM | SHOW_THA | SHOW_WRD | SHOW_UNI,
-//     'University':                   DEF_UPZ | SHOW_THA | SHOW_INS,
-//     'University hall committee':    DEF_UPZ | SHOW_THA | SHOW_INS,
-//     'Upazila':                      DEF_UPZ | SHOW_ADM | SHOW_THA | SHOW_WRD | SHOW_UNI,
-//     'Ward':                         DEF_UPZ | SHOW_ADM | SHOW_THA | SHOW_WRD | SHOW_UNI,
-//     'Union Ward':                   DEF_UPZ | SHOW_WRD | SHOW_UNI,
-// };
-
-// const REQUIRED:any = {
-//     'Upazila': [
-//         [SHOW_UPZ, SHOW_ADM, SHOW_MUN,],
-//         [SHOW_UPZ, SHOW_ADM, SHOW_CCP,]
-//     ],
-//     'Thana': [
-//         [SHOW_THA, SHOW_ADM, SHOW_MUN,],
-//         [SHOW_THA, SHOW_ADM, SHOW_CCP,],
-//     ],
-//     'Union': [
-//         [SHOW_UPZ, SHOW_UNI, SHOW_ADM, SHOW_MUN,],
-//         [SHOW_UPZ, SHOW_UNI, SHOW_ADM, SHOW_CCP,],
-//         [SHOW_UPZ, SHOW_UNI, SHOW_ADM, SHOW_MUN, SHOW_WRD,],
-//         [SHOW_UPZ, SHOW_UNI, SHOW_ADM, SHOW_CCP, SHOW_WRD,],
-//     ],
-//     'Ward': [
-//         [SHOW_ADM, SHOW_MUN, SHOW_WRD, SHOW_UPZ,],
-//         [SHOW_ADM, SHOW_CCP, SHOW_WRD, SHOW_UPZ,],
-//     ],
-//     'City': [
-//         [SHOW_CCP, SHOW_THA],
-//         [SHOW_CCP, SHOW_WRD],
-//     ],
-//     'Municipality': [
-//         [SHOW_MUN, SHOW_THA, SHOW_WRD,]
-//     ],
-//     'University': [
-//         [SHOW_INS]
-//     ]
-// };
-
 class NewEntryForm extends React.Component<any, any> {
 
-    constructor(props:any) {
-        super(props);
-        if(props.match.params.id) {
-            localStorage.setItem('usePreviousUrl', 'yes');
+    public handleNewParticipantClick = () => {
+        if (!this.validEntries()) {
+            return;
         }
-        this.state = this.setDefaultState();
+        const parent = this;
+        let url = this.props.apiLinks.saveParticipant;
+        if (this.state.current.participantId != null) {
+            url += '?participantId=' + this.state.current.participantId
+        }
+        fetch(url, {
+            body: JSON.stringify(this.state.current),
+            credentials: 'include',
+            headers: {'Content-Type': 'application/json'},
+            method: 'post',
+        })
+            .then((response: any) => {
+                if (response.url.endsWith('login')) {
+                    parent.setState({
+                        hasError: true,
+                        message: "You've been logged out, please relogin in another window and try to save again"
+                    });
+                } else {
+                    return response.json();
+                }
+            })
+            .then(json => {
+                localStorage.setItem('lastEventName', parent.state.current.eventName);
+                localStorage.setItem('lastEventDate', parent.state.current.eventDate);
+                if (json.id) {
+                    parent.setState({
+                        hasError: false,
+                        message: null,
+                        notice: {
+                            color: "success",
+                            message: "Participant Saved",
+                        }
+                    });
+                    this.setState({resetting: true});
+                    setTimeout(() => {
+                        parent.setState(parent.setDefaultState());
+                        this.setState({resetting: false});
+                        if (this.props.id) {
+                            this.props.doneEditing(json);
+                        } else {
+                            this.props.history.push('/create');
+                            this.forceUpdate();
+                        }
+                    }, 2000);
+                } else {
+                    localStorage.setItem('lastEnteredData', JSON.stringify(parent.state.current));
+                    parent.setState({
+                        hasError: true,
+                        message: "Failed to save"
+                    });
+                }
+            });
     }
 
 
@@ -184,6 +147,17 @@ class NewEntryForm extends React.Component<any, any> {
         return d.getFullYear() + "-" + month + "-" + day;
     }
 
+    constructor(props: any) {
+        super(props);
+        if (props.match.params.id) {
+            localStorage.setItem('usePreviousUrl', 'yes');
+        }
+        if (props.id) {
+
+        }
+        this.state = this.setDefaultState();
+    }
+
     public componentDidMount() {
         const props = this.props;
         fetch(props.apiLinks.requiredConditions, { credentials: 'include' })
@@ -217,7 +191,10 @@ class NewEntryForm extends React.Component<any, any> {
                 this.setState({ visibilityConditions: rq });
                 // loading participant for editing
                 if(props.match.params.id) {
-                    this.loadUserDetails();
+                    this.loadUserDetails(props.match.params.id);
+                }
+                if (props.id) {
+                    this.loadUserDetails(props.id);
                 }
             });
         if(!this.state.loaded) {
@@ -226,67 +203,6 @@ class NewEntryForm extends React.Component<any, any> {
                 loaded: true
             });
         }
-    }
-
-    loadUserDetails() {
-        const url:string = this.props.apiLinks.allParticipants + this.props.match.params.id;
-        fetch(url, { credentials: 'include',
-            headers: { 'Content-Type': 'application/json' },
-            method: 'get',
-        }).then(response => response.json())
-          .then(json => {
-              // set date correctly
-              const d = new Date(Date.parse(json.eventDate));
-              const dateAsString = this.procDate(d);
-              const nonParty:boolean = json.partyName === "NonParty";
-              let whichAdministration: string = '';
-              if (!nonParty) {
-                  if ([0, '', null].indexOf(json.citycorporationId) < 0) {
-                      whichAdministration = 'CityCorp';
-                  } else if ([0, '', null].indexOf(json.municipalityId) < 0) {
-                      whichAdministration = 'Municipality';
-                  } else {
-                      whichAdministration = '';
-                  }
-              }
-              const whatToShow = this.whichFieldsToDisplay(json.committeeName);
-              this.setState({
-                  current: {
-                    eventDate: dateAsString || '',
-                    eventName: json.eventName || '',
-                    participantAge: json.age || '',
-                    participantApprovalStatus: json.approvalStatus || '',
-                    participantCityCorporation: json.citycorporationId || '',
-                    participantCommittee: json.committeeName || '',
-                    participantDeleted: json.deleted,
-                    participantDesignation: json.designationName || '',
-                    participantDistrict: json.districtId || '',
-                    participantDivision: json.divisionId || '',
-                    participantEmail: json.email || '',
-                    participantGender: json.gender || '',
-                    participantId: json.participantId || '',
-                    participantMunicipality: json.municipalityId || '',
-                    participantName: json.name || '',
-                    participantOrganization: json.organizationName || '',
-                    participantPartyId: json.partyId || '',
-                    participantPhone: json.phone || '',
-                    participantRoleName: json.roleName || '',
-                    participantUnion: json.unionId || '',
-                    participantUnionWard: json.unionWard || '',
-                    participantThana: json.thanaId || '',
-                    participantUpazila: json.upazilaId || '',
-                    participantUserName: json.userName || '',
-                    participantWard: json.ward || '',
-                    participantWhichCommittee: json.instituteName || '',
-                    whichAdministration: whichAdministration || '',
-                  },
-                  editingParticipant: true,
-                  nonParty,
-                  phoneIsValid: true,
-                  updatePending: true,
-                  whatToShow,
-              });
-          });
     }
 
     public checkForChange(fields: string[]) {
@@ -372,58 +288,66 @@ class NewEntryForm extends React.Component<any, any> {
         }
     }
 
-    public handleNewParticipantClick = () => {
-        if(!this.validEntries()) {
-            return;
-        }
-        const parent = this;
-        let url = this.props.apiLinks.saveParticipant;
-        if(this.state.current.participantId != null) {
-            url += '?participantId=' + this.state.current.participantId
-        }
+    loadUserDetails(id: string) {
+        const url: string = this.props.apiLinks.allParticipants + id;
         fetch(url, {
-            body: JSON.stringify(this.state.current),
             credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
-            method: 'post',
-        })
-        .then((response:any) => {
-            if(response.url.endsWith('login')) {
-                parent.setState({
-                    hasError: true,
-                    message: "You've been logged out, please relogin in another window and try to save again"
-                });
-            } else{
-                return response.json();
-            }
-        })
-        .then(json => {
-            localStorage.setItem('lastEventName', parent.state.current.eventName);
-            localStorage.setItem('lastEventDate', parent.state.current.eventDate);
-            if(json.id) {
-                parent.setState({
-                    hasError: false,
-                    message: null,
-                    notice: {
-                        color: "success",
-                        message: "Participant Saved",
+            method: 'get',
+        }).then(response => response.json())
+            .then(json => {
+                // set date correctly
+                const d = new Date(Date.parse(json.eventDate));
+                const dateAsString = this.procDate(d);
+                const nonParty: boolean = json.partyName === "NonParty";
+                let whichAdministration: string = '';
+                if (!nonParty) {
+                    if ([0, '', null].indexOf(json.citycorporationId) < 0) {
+                        whichAdministration = 'CityCorp';
+                    } else if ([0, '', null].indexOf(json.municipalityId) < 0) {
+                        whichAdministration = 'Municipality';
+                    } else {
+                        whichAdministration = '';
                     }
+                }
+                const whatToShow = this.whichFieldsToDisplay(json.committeeName);
+                this.setState({
+                    current: {
+                        eventDate: dateAsString || '',
+                        eventName: json.eventName || '',
+                        participantAge: json.age || '',
+                        participantApprovalStatus: json.approvalStatus || '',
+                        participantCityCorporation: json.citycorporationId || '',
+                        participantCommittee: json.committeeName || '',
+                        participantDeleted: json.deleted,
+                        participantDesignation: json.designationName || '',
+                        participantDistrict: json.districtId || '',
+                        participantDivision: json.divisionId || '',
+                        participantEmail: json.email || '',
+                        participantGender: json.gender || '',
+                        participantId: json.participantId || '',
+                        participantMunicipality: json.municipalityId || '',
+                        participantName: json.name || '',
+                        participantOrganization: json.organizationName || '',
+                        participantPartyId: json.partyId || '',
+                        participantPhone: json.phone || '',
+                        participantRoleName: json.roleName || '',
+                        participantUnion: json.unionId || '',
+                        participantUnionWard: json.unionWard || '',
+                        participantThana: json.thanaId || '',
+                        participantUpazila: json.upazilaId || '',
+                        participantUserName: json.userName || '',
+                        participantWard: json.ward || '',
+                        participantWhichCommittee: json.instituteName || '',
+                        whichAdministration: whichAdministration || '',
+                    },
+                    editingParticipant: true,
+                    nonParty,
+                    phoneIsValid: true,
+                    updatePending: true,
+                    whatToShow,
                 });
-                this.setState({ resetting: true });
-                setTimeout(() => {
-                    parent.setState(parent.setDefaultState());
-                    this.setState({ resetting: false });
-                    this.props.history.push('/create');
-                    this.forceUpdate();
-                }, 2000);
-            } else {
-                localStorage.setItem('lastEnteredData', JSON.stringify(parent.state.current));
-                parent.setState({
-                    hasError: true,
-                    message: "Failed to save"
-                });
-            }
-        });
+            });
     }
 
     // display fields according to a set of rules.
@@ -494,6 +418,8 @@ class NewEntryForm extends React.Component<any, any> {
                 },
                 update: this.updateCurrentFieldWithValue,
                 whatChanged: this.state.whatChanged,
+                inline: false,
+                size: "sm"
             },
             layout: [{
                 fields: [
@@ -604,7 +530,7 @@ class NewEntryForm extends React.Component<any, any> {
                         return {
                             extra: committee.extraDetails,
                             label: committee.name,
-                            value: committee.name,
+                            value: committee.name
                         }
                     }, source: props.apiLinks.committee,
                     value: this.state.current.participantCommittee,
@@ -825,14 +751,12 @@ class NewEntryForm extends React.Component<any, any> {
                         <FormFields fields={fields} key="whateverItWas"/>
                     </Form>
                     <hr/>
-                    {this.state.hasError &&
-                    <Alert color="danger">
-                        {this.state.message}
-                    </Alert>}
+                    {this.state.hasError && <Alert color="danger">{this.state.message}</Alert>}
                     <Button size="lg" color="success"
                             onClick={this.handleNewParticipantClick}>
                         Save Participant
-                    </Button>
+                    </Button>{' '}
+                    {this.props.id && <Button size="lg" color="danger" onClick={this.props.doneEditing}>Cancel</Button>}
                 </React.Fragment>}
         </React.Fragment>
     }

@@ -1,6 +1,7 @@
 package org.di.participantdb.models;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
@@ -21,16 +22,22 @@ import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 
+import lombok.Data;
+import lombok.experimental.Accessors;
 import org.di.participantdb.Location;
 import org.di.participantdb.models.LocationInterface;
+
+import static javax.persistence.GenerationType.AUTO;
 import static javax.persistence.GenerationType.SEQUENCE;
 
+@Accessors(chain = true)
+@Data
 @Entity
 @Table(name="districts", schema = "location")
-public class District implements LocationInterface, Serializable {
+public class District implements Serializable {
 
     @Id
-    @GeneratedValue(strategy = SEQUENCE, generator = "district_generator")
+    @GeneratedValue(strategy = AUTO, generator = "district_generator")
     @SequenceGenerator(name="district_generator", sequenceName = "district_seq", allocationSize=1)
     @Column(name = "id", updatable = false, nullable = false)
     private long id;
@@ -39,44 +46,19 @@ public class District implements LocationInterface, Serializable {
     @Temporal(TemporalType.TIMESTAMP)
     private java.util.Date dateUpdated;
 
-    public long getId() {
-        return id;
-    }
-
     public Long getDistrictId() {
         return id;
     }
-    
-    public void setDateUpdated(java.util.Date dateUpdated) {
-        this.dateUpdated = dateUpdated;
-    }
-    
-    @JsonIgnore
-    public java.util.Date getDateUpdated() {
-        return dateUpdated;
-    }
 
     @ManyToOne(optional=false)
+    @JsonIgnoreProperties({"division", "getDivision", "districts"})
     @JoinColumn(name="division_id", referencedColumnName="id")
     private Division division;
-    public void setDivision(Division division) {
-        this.division = division;
-    }
-    
-    public Division getDivision() {
-        return division;
-    }
 
     @JsonProperty("upazilas")
+    @JsonIgnoreProperties({"district", "getDistrict", "upazila", "upazilas"})
     @OneToMany(mappedBy="district", targetEntity=Upazila.class, cascade=CascadeType.ALL)
     private List<Upazila> upazilas;
-    public void setUpazilas(List<Upazila> upazilas) {
-        this.upazilas = upazilas;
-    }
-    
-    public List<Upazila> getUpazilas() {
-        return upazilas;
-    }
 
     @JsonProperty("municipalities")
     @OneToMany(mappedBy="district", targetEntity=Municipality.class, cascade=CascadeType.ALL)
@@ -87,40 +69,8 @@ public class District implements LocationInterface, Serializable {
     @OneToMany(mappedBy="district", targetEntity=Thana.class, cascade=CascadeType.ALL)
     private List<Thana> thanas;
 
-    
+
     private String name;
-    
-    public void setName(String name) {
-        this.name = name;
-    }
-    
-    public String getName() {
-        return name;
-    }
 
-    @Override
-    public Location toLocation() {
-        return new Location(name, id, this.getChildLocations(), "district");
-    }
-
-    @Override
-    @JsonIgnore
-    public List<Location> getChildLocations() {
-        List<Location> locations = new ArrayList<Location>();
-        for (Upazila upazila: upazilas) {
-            locations.add(upazila.toLocation());
-        }
-        return locations;
-    }
-
-    
     private long geoCode;
-    
-    public void setGeocode(long geoCode) {
-        this.geoCode = geoCode;
-    }
-    
-    public long getGeocode() {
-        return geoCode;
-    }
 }

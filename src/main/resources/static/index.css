@@ -45,17 +45,20 @@ span.error {
 }
 
 .formLabel * {
-    font-size: .9em;
+    font-size: .8em;
     font-weight: bold;
     text-transform: uppercase !important;
-    display: block;
+    vertical-align: middle !important;
+}
+
+.formLabel {
     vertical-align: middle !important;
 }
 
 .formLabel label {
     display: block;
-    background: #eee !important;
-    padding: .5em 1em;
+    vertical-align: middle !important;
+    font-size: .6em;
 }
 
 .formLabel label.error {
@@ -65,6 +68,7 @@ span.error {
 
 .formTable td {
     vertical-align: middle !important;
+    border-bottom: .1em solid #E0E0E0;
 }
 
 .addSomeSpace {
@@ -92,4 +96,10 @@ span.error {
 
 .numbersOnRight {
     text-align: right;
+}
+
+.borderAdded {
+    border: 1px solid;
+    padding: 10px;
+    box-shadow: 5px 10px;
 }

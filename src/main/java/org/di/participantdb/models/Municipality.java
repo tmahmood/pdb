@@ -1,5 +1,9 @@
 package org.di.participantdb.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import lombok.*;
+import lombok.experimental.Accessors;
+
 import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
@@ -20,7 +24,8 @@ import javax.persistence.TemporalType;
 import static javax.persistence.GenerationType.SEQUENCE;
 
 
-
+@Accessors(chain = true)
+@Data
 @Entity
 @Table(name="municipalities", schema = "location")
 public class Municipality implements Serializable {
@@ -36,33 +41,14 @@ public class Municipality implements Serializable {
     private Date dateUpdated;
     
     private String name;
-    
-    public void setName(String name) {
-        this.name = name;
-    }
-    
-    public String getName() {
-        return name;
-    }
 
+    @JsonIgnoreProperties({"upazilas", "municipalities"})
     @ManyToOne(optional=false)
     @JoinColumn(name="district_id", referencedColumnName="id")
     private District district;
 
-    public long getId() {
-        return id;
-    }
-
     public long getMunicipalityId() {
         return id;
-    }
-    
-    public void setDateUpdated(Date dateUpdated) {
-        this.dateUpdated = dateUpdated;
-    }
-    
-    public Date getDateUpdated() {
-        return dateUpdated;
     }
 
     public long getDistrictId() {

@@ -1,5 +1,9 @@
 package org.di.participantdb.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import lombok.Data;
+import lombok.experimental.Accessors;
+
 import java.io.Serializable;
 import java.security.SecureRandom;
 import java.util.Date;
@@ -21,7 +25,8 @@ import javax.persistence.TemporalType;
 import static javax.persistence.GenerationType.SEQUENCE;
 
 
-
+@Accessors(chain = true)
+@Data
 @Entity
 @Table(name="unions", schema = "location")
 public class Union implements Serializable {
@@ -35,29 +40,13 @@ public class Union implements Serializable {
     @Column(name="date_updated")
     @Temporal(TemporalType.TIMESTAMP)
     private Date dateUpdated;
-    
-    private String name;
-    
-    public void setName(String name) {
-        this.name = name;
-    }
-    
-    public String getName() {
-        return name;
-    }
 
-    
+    private String name;
+
     private long geoCode;
-    
-    public void setGeocode(long geoCode) {
-        this.geoCode = geoCode;
-    }
-    
-    public long getGeocode() {
-        return geoCode;
-    }
 
     @ManyToOne(optional=false)
+    @JsonIgnoreProperties({"upazila", "getUpazila", "district"})
     @JoinColumn(name="upazila_id", referencedColumnName="id")
     private Upazila upazila;
 
@@ -67,14 +56,6 @@ public class Union implements Serializable {
 
     public long getUnionId() {
         return id;
-    }
-    
-    public void setDateUpdated(Date dateUpdated) {
-        this.dateUpdated = dateUpdated;
-    }
-    
-    public Date getDateUpdated() {
-        return dateUpdated;
     }
 
     public long getUpazilaId() {

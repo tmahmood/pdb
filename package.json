@@ -49,7 +49,7 @@
     "react-router-dom": "^4.2.2",
     "react-select": "^1.2.1",
     "react-table": "^6.8.2",
-    "reactjs_dynamic_form": "^0.0.21",
+    "reactjs_dynamic_form": "^0.0.31",
     "reactstrap": "^5.0.0",
     "text-encoder-lite": "^1.0.1"
   },

@@ -13,6 +13,10 @@ import java.util.ArrayList;
 import javax.persistence.OneToMany;
 import javax.persistence.CascadeType;
 import java.util.Date;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import lombok.Data;
+import lombok.experimental.Accessors;
 import org.di.participantdb.Location;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -22,9 +26,11 @@ import javax.persistence.GenerationType;
 import static javax.persistence.GenerationType.SEQUENCE;
 
 
+@Accessors(chain = true)
+@Data
 @Entity
 @Table(name="divisions", schema = "location")
-public class Division implements LocationInterface, Serializable {
+public class Division implements Serializable {
 
     @Id
     @GeneratedValue(strategy = SEQUENCE, generator = "division_generator")
@@ -35,81 +41,23 @@ public class Division implements LocationInterface, Serializable {
     @Column(name="date_updated")
     @Temporal(TemporalType.TIMESTAMP)
     private java.util.Date dateUpdated;
-    
+
     private long geoCode;
 
-    public long getId() {
-        return id;
-    }
-    
     public Long getDivisionId() {
         return id;
-    }
-    
-    public void setDateUpdated(Date dateUpdated) {
-        this.dateUpdated = dateUpdated;
-    }
-    
-    @JsonIgnore
-    public Date getDateUpdated() {
-        return dateUpdated;
     }
 
     @Column(unique=true)
     private String name;
-    
-    public void setName(String name) {
-        this.name = name;
-    }
-    
-    public String getName() {
-        return name;
-    }
 
     @OneToMany(mappedBy="division", targetEntity=District.class, cascade=CascadeType.ALL)
+    @JsonIgnoreProperties({"division", "getDivision"})
     @JsonProperty("districts")
     private List<District> districts;
-
-    public void setDistricts(List<District> districts) {
-        this.districts = districts;
-    }
-    
-    public List<District> getDistricts() {
-        return districts;
-    }
 
     @OneToMany(mappedBy="division", targetEntity=Citycorporation.class, cascade=CascadeType.ALL)
     @JsonProperty("citycorporations")
     private List<Citycorporation> citycorporations;
-    public void setCitycorporations(List<Citycorporation> citycorporations) {
-        this.citycorporations = citycorporations;
-    }
-    
-    public List<Citycorporation> getCitycorporations() {
-        return citycorporations;
-    }
 
-    @Override
-    public Location toLocation() {
-        return new Location(name, id, this.getChildLocations(), "division");
-    }
-
-    @Override
-    @JsonIgnore
-    public List<Location> getChildLocations() {
-        List<Location> locations = new ArrayList<Location>();
-        for (District district: districts) {
-            locations.add(district.toLocation());
-        }
-        return locations;
-    }
-
-    
-    public void setGeocode(long geoCode) {
-        this.geoCode = geoCode;
-    }
-    
-    public long getGeocode() {
-        return geoCode;
-    }
 }

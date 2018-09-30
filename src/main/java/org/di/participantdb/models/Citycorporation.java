@@ -15,12 +15,17 @@ import javax.persistence.ManyToOne;
 import javax.persistence.CascadeType;
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import lombok.*;
+import lombok.experimental.Accessors;
+
 import javax.persistence.GeneratedValue;
 import javax.persistence.SequenceGenerator;
 import javax.persistence.GenerationType;
 import static javax.persistence.GenerationType.SEQUENCE;
 
 
+@Accessors(chain = true)
+@Data
 @Entity
 @Table(name="citycorporations", schema = "location")
 public class Citycorporation implements Serializable {
@@ -29,53 +34,26 @@ public class Citycorporation implements Serializable {
     @GeneratedValue(strategy = SEQUENCE, generator = "citycorporation_generator")
     @SequenceGenerator(name="citycorporation_generator", sequenceName = "citycorporation_seq", allocationSize=1)
     @Column(name = "id", updatable = false, nullable = false)
-    
+
     private long id;
 
+    @JsonIgnore
     @Column(name="date_updated")
     @Temporal(TemporalType.TIMESTAMP)
     private Date dateUpdated;
 
-    public long getId() {
-        return id;
-    }
-
     public long getCityCorporationId() {
         return id;
     }
-    
+
     @Column(unique=true)
     String name;
-    public String getName() {
-        return name;
-    }
-    
-    public void setName(String Name) {
-        this.name = name;
-    }
 
-    
-    public void setDateUpdated(Date dateUpdated) {
-        this.dateUpdated = dateUpdated;
-    }
-    
-    @JsonIgnore
-    public Date getDateUpdated() {
-        return dateUpdated;
-    }
 
     @JsonIgnore
     @ManyToOne(optional=false)
     @JoinColumn(name="division_id", referencedColumnName="id")
     private Division division;
-
-    public void setDivision(Division division) {
-        this.division = division;
-    }
-    
-    public Division getDivision() {
-        return division;
-    }
 
     public Citycorporation() {
     }

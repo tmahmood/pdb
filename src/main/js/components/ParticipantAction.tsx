@@ -28,7 +28,6 @@ class ParticipantAction extends React.Component<any, IActionState> {
         if(cellInfo.original.participantId in props.rejected) {
             color = "danger";
         }
-
         const def: any = !props.trash && this.drawDefaultActions(cellInfo, props, color);
         const pending: any = props.pending && this.drawPendingRelatedActions(cellInfo, props);
         const trash: any = props.trash && this.drawTrashRelatedIcons(cellInfo, props);
@@ -77,7 +76,6 @@ class ParticipantAction extends React.Component<any, IActionState> {
                                      extra={cellInfo.original.participantId}
                                      pending={props.pending} icon="fas fa-check"/>
             }
-
             <ButtonReviewParticipant index={cellInfo.index}
                                      action={(index: any, extra: any) => {
                                          this.props.showReviewWindow(index, 'review')
@@ -87,7 +85,7 @@ class ParticipantAction extends React.Component<any, IActionState> {
 
             <ButtonReviewParticipant index={cellInfo.index}
                                      action={(index: any, extra: any) => {
-                                         props.history.push(props.apiLinks.participantEdit + extra);
+                                         this.props.showEditWindow(index, extra);
                                      }}
                                      color="primary"
                                      pending={props.pending} icon="fas fa-edit"
@@ -138,7 +136,6 @@ class ParticipantAction extends React.Component<any, IActionState> {
                               }}
                               extra={cellInfo.original.participantId}/>
     }
-
 }
 
 export default ParticipantAction;
