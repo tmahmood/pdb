@@ -36,19 +36,36 @@ class TestReporting(BaseTestClass):
         # find result
         self.maxDiff = None
         expected_result = [
-            {"count": 5, "eventName": "Event 01", "gender": "Female", "party.name": "AL",  "roleName": "ROLE_TEAM_NJSJ"},
-            {"count": 7, "eventName": "Event 01", "gender": "Male", "party.name": "AL",    "roleName": "ROLE_TEAM_NJSJ"},
-            {"count": 6, "eventName": "Event 02", "gender": "Female", "party.name": "BNP", "roleName": "ROLE_TEAM_NJSJ"},
-            {"count": 2, "eventName": "Event 02", "gender": "Male", "party.name": "BNP",   "roleName": "ROLE_TEAM_NJSJ"},
-            {"count": 3, "eventName": "Event 03", "gender": "Female", "party.name": "AL",  "roleName": "ROLE_TEAM_NJSJ"},
-            {"count": 4, "eventName": "Event 03", "gender": "Male", "party.name": "AL",    "roleName": "ROLE_TEAM_NJSJ"},
-            {"count": 1, "eventName": "Event 04", "gender": "Female", "party.name": "BNP", "roleName": "ROLE_TEAM_NJSJ"},
-            {"count": 4, "eventName": "Event 04", "gender": "Male", "party.name": "BNP",   "roleName": "ROLE_TEAM_NJSJ"},
+            {"roleName": "ROLE_TEAM_NJSJ", "count": 3, "eventName": "Event 01", "gender": "Female",
+             "party.name": "AL", },
+            {"roleName": "ROLE_TEAM_NJSJ", "count": 4, "eventName": "Event 01", "gender": "Male", "party.name": "AL", },
+
+            {"roleName": "ROLE_TEAM_NJSJ", "count": 4, "eventName": "Event 02", "gender": "Female",
+             "party.name": "BNP", },
+            {"roleName": "ROLE_TEAM_NJSJ", "count": 2, "eventName": "Event 02", "gender": "Male",
+             "party.name": "BNP", },
+
+            {"roleName": "ROLE_TEAM_NJSJ", "count": 3, "eventName": "Event 03", "gender": "Female",
+             "party.name": "JP", },
+            {"roleName": "ROLE_TEAM_NJSJ", "count": 3, "eventName": "Event 03", "gender": "Male", "party.name": "JP", },
+
+            {"roleName": "ROLE_TEAM_NJSJ", "count": 1, "eventName": "Event 04", "gender": "Female",
+             "party.name": "NonParty", },
+            {"roleName": "ROLE_TEAM_NJSJ", "count": 3, "eventName": "Event 04", "gender": "Male",
+             "party.name": "NonParty", },
+
+            {"roleName": "ROLE_TEAM_NJSJ", "count": 1, "eventName": "Event 05", "gender": "Female",
+             "party.name": "WPB", },
+            {"roleName": "ROLE_TEAM_NJSJ", "count": 3, "eventName": "Event 05", "gender": "Male",
+             "party.name": "WPB", },
+
+            {"roleName": "ROLE_TEAM_NJSJ", "count": 2, "eventName": "Event 06", "gender": "Female",
+             "party.name": "JASAD", },
+            {"roleName": "ROLE_TEAM_NJSJ", "count": 3, "eventName": "Event 06", "gender": "Male",
+             "party.name": "JASAD", },
         ]
         self.create_event_data_for_reporting()
-        url = PART_URL + 'report?month=1483207200000'
-        result = self.session_mngt.get(url).json()
-        url = PART_URL + 'teamReport?month=1483207200000'
+        url = f'{PART_URL}teamReport?month=1483207200000'
         result = self.session_mngt.get(url).json()
         self.assertListEqual(result, expected_result)
 

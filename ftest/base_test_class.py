@@ -41,7 +41,8 @@ class BaseTestClass(unittest.TestCase):
             resps = self.phelper.create_participants(by_whom, n, pt)
         else:
             resps = self.phelper.create_participants(self.session_entry, n, pt)
-        parties = {1201: 'AL', 1251: 'BNP', 1301: 'JP', 1351: 'NonParty'}
+        parties = {1201: 'AL', 1251: 'BNP', 1301: 'JP', 1351: 'NonParty',
+                   1352: 'WPB', 1353: 'JASAD', 1354: 'CPB'}
         for resp in resps:
             t = resp[1].data['participantRoleName']
             p = parties[resp[1].data['participantPartyId']]

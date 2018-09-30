@@ -14,7 +14,7 @@ class TestListingParticipants(BaseTestClass):
             self.session_entry,
             {'eventDate': '2017-1-4'}
         )
-        url = BASE_URL + "api/participants/" + pid
+        url = f'{BASE_URL}api/participants/{pid}'
         response = self.session_entry.patch(
             url, data=json.dumps({'approvalStatus': 4}),
             headers={
@@ -71,12 +71,12 @@ class TestListingParticipants(BaseTestClass):
         """
         responses = self.phelper.create_participants(self.session_entry, n=30)
         for _, _, pid in responses:
-            approve = PART_URL + pid + '/good'
+            approve = f'{PART_URL}{pid}/good'
             self.session_team.get(approve)
-        url = BASE_URL + 'user'
+        url = f'{BASE_URL}/user'
         response = self.session_mngt.get(url)
         self.assertIn('ROLE_MANAGER', response.json()['roles'])
-        url = PART_URL + '?page=0&size=1000'
+        url = f'{PART_URL}?page=0&size=1000'
         response = self.session_mngt.get(url)
         self.assertIn('_embedded', response.json())
         data = response.json()['_embedded']['participants']

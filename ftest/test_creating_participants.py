@@ -14,7 +14,7 @@ class TestCreatingParticipants(BaseTestClass):
             self.session_entry
         )
         response = self.session_entry.get(
-            BASE_URL + 'api/participants/' + response.json()["id"],
+            f'{BASE_URL}api/participants/{response.json()["id"]}',
             )
         loaded = response.json()
         self.assertIsNotNone(loaded['dateCreated'])
@@ -25,7 +25,7 @@ class TestCreatingParticipants(BaseTestClass):
             self.session_entry
         )
         response = self.session_entry.get(
-            BASE_URL + 'api/participants/' + response.json()["id"],
+            f'{BASE_URL}api/participants/{response.json()["id"]}',
             )
         loaded = response.json()
         self.assertEqual(loaded["phone"], participant.data["participantPhone"])
@@ -40,7 +40,7 @@ class TestCreatingParticipants(BaseTestClass):
             }
         )
         response = self.session_entry.get(
-            BASE_URL + 'api/participants/' + response.json()["id"],
+            f"{BASE_URL}api/participants/{response.json()['id']}",
             )
         loaded = response.json()
         self.assertEqual(loaded["partyName"], 'NonParty')
@@ -84,7 +84,7 @@ class TestCreatingParticipants(BaseTestClass):
             self.session_entry, edata
         )
         response = self.session_entry.get(
-            BASE_URL + 'api/participants/' + response.json()["id"],
+            f'{BASE_URL}api/participants/{response.json()["id"]}'
             )
         loaded = response.json()
         self.assertEqual(loaded["phone"], participant.data["participantPhone"])
@@ -101,7 +101,7 @@ class TestCreatingParticipants(BaseTestClass):
             }
         )
         self.session_entry.get(
-            BASE_URL + 'api/participants/' + response.json()["id"],
+            f'{BASE_URL}api/participants/{response.json()["id"]}',
         )
 
         response = self.session_entry.get(f'{BASE_URL}api/events')
@@ -115,6 +115,5 @@ class TestCreatingParticipants(BaseTestClass):
         )
         response = self.session_entry.get(f'{BASE_URL}api/events')
         list_of_events = response.json()['_embedded']['events']
-        print(list_of_events)
         self.assertTrue(len(list_of_events), 1)
         self.assertEqual(list_of_events[0]['eventName'], 'Something Something')

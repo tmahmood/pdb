@@ -56,7 +56,7 @@ class TestListingPendingParticipants(BaseTestClass):
         """pending participants approved by teams"""
         responses = self.phelper.create_participants(self.session_entry, n=10)
         for res, p, pid in responses:
-            approve = PART_URL + pid + '/good'
+            approve = f'{PART_URL}{pid}/good'
             self.session_team.get(approve)
         search_param = {
             'userName': [
@@ -64,7 +64,7 @@ class TestListingPendingParticipants(BaseTestClass):
             ]
         }
         search_str = build_search_str(search_param)
-        url = PART_URL + '/pending?page=0&size=1000&filter=%s' % search_str
+        url = f'{PART_URL}/pending?page=0&size=1000&filter={search_str}'
         response = self.session_mngt.get(url)
         self.assertEqual(response.status_code, 200)
         self.assertIsNotNone(response.json()['_embedded'])

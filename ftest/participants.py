@@ -15,7 +15,7 @@ class EditingParticipant(object):
     """docstring for EditingParticipant"""
     def __init__(self, json):
         super(EditingParticipant, self).__init__()
-        self.json = jsoN
+        self.json = json
         self.id = json["participantId"]
         self.data = {'eventName': json['eventName'], 'eventDate': set_event_date(json['eventDate']),
                      'participantName': json['name'], 'participantDesignation': json['designationName'],

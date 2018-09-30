@@ -11,7 +11,7 @@ class TestApprovingParticipants(BaseTestClass):
         """approve participants"""
         response, p, pid = self.phelper.create_a_participant(
             self.session_entry)
-        approve = PART_URL + pid + '/good'
+        approve = f"{PART_URL}{pid}/good"
         # approve it
         response = self.session_team.get(approve)
         self.assertEqual(response.status_code, 202)
@@ -22,13 +22,13 @@ class TestApprovingParticipants(BaseTestClass):
         json_d = response.json()
         self.assertIsNotNone(response.status_code == 202)
         self.assertEqual(json_d, 'Success')
-        response = self.session_team.get(PART_URL + pid)
+        response = self.session_team.get(f'{PART_URL}{pid}')
         self.assertEqual(response.json()['approvalStatus'], 4)
 
     def test_approving_multiple_participants(self):
         """approve multiple participants at once"""
         self.phelper.create_participants(self.session_entry, 5)
-        approve_url = PART_URL + 'approveAll'
+        approve_url = f'{PART_URL}approveAll'
         response = self.session_team.post(
             approve_url,
             data=json.dumps(self.phelper.dummies),
@@ -37,7 +37,7 @@ class TestApprovingParticipants(BaseTestClass):
             }
         )
         self.assertEqual(response.status_code, 200)
-        url = PART_URL + '/?page=0&size=1000'
+        url = f'{PART_URL}/?page=0&size=1000'
         response = self.session_mngt.get(url)
         self.assertEqual(response.status_code, 200)
         self.assertIn('_embedded', response.json())
@@ -49,7 +49,7 @@ class TestApprovingParticipants(BaseTestClass):
         """reject participant with note"""
         response, p, pid = self.phelper.create_a_participant(
             self.session_entry)
-        url = APRV_URL + 'update'
+        url = f'{APRV_URL}update'
         data = dict(
             zip([int(pid)], [{'rejected': {
                 'ward': 'Check WRD',
@@ -63,9 +63,9 @@ class TestApprovingParticipants(BaseTestClass):
             })
         jdata = response.json()
         self.assertIsNotNone(jdata)
-        self.assertIn(pid, jdata)
+        self.assertIn(f'{pid}', jdata)
         for note_id in jdata:
-            url = '%s%s' % (APRV_URL, jdata[note_id])
+            url = f'{APRV_URL}{jdata[note_id]}'
             response = self.session_mngt.get(url)
             self.assertEqual(response.status_code, 200)
             note_data = response.json()
