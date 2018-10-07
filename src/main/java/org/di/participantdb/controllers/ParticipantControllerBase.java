@@ -9,6 +9,8 @@ import org.di.participantdb.models.QParticipant;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.AuthorityUtils;
 
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
 import java.io.IOException;
 import java.security.Principal;
 import java.time.Instant;
@@ -17,6 +19,9 @@ import java.time.ZoneId;
 import java.util.*;
 
 public class ParticipantControllerBase {
+
+    @PersistenceContext
+    private EntityManager em;
 
     private Optional<BooleanExpression> getFiltering(Optional<String> filter, QParticipant qparticipant) throws IOException {
         // filtering
@@ -180,9 +185,7 @@ public class ParticipantControllerBase {
         List<BooleanExpression> conditionList = new ArrayList<>();
         try {
             Optional<BooleanExpression> tmp = getFiltering(filter, qparticipant);
-            if (tmp.isPresent()) {
-                conditionList.add(tmp.get());
-            }
+            tmp.ifPresent(conditionList::add);
         } catch(Exception e){
             e.printStackTrace();
         }
@@ -192,68 +195,110 @@ public class ParticipantControllerBase {
             checkDeleted = qparticipant.deleted.isTrue();
         }
         conditionList.add(checkDeleted);
-        if (userIsaManager(authorities)) {
-            if(pending) {
-                BooleanExpression isPending = qparticipant.approvalStatus.lt(Approvals.FINAL)
-                        .and(qparticipant.approvalStatus.goe(Approvals.TEAM));
-                conditionList.add(isPending);
-            }
-        } else if (isRoleTeamLeader(authorities)) {
-            String userRole = null;
-            for (String role : authorities) {
-                if (role.startsWith("ROLE_TEAM_")) {
-                    userRole = role;
-                    break;
-                }
-            }
-            if (userRole == null) {
-                // if user role is not mentioned, there's something not right,
-                // return only user based result
-                conditionList.add(userEqualsTo);
-            } else {
-                BooleanExpression ifBelongsToTeam = qparticipant.roleName.eq(userRole);
-                if(pending) {
-                    BooleanExpression isNotTeamApproved = qparticipant.approvalStatus.lt(Approvals.TEAM);
-                    BooleanExpression isNotRejected = qparticipant.approvalStatus.gt(Approvals.REJECTED);
-                    conditionList.add(ifBelongsToTeam
-                            .and(isNotTeamApproved)
-                            .and(isNotRejected)
-                    );
-                } else {
-                    conditionList.add(ifBelongsToTeam);
-                }
-            }
-        } else {
-            BooleanExpression isPending = qparticipant.approvalStatus.lt(Approvals.TEAM);
-            if(pending) {
-                conditionList.add(isPending.and(userEqualsTo));
-            } else {
-                conditionList.add(userEqualsTo);
-            }
-        }
-        search.ifPresent(s -> conditionList.add(getSearchCondition(s)));
+        whenUserIsManager(conditionList, authorities, pending, qparticipant);
+        whenUserIsTeamLeader(conditionList, authorities, pending, qparticipant, userEqualsTo);
+        whenUserIsWYC(conditionList, authorities, pending, qparticipant);
+        whenUserIsDataEntry(conditionList, authorities, pending, qparticipant, userEqualsTo);
         Optional<BooleanExpression> conditions = Optional.empty();
         for (BooleanExpression _query : conditionList) {
             conditions = Optional.ofNullable(conditions.map(q -> q.and(_query)).orElse(_query));
         }
-        System.out.println("[[[");
-        System.out.println(conditions);
-        System.out.println("]]]");
         return conditions;
     }
 
+    private void whenUserIsWYC(List<BooleanExpression> conditionList, Set<String> authorities,
+                               boolean pending, QParticipant qparticipant) {
+        if(!userIsaWYC(authorities)) {
+            return;
+        }
+        // now only find the participants belonging to this region
+        // check which users belongs to this users region
+        String userLocation = getRegionFromAuthority(authorities);
+        BooleanExpression userWithRole = qparticipant.region.contains(userLocation);
+        if (pending) {
+            userWithRole.and(
+                    qparticipant.approvalStatus.eq(Approvals.NEW)
+                            .or(qparticipant.approvalStatus.eq(Approvals.REJECTED))
+                            .or(qparticipant.approvalStatus.eq(Approvals.REVISED))
+            );
+        }
+        conditionList.add(userWithRole);
+    }
 
-    public Set<String> getAuthorities(Principal user) {
+    String getRegionFromAuthority(Set<String> authorities) {
+        return authorities.stream().filter(authority -> authority.startsWith("ROLE_ENTRY_")).findFirst().orElse("ROLE_ENTRY_DHAK");
+    }
+
+    // team member, who approves for team
+    private void whenUserIsManager(List<BooleanExpression> conditionList, Set<String> authorities,
+                                   boolean pending, QParticipant qparticipant) {
+        if (userIsNotAManager(authorities)) {
+            return;
+        }
+        if (pending) {
+            conditionList.add(qparticipant.approvalStatus.eq(Approvals.WYC));
+        }
+    }
+
+    private void whenUserIsDataEntry(List<BooleanExpression> conditionList, Set<String> authorities, boolean pending,
+                                     QParticipant qparticipant, BooleanExpression userEqualsTo) {
+        if(!isDataEntryUser(authorities)) {
+            return;
+        }
+        BooleanExpression isPending = qparticipant.approvalStatus.lt(Approvals.WYC);
+        if (pending) {
+            conditionList.add(isPending.and(userEqualsTo));
+        } else {
+            conditionList.add(userEqualsTo);
+        }
+    }
+
+    private void whenUserIsTeamLeader(List<BooleanExpression> conditionList, Set<String> authorities,
+                                      boolean pending, QParticipant qparticipant,
+                                      BooleanExpression userEqualsTo) {
+        if (!isRoleTeamLeader(authorities)) {
+            return;
+        }
+        String userRole = null;
+        for (String role : authorities) {
+            if (role.startsWith("ROLE_TEAM_")) {
+                userRole = role;
+                break;
+            }
+        }
+        if (userRole == null) {
+            conditionList.add(userEqualsTo);
+        } else {
+            BooleanExpression ifBelongsToTeam = qparticipant.roleName.eq(userRole);
+            if (pending) {
+                BooleanExpression isNotTeamApproved = qparticipant.approvalStatus.lt(Approvals.TEAM);
+                BooleanExpression isNotRejected = qparticipant.approvalStatus.gt(Approvals.REJECTED);
+                conditionList.add(ifBelongsToTeam.and(isNotTeamApproved).and(isNotRejected));
+            } else {
+                conditionList.add(ifBelongsToTeam);
+            }
+        }
+    }
+
+
+    Set<String> getAuthorities(Principal user) {
         return AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
     }
 
+    private boolean isDataEntryUser(Set<String> authorities) {
+        return authorities.contains("ROLE_DATA_ENTRY");
+    }
 
     boolean isRoleTeamLeader(Set<String> authorities) {
         return authorities.contains("ROLE_PARTICIPANT_TEAM_APPROVAL");
     }
 
-    boolean userIsaManager(Set<String> authorities) {
-        return authorities.contains("ROLE_MANAGER") || authorities.contains("ROLE_ADMIN") || authorities.contains("ROLE_DIRECTOR");
+    boolean userIsNotAManager(Set<String> authorities) {
+        return !authorities.contains("ROLE_APPROVAL_STAGE_3");
+    }
+
+    boolean userIsaWYC(Set<String> authorities) {
+        return authorities.contains("ROLE_APPROVAL_STAGE_1") || authorities.contains("ROLE_APPROVAL_STAGE_2");
     }
 
     Optional<BooleanExpression> getManagementConditions(Optional<BooleanExpression> conditions, Set<String> authorities, QParticipant qparticipant) {

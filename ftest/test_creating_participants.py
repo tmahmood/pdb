@@ -16,9 +16,9 @@ class TestCreatingParticipants(BaseTestClass):
     def test_problem_with_date_created(self):
         """create a participant check date issue"""
         response, _, _ = self.phelper.create_a_participant(
-            self.session_entry
+            self.session_dhak
         )
-        response = self.session_entry.get(
+        response = self.session_dhak.get(
             f'{BASE_URL}api/participants/{response.json()["id"]}',
             )
         loaded = response.json()
@@ -27,24 +27,25 @@ class TestCreatingParticipants(BaseTestClass):
     def test_create_new_participant(self):
         """create a participant"""
         response, participant, _ = self.phelper.create_a_participant(
-            self.session_entry
+            self.session_dhak
         )
-        response = self.session_entry.get(
+        response = self.session_dhak.get(
             f'{BASE_URL}api/participants/{response.json()["id"]}',
             )
         loaded = response.json()
         self.assertEqual(loaded["phone"], participant.data["participantPhone"])
         self.assertEqual(loaded["approvalStatus"], 1)
+        self.assertEqual(loaded['region'], "ROLE_ENTRY_DHAK")
 
     def test_create_new_non_party_participant(self):
         """create a non-party participant"""
         response, participant, _ = self.phelper.create_a_participant(
-            self.session_entry, {
+            self.session_dhak, {
                 'participantPartyId': 1351,
                 'participantCommittee': ''
             }
         )
-        response = self.session_entry.get(
+        response = self.session_dhak.get(
             f"{BASE_URL}api/participants/{response.json()['id']}",
             )
         loaded = response.json()
@@ -55,21 +56,21 @@ class TestCreatingParticipants(BaseTestClass):
     def test_editing(self):
         """Load from pending/rejected/revised entries, edit and check status
         """
-        _, _, pid = self.phelper.create_a_participant(self.session_entry)
-        response = self.session_entry.get(
+        _, _, pid = self.phelper.create_a_participant(self.session_dhak)
+        response = self.session_dhak.get(
             BASE_URL + 'api/participants/%s' % pid,
             verify=False
         )
         participant = EditingParticipant(response.json())
-        assert participant.data["userName"] == 'entry_raj'
+        assert participant.data["userName"] == 'region_dhak'
         assert participant.id == participant.json["participantId"]
-        response = self.session_entry.post(
+        response = self.session_dhak.post(
             BASE_URL + 'api/participants/save?participantId=%s'
             % participant.id,
             json=participant.data
         )
         self.assertEqual(response.status_code, 200)
-        response = self.session_entry.get(
+        response = self.session_dhak.get(
             BASE_URL + 'api/participants/%s' % participant.id,
             )
         loaded = response.json()
@@ -86,9 +87,9 @@ class TestCreatingParticipants(BaseTestClass):
                  'participantOrganization': _faker.company(), 'participantWard': "32",
                  'whichAdministration': "CityCorp"}
         response, participant, pid = self.phelper.create_a_participant(
-            self.session_entry, edata
+            self.session_dhak, edata
         )
-        response = self.session_entry.get(
+        response = self.session_dhak.get(
             f'{BASE_URL}api/participants/{response.json()["id"]}'
             )
         loaded = response.json()
@@ -100,25 +101,25 @@ class TestCreatingParticipants(BaseTestClass):
     def test_event_names_with_extra_spacing(self):
         """create a participant with events name with different space and case"""
         response, participant, _ = self.phelper.create_a_participant(
-            self.session_entry, extra_data={
+            self.session_dhak, extra_data={
                 'eventName': 'Something  Something',
                 'eventDate': '2018-3-4'
             }
         )
-        self.session_entry.get(
+        self.session_dhak.get(
             f'{BASE_URL}api/participants/{response.json()["id"]}',
         )
 
-        response = self.session_entry.get(f'{BASE_URL}api/events')
+        response = self.session_dhak.get(f'{BASE_URL}api/events')
         list_of_events = response.json()['_embedded']['events']
         self.assertEqual(list_of_events[0]['eventName'], 'Something Something')
         self.phelper.create_a_participant(
-            self.session_entry, extra_data={
+            self.session_dhak, extra_data={
                 'eventName': ' Something  something ',
                 'eventDate': '2018-3-4'
             }
         )
-        response = self.session_entry.get(f'{BASE_URL}api/events')
+        response = self.session_dhak.get(f'{BASE_URL}api/events')
         list_of_events = response.json()['_embedded']['events']
         self.assertTrue(len(list_of_events), 1)
         self.assertEqual(list_of_events[0]['eventName'], 'Something Something')

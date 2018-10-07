@@ -28,8 +28,8 @@ class TestReporting(BaseTestClass):
         self.create_and_count(pt_4, count)
         pt_5 = {'participantRoleName': 'ROLE_TEAM_PARTY_TRAINING',
                 'eventDate': '2018-2-20'}
-        self.phelper.create_participants(self.session_entry, 5, pt_5)
-        jsn, result_str = compare_results(url, self.session_mngt, count)
+        self.phelper.create_participants(self.session_bari, 5, pt_5)
+        jsn, result_str = compare_results(url, self.session_dhak, count)
         self.assertEqual(jsn, result_str)
 
     def test_reporting_by_event_monthly_for_team(self):
@@ -66,7 +66,7 @@ class TestReporting(BaseTestClass):
         ]
         self.create_event_data_for_reporting()
         url = f'{PART_URL}teamReport?month=1483207200000'
-        result = self.session_mngt.get(url).json()
+        result = self.session_dhak.get(url).json()
         self.assertListEqual(result, expected_result)
 
     def test_reporting_by_month_for_entry(self):
@@ -76,16 +76,16 @@ class TestReporting(BaseTestClass):
         pt_2 = {'participantRoleName': 'ROLE_TEAM_NJSJ', 'eventDate': '2017-1-15'}
         pt_3 = {'participantRoleName': 'ROLE_TEAM_FELLOWSHIP', 'eventDate': '2017-1-08'}
         pt_4 = {'participantRoleName': 'ROLE_TEAM_PARTY_TRAINING', 'eventDate': '2017-1-20'}
-        self.create_and_count(pt_1, count_se, by_whom=self.session_entry)
-        self.create_and_count(pt_2, count_se, by_whom=self.session_entry)
-        self.create_and_count(pt_3, count_se, by_whom=self.session_entry)
-        self.create_and_count(pt_4, count_se, by_whom=self.session_entry)
+        self.create_and_count(pt_1, count_se, by_whom=self.session_dhak)
+        self.create_and_count(pt_2, count_se, by_whom=self.session_dhak)
+        self.create_and_count(pt_3, count_se, by_whom=self.session_dhak)
+        self.create_and_count(pt_4, count_se, by_whom=self.session_dhak)
         count_rb = {}
         self.create_and_count(pt_1, count_rb, by_whom=self.session_bari)
         self.create_and_count(pt_2, count_rb, by_whom=self.session_bari)
         self.create_and_count(pt_3, count_rb, by_whom=self.session_bari)
         self.create_and_count(pt_4, count_rb, by_whom=self.session_bari)
-        jsn, result_str = compare_results(url, self.session_entry, count_se)
+        jsn, result_str = compare_results(url, self.session_dhak, count_se)
         self.assertEqual(jsn, result_str)
         jsn, result_str = compare_results(url, self.session_bari, count_rb)
         self.assertEqual(jsn, result_str)

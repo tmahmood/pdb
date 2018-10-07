@@ -58,10 +58,10 @@ public class Division implements Serializable {
 
     @OneToMany(mappedBy="division", targetEntity=Citycorporation.class, cascade=CascadeType.ALL)
     @JsonProperty("citycorporations")
+    @JsonIgnoreProperties({"division"})
     private List<Citycorporation> citycorporations;
 
     public String toString() {
         return name;
     }
-
 }

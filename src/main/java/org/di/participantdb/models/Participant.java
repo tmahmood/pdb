@@ -1,7 +1,7 @@
 package org.di.participantdb.models;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import lombok.Data;
+import lombok.*;
 import lombok.experimental.Accessors;
 import org.di.participantdb.enums.Gender;
 
@@ -97,7 +97,11 @@ public class Participant extends AuditModel implements Serializable {
 
     @Column(name="role_name")
     private String roleName;
-    
+
+    @Column(name="region")
+    private String region;
+
+
     @Column(name="approval_status")
     private int approvalStatus = 0;
 
@@ -105,6 +109,9 @@ public class Participant extends AuditModel implements Serializable {
     private List<Approval> approval;
     
     private boolean deleted = false;
+
+    public Participant() {
+    }
 
     // {{{
     public String getEventName(){

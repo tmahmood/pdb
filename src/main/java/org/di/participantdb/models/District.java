@@ -74,6 +74,7 @@ public class District implements Serializable {
 
     private long geoCode;
 
+    @Override
     public String toString() {
         return name;
     }

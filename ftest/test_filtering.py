@@ -18,8 +18,8 @@ class TestParticipantFiltering(BaseTestClass):
         _faker = faker.Faker()
         for i in range(30):
             data = {'participantPhone':  _faker.numerify('01823232##')}
-            self.phelper.create_a_participant(self.session_entry, data)
-        self.phelper.create_participants(self.session_entry, 30)
+            self.phelper.create_a_participant(self.session_dhak, data)
+        self.phelper.create_participants(self.session_dhak, 30)
         search_param = {
             'phone': '01823232'
         }
@@ -39,7 +39,7 @@ class TestParticipantFiltering(BaseTestClass):
 
     def test_filtering_by_gender(self):
         """filter by gender"""
-        self.phelper.create_participants(self.session_entry, 30)
+        self.phelper.create_participants(self.session_dhak, 30)
         search_param = {
             'gender': [
                 {"value": 'Female'},
@@ -67,8 +67,8 @@ class TestParticipantFiltering(BaseTestClass):
             'eventName': 'A Event For Test Pt-2',
             'eventDate': '2017-1-10'
         }
-        self.phelper.create_participants(self.session_entry, 5, event_info_1)
-        self.phelper.create_participants(self.session_entry, 5, event_info_2)
+        self.phelper.create_participants(self.session_dhak, 5, event_info_1)
+        self.phelper.create_participants(self.session_dhak, 5, event_info_2)
         search_param = {
             'events': [
                 {"value": 'A Event For Test Pt-1'},
@@ -99,8 +99,8 @@ class TestParticipantFiltering(BaseTestClass):
             'eventName': 'A Event For Test Pt-2',
             'eventDate': '2017-1-10'
         }
-        self.phelper.create_participants(self.session_entry, 5, event_info_1)
-        self.phelper.create_participants(self.session_entry, 5, event_info_2)
+        self.phelper.create_participants(self.session_dhak, 5, event_info_1)
+        self.phelper.create_participants(self.session_dhak, 5, event_info_2)
         search_param = {
             'events': [
                 {"value": 'A Event For Test Pt-1'},
@@ -108,8 +108,8 @@ class TestParticipantFiltering(BaseTestClass):
             ]
         }
         search_str = build_search_str(search_param)
-        url = PART_URL + '/pending?page=0&size=1000&filter=%s' % search_str
-        response = self.session_team.get(url)
+        url = PART_URL + '/pending?filter=%s' % search_str
+        response = self.session_wyc_dhak.get(url)
         self.assertEqual(response.status_code, 200)
         jsn = response.json()
         self.assertIn('_embedded', jsn)
@@ -145,8 +145,8 @@ class TestParticipantFiltering(BaseTestClass):
             'eventName': 'A Event For Test Pt-2',
             'eventDate': '2017-1-10'
         }
-        self.phelper.create_participants(self.session_entry, 5, event_info_1)
-        self.phelper.create_participants(self.session_entry, 5, event_info_2)
+        self.phelper.create_participants(self.session_dhak, 5, event_info_1)
+        self.phelper.create_participants(self.session_dhak, 5, event_info_2)
         search_param = {
             'events': [
                 {"value": 'A Event For Test Pt-1'},
@@ -155,23 +155,20 @@ class TestParticipantFiltering(BaseTestClass):
         }
         # search pending data from management, which should be 0
         search_str = build_search_str(search_param)
-        url = PART_URL + '/pending?page=0&size=1000&filter=%s' % search_str
-        response = self.session_mngt.get(url)
+        url = PART_URL + '/pending?filter=%s' % search_str
+        response = self.session_team.get(url)
         self.assertEqual(response.status_code, 200)
         self.assertNotIn('_embedded', response.json())
         # Now approve
         approve_url = PART_URL + 'approveAll'
-        response = self.session_team.post(
+        self.session_wyc_dhak.post(
             approve_url,
             data=json.dumps(self.phelper.dummies),
-            headers={
-                'Content-Type': 'application/json'
-            }
+            headers={'Content-Type': 'application/json'}
         )
-        self.assertEqual(response.status_code, 200)
-        # manamgement will get participants upto team approved
+        # management will get participants upto team approved
         # search pending data from management, which now should be 10
-        response = self.session_mngt.get(url)
+        response = self.session_team.get(url)
         self.assertEqual(response.status_code, 200)
         data = response.json()['_embedded']['participants']
         self.assertEqual(len(data), 10)
@@ -186,8 +183,8 @@ class TestParticipantFiltering(BaseTestClass):
             'participantDivision': 2,
             'participantDistrict': 7
         }
-        self.phelper.create_participants(self.session_entry, 5, p_info_1)
-        self.phelper.create_participants(self.session_entry, 5, p_info_2)
+        self.phelper.create_participants(self.session_dhak, 5, p_info_1)
+        self.phelper.create_participants(self.session_dhak, 5, p_info_2)
         search_param = {
             'divisions': [
                 {"value": 2},
@@ -212,8 +209,8 @@ class TestParticipantFiltering(BaseTestClass):
         p_info_2 = {
             'participantOrganization': 'Rebel Team',
         }
-        self.phelper.create_participants(self.session_entry, 5, p_info_2)
-        self.phelper.create_participants(self.session_entry, n=10)
+        self.phelper.create_participants(self.session_dhak, 5, p_info_2)
+        self.phelper.create_participants(self.session_dhak, n=10)
         search_param = {
             'organizations': [
                 {"value": 'Rebel Team'},
@@ -239,7 +236,7 @@ class TestParticipantFiltering(BaseTestClass):
             'eventDate': '2067-4-10',
             'participantCommittee': 'Rebel Strike Planner',
         }
-        self.phelper.create_participants(self.session_entry, 5, p_info_2)
+        self.phelper.create_participants(self.session_dhak, 5, p_info_2)
         search_param = {
             'organizations': [
                 {"value": 'Rebel Team'},
@@ -264,12 +261,12 @@ class TestParticipantFiltering(BaseTestClass):
         """filter by month"""
         # create a participant added a long time ago
         response, _, _ = self.phelper.create_a_participant(
-            self.session_entry,
+            self.session_dhak,
             {'eventDate': '2017-1-8'}
         )
         self.session_mngt.get(PART_URL)
         self.phelper.create_participants(
-            self.session_entry,
+            self.session_dhak,
             n=10,
             data={'eventDate': '2018-3-4'}
         )
@@ -292,13 +289,13 @@ class TestParticipantFiltering(BaseTestClass):
         # create a participant added a long time ago
         # 'eventDateStart': '1483207200000:1485885600000',
         self.phelper.create_participants(
-            self.session_entry, n=2, data={'eventDate': '2017-1-3'})
+            self.session_dhak, n=2, data={'eventDate': '2017-1-3'})
         self.phelper.create_participants(
-            self.session_entry, n=4, data={'eventDate': '2017-1-2'})
+            self.session_dhak, n=4, data={'eventDate': '2017-1-2'})
         self.phelper.create_participants(
-            self.session_entry, n=4, data={'eventDate': '2017-1-1'})
+            self.session_dhak, n=4, data={'eventDate': '2017-1-1'})
         self.phelper.create_participants(
-            self.session_entry, n=4, data={'eventDate': '2017-1-8'})
+            self.session_dhak, n=4, data={'eventDate': '2017-1-8'})
         search_param = {
             'eventDateStart': '1483207200000',
             'eventDateEnd': '1483466400000',

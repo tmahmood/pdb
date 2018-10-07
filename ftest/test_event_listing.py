@@ -1,6 +1,9 @@
-from ftest.base_test_class import BaseTestClass
-from ftest.test import EVNT_URL
-
+try:
+    from ftest.base_test_class import BaseTestClass
+    from ftest import EVNT_URL
+except ModuleNotFoundError:
+    from base_test_class import BaseTestClass
+    import EVNT_URL
 
 class TestEventListing(BaseTestClass):
 
@@ -8,17 +11,17 @@ class TestEventListing(BaseTestClass):
         """filter event by date range"""
         # create participants for 2 events in same month
         self.phelper.create_participants(
-            self.session_entry,
+            self.session_dhak,
             n=2,
             data={'eventName': 'Event032', 'eventDate': '2018-3-4'}
         )
         self.phelper.create_participants(
-            self.session_entry,
+            self.session_dhak,
             n=2,
             data={'eventName': 'Event043', 'eventDate': '2018-3-10'}
         )
         self.phelper.create_participants(
-            self.session_entry,
+            self.session_dhak,
             n=2,
             data={'eventName': 'Event049', 'eventDate': '2018-5-10'}
         )

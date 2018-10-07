@@ -65,8 +65,9 @@ class Approvals {
     public static final int REJECTED = 0;
     public static final int NEW = 1;
     public static final int REVISED = 2;
-    public static final int TEAM = 3;
-    public static final int FINAL = 4;
+    public static final int WYC = 3;
+    public static final int TEAM = 4;
+    public static final int FINAL = 5;
 }
 
 @RepositoryRestController
@@ -139,6 +140,8 @@ class ParticipantController extends ParticipantControllerBase {
     // * DATA_ENTRY_USER
     //   * Only view entries made by the user
     //   * Edit/Delete entries made by the user //   * No approval access
+    // * WYC Approval
+    //   * Approve data entered by DATA_ENTRY_USER belonging to same region
     // * TEAM LEADER
     //   * Only view entries belongs to the team
     //   * Edit/Delete entries made for the team
@@ -160,7 +163,7 @@ class ParticipantController extends ParticipantControllerBase {
         return approvalIds;
     }
 
-    public ResponseEntity<?> returnResponse(HttpStatus status) {
+    private ResponseEntity<?> returnResponse(HttpStatus status) {
         String body = approvalStatusMessages.get(status);
         return ResponseEntity.status(status).body(body);
     }
@@ -197,22 +200,26 @@ class ParticipantController extends ParticipantControllerBase {
             HashMap<String, String> err = new HashMap<>();
             return HttpStatus.NOT_FOUND;
         }
-        approvalRepository.deletePreviousRejectedFields(participant);
         //
         Set<String> authorities = getAuthorities(user);
         // is it being approved by team? or research. If participant role
         // and current user's role are same we can consider it's team level
         // approval. Only managers can approve to final, otherwise we
         // consider it as a problem
-        if (authorities.contains(participant.getRoleName()) && participant.getApprovalStatus() <= 3) {
-            participant.setApprovalStatus(3);
+        int approvalStatus;
+        if (canDoWYCLevelApproval(participant, authorities)) {
+            approvalStatus = Approvals.WYC;
+        } else if (canDoTeamLevelApproval(participant, authorities)) {
+            approvalStatus = Approvals.TEAM;
         } else if (authorities.contains("ROLE_MANAGER")) {
-            participant.setApprovalStatus(4);
+            approvalStatus = Approvals.FINAL;
         } else {
             // user do not have permission to make change, Set it as error
             return HttpStatus.FORBIDDEN;
         }
+        approvalRepository.deletePreviousRejectedFields(participant);
         try {
+            participant.setApprovalStatus(approvalStatus);
             participantRepository.save(participant);
             return HttpStatus.ACCEPTED;
         } catch (Exception ex) {
@@ -228,7 +235,6 @@ class ParticipantController extends ParticipantControllerBase {
         resources.add(linkTo(methodOn(ParticipantController.class).getPendingForUser(user, page, filter, search)).withSelfRel());
         return ResponseEntity.ok(resources);
     }
-
 
     @RestResource
     @RequestMapping(path = "/trash", method = RequestMethod.GET)
@@ -282,7 +288,8 @@ class ParticipantController extends ParticipantControllerBase {
                 .setWard(newParticipant.participantWard)
                 .setUnion(unionRepository.findOne(newParticipant.participantUnion))
                 .setParty(party).setInstituteName(newParticipant.participantWhichCommittee)
-                .setRoleName(newParticipant.participantRoleName);
+                .setRoleName(newParticipant.participantRoleName)
+                .setRegion(getRegionFromAuthority(getAuthorities(user)));
         // if Participant is non-party, no need to go through rest of the process
         if (party.getName().equals("NonParty")) {
             participantRepository.save(participant);
@@ -468,7 +475,7 @@ class ParticipantController extends ParticipantControllerBase {
                 BooleanExpression ifBelongsToTeam = qParticipant.roleName.eq(userRole);
                 tupleJPAQuery.where(ifBelongsToTeam);
             }
-        } else if (!userIsaManager(authorities)) {
+        } else if (userIsNotAManager(authorities)) {
             tupleJPAQuery.where(userEqualsTo);
         }
     }

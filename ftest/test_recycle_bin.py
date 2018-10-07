@@ -1,12 +1,15 @@
-from ftest.base_test_class import BaseTestClass
-from ftest.test import PART_URL
-
+try:
+    from ftest.base_test_class import BaseTestClass
+    from ftest.test import PART_URL
+except ModuleNotFoundError:
+    from base_test_class import BaseTestClass
+    import PART_URL
 
 class TestRecycleBin(BaseTestClass):
 
     def setUp(self):
         super(TestRecycleBin, self).setUp()
-        _, _, pid = self.phelper.create_a_participant(self.session_entry)
+        _, _, pid = self.phelper.create_a_participant(self.session_dhak)
         self.pid = pid
 
     def test_deleting_to_trash(self):

@@ -43,9 +43,9 @@ class TestUserInterface(BaseTestClass):
         self.driver.get(f"{BASE_URL}login")
         elem = self.driver.find_element_by_name("username")
         elem.clear()
-        elem.send_keys("entry_raj")
+        elem.send_keys("region_dhak")
         elem = self.driver.find_element_by_name("password")
-        elem.send_keys("entry")
+        elem.send_keys("khad_entry")
         elem.send_keys(Keys.RETURN)
         WebDriverWait(self.driver, 10).until(
             EC.url_changes(f'{BASE_URL}login')
@@ -76,8 +76,10 @@ class TestUserInterface(BaseTestClass):
         response = self.session_mngt.post(f"{BASE_URL}api/organizations", json=org_data)
         self.assertEqual(response.status_code, 201, response.content)
         response = self.session_mngt.get(f"{BASE_URL}api/divisions/{participant.data['participantDivision']}")
+        print(response.content)
         division = response.json()['name']
         response = self.session_mngt.get(f"{BASE_URL}api/districts/{participant.data['participantDistrict']}")
+        print(response.content)
         district = response.json()['name']
         self.driver.get(f"{BASE_URL}create")
         WebDriverWait(self.driver, 3).until(
@@ -167,6 +169,8 @@ class TestUserInterface(BaseTestClass):
         th = last_row.find_elements_by_tag_name('th').pop()
         self.assertEqual(th.text, '32')
 
+
+==== BASE ====
     def click_select_box(self, elm_id, inp):
         elm = self.driver.find_element_by_id(elm_id)
         elm.click()
