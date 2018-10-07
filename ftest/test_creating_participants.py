@@ -1,8 +1,13 @@
 import faker
 
-from ftest.base_test_class import BaseTestClass
-from ftest.participants import EditingParticipant
-from ftest.test import BASE_URL
+try:
+    from ftest.base_test_class import BaseTestClass
+    from ftest.participants import EditingParticipant
+    from ftest.test import BASE_URL
+except ModuleNotFoundError:
+    from base_test_class import BaseTestClass
+    from participants import EditingParticipant
+    import BASE_URL
 
 
 class TestCreatingParticipants(BaseTestClass):
@@ -117,3 +122,16 @@ class TestCreatingParticipants(BaseTestClass):
         list_of_events = response.json()['_embedded']['events']
         self.assertTrue(len(list_of_events), 1)
         self.assertEqual(list_of_events[0]['eventName'], 'Something Something')
+
+    def test_create_with_same_phone_without_replacing(self):
+        """Create multiple participants with same number"""
+        response, participant, _ = self.phelper.create_participants(
+            self.session_entry, n=3, data={
+                'eventName': 'Something Something',
+                'eventDate': '2018-3-4',
+                'participantPhone': '01763526263'
+            }
+        )
+        response = self.session_entry.get(f'{BASE_URL}/api/participants')
+        participants = response.json()['_embedded']['participants']
+        self.assertEqual(len(participants), 3)

@@ -341,19 +341,6 @@ class ParticipantController extends ParticipantControllerBase {
             approvalStatus = participant.getApprovalStatus();
             participant.setEvent(event);
         } else {
-            // find Participant by phone, we don't want multiple Participant to have
-            // same phone number, we go through the phone numbers and try to update
-            // existing participant if needed
-            String[] phones = newParticipant.participantPhone.split(",");
-            for (String phone : phones) {
-                Participant p = participantRepository.findByPhoneContainingAndEvent(phone, event);
-                if (p != null) {
-                    participant = p;
-                    break;
-                }
-            }
-            // only set user name if new entry, so original owner does not get
-            // replaced by admin user
             // TODO we need to log all the changes
             participant.setUserName(user.getName());
         }
