@@ -54,4 +54,8 @@ public class Municipality implements Serializable {
     public long getDistrictId() {
         return district.getId();
     }
+
+    public String toString() {
+        return name;
+    }
 }

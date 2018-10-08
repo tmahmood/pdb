@@ -61,4 +61,8 @@ public class Union implements Serializable {
     public long getUpazilaId() {
         return upazila.getId();
     }
+
+    public String toString() {
+        return name;
+    }
 }

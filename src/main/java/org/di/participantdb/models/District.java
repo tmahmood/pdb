@@ -73,4 +73,8 @@ public class District implements Serializable {
     private String name;
 
     private long geoCode;
+
+    public String toString() {
+        return name;
+    }
 }

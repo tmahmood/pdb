@@ -62,4 +62,8 @@ public class Citycorporation implements Serializable {
         this.name = name;
         this.division = division;
     }
+
+    public String toString() {
+        return name;
+    }
 }

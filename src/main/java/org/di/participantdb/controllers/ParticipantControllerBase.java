@@ -159,7 +159,22 @@ public class ParticipantControllerBase {
         return query;
     }
 
-    Optional<BooleanExpression> getResponseEntity(Principal user, Optional<String> filter, boolean pending, boolean isDeleted) {
+    private BooleanExpression getSearchCondition(String keyword) {
+        QParticipant qParticipant = QParticipant.participant;
+        return qParticipant.name.likeIgnoreCase("%" + keyword.toLowerCase() + "%")
+                .or(qParticipant.event.eventName.likeIgnoreCase("%" + keyword.toLowerCase() + "%"))
+                .or(qParticipant.party.name.likeIgnoreCase("%" + keyword.toLowerCase() + "%"))
+                .or(qParticipant.phone.likeIgnoreCase("%" + keyword.toLowerCase() + "%"))
+                .or(qParticipant.division.name.likeIgnoreCase("%" + keyword.toLowerCase() + "%"))
+                .or(qParticipant.district.name.likeIgnoreCase("%" + keyword.toLowerCase() + "%"))
+                .or(qParticipant.instituteName.likeIgnoreCase("%" + keyword.toLowerCase() + "%"))
+                .or(qParticipant.organization.name.likeIgnoreCase("%" + keyword.toLowerCase() + "%"))
+                .or(qParticipant.committee.name.likeIgnoreCase("%" + keyword.toLowerCase() + "%"))
+                .or(qParticipant.designation.name.likeIgnoreCase("%" + keyword.toLowerCase() + "%"))
+                ;
+    }
+
+    Optional<BooleanExpression> getResponseEntity(Principal user, Optional<String> filter, boolean pending, boolean isDeleted, Optional<String> search) {
         Set<String> authorities = getAuthorities(user);
         QParticipant qparticipant = QParticipant.participant;
         List<BooleanExpression> conditionList = new ArrayList<>();
@@ -216,10 +231,14 @@ public class ParticipantControllerBase {
                 conditionList.add(userEqualsTo);
             }
         }
+        search.ifPresent(s -> conditionList.add(getSearchCondition(s)));
         Optional<BooleanExpression> conditions = Optional.empty();
         for (BooleanExpression _query : conditionList) {
             conditions = Optional.ofNullable(conditions.map(q -> q.and(_query)).orElse(_query));
         }
+        System.out.println("[[[");
+        System.out.println(conditions);
+        System.out.println("]]]");
         return conditions;
     }
 

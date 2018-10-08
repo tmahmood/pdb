@@ -67,4 +67,8 @@ public class Upazila implements Serializable {
     @JsonIgnoreProperties({"upazila", "getUpazila"})
     @OneToMany(mappedBy="upazila", targetEntity=Union.class, cascade=CascadeType.ALL)
     private List<Union> unions;
+
+    public String toString() {
+        return name;
+    }
 }

@@ -1,10 +1,16 @@
+import json
 import os
 import requests
 import unittest
 import urllib3
-from ftest.create_dummy_users import ParticipantCreateHelper
-from ftest.test import BASE_URL
-import json
+
+try:
+    from create_dummy_users import ParticipantCreateHelper
+    from test import BASE_URL
+except ModuleNotFoundError:
+    from ftest.create_dummy_users import ParticipantCreateHelper
+    from ftest import BASE_URL
+
 
 
 def compare_results(url, for_whom, count):
@@ -35,6 +41,8 @@ class BaseTestClass(unittest.TestCase):
     base test class
     """
 
+    phelper: ParticipantCreateHelper
+
     def create_and_count(self, pt, count, n=5, by_whom=None):
         """create data and count"""
         if by_whom:
@@ -51,7 +59,6 @@ class BaseTestClass(unittest.TestCase):
                 count['%s %s %s' % (t, g, p)] += 1
             except KeyError:
                 count['%s %s %s' % (t, g, p)] = 1
-
 
     def setUp(self):
         urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)

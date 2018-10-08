@@ -60,4 +60,8 @@ public class Division implements Serializable {
     @JsonProperty("citycorporations")
     private List<Citycorporation> citycorporations;
 
+    public String toString() {
+        return name;
+    }
+
 }

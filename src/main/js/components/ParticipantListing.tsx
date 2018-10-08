@@ -14,6 +14,7 @@ import ParticipantAction from './ParticipantAction';
 import RejectField from './RejectField';
 import ColumnVisibility from './ColumnVisibility'
 import NewEntryForm from "./NewEntryForm";
+import SearchByAnything from "./SearchByAnything";
 
 
 const TEAM = 1;
@@ -93,6 +94,7 @@ interface IParticipantListingState {
     tableState?: any,
     reactTableInstance?: any,
     totalItems: number,
+    searchString?: string,
 }
 
 const initialState:IParticipantListingState = {
@@ -207,7 +209,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
             sorting = localStorage.getItem('sorting') || 'sort=id,asc';
             pageSize = localStorage.getItem('pageSize') || '0';
             page = localStorage.getItem('page') || '0';
-            instance.setState({ 'page': page });
+            instance.setState({'page': page});
         }
         var filterb64 = this.getFiltering();
         const url: string = this.whichUrlToUse(page, pageSize, sorting, filterb64);
@@ -241,16 +243,15 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         return d.getFullYear() + "-" + month;
     }
 
-    public whichUrlToUse(page: string, pageSize: string, sorting: string, filters?: string) {
-        let url: string;
+    public exportCurrentFilter = (event: any) => {
+        const filters = this.getFiltering();
+        let url: string = '';
         if (this.props.pending) {
-            url = `${this.props.apiLinks.allPending}?page=${page}&size=${pageSize}&${sorting}&filter=${filters}`;
-        } else if (this.props.trash) {
-            url = `${this.props.apiLinks.listingTrash}?page=${page}&size=${pageSize}&${sorting}&filter=${filters}`;
+            url = `${this.props.apiLinks.participantExportPending}?filter=${filters}`;
         } else {
-            url = `${this.props.apiLinks.allParticipants}?page=${page}&size=${pageSize}&${sorting}&filter=${filters}`;
+            url = `${this.props.apiLinks.participantExportAll}?filter=${filters}`;
         }
-        return url
+        window.open(url, '_blank');
     }
 
     public getSorting(state: any) {
@@ -466,18 +467,37 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         this.refreshTable();
     }
 
-    public exportCurrentFilter = (event:any) => {
-        var filters = this.getFiltering();
-        var url: string = '';
-        if (this.props.pending) {
-            url = `${this.props.apiLinks.participantExportPending}?filter=${filters}`;
-        } else {
-            url = `${this.props.apiLinks.participantExportAll}?filter=${filters}`;
-        }
-        window.open(url, '_blank');
+    searchParticipantByKeyword = (keyword: string) => {
+        this.setState({
+            searchString: keyword
+        });
+        this.refreshTable();
     }
 
     /// }}}
+
+    public whichUrlToUse(page: string, pageSize: string, sorting: string, filters?: string) {
+        let url: string;
+        if (this.props.pending) {
+            url = `${this.props.apiLinks.allPending}?page=${page}&size=${pageSize}&${sorting}&filter=${filters}`;
+        } else if (this.props.trash) {
+            url = `${this.props.apiLinks.listingTrash}?page=${page}&size=${pageSize}&${sorting}&filter=${filters}`;
+        } else {
+            url = `${this.props.apiLinks.allParticipants}?page=${page}&size=${pageSize}&${sorting}&filter=${filters}`;
+        }
+        if (this.state.searchString !== '' && this.state.searchString !== undefined) {
+            url = `${url}&search=${this.state.searchString}`;
+        }
+        return url
+    }
+
+    // }}}
+    // {{{ building data
+    public refreshTable = (event?: any) => {
+        this.fetchData(this.state.tableState, this.state.reactTableInstance)
+    }
+    // }}}
+
     // {{{ rendering
     public render() {
         // failed to load table
@@ -518,6 +538,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
                     </ButtonGroup>
                 </Col>
                 <Col md={4}>
+                    {!props.trash && <SearchByAnything {...props} setSearchString={this.searchParticipantByKeyword}/>}
                 </Col>
                 <Col md={4}>
                     <span className='statusOnRight'>Total Participants Found: {this.state.totalItems}</span>
@@ -547,17 +568,12 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
             <Row>
             </Row>
             {this.state.currentSelectedRow !== null && <RejectField show={this.state.rowSelected} toggle={this.toggleIsOpen}
-                    target={this.state.currentSelectedRow} {...this.state.participants[this.state.currentSelectedRow]}
-                    rejected={this.state.rejected} {...this.props} updateRejectedRow={this.updateRejectedRow} 
+                                                                    target={this.state.currentSelectedRow} {...this.state.participants[this.state.currentSelectedRow]}
+                                                                    rejected={this.state.rejected} {...this.props}
+                                                                    updateRejectedRow={this.updateRejectedRow}
                     />}
         </React.Fragment>
     }
-    // }}}
-    // {{{ building data
-    public refreshTable = (event?: any) => {
-        this.fetchData(this.state.tableState, this.state.reactTableInstance)
-    }
-    // }}}
 }
 
 export default ParticipantListing;

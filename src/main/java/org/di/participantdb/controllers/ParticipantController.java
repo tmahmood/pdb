@@ -174,6 +174,7 @@ class ParticipantController extends ParticipantControllerBase {
         return returnResponse(HttpStatus.ACCEPTED);
     }
 
+
     @RestResource
     @RequestMapping(path = "/{id}/restore", method = RequestMethod.GET)
     public ResponseEntity<?> restoreFromTrash(Principal user, @PathVariable("id") Long id) {
@@ -219,31 +220,35 @@ class ParticipantController extends ParticipantControllerBase {
         }
     }
 
-    ResponseEntity<PagedResources<Participant>> returnResult(Pageable page, Principal user, Optional<String> filter, boolean isDeleted, boolean pending) {
-        Optional<BooleanExpression> conditions = getResponseEntity(user, filter, pending, isDeleted);
+    private ResponseEntity<PagedResources<Participant>> returnResult(Pageable page, Principal user, Optional<String> filter,
+                                                                     boolean isDeleted, boolean pending, Optional<String> search) {
+        Optional<BooleanExpression> conditions = getResponseEntity(user, filter, pending, isDeleted, search);
         Page<Participant> participants = participantRepository.findAll(conditions.orElse(null), page);
         PagedResources<Participant> resources = getPagedResourcesFromPage(participants);
-        resources.add(linkTo(methodOn(ParticipantController.class).getPendingForUser(user, page, filter)).withSelfRel());
+        resources.add(linkTo(methodOn(ParticipantController.class).getPendingForUser(user, page, filter, search)).withSelfRel());
         return ResponseEntity.ok(resources);
     }
 
 
     @RestResource
     @RequestMapping(path = "/trash", method = RequestMethod.GET)
-    public ResponseEntity<?> fromTrash(Principal user, Pageable page, @Param("filter") Optional<String> filter) {
-        return returnResult(page, user, filter, true, false);
+    public ResponseEntity<?> fromTrash(Principal user, Pageable page, @Param("filter") Optional<String> filter,
+                                       @Param("search") Optional<String> search) {
+        return returnResult(page, user, filter, true, false, search);
     }
 
     @Transactional(readOnly = true)
     @GetMapping(path = "/")
-    public ResponseEntity<?> getAllForUser(Principal user, Pageable page, @Param("filter") Optional<String> filter) {
-        return returnResult(page, user, filter, false, false);
+    public ResponseEntity<?> getAllForUser(Principal user, Pageable page, @Param("filter") Optional<String> filter,
+                                           @Param("search") Optional<String> search) {
+        return returnResult(page, user, filter, false, false, search);
     }
 
     @Transactional(readOnly = true)
     @GetMapping(path = "/pending")
-    public ResponseEntity<?> getPendingForUser(Principal user, Pageable page, @Param("filter") Optional<String> filter) {
-        return returnResult(page, user, filter, false, true);
+    public ResponseEntity<?> getPendingForUser(Principal user, Pageable page, @Param("filter") Optional<String> filter,
+                                               @Param("search") Optional<String> search) {
+        return returnResult(page, user, filter, false, true, search);
     }
 
     PagedResources<Participant> getPagedResourcesFromPage(Page<Participant> participants) {
@@ -504,6 +509,5 @@ class ParticipantController extends ParticipantControllerBase {
         }
         return json;
     }
-
 
 }
