@@ -463,15 +463,13 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
     public onClearFilter() {
         let filters = {};
         localStorage.setItem('filtering', JSON.stringify({}));
-        this.setState({filters});
-        this.refreshTable();
+        this.setState({filters}, this.refreshTable);
     }
 
     searchParticipantByKeyword = (keyword: string) => {
         this.setState({
             searchString: keyword
-        });
-        this.refreshTable();
+        }, this.refreshTable);
     }
 
     /// }}}

@@ -8,7 +8,7 @@ interface ISearchState {
 
 
 const initialState = {
-    searchString: ""
+    searchString: localStorage.getItem("search") || ''
 }
 
 class SearchByAnything extends React.Component<any, ISearchState> {
@@ -16,7 +16,10 @@ class SearchByAnything extends React.Component<any, ISearchState> {
     readonly state: ISearchState = initialState;
 
     private doSearch = (ev: any) => {
-        this.props.setSearchString(this.state.searchString);
+        if(this.state.searchString !== '' && this.state.searchString !== undefined) {
+            localStorage.setItem("search", this.state.searchString);
+            this.props.setSearchString(this.state.searchString);
+        }
     };
 
     private onSearchFieldChange = (ev: any) => {
@@ -30,6 +33,7 @@ class SearchByAnything extends React.Component<any, ISearchState> {
             <Col md={8}>
                 <Input type="text" name="searchString"
                        onChange={this.onSearchFieldChange}
+                       onBlur={this.onSearchFieldChange}
                        value={this.state.searchString || ''}
                        placeholder="Search by anything"/>
             </Col>
