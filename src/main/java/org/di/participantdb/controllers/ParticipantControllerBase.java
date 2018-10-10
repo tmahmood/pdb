@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.io.BaseEncoding;
 import com.querydsl.core.types.dsl.*;
 import org.di.participantdb.enums.Gender;
+import org.di.participantdb.models.Participant;
 import org.di.participantdb.models.QParticipant;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.AuthorityUtils;
@@ -301,20 +302,19 @@ public class ParticipantControllerBase {
         return authorities.contains("ROLE_APPROVAL_STAGE_1") || authorities.contains("ROLE_APPROVAL_STAGE_2");
     }
 
-    Optional<BooleanExpression> getManagementConditions(Optional<BooleanExpression> conditions, Set<String> authorities, QParticipant qparticipant) {
-        String userRole = null;
-        for (String role : authorities) {
-            if (role.startsWith("ROLE_TEAM_")) {
-                userRole = role;
-                break;
-            }
+    boolean canDoTeamLevelApproval(Participant participant, Set<String> authorities) {
+        if(userIsNotAManager(authorities)) {
+            return false;
         }
-        if (userRole == null) {
-            return Optional.empty();
-        }
-        BooleanExpression userRoleEq = qparticipant.roleName.eq(userRole);
-        return conditions.map(condition -> Optional.of(userRoleEq.and(condition)))
-                .orElseGet(() -> Optional.of(userRoleEq));
+        return authorities.contains(participant.getRoleName());
     }
+
+    boolean canDoWYCLevelApproval(Participant participant, Set<String> authorities) {
+        if(!userIsaWYC(authorities)) {
+            return false;
+        }
+        return authorities.contains(participant.getRegion());
+    }
+
 
 }

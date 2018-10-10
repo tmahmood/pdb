@@ -127,12 +127,12 @@ class TestCreatingParticipants(BaseTestClass):
     def test_create_with_same_phone_without_replacing(self):
         """Create multiple participants with same number"""
         response, participant, _ = self.phelper.create_participants(
-            self.session_entry, n=3, data={
+            self.session_dhak, n=3, data={
                 'eventName': 'Something Something',
                 'eventDate': '2018-3-4',
                 'participantPhone': '01763526263'
             }
         )
-        response = self.session_entry.get(f'{BASE_URL}/api/participants')
+        response = self.session_dhak.get(f'{BASE_URL}/api/participants')
         participants = response.json()['_embedded']['participants']
         self.assertEqual(len(participants), 3)

@@ -202,10 +202,6 @@ class ParticipantController extends ParticipantControllerBase {
         }
         //
         Set<String> authorities = getAuthorities(user);
-        // is it being approved by team? or research. If participant role
-        // and current user's role are same we can consider it's team level
-        // approval. Only managers can approve to final, otherwise we
-        // consider it as a problem
         int approvalStatus;
         if (canDoWYCLevelApproval(participant, authorities)) {
             approvalStatus = Approvals.WYC;
@@ -214,7 +210,6 @@ class ParticipantController extends ParticipantControllerBase {
         } else if (authorities.contains("ROLE_MANAGER")) {
             approvalStatus = Approvals.FINAL;
         } else {
-            // user do not have permission to make change, Set it as error
             return HttpStatus.FORBIDDEN;
         }
         approvalRepository.deletePreviousRejectedFields(participant);
