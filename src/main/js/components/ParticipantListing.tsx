@@ -15,6 +15,7 @@ import RejectField from './RejectField';
 import ColumnVisibility from './ColumnVisibility'
 import NewEntryForm from "./NewEntryForm";
 import SearchByAnything from "./SearchByAnything";
+import {object} from "prop-types";
 
 
 const TEAM = 1;
@@ -514,7 +515,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
                         {!props.trash &&
                         <React.Fragment>
                             <Button size="sm" id="SearchFilterBtn" onClick={this.showSearchFilterSelection}
-                                    color="primary"><i
+                                    color={this.changeColorBasedOnFiltering()}><i
                                 className="fas fa-search"/>{' '}Filter</Button>
                             {' '}
                         </React.Fragment>
@@ -571,6 +572,17 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
                                                                     updateRejectedRow={this.updateRejectedRow}
                     />}
         </React.Fragment>
+    }
+
+    private changeColorBasedOnFiltering() {
+        let keys = Object.keys(this.state.filters);
+        for (let i in keys) {
+            let v = this.state.filters[keys[i]];
+            if(v !== '' && v !== undefined && (v.hasOwnProperty('length') && v.length > 0)) {
+                return "primary";
+            }
+        }
+        return "secondary";
     }
 }
 

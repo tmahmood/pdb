@@ -47,8 +47,8 @@ class Filter extends React.Component<any, IFilterState> {
         const filters = this.props.selectedFilters;
         let districtUrls = [];
         let eventUrlWithDates =  this.props.apiLinks.events;
-        var startDate = filters['eventDateStart'] != '' ? moment(filters['eventDateStart']).format('YYYY-MM-DD') : '';
-        var endDate = filters['eventDateEnd'] != '' ? moment(filters['eventDateEnd']).format('YYYY-MM-DD') : '';
+        let startDate = filters['eventDateStart'] != '' ? moment(filters['eventDateStart']).format('YYYY-MM-DD') : '';
+        let endDate = filters['eventDateEnd'] != '' ? moment(filters['eventDateEnd']).format('YYYY-MM-DD') : '';
         if (startDate != '' && endDate != '') {
             eventUrlWithDates = `${this.props.apiLinks.events}/search/forDateRange?startDate=${startDate}&endDate=${endDate}`;
         }
