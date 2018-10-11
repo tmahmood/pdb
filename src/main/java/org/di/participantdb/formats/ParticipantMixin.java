@@ -36,7 +36,9 @@ public abstract class ParticipantMixin {
     @JsonProperty("Designation") abstract String getDesignationName();
     @JsonProperty("Party") abstract String getPartyName();
     @JsonProperty("Organization") abstract String getOrganizationName();
-    @JsonProperty("Committee") abstract String getCommitteeName();
+
+    @JsonProperty("Committee")
+    abstract String getCommitteeWithCommitteeIfMissing();
     @JsonProperty("Division") abstract String getDivisionName();
     @JsonProperty("District") abstract String getDistrictName();
     @JsonProperty("Upazila") abstract String getUpazilaName();
@@ -46,7 +48,9 @@ public abstract class ParticipantMixin {
     @JsonProperty("Municipality") abstract String getMunicipalityName();
     @JsonProperty("Age") abstract int getAge();
     @JsonProperty("Gender") abstract String getGender();
-    @JsonProperty("Phone") abstract String getPhone();
+
+    @JsonProperty("Phone")
+    abstract String getPhoneWithBDCode();
     @JsonProperty("Email") abstract String getEmail();
     @JsonProperty("Institute Name") abstract String getInstituteName();
     @JsonProperty("Ward") abstract String getWard();

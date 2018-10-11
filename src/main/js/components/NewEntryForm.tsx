@@ -228,7 +228,7 @@ class NewEntryForm extends React.Component<any, any> {
         ];
         const errors = basicDetailsStatus.filter(x => x.status === false).map(x => x.msg).join(", ");
         if(errors.length !== 0) {
-            this.setState({ hasError: true, message: "Missing following fields: " + errors});
+            this.setState({hasError: true, message: "Missing following fields: " + errors});
             return;
         }
         if(!this.checkPhone(this.state.current.participantPhone)) {

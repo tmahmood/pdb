@@ -219,4 +219,18 @@ public class Participant extends AuditModel implements Serializable {
         if (thana != null) return thana.getName();
         return null;
     }
+
+    public String getPhoneWithBDCode() {
+        return "=\"+88" + phone + "\"";
+    }
+
+    public String getCommitteeWithCommitteeIfMissing() {
+        if (committee == null) {
+            return "";
+        }
+        if (committee.name.toLowerCase().endsWith("committee")) {
+            return committee.name;
+        }
+        return committee.name + " Committee";
+    }
 }

@@ -251,7 +251,7 @@ class ParticipantController extends ParticipantControllerBase {
         return returnResult(page, user, filter, false, true, search);
     }
 
-    PagedResources<Participant> getPagedResourcesFromPage(Page<Participant> participants) {
+    private PagedResources<Participant> getPagedResourcesFromPage(Page<Participant> participants) {
         Collection<Participant> participantCollection = new ArrayList<>(participants.getContent());
         return new PagedResources<>(participantCollection, new PageMetadata(participants.getSize(), participants.getNumber(), participants.getTotalElements()));
     }
