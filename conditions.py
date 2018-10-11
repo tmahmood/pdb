@@ -52,7 +52,6 @@ REQUIRED = {
     ],
     'Union Ward': [
         SHOW_UPZ | SHOW_UNI | SHOW_WRD,
-        SHOW_UPZ | SHOW_THA | SHOW_UNI | SHOW_WRD,
     ]
 }
 
