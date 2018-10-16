@@ -1,9 +1,14 @@
 import faker
 import json
 
-from ftest import build_search_str
-from ftest.base_test_class import BaseTestClass
-from ftest.test import PART_URL
+try:
+    import build_search_str
+    from base_test_class import BaseTestClass
+    import PART_URL
+except ModuleNotFoundError:
+    from ftest import build_search_str
+    from ftest.base_test_class import BaseTestClass
+    from ftest.test import PART_URL
 
 
 class TestParticipantFiltering(BaseTestClass):
@@ -24,7 +29,7 @@ class TestParticipantFiltering(BaseTestClass):
         response = self.session_mngt.get(url)
         self.assertEqual(response.status_code, 200)
         self.assertIn('_embedded', response.json())
-        # manamgement will get participants upto team approved
+        # management will get participants up to team approved
         # search pending data from management, which now should be 10
         pat = response.json()['_embedded']['participants']
         self.assertEqual(len(pat), 30)
@@ -124,7 +129,7 @@ class TestParticipantFiltering(BaseTestClass):
             }
         )
         self.assertEqual(response.status_code, 200)
-        # after aproval, pending page should not return any data
+        # after approval, pending page should not return any data
         response = self.session_team.get(url)
         self.assertEqual(response.status_code, 200)
         # no data here

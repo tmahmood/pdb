@@ -5,24 +5,34 @@ import { Input, Button, Col, Row, Popover, PopoverBody, PopoverHeader } from 're
 import ErrorBoundary from './ErrorBoundary';
 
 import FilterRowSelect from './FilterRowSelect';
+import {updateLocale} from "moment";
+import RegionSelector from "./RegionSelector";
 
 const rangeMoment = extendMoment(moment);
 
 interface IFilterState {
-    filters?: { [id: string]: any }
+    filters?: { [id: string]: any },
 }
+
+const LIST_OF_STATUS: any = [
+    [0, "Rejected"],
+    [1, "New"],
+    [2, "Revised"],
+    [3, "Team"],
+    [4, "Final"],
+];
 
 class Filter extends React.Component<any, IFilterState> {
 
     readonly state: IFilterState = {
-        filters: JSON.parse(localStorage.getItem('filtering')) || {},
+        filters: {},
     };
 
     constructor(props: any) {
         super(props);
         this.state = {
-            filters: this.props.selectedFilters || {}
-        }
+            filters: this.props.selectedFilters || {},
+        };
     }
 
     public updateFilter = (src: string, val: any) => {
@@ -30,35 +40,26 @@ class Filter extends React.Component<any, IFilterState> {
         filters[src] = val;
         localStorage.setItem('filtering', JSON.stringify(filters));
         this.props.updateFilters(filters);
-    }
+    };
 
     public onTextFilterChange = (event: any) => {
         this.updateFilter(event.target.name, event.target.value);
-    }
+    };
 
     public onDateFilterChange = (event: any) => {
         this.updateFilter(
             event.target.name,
             moment(event.target.value).valueOf() || ''
         );
-    }
+    };
 
     public render() {
         const filters = this.props.selectedFilters;
-        let districtUrls = [];
         let eventUrlWithDates =  this.props.apiLinks.events;
         let startDate = filters['eventDateStart'] != '' ? moment(filters['eventDateStart']).format('YYYY-MM-DD') : '';
         let endDate = filters['eventDateEnd'] != '' ? moment(filters['eventDateEnd']).format('YYYY-MM-DD') : '';
         if (startDate != '' && endDate != '') {
             eventUrlWithDates = `${this.props.apiLinks.events}/search/forDateRange?startDate=${startDate}&endDate=${endDate}`;
-        }
-        if(filters) {
-            if (filters['divisions'] && this.state.filters['divisions'].length > 0) {
-                let filterParent= this.state.filters['divisions'];
-                districtUrls = filterParent.map((div: any) => {
-                    return this.props.apiLinks['districtUrl'].replace('__division_id__', div['value'])
-                });
-            }
         }
         return <Popover isOpen={this.props.show}
             target={this.props.target}
@@ -72,7 +73,7 @@ class Filter extends React.Component<any, IFilterState> {
                                 src="teams" url={this.props.apiLinks.teams}
                                 updateFilter={this.updateFilter}
                                 value={this.state.filters['teams']}
-                                getOption={this.filterTeamOptions()}
+                                getOption={(opt: any) => { return {label: opt.teamName, value: opt.roleName}}}
                                 placeholder="Select Team(s)" />
                         </Col>
                         <Col md={6}>
@@ -107,7 +108,7 @@ class Filter extends React.Component<any, IFilterState> {
                                 src="events" url={eventUrlWithDates}
                                 updateFilter={this.updateFilter}
                                 value={this.state.filters['events']}
-                                getOption={this.filterEventsOptions()}
+                                getOption={(opt: any) => { return {label: opt.eventName, value: opt.eventName, }}}
                                 placeholder="Select Events(s)"
                             />
                         </Col>
@@ -118,30 +119,14 @@ class Filter extends React.Component<any, IFilterState> {
                                 src="organizations" url={this.props.apiLinks.allOrgs}
                                 updateFilter={this.updateFilter}
                                 value={this.state.filters['organizations']}
-                                getOption={this.filterCommonOptions()}
+                                getOption={Filter.filterCommonOptions()}
                                 placeholder="Select Org(s)"
                             />
                         </Col>
                     </Row>
                     <Row className="addSomeSpace">
-                        <Col md={6}>
-                            <FilterRowSelect
-                                src="divisions" url={this.props.apiLinks.divisions}
-                                value={this.state.filters['divisions']}
-                                updateFilter={this.updateFilter}
-                                getOption={this.filterDivisionOption()}
-                                placeholder="Select Divisions"
-                            />
-                        </Col>
-                        <Col md={6}>
-                            <FilterRowSelect
-                                src="districts" urls={districtUrls}
-                                value={this.state.filters['districts']}
-                                updateFilter={this.updateFilter}
-                                getOption={this.filterDistrictOption()}
-                                placeholder="Select Districts"
-                            />
-                        </Col>
+                        <RegionSelector apiLinks={this.props.apiLinks} filters={this.state.filters}
+                                        updateFilter={this.updateFilter}/>
                     </Row>
                     <Row className="addSomeSpace">
                         <Col md={12}>
@@ -149,7 +134,7 @@ class Filter extends React.Component<any, IFilterState> {
                                 src="committees" url={this.props.apiLinks.committee}
                                 value={this.state.filters['committees']}
                                 updateFilter={this.updateFilter}
-                                getOption={this.filterCommonOptions()}
+                                getOption={Filter.filterCommonOptions()}
                                 placeholder="Select Committee(s)"
                             />
                         </Col>
@@ -161,8 +146,8 @@ class Filter extends React.Component<any, IFilterState> {
                                 src="gender"
                                 value={this.state.filters['gender'] || ''}
                                 updateFilter={this.updateFilter}
-                                buildItems={this.buildGenderItems}
-                                getOption={this.filterGenderOptions()}
+                                buildItems={() => ["Male", "Female"]}
+                                getOption={(opt: any) => {return { label: opt, value: opt }}}
                                 placeholder="Select Gender"
                             />
                         </Col>
@@ -172,8 +157,8 @@ class Filter extends React.Component<any, IFilterState> {
                                 src="approvalStatus"
                                 value={this.state.filters['approvalStatus'] || ''}
                                 updateFilter={this.updateFilter}
-                                buildItems={this.buildApprovalOptions}
-                                getOption={this.filterApprovalOptions()}
+                                buildItems={() => { return LIST_OF_STATUS}}
+                                getOption={(opt: any) => {return { label: opt[1], value: opt[0] }}}
                                 placeholder="Select Approval Status"
                             />
                         </Col>
@@ -188,84 +173,11 @@ class Filter extends React.Component<any, IFilterState> {
         </Popover>
     }
 
-    private filterDivisionOption() {
-        return (opt: any) => {
-            return {
-                label: opt.name,
-                value: opt.divisionId,
-            };
-        };
-    }
-
-    private filterDistrictOption() {
-        return (opt: any) => {
-            return {
-                label: opt.name,
-                value: opt.districtId,
-            };
-        };
-    }
-
-
-    private filterCommonOptions() {
+    private static filterCommonOptions() {
         return (opt: any) => {
             return {
                 label: opt.name,
                 value: opt.name,
-            };
-        };
-    }
-
-    private filterGenderOptions() {
-        return (opt: any) => {
-            return {
-                label: opt,
-                value: opt
-            };
-        };
-    }
-
-    private buildGenderItems() {
-        return [
-            "Male",
-            "Female"
-        ];
-    }
-
-    private filterApprovalOptions() {
-        return (opt: any) => {
-            return {
-                label: opt[1],
-                value: opt[0]
-            };
-        };
-    }
-
-    private buildApprovalOptions() {
-        return [
-            [0, "Rejected"],
-            [1, "New"],
-            [2, "Revised"],
-            [3, "Team"],
-            [4, "Final"],
-        ];
-    }
-
-
-    private filterEventsOptions() {
-        return (opt: any) => {
-            return {
-                label: opt.eventName,
-                value: opt.eventName,
-            };
-        };
-    }
-
-    private filterTeamOptions() {
-        return (opt: any) => {
-            return {
-                label: opt.teamName,
-                value: opt.roleName
             };
         };
     }

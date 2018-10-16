@@ -2,21 +2,24 @@ import * as React from 'react';
 import Select from 'react-select';
 
 interface IFilterRowSelectState {
-    value?: [any]
-    items?: [any]
+    value?: {},
+    items?: any[]
 }
 
 class FilterRowSelect extends React.Component<any, IFilterRowSelectState> {
 
-    readonly state: IFilterRowSelectState = {};
-
-    constructor(props: any) {
-        super(props);
-        this.handleSelectChange = this.handleSelectChange.bind(this);
-        this.state = {
-            value: props.value || {}
+    readonly state: IFilterRowSelectState = {
+        value: {},
+        items: [],
+    };
+    public handleSelectChange = (value: any) => {
+        this.setState({value});
+        if ('value' in value) {
+            this.props.updateFilter(this.props.src, value.value);
+        } else {
+            this.props.updateFilter(this.props.src, value);
         }
-    }
+    };
 
     public fetchUrlJSONResponse(url: string, onReceive:any) {
         fetch(url, { credentials: 'include' })
@@ -37,9 +40,6 @@ class FilterRowSelect extends React.Component<any, IFilterRowSelectState> {
             props.urls.map((url: string) => {
                 this.fetchUrlJSONResponse(url, (json:any) => {
                     let items:any = this.state.items;
-                    if(items === undefined) {
-                        items = [];
-                    }
                     items = items.concat(json._embedded[props.src].map((item: any) => {
                         return props.getOption(item);
                     }));
@@ -56,13 +56,9 @@ class FilterRowSelect extends React.Component<any, IFilterRowSelectState> {
         }
     }
 
-    public handleSelectChange(value:any) {
-        this.setState({ value });
-        if('value' in value) {
-            this.props.updateFilter(this.props.src, value.value);
-        } else  {
-            this.props.updateFilter(this.props.src, value);
-        }
+    constructor(props: any) {
+        super(props);
+        this.state = {value: props.value || {}, items: []}
     }
 
     public render() {

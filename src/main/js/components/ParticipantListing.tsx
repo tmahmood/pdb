@@ -146,15 +146,15 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
             state.reactTableInstance.setState({data: rtData});
         }
         this.setState({editing: false, editing_id: null, editing_row: null});
-    }
+    };
 
     public showEditWindow = (index: number, id: string) => {
         this.setState({editing: true, editing_id: id, editing_row: index})
-    }
+    };
 
     public updateFilters = (filters: any) => {
         this.setState({filters});
-    }
+    };
 
     public onHideColumnClick = (event: any) => {
         const item: number = event.target.value;
@@ -162,14 +162,14 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         showColumns ^= item;
         localStorage.setItem('showColumns', String(showColumns));
         this.setState({ showColumns });
-    }
+    };
 
     public checkField = (whichField: number) => { return (whichField & this.state.showColumns) === whichField; } 
     public showSearchFilterSelection = () => { this.setState({ selectingFilter: !this.state.selectingFilter, }); }
 
     public showReviewWindow = (index:number, actionType:string) => {
         this.setState({ actionType, currentSelectedRow: index, rowSelected: true, });
-    }
+    };
 
     public updateRejectedRow = (field: string, note: string) => {
         const rejected: any = this.state.rejected;
@@ -189,9 +189,9 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         rejected[pid] = {
             id: pid,
             rejected: colRejected
-        }
+        };
         this.setState({ rejected });
-    }
+    };
 
     // end events
     public fetchData = (state: any, instance: any) => {
@@ -212,15 +212,15 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
             page = localStorage.getItem('page') || '0';
             instance.setState({'page': page});
         }
-        var filterb64 = this.getFiltering();
-        const url: string = this.whichUrlToUse(page, pageSize, sorting, filterb64);
+        let filterB64 = this.getFiltering();
+        const url: string = this.whichUrlToUse(page, pageSize, sorting, filterB64);
         this.loadPageData(url);
         this.setState({
             loading: true,
             reactTableInstance: instance,
             tableState: instance.state,
         });
-    }
+    };
 
     // }}}
     // {{{ updating
@@ -238,7 +238,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         return '';
     }
 
-    public procDate(d: Date) {
+    static procDate(d: Date) {
         const mt = d.getMonth() + 1;
         const month: any = mt >= 10 ? mt : "0" + mt;
         return d.getFullYear() + "-" + month;
@@ -253,10 +253,10 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
             url = `${this.props.apiLinks.participantExportAll}?filter=${filters}`;
         }
         window.open(url, '_blank');
-    }
+    };
 
     public getSorting(state: any) {
-        const sortlist: string[] = [];
+        const sortList: string[] = [];
         state.sorted.map((elm: any) => {
             let s: string = '';
             if (REL_FIELDS.indexOf(elm.id) >= 0) {
@@ -265,11 +265,11 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
                 s = elm.id;
             }
             if (s !== undefined) {
-                sortlist.push(`sort=${s},${!elm.desc ? "asc" : "desc"}`);
+                sortList.push(`sort=${s},${!elm.desc ? "asc" : "desc"}`);
             }
         });
-        if (sortlist.length > 0) {
-            return sortlist.join('&');
+        if (sortList.length > 0) {
+            return sortList.join('&');
         } else {
             return 'sort=id,asc';
         }
@@ -327,8 +327,8 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
 
     public updateSelectedRows = (id: any, isSelected: boolean, to: string) => {
         const selectedRows = this.state.selectedRows;
-        this.remove(selectedRows.approve, id);
-        this.remove(selectedRows.reject, id);
+        ParticipantListing.remove(selectedRows.approve, id);
+        ParticipantListing.remove(selectedRows.reject, id);
         if (isSelected) {
             if (to === 'approve') {
                 if (selectedRows.approve.indexOf(id) < 0) {
@@ -341,7 +341,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
             }
         }
         this.setState({ selectedRows });
-    }
+    };
 
     /// }}}
     // {{{ states
@@ -370,11 +370,11 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
             rowSelected: !this.state.rowSelected,
             currentSelectedRow: null,
         });
-    }
+    };
 
     // }}}
     // {{{ others
-    public remove(list: any, item: any) {
+    static remove(list: any, item: any) {
         const index = list.indexOf(item);
         if (index !== -1) {
             list.splice(index, 1);
@@ -391,7 +391,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         })
         .then(response => response.json())
         .then(json => this.refreshTable());
-    }
+    };
 
     // }}}
     // {{{ table view processing
@@ -471,7 +471,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         this.setState({
             searchString: keyword
         }, this.refreshTable);
-    }
+    };
 
     /// }}}
 
@@ -494,7 +494,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
     // {{{ building data
     public refreshTable = (event?: any) => {
         this.fetchData(this.state.tableState, this.state.reactTableInstance)
-    }
+    };
     // }}}
 
     // {{{ rendering
