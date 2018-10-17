@@ -32,7 +32,7 @@ class ColumnVisibility extends React.Component<any, any> {
     render() {
         const parent = this;
         const props = this.props;
-         return <Col md={12}>
+        return <Col md={12} className="makeColumnCompact">
                     <ButtonGroup>
                         <Button color="secondary" size="sm" value={PTID} onClick={props.onHideColumnClick} active={props.checkField(PTID)}>ID</Button>
                         <Button color="secondary" size="sm" value={TEAM} onClick={props.onHideColumnClick} active={props.checkField(TEAM)}>team</Button>

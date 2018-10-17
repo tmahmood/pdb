@@ -507,7 +507,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         const props = this.props;
         // prepare table and columns
         const columns = parent.getParticipantColumns();
-        const { pageDetails, ...state } = this.state;
+        const {...state} = this.state;
         return <React.Fragment>
             <Row>
                 <Col md={4}>
@@ -551,10 +551,10 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
                 <Row className="addSomeSpace">
                     <Col md={state.editing ? 2 : 12}>
                         <ErrorBoundary>
-                            <ReactTable data={state.participants || []} className="-striped -highlight"
-                                loading={state.loading} columns={columns} pages={state.pages}
-                                style={{ height: "500px" }}
-                                defaultPageSize={state.limit} onFetchData={this.fetchData} manual={true}
+                            <ReactTable data={state.participants || []} className="-highlight"
+                                        loading={state.loading} columns={columns} pages={state.pages}
+                                        style={{height: "600px"}}
+                                        defaultPageSize={state.limit} onFetchData={this.fetchData} manual={true}
                             />
                         </ErrorBoundary>
                     </Col>

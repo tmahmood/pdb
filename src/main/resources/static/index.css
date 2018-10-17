@@ -1,24 +1,20 @@
 body {
-    font-family: 'Roboto', sans-serif !important;
+    font-family: 'IBM Plex Sans', sans-serif !important;
 }
 
 .ReactTable {
-    font-family: 'Roboto Mono', sans-serif !important;
-    font-size: .8em;
+    font-size: .9em;
 }
 
 .fixedSizeTable {
-    font-family: 'Roboto Mono', sans-serif !important;
     font-size: .9em;
 }
 
 .ReactTable span {
     white-space: normal !important;
-
 }
 
 .header-class, .smallTable th {
-    font-family: 'Roboto', sans-serif !important;
     text-transform: uppercase !important;
     font-size: .9em;
     font-weight: bold !important;
@@ -45,7 +41,7 @@ span.error {
 }
 
 .formLabel * {
-    font-size: .8em;
+    font-size: .7em;
     font-weight: bold;
     text-transform: uppercase !important;
     vertical-align: middle !important;
@@ -58,7 +54,7 @@ span.error {
 .formLabel label {
     display: block;
     vertical-align: middle !important;
-    font-size: .6em;
+    font-size: .8em;
 }
 
 .formLabel label.error {
@@ -102,4 +98,10 @@ span.error {
     border: 1px solid;
     padding: 10px;
     box-shadow: 5px 10px;
+}
+
+.makeColumnCompact * {
+    font-size: .8em !important;
+    text-transform: uppercase !important;
+    font-weight: bold !important;
 }
