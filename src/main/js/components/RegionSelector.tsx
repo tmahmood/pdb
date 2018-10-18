@@ -33,10 +33,12 @@ class RegionSelector extends React.Component<any, IRegionSelector> {
                 });
                 this.setState({divisions: divisions});
             });
-        let districtUrls = this.props.filters.divisions.map((div: any) => {
-            return this.props.apiLinks['districtUrl'].replace('__division_id__', div['value'])
-        });
-        this.loadDistricts(districtUrls);
+        if(this.props.filters.divisions !== undefined) {
+            let districtUrls = this.props.filters.divisions.map((div: any) => {
+                return this.props.apiLinks['districtUrl'].replace('__division_id__', div['value'])
+            });
+            this.loadDistricts(districtUrls);
+        }
     }
 
     public render() {
@@ -73,11 +75,13 @@ class RegionSelector extends React.Component<any, IRegionSelector> {
     }
 
     private clearDistrictOfRemovedDivisions() {
-        let selectedDistricts = this.props.filters.districts;
-        let arr = selectedDistricts.filter((dis: any) => {
-            return this.state.districts.some(ds => ds.value == dis.value);
-        });
-        this.props.updateFilter('districts', arr);
+        if(this.props.filters.districts !== undefined) {
+            let selectedDistricts: any = this.props.filters.districts;
+            let arr = selectedDistricts.filter((dis: any) => {
+                return this.state.districts.some(ds => ds.value == dis.value);
+            });
+            this.props.updateFilter('districts', arr);
+        }
     }
 }
 
