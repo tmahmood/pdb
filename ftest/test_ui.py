@@ -169,8 +169,6 @@ class TestUserInterface(BaseTestClass):
         th = last_row.find_elements_by_tag_name('th').pop()
         self.assertEqual(th.text, '32')
 
-
-==== BASE ====
     def click_select_box(self, elm_id, inp):
         elm = self.driver.find_element_by_id(elm_id)
         elm.click()
