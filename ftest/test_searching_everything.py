@@ -59,7 +59,7 @@ class TestSearchByEverything(BaseTestClass):
             "participantName": "CaptainUnderpant",
             'participantRoleTeam': "ROLE_TEAM_NJSJ"
         })
-        # approved, so should not be visible in pending
+        # approved, so should not be visible in pending for region officer
         _, _, pid = self.phelper.create_a_participant(self.session_bari, extra_data={
             "participantName": "Captain",
             'participantRoleTeam': "ROLE_TEAM_NJSJ"
@@ -142,10 +142,12 @@ class TestSearchByEverything(BaseTestClass):
         self.assertNotIn('_embedded', response.json(), response.content)
 
     def test_pending_search_should_return_result(self):
-        response = self.session_mngt.get(f'{BASE_URL}api/participants/pending?search=Captain&page=0&size=20')
+        response = self.session_team.get(f'{BASE_URL}api/participants/pending?search=Captain&page=0&size=20')
+        jsn = response.json()
+        self.assertIn('_embedded', jsn, jsn)
         self.assertEqual(
-            len(response.json()['_embedded']['participants']),
-            1
+            len(jsn['_embedded']['participants']),
+            1, jsn
         )
 
     def test_must_get_all_when_listing_all(self):
@@ -155,15 +157,15 @@ class TestSearchByEverything(BaseTestClass):
             2
         )
 
-    def _login(self):
+    def _login(self, username='manager', password="F4R2uunztGLGikY8iDb"):
         # login using selenium
         self.driver = webdriver.Firefox()
         self.driver.get(f"{BASE_URL}login")
         elem = self.driver.find_element_by_name("username")
         elem.clear()
-        elem.send_keys("manager")
+        elem.send_keys(username)
         elem = self.driver.find_element_by_name("password")
-        elem.send_keys("F4R2uunztGLGikY8iDb")
+        elem.send_keys(password)
         elem.send_keys(Keys.RETURN)
         WebDriverWait(self.driver, 10).until(
             EC.url_changes(f'{BASE_URL}login')
@@ -177,20 +179,18 @@ class TestSearchByEverything(BaseTestClass):
             .send_keys("Captain")
         self.assertEqual(elm.find_element_by_tag_name('input').get_attribute('value'), 'Captain')
         elm.find_element_by_tag_name("button").click()
-        elm.find_element_by_tag_name("button").click()
         sleep(3)
         element = self.driver.find_element_by_xpath('//span[@class="statusOnRight"]')
         self.assertIsNotNone(element)
         self.assertEqual(element.text, 'TOTAL PARTICIPANTS FOUND: 2')
 
     def test_do_search_pending(self):
-        self._login()
+        self._login(username='region_bari', password='irab_entry')
         self.driver.get(f"{BASE_URL}pending")
         elm = self.driver.find_element_by_xpath("id('SearchField')")
         elm.find_element_by_tag_name('input') \
             .send_keys("Captain")
         self.assertEqual(elm.find_element_by_tag_name('input').get_attribute('value'), 'Captain')
-        elm.find_element_by_tag_name("button").click()
         elm.find_element_by_tag_name("button").click()
         sleep(3)
         element = self.driver.find_element_by_xpath('//span[@class="statusOnRight"]')

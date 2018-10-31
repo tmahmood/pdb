@@ -93,13 +93,13 @@ class BaseTestClass(unittest.TestCase):
         self.session_wyc_bari = requests.Session()
         self.session_wyc_bari.post(
             BASE_URL + 'login',
-            data={"username": "regi_bari", "password": "irab_wyc"},
+            data={"username": "rc_bari", "password": "irab_wyc"},
             verify=False
         )
         self.session_wyc_dhak = requests.Session()
         self.session_wyc_dhak.post(
             BASE_URL + 'login',
-            data={"username": "regi_dhak", "password": "kahd_wyc"},
+            data={"username": "rc_dhak", "password": "kahd_wyc"},
             verify=False
         )
 

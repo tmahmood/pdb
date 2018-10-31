@@ -9,7 +9,6 @@ except ModuleNotFoundError:
     import PART_URL, BASE_URL, PEND_URL
 
 
-
 class TestListingPendingParticipants(BaseTestClass):
     """do some testing now"""
 

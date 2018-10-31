@@ -158,7 +158,7 @@ class TestParticipantFiltering(BaseTestClass):
         url = PART_URL + '/pending?filter=%s' % search_str
         response = self.session_team.get(url)
         self.assertEqual(response.status_code, 200)
-        self.assertNotIn('_embedded', response.json())
+        self.assertNotIn('_embedded', response.json(), response.json())
         # Now approve
         approve_url = PART_URL + 'approveAll'
         self.session_wyc_dhak.post(

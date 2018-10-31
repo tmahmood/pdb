@@ -4,9 +4,13 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.io.BaseEncoding;
 import com.querydsl.core.types.dsl.*;
+import org.di.participantdb.usertypedetect.ManagerUser;
+import org.di.participantdb.UserTypeDetect;
 import org.di.participantdb.enums.Gender;
 import org.di.participantdb.models.Participant;
 import org.di.participantdb.models.QParticipant;
+import org.di.participantdb.usertypedetect.RegionalCoordinatorUser;
+import org.di.participantdb.usertypedetect.TeamLeaderUser;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.AuthorityUtils;
 
@@ -83,7 +87,7 @@ public class ParticipantControllerBase {
         return _query;
     }
 
-    Optional<BooleanExpression> findByPhoneNumber(JsonNode actualObj, QParticipant qParticipant) {
+    private Optional<BooleanExpression> findByPhoneNumber(JsonNode actualObj, QParticipant qParticipant) {
         JsonNode phoneObj = actualObj.path("phone");
         if (phoneObj!= null)  {
             if (phoneObj.asText() != "") {
@@ -102,7 +106,7 @@ public class ParticipantControllerBase {
         return _query;
     }
 
-    Optional<Long> getDateFromString(JsonNode actualObj, String field) {
+    private Optional<Long> getDateFromString(JsonNode actualObj, String field) {
         try {
             String obj = actualObj.findValue(field).asText();
             return Optional.of(Long.parseLong(obj));
@@ -196,125 +200,24 @@ public class ParticipantControllerBase {
             checkDeleted = qparticipant.deleted.isTrue();
         }
         conditionList.add(checkDeleted);
-        whenUserIsManager(conditionList, authorities, pending, qparticipant);
-        whenUserIsTeamLeader(conditionList, authorities, pending, qparticipant, userEqualsTo);
-        whenUserIsWYC(conditionList, authorities, pending, qparticipant);
-        whenUserIsDataEntry(conditionList, authorities, pending, qparticipant, userEqualsTo);
+        UserTypeDetect detectUserType = UserTypeDetect.findUserType(authorities);
+        detectUserType.listingCondition(conditionList, pending, userEqualsTo);
+        search.ifPresent(s -> conditionList.add(getSearchCondition(s)));
         Optional<BooleanExpression> conditions = Optional.empty();
         for (BooleanExpression _query : conditionList) {
             conditions = Optional.ofNullable(conditions.map(q -> q.and(_query)).orElse(_query));
         }
+        System.out.println(conditions);
         return conditions;
-    }
-
-    private void whenUserIsWYC(List<BooleanExpression> conditionList, Set<String> authorities,
-                               boolean pending, QParticipant qparticipant) {
-        if(!userIsaWYC(authorities)) {
-            return;
-        }
-        // now only find the participants belonging to this region
-        // check which users belongs to this users region
-        String userLocation = getRegionFromAuthority(authorities);
-        BooleanExpression userWithRole = qparticipant.region.contains(userLocation);
-        if (pending) {
-            userWithRole.and(
-                    qparticipant.approvalStatus.eq(Approvals.NEW)
-                            .or(qparticipant.approvalStatus.eq(Approvals.REJECTED))
-                            .or(qparticipant.approvalStatus.eq(Approvals.REVISED))
-            );
-        }
-        conditionList.add(userWithRole);
     }
 
     String getRegionFromAuthority(Set<String> authorities) {
         return authorities.stream().filter(authority -> authority.startsWith("ROLE_ENTRY_")).findFirst().orElse("ROLE_ENTRY_DHAK");
     }
 
-    // team member, who approves for team
-    private void whenUserIsManager(List<BooleanExpression> conditionList, Set<String> authorities,
-                                   boolean pending, QParticipant qparticipant) {
-        if (userIsNotAManager(authorities)) {
-            return;
-        }
-        if (pending) {
-            conditionList.add(qparticipant.approvalStatus.eq(Approvals.WYC));
-        }
-    }
-
-    private void whenUserIsDataEntry(List<BooleanExpression> conditionList, Set<String> authorities, boolean pending,
-                                     QParticipant qparticipant, BooleanExpression userEqualsTo) {
-        if(!isDataEntryUser(authorities)) {
-            return;
-        }
-        BooleanExpression isPending = qparticipant.approvalStatus.lt(Approvals.WYC);
-        if (pending) {
-            conditionList.add(isPending.and(userEqualsTo));
-        } else {
-            conditionList.add(userEqualsTo);
-        }
-    }
-
-    private void whenUserIsTeamLeader(List<BooleanExpression> conditionList, Set<String> authorities,
-                                      boolean pending, QParticipant qparticipant,
-                                      BooleanExpression userEqualsTo) {
-        if (!isRoleTeamLeader(authorities)) {
-            return;
-        }
-        String userRole = null;
-        for (String role : authorities) {
-            if (role.startsWith("ROLE_TEAM_")) {
-                userRole = role;
-                break;
-            }
-        }
-        if (userRole == null) {
-            conditionList.add(userEqualsTo);
-        } else {
-            BooleanExpression ifBelongsToTeam = qparticipant.roleName.eq(userRole);
-            if (pending) {
-                BooleanExpression isNotTeamApproved = qparticipant.approvalStatus.lt(Approvals.TEAM);
-                BooleanExpression isNotRejected = qparticipant.approvalStatus.gt(Approvals.REJECTED);
-                conditionList.add(ifBelongsToTeam.and(isNotTeamApproved).and(isNotRejected));
-            } else {
-                conditionList.add(ifBelongsToTeam);
-            }
-        }
-    }
-
-
     Set<String> getAuthorities(Principal user) {
         return AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
     }
 
-    private boolean isDataEntryUser(Set<String> authorities) {
-        return authorities.contains("ROLE_DATA_ENTRY");
-    }
-
-    boolean isRoleTeamLeader(Set<String> authorities) {
-        return authorities.contains("ROLE_PARTICIPANT_TEAM_APPROVAL");
-    }
-
-    boolean userIsNotAManager(Set<String> authorities) {
-        return !authorities.contains("ROLE_APPROVAL_STAGE_3");
-    }
-
-    boolean userIsaWYC(Set<String> authorities) {
-        return authorities.contains("ROLE_APPROVAL_STAGE_1") || authorities.contains("ROLE_APPROVAL_STAGE_2");
-    }
-
-    boolean canDoTeamLevelApproval(Participant participant, Set<String> authorities) {
-        if(userIsNotAManager(authorities)) {
-            return false;
-        }
-        return authorities.contains(participant.getRoleName());
-    }
-
-    boolean canDoWYCLevelApproval(Participant participant, Set<String> authorities) {
-        if(!userIsaWYC(authorities)) {
-            return false;
-        }
-        return authorities.contains(participant.getRegion());
-    }
-
-
 }
+

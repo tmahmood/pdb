@@ -6,10 +6,14 @@ import com.querydsl.core.Tuple;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQuery;
 import lombok.Data;
+import org.di.participantdb.Approvals;
+import org.di.participantdb.UserTypeDetect;
 import org.di.participantdb.enums.Gender;
 import org.di.participantdb.models.*;
 import org.di.participantdb.models.QParticipant;
 import org.di.participantdb.repositories.*;
+import org.di.participantdb.usertypedetect.ManagerUser;
+import org.di.participantdb.usertypedetect.TeamLeaderUser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -59,15 +63,6 @@ class NewParticipantDetails {
     public String participantRoleName;
     public long participantThana;
     public String participantWard;
-}
-
-class Approvals {
-    public static final int REJECTED = 0;
-    public static final int NEW = 1;
-    public static final int REVISED = 2;
-    public static final int WYC = 3;
-    public static final int TEAM = 4;
-    public static final int FINAL = 5;
 }
 
 @RepositoryRestController
@@ -140,7 +135,7 @@ class ParticipantController extends ParticipantControllerBase {
     // * DATA_ENTRY_USER
     //   * Only view entries made by the user
     //   * Edit/Delete entries made by the user //   * No approval access
-    // * WYC Approval
+    // * REGIONAL Approval
     //   * Approve data entered by DATA_ENTRY_USER belonging to same region
     // * TEAM LEADER
     //   * Only view entries belongs to the team
@@ -197,18 +192,14 @@ class ParticipantController extends ParticipantControllerBase {
     private HttpStatus approveParticipant(Long id, ApprovalRepository approvalRepository, Principal user) {
         Participant participant = participantRepository.findById(id);
         if (participant == null) {
-            HashMap<String, String> err = new HashMap<>();
             return HttpStatus.NOT_FOUND;
         }
         //
         Set<String> authorities = getAuthorities(user);
         int approvalStatus;
-        if (canDoWYCLevelApproval(participant, authorities)) {
-            approvalStatus = Approvals.WYC;
-        } else if (canDoTeamLevelApproval(participant, authorities)) {
-            approvalStatus = Approvals.TEAM;
-        } else if (authorities.contains("ROLE_MANAGER")) {
-            approvalStatus = Approvals.FINAL;
+        UserTypeDetect userType = UserTypeDetect.findUserType(authorities);
+        if (userType.canApprove(participant)) {
+            approvalStatus = userType.getApprovalLevel();
         } else {
             return HttpStatus.FORBIDDEN;
         }
@@ -222,12 +213,18 @@ class ParticipantController extends ParticipantControllerBase {
         }
     }
 
-    private ResponseEntity<PagedResources<Participant>> returnResult(Pageable page, Principal user, Optional<String> filter,
+    private ResponseEntity<PagedResources<Participant>> returnResult(Principal user, Pageable page, Optional<String> filter,
                                                                      boolean isDeleted, boolean pending, Optional<String> search) {
         Optional<BooleanExpression> conditions = getResponseEntity(user, filter, pending, isDeleted, search);
         Page<Participant> participants = participantRepository.findAll(conditions.orElse(null), page);
         PagedResources<Participant> resources = getPagedResourcesFromPage(participants);
-        resources.add(linkTo(methodOn(ParticipantController.class).getPendingForUser(user, page, filter, search)).withSelfRel());
+        if (isDeleted) {
+            resources.add(linkTo(methodOn(ParticipantController.class).fromTrash(user, page, filter, search)).withSelfRel());
+        } else if (pending) {
+            resources.add(linkTo(methodOn(ParticipantController.class).getPendingForUser(user, page, filter, search)).withSelfRel());
+        } else {
+            resources.add(linkTo(methodOn(ParticipantController.class).getAllForUser(user, page, filter, search)).withSelfRel());
+        }
         return ResponseEntity.ok(resources);
     }
 
@@ -235,21 +232,21 @@ class ParticipantController extends ParticipantControllerBase {
     @RequestMapping(path = "/trash", method = RequestMethod.GET)
     public ResponseEntity<?> fromTrash(Principal user, Pageable page, @Param("filter") Optional<String> filter,
                                        @Param("search") Optional<String> search) {
-        return returnResult(page, user, filter, true, false, search);
+        return returnResult(user, page, filter, true, false, search);
     }
 
     @Transactional(readOnly = true)
     @GetMapping(path = "/")
     public ResponseEntity<?> getAllForUser(Principal user, Pageable page, @Param("filter") Optional<String> filter,
                                            @Param("search") Optional<String> search) {
-        return returnResult(page, user, filter, false, false, search);
+        return returnResult(user, page, filter, false, false, search);
     }
 
     @Transactional(readOnly = true)
     @GetMapping(path = "/pending")
     public ResponseEntity<?> getPendingForUser(Principal user, Pageable page, @Param("filter") Optional<String> filter,
                                                @Param("search") Optional<String> search) {
-        return returnResult(page, user, filter, false, true, search);
+        return returnResult(user, page, filter, false, true, search);
     }
 
     private PagedResources<Participant> getPagedResourcesFromPage(Page<Participant> participants) {
@@ -454,7 +451,7 @@ class ParticipantController extends ParticipantControllerBase {
     private void getFinalJPAQuery(JPAQuery<Tuple> tupleJPAQuery, Principal user) {
         Set<String> authorities = getAuthorities(user);
         BooleanExpression userEqualsTo = qParticipant.userName.eq(user.getName());
-        if (isRoleTeamLeader(authorities)) {
+        if (UserTypeDetect.findUserType(authorities).getClass() != TeamLeaderUser.class) {
             String userRole = null;
             for (String role : authorities) {
                 if (role.startsWith("ROLE_TEAM_")) {
@@ -470,7 +467,7 @@ class ParticipantController extends ParticipantControllerBase {
                 BooleanExpression ifBelongsToTeam = qParticipant.roleName.eq(userRole);
                 tupleJPAQuery.where(ifBelongsToTeam);
             }
-        } else if (userIsNotAManager(authorities)) {
+        } else if (UserTypeDetect.findUserType(authorities).getClass() != ManagerUser.class) {
             tupleJPAQuery.where(userEqualsTo);
         }
     }

@@ -17,7 +17,7 @@ except ModuleNotFoundError:
     import BaseTestClass
     import NewParticipantDistrictCommittee
 
-PARTIES = {1201: "AL", 1251: "BNP", 1301: "JP", 1351: "NonParty", 1352: "WPB", 1353: "JASAD", 1354: "CPB",}
+PARTIES = {1201: "AL", 1251: "BNP", 1301: "JP", 1351: "NonParty", 1352: "WPB", 1353: "JASAD", 1354: "CPB", }
 ROLES = {
     "ROLE_TEAM_NJSJ": "Narir Joy",
     "ROLE_TEAM_PARTY_TRAINING": "Political",
@@ -76,10 +76,8 @@ class TestUserInterface(BaseTestClass):
         response = self.session_mngt.post(f"{BASE_URL}api/organizations", json=org_data)
         self.assertEqual(response.status_code, 201, response.content)
         response = self.session_mngt.get(f"{BASE_URL}api/divisions/{participant.data['participantDivision']}")
-        print(response.content)
         division = response.json()['name']
         response = self.session_mngt.get(f"{BASE_URL}api/districts/{participant.data['participantDistrict']}")
-        print(response.content)
         district = response.json()['name']
         self.driver.get(f"{BASE_URL}create")
         WebDriverWait(self.driver, 3).until(
@@ -121,6 +119,7 @@ class TestUserInterface(BaseTestClass):
                 elm.clear()
                 elm.send_keys(data[key])
         save_btn.click()
+        sleep(3)
 
     def test_form_entry(self):
         """data entry form"""
@@ -136,10 +135,10 @@ class TestUserInterface(BaseTestClass):
     def test_form_entry_more_than_one_event(self):
         """entering more than own participants of more than one event"""
         self.do_entry_things(extra_data={"eventName": "A test event", "eventDate": "2014-12-03"})
-        for k in range(1, 4):
+        for k in range(1, 2):
             self.do_entry_things(skip_event=True)
         self.do_entry_things(extra_data={"eventName": "Another test event", "eventDate": "2014-10-08"})
-        for k in range(1, 6):
+        for k in range(1, 3):
             self.do_entry_things(skip_event=True)
         self.driver.get(f'{BASE_URL}all')
         elm = self.driver.find_element_by_xpath("id('SearchField')")
@@ -149,11 +148,11 @@ class TestUserInterface(BaseTestClass):
         btn.click()
         element = self.driver.find_element_by_xpath('//span[@class="statusOnRight"]')
         self.assertIsNotNone(element)
-        self.assertEqual(element.text, 'TOTAL PARTICIPANTS FOUND: 4')
+        self.assertEqual(element.text, 'TOTAL PARTICIPANTS FOUND: 2')
         search_field.clear()
         search_field.send_keys("Another test event")
         btn.click()
-        self.assertEqual(element.text, 'TOTAL PARTICIPANTS FOUND: 6')
+        self.assertEqual(element.text, 'TOTAL PARTICIPANTS FOUND: 3')
 
     def test_report_display(self):
         self.create_event_data_for_reporting()
