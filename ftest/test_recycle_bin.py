@@ -50,7 +50,7 @@ class TestRecycleBin(BaseTestClass):
     def test_loading_from_trash(self):
         url = f'{PART_URL}{self.pid}/trash'
         self.session_mngt.get(url)
-        url = f'{PART_URL}/trash'
+        url = f'{PART_URL}trash'
         response = self.session_mngt.get(url)
         self.assertIn('_embedded', response.json())
         self.assertEqual(1, len(response.json()['_embedded']['participants']))

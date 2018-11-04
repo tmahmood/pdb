@@ -25,7 +25,7 @@ class TestParticipantFiltering(BaseTestClass):
         }
         # search pending data from management, which should be 0
         search_str = build_search_str(search_param)
-        url = PART_URL + '/?page=0&size=1000&filter=%s' % search_str
+        url = PART_URL + '?page=0&size=1000&filter=%s' % search_str
         response = self.session_mngt.get(url)
         self.assertEqual(response.status_code, 200)
         self.assertIn('_embedded', response.json())
@@ -33,7 +33,7 @@ class TestParticipantFiltering(BaseTestClass):
         # search pending data from management, which now should be 10
         pat = response.json()['_embedded']['participants']
         self.assertEqual(len(pat), 30)
-        url = PART_URL + '/?page=0&size=1000'
+        url = PART_URL + '?page=0&size=1000'
         response = self.session_mngt.get(url)
         self.assertEqual(len(response.json()['_embedded']['participants']), 60)
 
@@ -47,7 +47,7 @@ class TestParticipantFiltering(BaseTestClass):
         }
         # search pending data from management, which should be 0
         search_str = build_search_str(search_param)
-        url = PART_URL + '/?page=0&size=1000&filter=%s' % search_str
+        url = PART_URL + '?page=0&size=1000&filter=%s' % search_str
         response = self.session_mngt.get(url)
         self.assertEqual(response.status_code, 200)
         self.assertIn('_embedded', response.json())
@@ -108,7 +108,7 @@ class TestParticipantFiltering(BaseTestClass):
             ]
         }
         search_str = build_search_str(search_param)
-        url = PART_URL + '/pending?filter=%s' % search_str
+        url = PART_URL + 'pending?filter=%s' % search_str
         response = self.session_wyc_dhak.get(url)
         self.assertEqual(response.status_code, 200)
         jsn = response.json()
@@ -155,7 +155,7 @@ class TestParticipantFiltering(BaseTestClass):
         }
         # search pending data from management, which should be 0
         search_str = build_search_str(search_param)
-        url = PART_URL + '/pending?filter=%s' % search_str
+        url = PART_URL + 'pending?filter=%s' % search_str
         response = self.session_team.get(url)
         self.assertEqual(response.status_code, 200)
         self.assertNotIn('_embedded', response.json(), response.json())
@@ -249,7 +249,7 @@ class TestParticipantFiltering(BaseTestClass):
             ]
         }
         search_str = build_search_str(search_param)
-        url = PART_URL + '/?page=0&size=1000&filter=%s' % search_str
+        url = PART_URL + '?page=0&size=1000&filter=%s' % search_str
         response = self.session_mngt.get(url)
         self.assertEqual(response.status_code, 200)
         self.assertIn('_embedded', response.json())
@@ -274,9 +274,9 @@ class TestParticipantFiltering(BaseTestClass):
             'eventDateStart': '1483866400000',
         }
         search_str = build_search_str(search_param)
-        url = PART_URL + '/?page=0&size=1000&filter=%s' % search_str
+        url = PART_URL + '?page=0&size=1000&filter=%s' % search_str
         response = self.session_mngt.get(url)
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 200, response.json())
         self.assertIn('_embedded', response.json())
         data = response.json()['_embedded']['participants']
         self.assertIsNotNone(data)
@@ -301,7 +301,7 @@ class TestParticipantFiltering(BaseTestClass):
             'eventDateEnd': '1483466400000',
         }
         search_str = build_search_str(search_param)
-        url = PART_URL + '/?page=0&size=1000&filter=%s' % search_str
+        url = PART_URL + '?page=0&size=1000&filter=%s' % search_str
         response = self.session_mngt.get(url)
         self.assertEqual(response.status_code, 200)
         self.assertIn('_embedded', response.json())

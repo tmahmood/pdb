@@ -166,18 +166,22 @@ class ParticipantController extends ParticipantControllerBase {
     @RestResource
     @RequestMapping(path = "/{id}/trash", method = RequestMethod.GET)
     public ResponseEntity<?> softDelete(Principal user, @PathVariable("id") Long id) {
-        Participant participant = participantRepository.findById(id);
-        participant.setDeleted(true);
-        participantRepository.save(participant);
-        return returnResponse(HttpStatus.ACCEPTED);
+        return trashOrRestoreParticipant(id, true);
     }
-
 
     @RestResource
     @RequestMapping(path = "/{id}/restore", method = RequestMethod.GET)
     public ResponseEntity<?> restoreFromTrash(Principal user, @PathVariable("id") Long id) {
-        Participant participant = participantRepository.findById(id);
-        participant.setDeleted(false);
+        return trashOrRestoreParticipant(id, false);
+    }
+
+    private ResponseEntity<?> trashOrRestoreParticipant(@PathVariable("id") Long id, boolean delete) {
+        Optional<Participant> _participant = participantRepository.findById(id);
+        if (!_participant.isPresent()) {
+            return returnResponse(HttpStatus.NOT_FOUND);
+        }
+        Participant participant = _participant.get();
+        participant.setDeleted(delete);
         participantRepository.save(participant);
         return returnResponse(HttpStatus.ACCEPTED);
     }
@@ -190,11 +194,12 @@ class ParticipantController extends ParticipantControllerBase {
     }
 
     private HttpStatus approveParticipant(Long id, ApprovalRepository approvalRepository, Principal user) {
-        Participant participant = participantRepository.findById(id);
-        if (participant == null) {
+
+        Optional<Participant> _participant = participantRepository.findById(id);
+        if (!_participant.isPresent()) {
             return HttpStatus.NOT_FOUND;
         }
-        //
+        Participant participant = _participant.get();
         Set<String> authorities = getAuthorities(user);
         int approvalStatus;
         UserTypeDetect userType = UserTypeDetect.findUserType(authorities);
@@ -272,30 +277,35 @@ class ParticipantController extends ParticipantControllerBase {
         participant.setDesignation(getDesignation(newParticipant));
         // division, districts are fetched from location server, so only ID is
         // saved, we link them in JS code through API calls
-        Party party = partyRepository.findById(newParticipant.participantPartyId);
+
+        partyRepository.findById(newParticipant.participantPartyId).ifPresent(party -> {
+            participant.setParty(party)
+                    .setOrganization(
+                            getOrganization(newParticipant, party)
+                    );
+        });
         // Organization can be created as same as Designation
         participant
-                .setOrganization(getOrganization(newParticipant, party))
-                .setThana(thanaRepository.findOne(newParticipant.participantThana))
                 .setWard(newParticipant.participantWard)
-                .setUnion(unionRepository.findOne(newParticipant.participantUnion))
-                .setParty(party).setInstituteName(newParticipant.participantWhichCommittee)
+                .setParty(participant.getOrganization().getParty()).setInstituteName(newParticipant.participantWhichCommittee)
                 .setRoleName(newParticipant.participantRoleName)
                 .setRegion(getRegionFromAuthority(getAuthorities(user)));
+        thanaRepository.findById(newParticipant.participantThana).ifPresent(participant::setThana);
+        unionRepository.findById(newParticipant.participantUnion).ifPresent(participant::setUnion);
         // if Participant is non-party, no need to go through rest of the process
-        if (party.getName().equals("NonParty")) {
+        if (participant.getOrganization().getParty().getName().equals("NonParty")) {
             participantRepository.save(participant);
             return participant;
         }
         // Political Party dependant data
-        participant.setUpazila(upazilaRepository.findOne(newParticipant.participantUpazila));
+        upazilaRepository.findById(newParticipant.participantUpazila).ifPresent(participant::setUpazila);
         participant.setCommittee(getCommittee(newParticipant));
         if (newParticipant.whichAdministration != null) {
             if (newParticipant.whichAdministration.equals("Municipality")) {
-                participant.setMunicipality(municipalityRepository.findOne(newParticipant.participantMunicipality));
+                municipalityRepository.findById(newParticipant.participantMunicipality).ifPresent(participant::setMunicipality);
                 participant.setCitycorporation(null);
             } else {
-                participant.setCitycorporation(citycorporationRepository.findOne(newParticipant.participantCityCorporation));
+                citycorporationRepository.findById(newParticipant.participantCityCorporation).ifPresent(participant::setCitycorporation);
                 participant.setMunicipality(null);
             }
         }
@@ -341,7 +351,11 @@ class ParticipantController extends ParticipantControllerBase {
         int approvalStatus = 1;
         participant.setApprovalStatus(approvalStatus);
         if (participantId != null) { // are we editing
-            participant = participantRepository.findById(participantId);
+            Optional<Participant> p = participantRepository.findById(participantId);
+            if (p.isPresent()) {
+                participant = p.get();
+                participant.setEvent(event);
+            }
             approvalStatus = participant.getApprovalStatus();
             participant.setEvent(event);
         } else {
@@ -357,9 +371,10 @@ class ParticipantController extends ParticipantControllerBase {
                 .setName(newParticipant.participantName)
                 .setEvent(event).setAge(newParticipant.participantAge)
                 .setGender(newParticipant.participantGender).setEmail(newParticipant.participantEmail)
-                .setPhone(newParticipant.participantPhone)
-                .setDivision(divisionRepository.findOne(newParticipant.participantDivision))
-                .setDistrict(districtRepository.findOne(newParticipant.participantDistrict));
+                .setPhone(newParticipant.participantPhone);
+
+        divisionRepository.findById(newParticipant.participantDivision).ifPresent(participant::setDivision);
+        districtRepository.findById(newParticipant.participantDistrict).ifPresent(participant::setDistrict);
         return participant;
     }
 

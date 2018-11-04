@@ -133,6 +133,6 @@ class TestCreatingParticipants(BaseTestClass):
                 'participantPhone': '01763526263'
             }
         )
-        response = self.session_dhak.get(f'{BASE_URL}/api/participants')
+        response = self.session_dhak.get(f'{BASE_URL}api/participants')
         participants = response.json()['_embedded']['participants']
         self.assertEqual(len(participants), 3)

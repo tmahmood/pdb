@@ -78,7 +78,7 @@ class TestListingParticipants(BaseTestClass):
         for _, _, pid in responses:
             approve = f'{PART_URL}{pid}/good'
             self.session_team.get(approve)
-        url = f'{BASE_URL}/user'
+        url = f'{BASE_URL}user'
         response = self.session_mngt.get(url)
         self.assertIn('ROLE_MANAGER', response.json()['roles'])
         url = f'{PART_URL}?page=0&size=1000'

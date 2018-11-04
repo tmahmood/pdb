@@ -39,7 +39,7 @@ class ApprovalController {
     public ResponseEntity<?> getForCurrentUser(Principal user) {
         QApproval qApproval = QApproval.approval;
         BooleanExpression approvalStatusForUserEntries = qApproval.participant.userName.eq(user.getName());
-        List<Approval> approvalNotes = approvalRepository.findAll(approvalStatusForUserEntries);
+        Iterable<Approval> approvalNotes = approvalRepository.findAll(approvalStatusForUserEntries);
         Resource<?> resources = new Resource<>(approvalNotes);
         resources.add(linkTo(methodOn(ApprovalController.class).getForCurrentUser(user)).withSelfRel());
         return ResponseEntity.ok(resources);
@@ -58,23 +58,24 @@ class ApprovalController {
     @PostMapping(path="/update")
     public @ResponseBody HashMap<Long, String> updateApprovals(Principal user, @RequestBody HashMap<Long, ApprovalLogEntry> approvals) {
         HashMap<Long, String> approvalIds = new HashMap<>();
-        Set<String> authorities = AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
         // go through all the approvals
         approvals.forEach((participantId, fields) -> {
             // delete previous entries
-            Participant participant = participantRepository.findById(participantId);
-            approvalRepository.deletePreviousRejectedFields(participant);
-            if (fields.rejected.size() != 0) {
-                // go through rejected fields
-                fields.rejected.forEach((fieldName, note) -> {
-                    Long l = saveApproval(!(fields.rejected.size() > 0), participant, note, fieldName, user);
-                    if (l < 0) {
-                        approvalIds.put(participantId, "Failed");
-                    } else {
-                        approvalIds.put(participantId, l.toString());
+            participantRepository.findById(participantId).ifPresent(participant -> {
+                        approvalRepository.deletePreviousRejectedFields(participant);
+                        if (fields.rejected.size() != 0) {
+                            // go through rejected fields
+                            fields.rejected.forEach((fieldName, note) -> {
+                                Long l = saveApproval(!(fields.rejected.size() > 0), participant, note, fieldName, user);
+                                if (l < 0) {
+                                    approvalIds.put(participantId, "Failed");
+                                } else {
+                                    approvalIds.put(participantId, l.toString());
+                                }
+                            });
+                        }
                     }
-                });
-            }
+            );
         });
         return approvalIds;
     }

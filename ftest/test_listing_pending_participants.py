@@ -38,7 +38,7 @@ class TestListingPendingParticipants(BaseTestClass):
         # newly entered data should not be visible in pending list
         self._insert_team_data(self.session_bari)
         # build URLs
-        url = PART_URL + '/pending'
+        url = PART_URL + 'pending'
         # see data for team
         response = self.session_team.get(url)
         self.assertEqual(response.status_code, 200)
@@ -50,7 +50,7 @@ class TestListingPendingParticipants(BaseTestClass):
         pid = ret_data[0][2]
         purl = f'{PART_URL}{pid}/good'
         self.session_wyc_bari.get(purl)
-        url = PART_URL + '/pending'
+        url = PART_URL + 'pending'
         # see data for team
         response = self.session_team.get(url)
         self.assertEqual(response.status_code, 200)

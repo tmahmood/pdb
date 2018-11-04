@@ -67,11 +67,11 @@ public class PartyController {
     @GetMapping(path="/withOrgs")
     public @ResponseBody HashMap<String, List<String>> getOrganizations() {
         HashMap<String, List<String>> result = new HashMap<String, List<String>>();
-        List<Organization> organizations = organizationRepository.findAll();
+        Iterable<Organization> organizations = organizationRepository.findAll();
         for (Organization org : organizations) {
             String partyName = org.getParty().getName();
             if (!result.containsKey(partyName)) {
-                result.put(partyName, new ArrayList<String>());
+                result.put(partyName, new ArrayList<>());
             }
             List<String> ar = result.get(partyName);
             ar.add(org.getName());

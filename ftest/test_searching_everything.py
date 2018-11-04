@@ -65,14 +65,14 @@ class TestSearchByEverything(BaseTestClass):
             'participantRoleTeam': "ROLE_TEAM_NJSJ"
         })
         resp = self.session_mngt.patch(
-            f'{BASE_URL}/api/participants/{pid}',
+            f'{BASE_URL}api/participants/{pid}',
             json={"approvalStatus": 3})
         _, _, pid = self.phelper.create_a_participant(self.session_bari, extra_data={
             "participantName": "AntMan",
             'participantRoleTeam': "ROLE_TEAM_NJSJ"
         })
         resp = self.session_mngt.patch(
-            f'{BASE_URL}/api/participants/{pid}',
+            f'{BASE_URL}api/participants/{pid}',
             json={"approvalStatus": 3})
         # from other team
         self.phelper.create_a_participant(self.session_bari, extra_data={
