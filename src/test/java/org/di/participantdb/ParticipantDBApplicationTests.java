@@ -3,6 +3,7 @@ package org.di.participantdb;
 
 import org.di.participantdb.usertypedetect.DataEntryUser;
 import org.di.participantdb.usertypedetect.ManagerUser;
+import org.di.participantdb.usertypedetect.RegionalCoordinatorUser;
 import org.di.participantdb.usertypedetect.TeamLeaderUser;
 import org.junit.Assert;
 import org.junit.Test;
@@ -47,5 +48,10 @@ public class ParticipantDBApplicationTests {
         Assert.assertEquals(UserTypeDetect.findUserType(authorities).getClass(), DataEntryUser.class);
     }
 
+    @Test
+    public void UserIsRegionalCoordinator() {
 
+        Set<String> authorities = Stream.of("ROLE_APPROVAL_STAGE_1", "ROLE_APPROVAL_STAGE_2").collect(Collectors.toSet());
+        Assert.assertEquals(UserTypeDetect.findUserType(authorities).getClass(), RegionalCoordinatorUser.class);
+    }
 }

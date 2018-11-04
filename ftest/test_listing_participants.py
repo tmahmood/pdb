@@ -1,4 +1,5 @@
 import json
+import unittest
 
 try:
     from ftest.base_test_class import BaseTestClass
@@ -91,6 +92,20 @@ class TestListingParticipants(BaseTestClass):
                                               'ROLE_TEAM_PARTY_TRAINING',
                                               'ROLE_TEAM_MNE'])
             self.assertIn(parti['approvalStatus'], [0, 1, 2, 3, 4])
+
+    def test_all_participant_regional_coordinators(self):
+        """load all participants belonging to specified region,
+        regardless approval status"""
+        # create test data
+        self.phelper.create_participants(self.session_dhak, n=10)
+        url = PART_URL + '?page=0&size=1000'
+        response = self.session_wyc_dhak.get(url)
+        self.assertIsNotNone(response.json()['_embedded'])
+        data = response.json()['_embedded']['participants']
+        self.assertIsNotNone(data)
+        self.assertTrue(len(data), 10)
+        for participant in data:
+            self.assertIn(participant['region'], 'ROLE_ENTRY_DHAK')
 
 
 if __name__ == "__main__":

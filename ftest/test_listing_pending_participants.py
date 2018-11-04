@@ -1,3 +1,5 @@
+import json
+import unittest
 
 try:
     from ftest import build_search_str
@@ -55,6 +57,26 @@ class TestListingPendingParticipants(BaseTestClass):
         jsn = response.json()
         self.assertIn('_embedded', jsn)
         self.assertEqual(len(jsn['_embedded']['participants']), 1)
+
+    def test_all_participant_regional_coordinators(self):
+        """load all participants belonging to specified region,
+        regardless approval status"""
+        # create test data
+        self.phelper.create_participants(self.session_dhak, n=10)
+        approved_ids = self.phelper.dummies
+        pending_url = f'{PART_URL}pending?page=0&size=1000'
+        # first we check pending participants which should be 0
+        response = self.session_wyc_dhak.get(pending_url)
+        data = response.json()['_embedded']['participants']
+        self.assertEqual(10, len(data), pending_url)
+        # Now we approve all 10 participants
+        approve_url = f'{PART_URL}approveAll'
+        self.session_wyc_dhak.post(
+            approve_url, data=json.dumps(approved_ids),
+            headers={'Content-Type': 'application/json'}
+        )
+        response = self.session_wyc_dhak.get(pending_url)
+        self.assertNotIn('_embedded', response.json())
 
 
 if __name__ == "__main__":

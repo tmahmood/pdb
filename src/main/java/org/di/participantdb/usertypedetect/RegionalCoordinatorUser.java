@@ -22,15 +22,14 @@ public class RegionalCoordinatorUser implements UserTypeDetect {
     @Override
     public void listingCondition(List<BooleanExpression> conditionList, boolean pending, BooleanExpression userEqualsTo) {
         String userLocation = authorities.stream().filter(authority -> authority.startsWith("ROLE_ENTRY_"))
-                .findFirst()
-                .orElse("ROLE_ENTRY_DHAK");
+                .findFirst().orElse("N/A");
         BooleanExpression userWithRole = qParticipant.region.contains(userLocation);
         if (pending) {
-            userWithRole.and(
-                    qParticipant.approvalStatus.eq(Approvals.NEW)
-                            .or(qParticipant.approvalStatus.eq(Approvals.REJECTED))
-                            .or(qParticipant.approvalStatus.eq(Approvals.REVISED))
-            );
+            userWithRole = userWithRole.and(
+                    qParticipant.approvalStatus
+                            .lt(Approvals.REGIONAL)
+                            .and(qParticipant.approvalStatus.gt(Approvals.REJECTED)));
+
         }
         conditionList.add(userWithRole);
     }
