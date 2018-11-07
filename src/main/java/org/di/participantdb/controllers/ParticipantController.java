@@ -277,7 +277,6 @@ class ParticipantController extends ParticipantControllerBase {
         participant.setDesignation(getDesignation(newParticipant));
         // division, districts are fetched from location server, so only ID is
         // saved, we link them in JS code through API calls
-
         partyRepository.findById(newParticipant.participantPartyId).ifPresent(party -> {
             participant.setParty(party)
                     .setOrganization(
@@ -287,7 +286,8 @@ class ParticipantController extends ParticipantControllerBase {
         // Organization can be created as same as Designation
         participant
                 .setWard(newParticipant.participantWard)
-                .setParty(participant.getOrganization().getParty()).setInstituteName(newParticipant.participantWhichCommittee)
+                .setParty(participant.getOrganization().getParty())
+                .setInstituteName(newParticipant.participantWhichCommittee)
                 .setRoleName(newParticipant.participantRoleName)
                 .setRegion(getRegionFromAuthority(getAuthorities(user)));
         thanaRepository.findById(newParticipant.participantThana).ifPresent(participant::setThana);

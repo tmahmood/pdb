@@ -55,12 +55,12 @@ public class Participant extends AuditModel implements Serializable {
     @JoinColumn(name="committee_id", referencedColumnName="id")
     private Committee committee;
 
-    @JsonIgnoreProperties({"upazila"})
+    @JsonIgnoreProperties({"division", "upazilas", "municipalities", "thanas"})
     @ManyToOne(optional = false)
     @JoinColumn(name="district_id", referencedColumnName = "id")
     District district;
 
-    @JsonIgnoreProperties({"division"})
+    @JsonIgnoreProperties({"division", "districts", "upazilas", "municipalities", "thanas"})
     @ManyToOne(optional = false)
     @JoinColumn(name="division_id", referencedColumnName = "id")
     Division division;
@@ -194,10 +194,12 @@ public class Participant extends AuditModel implements Serializable {
     }
     // }}}
 
+    @JsonIgnoreProperties({"divisions", "upazilas", "municipalities", "thanas"})
     public String getDivisionName() {
         return division.getName();
     }
 
+    @JsonIgnoreProperties({"upazilas", "municipalities", "thanas"})
     public String getDistrictName() {
         return district.getName();
     }

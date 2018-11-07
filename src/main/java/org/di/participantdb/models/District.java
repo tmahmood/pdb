@@ -34,6 +34,7 @@ import static javax.persistence.GenerationType.SEQUENCE;
 @Data
 @Entity
 @Table(name="districts", schema = "location")
+@JsonIgnoreProperties({"district", "getDistrict", "upazilas", "municipalities"})
 public class District implements Serializable {
 
     @Id
@@ -56,7 +57,6 @@ public class District implements Serializable {
     private Division division;
 
     @JsonProperty("upazilas")
-    @JsonIgnoreProperties({"district", "getDistrict", "upazila", "upazilas"})
     @OneToMany(mappedBy="district", targetEntity=Upazila.class, cascade=CascadeType.ALL)
     private List<Upazila> upazilas;
 
