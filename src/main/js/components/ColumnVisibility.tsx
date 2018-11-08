@@ -26,6 +26,7 @@ const EMAL = 1 << 21;
 const USER = 1 << 22;
 const INST = 1 << 23;
 const PTID = 1 << 24;
+const EEDT = 1 << 25;
 
 class ColumnVisibility extends React.Component<any, any> {
 
@@ -43,6 +44,8 @@ class ColumnVisibility extends React.Component<any, any> {
                     <ButtonGroup>
                         <Button color="secondary" size="sm" onClick={props.onHideColumnClick} value={ENAM} active={props.checkField(ENAM)}>event</Button>
                         <Button color="secondary" size="sm" onClick={props.onHideColumnClick} value={EDAT} active={props.checkField(EDAT)}>date</Button>
+                        <Button color="secondary" size="sm" onClick={props.onHideColumnClick} value={EEDT}
+                                active={props.checkField(EEDT)}>edate</Button>
                     </ButtonGroup>{' '}
                     <ButtonGroup>
                         <Button color="secondary" size="sm" onClick={props.onHideColumnClick} value={NAME} active={props.checkField(NAME)}>name</Button>

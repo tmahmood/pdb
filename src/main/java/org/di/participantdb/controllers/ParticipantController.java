@@ -43,6 +43,7 @@ import static org.springframework.hateoas.mvc.ControllerLinkBuilder.methodOn;
 class NewParticipantDetails {
     public String eventName;
     public Date eventDate;
+    public Date eventEndDate;
     public String participantName;
     public String participantDesignation;
     public String participantEmail;
@@ -386,7 +387,12 @@ class ParticipantController extends ParticipantControllerBase {
                 newParticipant.eventDate);
         // create the event if does not exist in the database
         if (event == null) {
-            event = new Event(newParticipant.eventName, newParticipant.eventDate, newParticipant.participantRoleName);
+            event = new Event(
+                    newParticipant.eventName,
+                    newParticipant.eventDate,
+                    newParticipant.participantRoleName,
+                    newParticipant.eventEndDate
+            );
             // THIS IS A BAD CODE
             // hibernate sequences are sometimes not synced with the database, which causes constraint error. which is
             // annoying, so this hack keep trying to get the sequence to sync with database ignoring the pkey error

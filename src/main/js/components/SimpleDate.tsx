@@ -6,7 +6,10 @@ class SimpleDate extends React.Component<any, any> {
     }
 
     public render(){
-        const date: any = new Date(this.props.date)
+        if (this.props.date == null) {
+            return 'N/A';
+        }
+        const date: any = new Date(this.props.date);
         return date.toDateString();
     }
 }

@@ -18,6 +18,7 @@ class EditingParticipant(object):
         self.json = json
         self.id = json["participantId"]
         self.data = {'eventName': json['eventName'], 'eventDate': set_event_date(json['eventDate']),
+                     'eventEndDate': set_event_date(json['eventEndDate']),
                      'participantName': json['name'], 'participantDesignation': json['designationName'],
                      'participantEmail': json['email'], 'participantPhone': json['phone'],
                      'participantGender': json['gender'], 'participantAge': json['age'],
@@ -39,6 +40,10 @@ class NewParticipantDistrictCommittee:
         self.data['eventName'] = ' '.join(fake.words())
         self.data['eventDate'] = datetime.datetime.strftime(
             fake.past_datetime(start_date="-190d", tzinfo=None),
+            "%Y-%m-%d"
+        )
+        self.data['eventEndDate'] = datetime.datetime.strftime(
+            fake.past_datetime(start_date="-160d", tzinfo=None),
             "%Y-%m-%d"
         )
         self.data['participantName'] = fake.first_name()

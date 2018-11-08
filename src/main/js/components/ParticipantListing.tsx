@@ -43,6 +43,7 @@ const EMAL = 1 << 21;
 const USER = 1 << 22;
 const INST = 1 << 23;
 const PTID = 1 << 24;
+const EEDT = 1 << 25;
 
 const TEAM_ROLES = [
     "ROLE_MANAGER", "ROLE_STAGE_1", "ROLE_STAGE_2", 'ROLE_TEAM_NJSJ',
@@ -405,7 +406,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
             },
             Header: headerName,
             accessor,
-        }
+        };
         if (width) {
             d.width = width;
         }
@@ -430,6 +431,8 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         this.checkField(USER) && cols.push({ Header: 'User', accessor: 'userName', width: 80 });
         this.checkField(ENAM) && cols.push(this.getHeader('Event Name', 'eventName'));
         this.checkField(EDAT) && cols.push(this.getHeader('Event Date', 'eventDate', (cellInfo: any, props: any) => <SimpleDate date={cellInfo.original.eventDate} />, 100));
+        this.checkField(EEDT) && cols.push(this.getHeader('Event End Date', 'eventEndDate', (cellInfo: any, props: any) =>
+            <SimpleDate date={cellInfo.original.eventEndDate}/>, 100));
         this.checkField(NAME) && cols.push(parent.getHeader('Name', 'name'));
         this.checkField(DESG) && cols.push(parent.getHeader('Designation', 'designationName'));
         this.checkField(PRTY) && cols.push(parent.getHeader('Party', 'partyName', undefined, 30));

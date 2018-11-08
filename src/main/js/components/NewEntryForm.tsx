@@ -72,6 +72,7 @@ class NewEntryForm extends React.Component<any, any> {
             .then(json => {
                 localStorage.setItem('lastEventName', parent.state.current.eventName);
                 localStorage.setItem('lastEventDate', parent.state.current.eventDate);
+                localStorage.setItem('lastEventEndDate', parent.state.current.eventEndDate);
                 if (json.id) {
                     parent.setState({
                         hasError: false,
@@ -209,6 +210,61 @@ class NewEntryForm extends React.Component<any, any> {
         return fields.indexOf(this.state.whatChanged) >= 0;
     }
 
+    public updateCurrentFieldWithValue = (field: any, fval: any, opt: any, original: any) => {
+        let val = fval;
+        const c = this.state.current;
+        const s = this.state.selectedValues;
+        // check if val is undefined, if it is we will consider it a
+        // event object and extract the field name and value from it
+        let whatChanged = '';
+        if (val === undefined) {
+            c[field.target.name] = field.target.value;
+            val = field.target.value;
+            whatChanged = field.target.name;
+        } else {
+            c[field] = val;
+            whatChanged = field;
+        }
+        s[whatChanged] = opt;
+        if (whatChanged === 'participantCommittee') {
+            // reset everything so it wont mess up other checks
+            c.participantUnion = null;
+            c.participantUpazila = null;
+            c.participantWard = null;
+            c.participantThana = null;
+            c.whichAdministration = null;
+            c.participantMunicipality = null;
+            c.participantCityCorporation = null;
+            c.participantWhichCommittee = null;
+            this.setState({
+                whatToShow: this.whichFieldsToDisplay(val),
+            });
+            if (val === 'Municipality') {
+                c.whichAdministration = 'Municipality';
+            } else if (val === 'City') {
+                c.whichAdministration = 'CityCorp';
+            } else {
+                c.whichAdministration = null;
+            }
+        }
+        this.setState({current: c, whatChanged, selectedValues: s});
+    };
+    public updateOrganizationUrl = (url: string, nonParty: boolean) => {
+        this.setState({
+            nonParty,
+            organizationUrl: url,
+        });
+    };
+
+    // display fields according to a set of rules.
+    // we'll display all the fields anyway. So this will be removed
+    public whichFieldsToDisplay(currentCommittee: string) {
+        if (currentCommittee in this.state.visibilityConditions) {
+            return this.state.visibilityConditions[currentCommittee];
+        }
+        return SHOW_DIV | SHOW_DIS;
+    }
+
     public validEntries() {
         const current = this.state.current;
         // checking the basic ones
@@ -216,6 +272,7 @@ class NewEntryForm extends React.Component<any, any> {
             { status: [null, ''].indexOf(current.participantName)           < 0,  msg: "Participant Name" },
             { status: [null, ''].indexOf(current.eventName)                 < 0,  msg: "Event Name" },
             { status: [null, ''].indexOf(current.eventDate)                 < 0,  msg: "Event Date" },
+            {status: [null, ''].indexOf(current.eventEndDate) < 0, msg: "Event End Date"},
             { status: [null, ''].indexOf(current.participantRoleName)       < 0,  msg: "Team" },
             {status: [null, ''].indexOf(current.participantAge) < 0, msg: "Age"},
             {status: current.participantAge >= 10 && current.participantAge < 80, msg: "Invalid Age"},
@@ -279,7 +336,7 @@ class NewEntryForm extends React.Component<any, any> {
             }
             const uniq = Array.from(new Set(missing));
             this.setState({
-                hasError: true, 
+                hasError: true,
                 message: "Not all required party specific fields entered. " + uniq.join(", ")
             });
             return false;
@@ -297,8 +354,12 @@ class NewEntryForm extends React.Component<any, any> {
         }).then(response => response.json())
             .then(json => {
                 // set date correctly
-                const d = new Date(Date.parse(json.eventDate));
-                const dateAsString = this.procDate(d);
+                let d = new Date(Date.parse(json.eventDate));
+                const eventDateAsString = this.procDate(d);
+                //
+                d = new Date(Date.parse(json.eventEndDate));
+                const endDateAsString = this.procDate(d);
+                //
                 const nonParty: boolean = json.partyName === "NonParty";
                 let whichAdministration: string = '';
                 if (!nonParty) {
@@ -313,7 +374,8 @@ class NewEntryForm extends React.Component<any, any> {
                 const whatToShow = this.whichFieldsToDisplay(json.committeeName);
                 this.setState({
                     current: {
-                        eventDate: dateAsString || '',
+                        eventDate: eventDateAsString || '',
+                        eventEndDate: endDateAsString || '',
                         eventName: json.eventName || '',
                         participantAge: json.age || '',
                         participantApprovalStatus: json.approvalStatus || '',
@@ -349,62 +411,6 @@ class NewEntryForm extends React.Component<any, any> {
                 });
             });
     }
-
-    // display fields according to a set of rules.
-    // we'll display all the fields anyway. So this will be removed
-    public whichFieldsToDisplay(currentCommittee:string) {
-        if (currentCommittee in this.state.visibilityConditions) {
-            return this.state.visibilityConditions[currentCommittee];
-        }
-        return SHOW_DIV | SHOW_DIS;
-    }
-
-    public updateCurrentFieldWithValue = (field: any, fval: any, opt: any, original: any) => {
-        let val = fval;
-        const c = this.state.current;
-        const s = this.state.selectedValues;
-        // check if val is undefined, if it is we will consider it a 
-        // event object and extract the field name and value from it
-        let whatChanged = '';
-        if (val === undefined) {
-            c[field.target.name] = field.target.value;
-            val = field.target.value;
-            whatChanged = field.target.name;
-        } else {
-            c[field] = val;
-            whatChanged = field;
-        }
-        s[whatChanged] = opt;
-        if(whatChanged === 'participantCommittee') {
-            // reset everything so it wont mess up other checks
-            c.participantUnion = null;
-            c.participantUpazila = null;
-            c.participantWard = null;
-            c.participantThana = null;
-            c.whichAdministration = null;
-            c.participantMunicipality = null;
-            c.participantCityCorporation = null;
-            c.participantWhichCommittee = null;
-            this.setState({
-                whatToShow: this.whichFieldsToDisplay(val),
-            });
-            if(val === 'Municipality') {
-                c.whichAdministration = 'Municipality';
-            } else if (val === 'City') {
-                c.whichAdministration = 'CityCorp';
-            } else {
-                c.whichAdministration = null;
-            }
-        }
-        this.setState({ current: c, whatChanged, selectedValues: s });
-    }
-
-    public updateOrganizationUrl = (url: string, nonParty: boolean) => {
-        this.setState({ 
-            nonParty,
-            organizationUrl: url,
-        });
-    }
     
     public render() {
         const parent: any = this;
@@ -424,11 +430,14 @@ class NewEntryForm extends React.Component<any, any> {
             layout: [{
                 fields: [
                     {
-                        caption: "Event Name *", field: 'eventName',
+                        caption: "Event Name", field: 'eventName',
                         fieldType: 'text', value: this.state.current.eventName
                     }, {
-                        caption: "Event Date *", field: 'eventDate',
+                        caption: "Event Date", field: 'eventDate',
                         fieldType: 'date', value: this.state.current.eventDate
+                    }, {
+                        caption: "Event End Date", field: 'eventEndDate',
+                        fieldType: 'date', value: this.state.current.eventEndDate
                     }, {
                         caption: 'Team *', changeCondition: () => [null, '', 'all'].indexOf(parent.state.whatChanged) >= 0,
                         field: 'participantRoleName',
@@ -442,7 +451,7 @@ class NewEntryForm extends React.Component<any, any> {
                         }, source: props.apiLinks.teams, value: this.state.current.participantRoleName,
                     }
                 ],
-                size: [4, 4, 4],
+                size: [3, 3, 3, 3],
             }, { fields: 'hr' }, {
                 fields: [{
                     caption: 'Name *',
@@ -787,6 +796,7 @@ class NewEntryForm extends React.Component<any, any> {
         const state:any = {
             current: {
                 eventDate: localStorage.getItem('lastEventDate') == null ? null : localStorage.getItem('lastEventDate'),
+                eventEndDate: localStorage.getItem('lastEventEndDate') == null ? null : localStorage.getItem('lastEventEndDate'),
                 eventName: localStorage.getItem('lastEventName') == null ? null : localStorage.getItem('lastEventName'),
                 participantAge: '',
                 resetting: false,

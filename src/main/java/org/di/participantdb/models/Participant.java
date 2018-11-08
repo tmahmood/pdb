@@ -50,8 +50,8 @@ public class Participant extends AuditModel implements Serializable {
     @ManyToOne(optional=false)
     @JoinColumn(name="organization_id", referencedColumnName="id")
     private Organization organization;
-    
-    @ManyToOne(optional=true)
+
+    @ManyToOne
     @JoinColumn(name="committee_id", referencedColumnName="id")
     private Committee committee;
 
@@ -120,6 +120,10 @@ public class Participant extends AuditModel implements Serializable {
 
     public Date getEventDate(){
         return event.getEventDate();
+    }
+
+    public Date getEventEndDate() {
+        return event.getEventEndDate();
     }
 
     public Long getParticipantId() {

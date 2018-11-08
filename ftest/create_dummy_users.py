@@ -24,6 +24,8 @@ class ParticipantCreateHelper(object):
         pdata = participant.data
         if extra_data and 'eventDate' in extra_data:
             pdata['eventDate'] = set_event_date(extra_data['eventDate'])
+        if extra_data and 'eventEndDate' in extra_data:
+            pdata['eventEndDate'] = set_event_date(extra_data['eventEndDate'])
         response = req.post(
             self.base_url + 'api/participants/save',
             json=pdata, verify=False

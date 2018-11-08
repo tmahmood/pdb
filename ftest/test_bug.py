@@ -29,14 +29,11 @@ class TestBug(BaseTestClass):
             json={"approvalStatus": 0})
         response = self.session_dhak.get(f'{BASE_URL}api/participants/{pid}')
         participant = response.json()
-        print(participant)
         saved_participant.data['participantAge'] = 32
         saved_participant.data['participantId'] = participant['participantId']
-        print(saved_participant.data)
         response = self.session_dhak.post(
             f'{BASE_URL}api/participants/save?participantId={pid}',
             json=saved_participant.data)
-        print(json.dumps(response.json(), indent=2))
         participant = response.json()
         self.assertEqual(participant['participantId'], pid, response.json)
         self.assertNotIn('districts', participant['division'])

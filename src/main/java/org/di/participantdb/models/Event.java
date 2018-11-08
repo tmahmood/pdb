@@ -36,13 +36,17 @@ public class Event extends AuditModel {
     @Column(name="event_date")
     Date eventDate;
 
+    @Column(name = "event_end_date")
+    Date eventEndDate;
+
     @Column(name="role_name")
     private String roleName;
 
-    public Event(String eventName, Date eventDate, String roleName) {
+    public Event(String eventName, Date eventDate, String roleName, Date eventEndDate) {
         this.eventName = eventName;
         prepare();
         this.eventDate = eventDate;
+        this.eventEndDate = eventEndDate;
         this.roleName = roleName;
     }
 

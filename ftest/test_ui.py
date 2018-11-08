@@ -25,7 +25,7 @@ ROLES = {
     "ROLE_TEAM_MNE": "Research",
 }
 
-ENTRY_KEYS = ['eventName', 'eventDate', 'participantName', 'participantRoleName', 'participantEmail',
+ENTRY_KEYS = ['eventName', 'eventDate', 'eventEndDate', 'participantName', 'participantRoleName', 'participantEmail',
               'participantPartyId', 'participantPhone', 'participantGender', 'participantAge',
               'participantOrganization', 'participantDesignation', 'participantCommittee',
               'participantWhichCommittee', 'participantDivision', 'participantDistrict', 'participantUpazila',
@@ -114,7 +114,7 @@ class TestUserInterface(BaseTestClass):
                     txt.send_keys(char)
                 txt.send_keys(Keys.ENTER)
             else:
-                if skip_event and key in ['eventName', 'eventDate']:
+                if skip_event and key in ['eventName', 'eventDate', 'eventEndDate']:
                     continue
                 elm.clear()
                 elm.send_keys(data[key])
@@ -126,9 +126,8 @@ class TestUserInterface(BaseTestClass):
         self.do_entry_things()
         self.assertEqual(self.driver.current_url, f'{BASE_URL}create')
         try:
-            self.assertFalse(
-                self.driver.find_element_by_class_name('alert alert-danger fade show').is_displayed()
-            )
+            elm = self.driver.find_element_by_xpath('//*[@class="alert alert-danger fade show"]')
+            self.assertNone(elm)
         except NoSuchElementException:
             pass
 
@@ -174,7 +173,3 @@ class TestUserInterface(BaseTestClass):
         txt = elm.find_element_by_tag_name('input')
         txt.send_keys(inp)
         txt.send_keys(Keys.ENTER)
-
-
-if __name__ == '__main__':
-    unittest.main()

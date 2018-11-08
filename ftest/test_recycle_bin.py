@@ -5,6 +5,7 @@ except ModuleNotFoundError:
     from base_test_class import BaseTestClass
     import PART_URL
 
+
 class TestRecycleBin(BaseTestClass):
 
     def setUp(self):
