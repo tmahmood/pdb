@@ -111,7 +111,7 @@ class NewEntryForm extends React.Component<any, any> {
     public handlePhoneChange = (event: any) => {
         this.checkPhone(event.target.value);
 
-    }
+    };
 
     public checkPhone(phonesStr:string) {
         const phones = phonesStr.split(',');
@@ -439,7 +439,8 @@ class NewEntryForm extends React.Component<any, any> {
                         caption: "Event End Date", field: 'eventEndDate',
                         fieldType: 'date', value: this.state.current.eventEndDate
                     }, {
-                        caption: 'Team *', changeCondition: () => [null, '', 'all'].indexOf(parent.state.whatChanged) >= 0,
+                        caption: 'Team',
+                        changeCondition: () => [null, '', 'all'].indexOf(parent.state.whatChanged) >= 0,
                         field: 'participantRoleName',
                         fieldType: 'select',
                         clearable: true,
@@ -454,7 +455,7 @@ class NewEntryForm extends React.Component<any, any> {
                 size: [3, 3, 3, 3],
             }, { fields: 'hr' }, {
                 fields: [{
-                    caption: 'Name *',
+                    caption: 'Name',
                     field: 'participantName', fieldType: "text",
                     value: this.state.current.participantName,
                 }, {
@@ -464,13 +465,13 @@ class NewEntryForm extends React.Component<any, any> {
                 size: [6, 6],
             }, {
                 fields: [{
-                    caption: "Gender *", field: "participantGender",
+                    caption: "Gender", field: "participantGender",
                     clearable: true,
                     fieldType: "select",
                     options: GENDER,
                     value: GENDER.find(x => x.value === this.state.current.participantGender),
                 }, {
-                    caption: "Party *", changeCondition: () => ['all', null, ''].indexOf(parent.state.whatChanged) >= 0,
+                    caption: "Party", changeCondition: () => ['all', null, ''].indexOf(parent.state.whatChanged) >= 0,
                     clearable: true,
                     field: 'participantPartyId', fieldType: "select",
                     optionFunc: (party: any) => ({
@@ -486,7 +487,7 @@ class NewEntryForm extends React.Component<any, any> {
                     caption: "Email", field: "participantEmail", fieldType: "email",
                     value: this.state.current.participantEmail,
                 }, {
-                    caption: "Phone *",
+                    caption: "Phone",
                     feedback: <small>Phone number should be <b>11</b> digits, no need to include country code.
                                     Multiple phone numbers should be separated by <code>,</code></small>,
                     field: 'participantPhone', fieldType: "text",
@@ -496,7 +497,7 @@ class NewEntryForm extends React.Component<any, any> {
                 size: [6, 6],
             }, { fields: 'hr' }, {
                 fields: [{
-                    caption: 'Organization *',
+                    caption: 'Organization',
                     changeCondition: () => ['all', "participantPartyId"].indexOf(parent.state.whatChanged) >= 0,
                     clearable: true,
                     field: 'participantOrganization',
@@ -512,7 +513,7 @@ class NewEntryForm extends React.Component<any, any> {
                     },
                     value: this.state.current.participantOrganization,
                 }, {
-                    caption: 'Designation *',
+                    caption: 'Designation',
                     changeCondition: () => {
                         return ['all', "participantPartyId", "participantOrganization"]
                             .indexOf(parent.state.whatChanged) >= 0;
@@ -531,7 +532,7 @@ class NewEntryForm extends React.Component<any, any> {
                 size: [6, 6],
             }, {
                 fields: [{
-                    caption: 'Party Committee *',
+                    caption: 'Party Committee',
                     changeCondition: () => ['all', "participantPartyId", "participantOrganization"].indexOf(parent.state.whatChanged) >= 0,
                     clearable: true,
                     field: 'participantCommittee', fieldType: 'create',
@@ -548,7 +549,7 @@ class NewEntryForm extends React.Component<any, any> {
                 size: [6],
             }, { fields: 'hr' }, { fields: 'br' }, {
                 fields: [{
-                    caption: 'Division *',
+                    caption: 'Division',
                     changeCondition: () => ['all', null, ''].indexOf(parent.state.whatChanged) >= 0,
                     clearable: true,
                     field: 'participantDivision',
@@ -562,7 +563,7 @@ class NewEntryForm extends React.Component<any, any> {
                     source: props.apiLinks.divisions,
                     value: parent.state.current.participantDivision,
                 }, {
-                    caption: 'District *',
+                    caption: 'District',
                     changeCondition: () => {
                         return ['all', "participantDivision"]
                             .indexOf(parent.state.whatChanged) >= 0;
@@ -772,7 +773,7 @@ class NewEntryForm extends React.Component<any, any> {
 
     public isNonParty() {
         // if we are editing and have not made changes to form
-        if(this.props.match.params.id &&
+        if ((this.props.match.params.id || this.props.id) &&
             !('participantPartyId' in this.state.selectedValues)) {
             return this.state.nonParty;
         }
@@ -830,7 +831,7 @@ class NewEntryForm extends React.Component<any, any> {
             showWhichInstitute: false,
             upazilaUrl: null,
             whatChanged: 'all',
-        }
+        };
         return state;
     }
 }
