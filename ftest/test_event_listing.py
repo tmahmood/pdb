@@ -1,9 +1,10 @@
 try:
     from ftest.base_test_class import BaseTestClass
-    from ftest import EVNT_URL
+    from ftest.common import EVNT_URL
 except ModuleNotFoundError:
     from base_test_class import BaseTestClass
-    import EVNT_URL
+    from common import EVNT_URL
+
 
 class TestEventListing(BaseTestClass):
 

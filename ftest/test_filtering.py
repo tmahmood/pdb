@@ -2,13 +2,12 @@ import faker
 import json
 
 try:
-    import build_search_str
     from base_test_class import BaseTestClass
-    import PART_URL
+    from common import PART_URL, build_search_str
 except ModuleNotFoundError:
-    from ftest import build_search_str
+    from ftest.common import build_search_str
     from ftest.base_test_class import BaseTestClass
-    from ftest.test import PART_URL
+    from ftest.common import PART_URL, build_search_str
 
 
 class TestParticipantFiltering(BaseTestClass):

@@ -5,10 +5,11 @@ import unittest
 import urllib3
 try:
     from ftest.create_dummy_users import ParticipantCreateHelper
-    from ftest import BASE_URL
+    from ftest.common import BASE_URL
 except ModuleNotFoundError:
     from create_dummy_users import ParticipantCreateHelper
-    import BASE_URL
+    from common import BASE_URL
+
 
 def compare_results(url, for_whom, count):
     result = []

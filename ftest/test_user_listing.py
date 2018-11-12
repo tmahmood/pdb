@@ -1,10 +1,10 @@
 
 try:
     from ftest.base_test_class import BaseTestClass, compare_results
-    from ftest import BASE_URL
+    from ftest.common import BASE_URL
 except ImportError:
     from base_test_class import BaseTestClass, compare_results
-    import BASE_URL
+    from common import BASE_URL
 
 
 class TestUserListing(BaseTestClass):

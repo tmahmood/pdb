@@ -5,7 +5,7 @@ try:
     from ftest.test import PART_URL, APRV_URL
 except ModuleNotFoundError:
     from base_test_class import BaseTestClass
-    from test import PART_URL, APRV_URL
+    from common import PART_URL, APRV_URL
 
 REJECTED = 0
 NEW = 1

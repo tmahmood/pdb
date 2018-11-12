@@ -9,11 +9,11 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
 try:
-    from ftest import BASE_URL
+    from ftest.common import BASE_URL
     from ftest.base_test_class import BaseTestClass
     from ftest.participants import NewParticipantDistrictCommittee
 except ModuleNotFoundError:
-    import BASE_URL
+    from common import BASE_URL
     import BaseTestClass
     import NewParticipantDistrictCommittee
 

@@ -9,13 +9,13 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
 try:
-    from ftest import BASE_URL
+    from common import BASE_URL
+    from base_test_class import BaseTestClass
+    from participants import NewParticipantDistrictCommittee
+except ModuleNotFoundError:
+    from ftest.common import BASE_URL
     from ftest.base_test_class import BaseTestClass
     from ftest.participants import NewParticipantDistrictCommittee
-except ModuleNotFoundError:
-    import BASE_URL
-    import BaseTestClass
-    import NewParticipantDistrictCommittee
 
 PARTIES = {1201: "AL", 1251: "BNP", 1301: "JP", 1351: "NonParty", 1352: "WPB", 1353: "JASAD", 1354: "CPB",}
 ROLES = {

@@ -1,9 +1,9 @@
 try:
     from ftest.base_test_class import BaseTestClass
-    from ftest.test import PART_URL, BASE_URL
+    from ftest.common import PART_URL, BASE_URL
 except ModuleNotFoundError:
     from base_test_class import BaseTestClass
-    import PART_URL, BASE_URL
+    from common import PART_URL, BASE_URL
 
 
 class TestEndPoints(BaseTestClass):

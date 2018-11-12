@@ -2,13 +2,13 @@ import json
 import unittest
 
 try:
-    from ftest import build_search_str
+    from ftest.common import build_search_str
     from ftest.base_test_class import BaseTestClass
-    from ftest.test import PART_URL, BASE_URL, PEND_URL
+    from ftest.common import PART_URL, BASE_URL, PEND_URL
 except ModuleNotFoundError:
-    import build_search_str
+    from common import build_search_str
     from base_test_class import BaseTestClass
-    import PART_URL, BASE_URL, PEND_URL
+    from common import PART_URL, BASE_URL, PEND_URL
 
 
 class TestListingPendingParticipants(BaseTestClass):

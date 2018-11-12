@@ -1,11 +1,11 @@
 try:
     from ftest.base_test_class import BaseTestClass
     from ftest.participants import EditingParticipant
-    from ftest.test import BASE_URL
+    from ftest.common import BASE_URL
 except ModuleNotFoundError:
     from base_test_class import BaseTestClass
     from participants import EditingParticipant
-    import BASE_URL
+    from common import BASE_URL
 
 
 class TestEventEndDateField(BaseTestClass):

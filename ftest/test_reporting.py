@@ -1,11 +1,12 @@
 import json
 
-from ftest import PART_URL
 
 try:
     from ftest.base_test_class import BaseTestClass, compare_results
+    from ftest.common import PART_URL
 except ImportError:
     from base_test_class import BaseTestClass, compare_results
+    from common import PART_URL
 
 
 class TestReporting(BaseTestClass):
