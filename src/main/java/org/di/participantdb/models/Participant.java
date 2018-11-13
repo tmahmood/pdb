@@ -7,6 +7,7 @@ import org.di.participantdb.enums.Gender;
 
 import javax.persistence.*;
 import java.io.Serializable;
+import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
 
@@ -118,11 +119,11 @@ public class Participant extends AuditModel implements Serializable {
         return event.getEventName();
     }
 
-    public Date getEventDate(){
+    public LocalDate getEventDate(){
         return event.getEventDate();
     }
 
-    public Date getEventEndDate() {
+    public LocalDate getEventEndDate() {
         return event.getEventEndDate();
     }
 

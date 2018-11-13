@@ -7,6 +7,7 @@ import org.di.participantdb.models.Event;
 import org.di.participantdb.models.Participant;
 
 import java.time.DateTimeException;
+import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
 import org.springframework.data.repository.query.Param;
@@ -18,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 public interface EventRepository extends CrudRepository<Event, Long> {
 
-    Event findByEventNameLowerAndEventDate(String eventNameLower, Date eventDate);
+    Event findByEventNameLowerAndEventDate(String eventNameLower, @DateTimeFormat(pattern="yyyy-MM-dd") LocalDate eventDate);
 
     @RestResource(path="forMonth", rel="forMonth")
     @Query("SELECT e FROM Event e where to_char(date_trunc('month', eventDate), 'YYYY-MM') = :month")
@@ -26,8 +27,8 @@ public interface EventRepository extends CrudRepository<Event, Long> {
 
     @RestResource(path="forDateRange", rel="forDateRange")
     List<Event> findByEventDateIsBetween(
-            @DateTimeFormat(pattern="yyyy-MM-dd") @Param("startDate") Date startDate,
-            @DateTimeFormat(pattern="yyyy-MM-dd") @Param("endDate") Date endDate);
+            @DateTimeFormat(pattern="yyyy-MM-dd") @Param("startDate") LocalDate startDate,
+            @DateTimeFormat(pattern="yyyy-MM-dd") @Param("endDate") LocalDate endDate);
 
     @PreAuthorize("hasAuthority('ROLE_MANAGEMENT') ")
     @Modifying

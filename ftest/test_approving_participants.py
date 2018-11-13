@@ -2,7 +2,7 @@ import json
 
 try:
     from ftest.base_test_class import BaseTestClass
-    from ftest.test import PART_URL, APRV_URL
+    from ftest.common import PART_URL, APRV_URL
 except ModuleNotFoundError:
     from base_test_class import BaseTestClass
     from common import PART_URL, APRV_URL

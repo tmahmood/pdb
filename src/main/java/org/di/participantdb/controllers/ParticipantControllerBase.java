@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.io.BaseEncoding;
 import com.querydsl.core.types.dsl.*;
+import org.apache.tomcat.jni.Local;
 import org.di.participantdb.usertypedetect.ManagerUser;
 import org.di.participantdb.UserTypeDetect;
 import org.di.participantdb.enums.Gender;
@@ -106,49 +107,32 @@ public class ParticipantControllerBase {
         return _query;
     }
 
-    private Optional<Long> getDateFromString(JsonNode actualObj, String field) {
+    private Optional<LocalDate> getDateFromString(JsonNode actualObj, String field) {
         try {
             String obj = actualObj.findValue(field).asText();
-            return Optional.of(Long.parseLong(obj));
+            Long num = Long.parseLong(obj);
+            LocalDate sd = Instant.ofEpochMilli(num).atZone(ZoneId.systemDefault()).toLocalDate();
+            return Optional.of(sd);
         } catch(NullPointerException | NumberFormatException ignored) {
         }
         return Optional.empty();
     }
 
-    private Optional<BooleanExpression> buildQueryForDate(JsonNode actualObj, DateTimePath<Date> colPath) {
-        Optional<Long> startDate = getDateFromString(actualObj, "eventDateStart");
-        Optional<Long> endDate = getDateFromString(actualObj, "eventDateEnd");
+    private Optional<BooleanExpression> buildQueryForDate(JsonNode actualObj, DatePath<LocalDate> colPath) {
+        Optional<LocalDate> startDate = getDateFromString(actualObj, "eventDateStart");
+        Optional<LocalDate> endDate = getDateFromString(actualObj, "eventDateEnd");
         if (!(startDate.isPresent() || endDate.isPresent())) {
             return Optional.empty();
         }
         BooleanExpression q;
         if (startDate.isPresent() && endDate.isPresent()) {
-            LocalDate ed = Instant.ofEpochMilli(endDate.get()).atZone(ZoneId.systemDefault()).toLocalDate();
-            Date aDayLater = Date.from(
-                    ed.plusDays(2)
-                            .atStartOfDay(ZoneId.systemDefault())
-                            .toInstant()
-            );
-            q = colPath.goe(new Date(startDate.get()))
-                    .and(colPath.loe(aDayLater));
+            q = colPath.goe(startDate.get()).and(colPath.loe(endDate.get()));
         } else if(startDate.isPresent()) {
-            // some reason eq does not work, so we do some date
-            // calculation using localdate and convert it to date
-            LocalDate sd = Instant.ofEpochMilli(startDate.get()).atZone(ZoneId.systemDefault()).toLocalDate();
-            Date aDayBefore = Date.from(
-                    sd.atStartOfDay(ZoneId.systemDefault())
-                            .toInstant()
-            );
-            Date aDayLater = Date.from(
-                    sd.plusDays(2)
-                            .atStartOfDay(ZoneId.systemDefault())
-                            .toInstant()
-            );
-            q = colPath.between(aDayBefore, aDayLater);
-        } else if(endDate.isPresent()) {
-            q = colPath.loe(new Date(endDate.get()));
+            LocalDate pd = startDate.get().minusDays(1);
+            LocalDate nd = startDate.get().plusDays(1);
+            q = colPath.between(pd, nd);
         } else {
-            return Optional.empty();
+            q = colPath.loe(endDate.get());
         }
         return Optional.of(q);
     }

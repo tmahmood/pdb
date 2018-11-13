@@ -42,8 +42,8 @@ import static org.springframework.hateoas.mvc.ControllerLinkBuilder.methodOn;
 @Data
 class NewParticipantDetails {
     public String eventName;
-    public Date eventDate;
-    public Date eventEndDate;
+    public LocalDate eventDate;
+    public LocalDate eventEndDate;
     public String participantName;
     public String participantDesignation;
     public String participantEmail;
@@ -497,13 +497,7 @@ class ParticipantController extends ParticipantControllerBase {
         LocalDate sd = Instant.ofEpochMilli(month)
                 .atZone(ZoneId.systemDefault())
                 .toLocalDate();
-        Date nextMonth = Date.from(
-                sd.plusMonths(1)
-                        .atStartOfDay(ZoneId.systemDefault())
-                        .toInstant()
-        );
-        Date fDate = new Date(month);
-        return qParticipant.event.eventDate.between(fDate, nextMonth);
+        return qParticipant.event.eventDate.between(sd, sd.plusMonths(1));
     }
 
 

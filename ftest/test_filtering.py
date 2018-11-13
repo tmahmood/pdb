@@ -257,23 +257,21 @@ class TestParticipantFiltering(BaseTestClass):
         self.assertEqual(len(data), 5)
 
     def test_filtering_by_day(self):
-        """filter by month"""
-        # create a participant added a long time ago
+        """filter by day"""
         response, _, _ = self.phelper.create_a_participant(
             self.session_dhak,
             {'eventDate': '2017-1-8'}
         )
-        self.session_mngt.get(PART_URL)
-        self.phelper.create_participants(
+        resp = self.phelper.create_participants(
             self.session_dhak,
             n=10,
             data={'eventDate': '2018-3-4'}
         )
         search_param = {
-            'eventDateStart': '1483866400000',
+            'eventDateStart': '1483812000000',
         }
         search_str = build_search_str(search_param)
-        url = PART_URL + '?page=0&size=1000&filter=%s' % search_str
+        url = f'{PART_URL}?page=0&size=1000&filter={search_str}'
         response = self.session_mngt.get(url)
         self.assertEqual(response.status_code, 200, response.json())
         self.assertIn('_embedded', response.json())
@@ -281,12 +279,10 @@ class TestParticipantFiltering(BaseTestClass):
         self.assertIsNotNone(data)
         self.assertEqual(len(data), 1)
         # 2018-04-03T00:00:00.000+0000
-        self.assertEqual(data[0]['eventDate'], '2017-01-08T00:00:00.000+0000')
+        self.assertEqual(data[0]['eventDate'], '2017-01-08')
 
     def test_filtering_by_range(self):
-        """filter by month"""
-        # create a participant added a long time ago
-        # 'eventDateStart': '1483207200000:1485885600000',
+        """filter by date range"""
         self.phelper.create_participants(
             self.session_dhak, n=2, data={'eventDate': '2017-1-3'})
         self.phelper.create_participants(

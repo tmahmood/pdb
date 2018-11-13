@@ -2,8 +2,11 @@ package org.di.participantdb.models;
 
 import lombok.Data;
 import lombok.experimental.Accessors;
+import org.thymeleaf.util.DateUtils;
 
 import javax.persistence.*;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Date;
 
 
@@ -34,18 +37,18 @@ public class Event extends AuditModel {
     }
 
     @Column(name="event_date")
-    Date eventDate;
+    LocalDate eventDate;
 
     @Column(name = "event_end_date")
-    Date eventEndDate;
+    LocalDate eventEndDate;
 
     @Column(name="role_name")
     private String roleName;
 
-    public Event(String eventName, Date eventDate, String roleName, Date eventEndDate) {
+    public Event(String eventName, LocalDate eventDate, String roleName, LocalDate eventEndDate) {
         this.eventName = eventName;
-        prepare();
         this.eventDate = eventDate;
+        prepare();
         this.eventEndDate = eventEndDate;
         this.roleName = roleName;
     }
