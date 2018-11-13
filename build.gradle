@@ -109,7 +109,7 @@ dependencies {
     implementation('org.springframework.boot:spring-boot-starter-data-rest')
 	implementation 'org.springframework.security:spring-security-data'
     implementation('org.springframework.boot:spring-boot-starter-thymeleaf')
-    implementation 'com.google.guava:guava:25.1-jre'
+    implementation group: 'org.apache.commons', name: 'commons-lang3', version: '3.8.1'
     implementation 'javax.xml.bind:jaxb-api:2.3.0'
     implementation("com.querydsl:querydsl-core:${querydslVersion}")
     implementation("com.querydsl:querydsl-jpa:${querydslVersion}")

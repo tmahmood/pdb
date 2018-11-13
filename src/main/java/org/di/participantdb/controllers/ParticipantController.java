@@ -6,7 +6,7 @@ import com.querydsl.core.Tuple;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQuery;
 import lombok.Data;
-import org.di.participantdb.Approvals;
+import org.apache.commons.lang3.StringUtils;
 import org.di.participantdb.UserTypeDetect;
 import org.di.participantdb.enums.Gender;
 import org.di.participantdb.models.*;
@@ -274,7 +274,6 @@ class ParticipantController extends ParticipantControllerBase {
         Designation can be created on the fly, so we check if the Designation
         exist in the database or not. Create if it does not exists
         */
-        //TODO: Must check after removing extra whitespace and using lower case
         participant.setDesignation(getDesignation(newParticipant));
         // division, districts are fetched from location server, so only ID is
         // saved, we link them in JS code through API calls
@@ -315,9 +314,11 @@ class ParticipantController extends ParticipantControllerBase {
     }
 
     private Designation getDesignation(NewParticipantDetails newParticipant) {
-        Designation designation = designationRepository.findByName(newParticipant.participantDesignation);
+        //TODO: Must check after removing extra whitespace and using lower case
+        String designationCleanedUp = StringUtils.capitalize(newParticipant.participantDesignation.trim().replaceAll("( )+", " "));
+        Designation designation = designationRepository.findByNameIgnoreCase(designationCleanedUp);
         if (designation == null) {
-            designation = new Designation(newParticipant.participantDesignation);
+            designation = new Designation(designationCleanedUp);
             designationRepository.save(designation);
         }
         return designation;

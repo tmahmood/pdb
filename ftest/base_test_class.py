@@ -1,5 +1,7 @@
 import os
 import json
+from os.path import dirname
+
 import requests
 import unittest
 import urllib3
@@ -110,7 +112,8 @@ class BaseTestClass(unittest.TestCase):
         self.session_team.close()
         self.session_mngt.close()
         self.session_bari.close()
-        os.system('ftest/clean_test_data > /dev/null')
+        path = dirname(__file__)
+        os.system(f'{path}/clean_test_data > /dev/null')
 
     def create_event_data_for_reporting(self):
         pt_1 = {'participantRoleName': 'ROLE_TEAM_NJSJ', 'eventName': 'Event 01', 'participantGender': 'Male',

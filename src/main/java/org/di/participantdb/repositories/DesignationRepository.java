@@ -11,11 +11,12 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 
 public interface DesignationRepository extends CrudRepository<Designation, Long> {
-    Designation findByName(@Param("name") String name);
+    Designation findByNameIgnoreCase(@Param("name") String name);
 
     @PreAuthorize("hasAuthority('ROLE_MANAGEMENT') ")
     @Modifying
     @Transactional
     @Query("delete from Designation o where o.id not in (select designation.id from Participant)")
     void deleteUnusedDesignation();
+
 }
