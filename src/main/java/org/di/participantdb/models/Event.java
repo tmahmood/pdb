@@ -1,5 +1,7 @@
 package org.di.participantdb.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.thymeleaf.util.DateUtils;
@@ -8,7 +10,7 @@ import javax.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Date;
-
+import java.util.List;
 
 
 @Accessors(chain = true)
@@ -31,10 +33,10 @@ public class Event extends AuditModel {
     @Column(name="event_name_lower")
     String eventNameLower;
 
-    @PrePersist @PreUpdate private void prepare() {
-        this.eventName = eventName.trim().replaceAll("( )+", " ");
-        this.eventNameLower = eventName.toLowerCase();
-    }
+    @OneToMany(mappedBy = "event", targetEntity = Participant.class, cascade = CascadeType.ALL)
+    @JsonIgnoreProperties({"event"})
+    @JsonProperty("participants")
+    List<Participant> participants;
 
     @Column(name="event_date")
     LocalDate eventDate;
@@ -51,6 +53,13 @@ public class Event extends AuditModel {
         prepare();
         this.eventEndDate = eventEndDate;
         this.roleName = roleName;
+    }
+
+    @PrePersist
+    @PreUpdate
+    public void prepare() {
+        this.eventName = eventName.trim().replaceAll("( )+", " ");
+        this.eventNameLower = eventName.toLowerCase();
     }
 
 }

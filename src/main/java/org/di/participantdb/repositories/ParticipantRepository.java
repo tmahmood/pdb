@@ -24,4 +24,5 @@ public interface ParticipantRepository extends PagingAndSortingRepository<Partic
     @Transactional(readOnly=true)
     Participant findByPhoneContainingAndEvent(String phone, Event event);
 
+    Iterable<Participant> findByEvent(Event event);
 }

@@ -332,7 +332,7 @@ class ParticipantController extends ParticipantControllerBase {
             committee.setExtraDetails(false);
             committeeRepository.save(committee);
         }
-        return  committee;
+        return committee;
     }
 
     private Organization getOrganization(NewParticipantDetails newParticipant, Party party) {
@@ -515,7 +515,7 @@ class ParticipantController extends ParticipantControllerBase {
             }
             one.put("gender", String.valueOf(t.get(qParticipant.gender)));
             one.put("party.name", t.get(qParticipant.party.name));
-            if(!withEvent) {
+            if (!withEvent) {
                 one.put("count", t.get(3, Long.class));
             } else {
                 one.put("count", t.get(4, Long.class));
@@ -523,6 +523,26 @@ class ParticipantController extends ParticipantControllerBase {
             json.add(one);
         }
         return json;
+    }
+
+    @PostMapping(path = "/move_to_event")
+    public @ResponseBody
+    Event moveToEvent(
+            @Param("src_event_id") Long src_event_id,
+            @Param("dest_event_id") Long dest_event_id) {
+        Event event = eventRepository.findById(src_event_id).orElse(null);
+        Event existingEvent = eventRepository.findById(dest_event_id).orElse(null);
+        // both must exists to be move to
+        if (event == null || existingEvent == null) {
+            return null;
+        }
+        // find the participants belonging to event we are renaming
+        Iterable<Participant> participants = participantRepository.findByEvent(event);
+        participants.forEach(participant -> {
+            participant.setEvent(existingEvent);
+            participantRepository.save(participant);
+        });
+        return existingEvent;
     }
 
 }
