@@ -145,7 +145,7 @@ class Filter extends React.Component<any, IFilterState> {
                                 src="gender"
                                 value={this.state.filters['gender'] || ''}
                                 updateFilter={this.updateFilter}
-                                buildItems={() => ["Male", "Female"]}
+                                buildItems={() => ["Male", "Female", "Other", "Refused"]}
                                 getOption={(opt: any) => {return { label: opt, value: opt }}}
                                 placeholder="Select Gender"
                             />

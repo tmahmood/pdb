@@ -1,0 +1,41 @@
+from time import sleep
+
+from selenium.webdriver.support.wait import WebDriverWait
+
+try:
+    from common import BASE_URL
+    from test_ui import TestUserInterface
+except ModuleNotFoundError:
+    from ftest.common import BASE_URL
+    from ftest.test_ui import TestUserInterface
+
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions as EC
+
+
+class TestUiTable(TestUserInterface):
+
+    def test_ui_table_loading(self):
+        """Check if table is loading correctly"""
+        self.driver.get(f"{BASE_URL}all")
+        WebDriverWait(self.driver, 10).until(
+            EC.presence_of_element_located(
+                (By.CLASS_NAME, "nav-link")
+            )
+        )
+        element = self.driver.find_element(By.XPATH, '//div[@class="rt-tr-group"]')
+        self.assertIsNotNone(element)
+
+    def test_report_display(self):
+        self.create_event_data_for_reporting()
+        self.driver.get(f'{BASE_URL}report')
+        self.click_select_box('reportMonth', 'Jan')
+        self.click_select_box('reportYear', '2017')
+        btn = self.driver.find_element_by_tag_name('button')
+        btn.click()
+        sleep(2)
+        # get the last table
+        table = self.driver.find_elements_by_xpath("//div[@class='row']//table").pop(1)
+        last_row = table.find_elements_by_tag_name('tr').pop()
+        th = last_row.find_elements_by_tag_name('th').pop()
+        self.assertEqual(th.text, '32')

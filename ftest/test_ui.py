@@ -2,7 +2,6 @@ import unittest
 from time import sleep
 
 from selenium import webdriver
-from selenium.common.exceptions import NoSuchElementException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as EC
@@ -14,8 +13,8 @@ try:
     from ftest.participants import NewParticipantDistrictCommittee
 except ModuleNotFoundError:
     from common import BASE_URL
-    import BaseTestClass
-    import NewParticipantDistrictCommittee
+    from base_test_class import BaseTestClass
+    from participants import NewParticipantDistrictCommittee
 
 PARTIES = {1201: "AL", 1251: "BNP", 1301: "JP", 1351: "NonParty", 1352: "WPB", 1353: "JASAD", 1354: "CPB", }
 ROLES = {
@@ -56,18 +55,16 @@ class TestUserInterface(BaseTestClass):
         super(TestUserInterface, self).tearDown()
         self.driver.close()
 
-    def test_ui_table_loading(self):
-        """Check if table is loading correctly"""
-        self.driver.get(f"{BASE_URL}all")
-        WebDriverWait(self.driver, 10).until(
-            EC.presence_of_element_located(
-                (By.CLASS_NAME, "nav-link")
-            )
-        )
-        element = self.driver.find_element(By.XPATH, '//div[@class="rt-tr-group"]')
-        self.assertIsNotNone(element)
+    def click_select_box(self, elm_id, inp):
+        elm = self.driver.find_element_by_id(elm_id)
+        elm.click()
+        txt = elm.find_element_by_tag_name('input')
+        txt.send_keys(inp)
+        txt.send_keys(Keys.ENTER)
 
-    def do_entry_things(self, extra_data={}, skip_event=False):
+    def do_entry_things(self, extra_data=None, skip_event=False):
+        if extra_data is None:
+            extra_data = {}
         participant = NewParticipantDistrictCommittee()
         org_data = {
             'name': participant.data['participantOrganization'],
@@ -120,56 +117,3 @@ class TestUserInterface(BaseTestClass):
                 elm.send_keys(data[key])
         save_btn.click()
         sleep(3)
-
-    def test_form_entry(self):
-        """data entry form"""
-        self.do_entry_things()
-        self.assertEqual(self.driver.current_url, f'{BASE_URL}create')
-        try:
-            elm = self.driver.find_element_by_xpath('//*[@class="alert alert-danger fade show"]')
-            self.assertNone(elm)
-        except NoSuchElementException:
-            pass
-
-    def test_form_entry_more_than_one_event(self):
-        """entering more than own participants of more than one event"""
-        self.do_entry_things(extra_data={"eventName": "A test event", "eventDate": "2014-12-03"})
-        for k in range(1, 2):
-            self.do_entry_things(skip_event=True)
-        self.do_entry_things(extra_data={"eventName": "Another test event", "eventDate": "2014-10-08"})
-        for k in range(1, 3):
-            self.do_entry_things(skip_event=True)
-        self.driver.get(f'{BASE_URL}all')
-        elm = self.driver.find_element_by_xpath("id('SearchField')")
-        btn = elm.find_element_by_tag_name("button")
-        search_field = elm.find_element_by_tag_name('input')
-        search_field.send_keys("A test event")
-        btn.click()
-        element = self.driver.find_element_by_xpath('//span[@class="statusOnRight"]')
-        self.assertIsNotNone(element)
-        self.assertEqual(element.text, 'TOTAL PARTICIPANTS FOUND: 2')
-        search_field.clear()
-        search_field.send_keys("Another test event")
-        btn.click()
-        self.assertEqual(element.text, 'TOTAL PARTICIPANTS FOUND: 3')
-
-    def test_report_display(self):
-        self.create_event_data_for_reporting()
-        self.driver.get(f'{BASE_URL}report')
-        self.click_select_box('reportMonth', 'Jan')
-        self.click_select_box('reportYear', '2017')
-        btn = self.driver.find_element_by_tag_name('button')
-        btn.click()
-        sleep(2)
-        # get the last table
-        table = self.driver.find_elements_by_xpath("//div[@class='row']//table").pop(1)
-        last_row = table.find_elements_by_tag_name('tr').pop()
-        th = last_row.find_elements_by_tag_name('th').pop()
-        self.assertEqual(th.text, '32')
-
-    def click_select_box(self, elm_id, inp):
-        elm = self.driver.find_element_by_id(elm_id)
-        elm.click()
-        txt = elm.find_element_by_tag_name('input')
-        txt.send_keys(inp)
-        txt.send_keys(Keys.ENTER)

@@ -6,7 +6,9 @@ import {Alert, Button, Form} from 'reactstrap';
 
 const GENDER =  [
     { label: "Male", value: "Male" },
-    { label: "Female", value: "Female" }
+    {label: "Female", value: "Female"},
+    {label: "Other", value: "Other"},
+    {label: "Refused", value: "Refused"}
 ];
 
 const ADMINISTRATION = [
