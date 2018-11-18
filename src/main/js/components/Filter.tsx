@@ -2,10 +2,8 @@ import * as moment from 'moment';
 import { extendMoment } from 'moment-range';
 import * as React from 'react';
 import { Input, Button, Col, Row, Popover, PopoverBody, PopoverHeader } from 'reactstrap';
-import ErrorBoundary from './ErrorBoundary';
 
 import FilterRowSelect from './FilterRowSelect';
-import {updateLocale} from "moment";
 import RegionSelector from "./RegionSelector";
 
 const rangeMoment = extendMoment(moment);
@@ -18,8 +16,9 @@ const LIST_OF_STATUS: any = [
     [0, "Rejected"],
     [1, "New"],
     [2, "Revised"],
-    [3, "Team"],
-    [4, "Final"],
+    [3, "Regional"],
+    [4, "Team"],
+    [5, "Final"],
 ];
 
 class Filter extends React.Component<any, IFilterState> {

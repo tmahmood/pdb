@@ -25,13 +25,13 @@ class Report extends React.Component<any, State> {
 
     generateReportClick = (ev: any) => {
         this.fetchReportForGivenMonth();
-    }
+    };
 
     public updateTeamSelected = (lbl: string, value: string) => {
         this.setState({
             selectedTeam: value
         });
-    }
+    };
 
     getRoles() {
         return {
@@ -67,11 +67,13 @@ class Report extends React.Component<any, State> {
     }
 
     componentWillMount() {
-        let years: number[] = this.state.years;
-        for (let i = years[0] + 1; i <= new Date().getFullYear(); i++) {
-            years.push(i);
+        if(this.state.years.length == 1) {
+            let years: number[] = this.state.years;
+            for (let i = years[0] + 1; i <= new Date().getFullYear(); i++) {
+                years.push(i);
+            }
+            this.setState({ years });
         }
-        this.setState({ years });
         this.fetchReportForGivenMonth();
     }
 
@@ -109,9 +111,7 @@ class Report extends React.Component<any, State> {
                     clearable: true,
                     fieldType: "select",
                     update: this.updateYearSelected,
-                    options: this.state.years.map((year: number) => {
-                        return { label: year, value: year }
-                    }),
+                    options: this.getYears(),
                     value: this.state.years.find((x: number) => x === this.state.year.value),
                 }],
                 size: [6, 6],
@@ -151,6 +151,12 @@ class Report extends React.Component<any, State> {
                 <ReportByEvent reportData={this.state.reportData} team={this.state.selectedTeam} {...this.props} />}
             </Row>
         </React.Fragment>
+    }
+
+    private getYears() {
+        return this.state.years.map((year: number) => {
+            return { label: year, value: year }
+        })
     }
 }
 export default Report;
