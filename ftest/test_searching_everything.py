@@ -7,6 +7,8 @@ from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
+from test_ui import TestUserInterface
+
 try:
     from ftest.base_test_class import BaseTestClass
     from ftest.participants import EditingParticipant
@@ -17,12 +19,24 @@ except ModuleNotFoundError:
     from common import BASE_URL
 
 
-class TestSearchByEverything(BaseTestClass):
+class TestSearchByEverything(TestUserInterface):
     """do some testing now"""
 
-    def setUp(self):
-        super(TestSearchByEverything, self).setUp()
-        self.driver = None
+    def _login(self, username='manager', password="F4R2uunztGLGikY8iDb"):
+        # login using selenium
+        self.driver = webdriver.Firefox()
+        self.driver.get(f"{BASE_URL}login")
+        elem = self.driver.find_element_by_name("username")
+        elem.clear()
+        elem.send_keys(username)
+        elem = self.driver.find_element_by_name("password")
+        elem.send_keys(password)
+        elem.send_keys(Keys.RETURN)
+        WebDriverWait(self.driver, 10).until(
+            EC.url_changes(f'{BASE_URL}login')
+        )
+
+    def _create_dummy_data(self):
         self.phelper.create_a_participant(self.session_bari, extra_data={
             "participantName": "Dr. Strange",
             'participantRoleTeam': "ROLE_TEAM_NJSJ"
@@ -157,20 +171,6 @@ class TestSearchByEverything(BaseTestClass):
             2
         )
 
-    def _login(self, username='manager', password="F4R2uunztGLGikY8iDb"):
-        # login using selenium
-        self.driver = webdriver.Firefox()
-        self.driver.get(f"{BASE_URL}login")
-        elem = self.driver.find_element_by_name("username")
-        elem.clear()
-        elem.send_keys(username)
-        elem = self.driver.find_element_by_name("password")
-        elem.send_keys(password)
-        elem.send_keys(Keys.RETURN)
-        WebDriverWait(self.driver, 10).until(
-            EC.url_changes(f'{BASE_URL}login')
-        )
-
     def test_do_search_anything(self):
         self._login()
         self.driver.get(f"{BASE_URL}all")
@@ -196,11 +196,6 @@ class TestSearchByEverything(BaseTestClass):
         element = self.driver.find_element_by_xpath('//span[@class="statusOnRight"]')
         self.assertIsNotNone(element)
         self.assertEqual(element.text, 'TOTAL PARTICIPANTS FOUND: 1')
-
-    def tearDown(self):
-        super(TestSearchByEverything, self).tearDown()
-        if self.driver:
-            self.driver.close()
 
     def test_ui_table_loading(self):
         self._login()
