@@ -1,5 +1,7 @@
 package org.di.participantdb.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import javax.persistence.*;
 import java.util.Date;
 
@@ -84,6 +86,7 @@ public class Approval {
         return participant.getId();
     }
 
+    @JsonIgnoreProperties({"approval", "unions", "thanas", "thanas"})
     @ManyToOne(optional=false)
     @JoinColumn(name="participant_id", referencedColumnName="id")
     private Participant participant;

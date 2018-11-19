@@ -46,7 +46,7 @@ public class Union implements Serializable {
     private long geoCode;
 
     @ManyToOne(optional=false)
-    @JsonIgnoreProperties({"upazila", "getUpazila", "district"})
+    @JsonIgnoreProperties({"getUpazila", "district", "unions"})
     @JoinColumn(name="upazila_id", referencedColumnName="id")
     private Upazila upazila;
 
