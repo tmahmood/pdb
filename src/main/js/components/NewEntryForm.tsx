@@ -101,8 +101,7 @@ class NewEntryForm extends React.Component<any, any> {
                     });
                 }
             });
-    }
-
+    };
 
     public isRequiredField(field: any) {
         return (this.state.requiredConditions & field) === field;
@@ -265,8 +264,16 @@ class NewEntryForm extends React.Component<any, any> {
         return SHOW_DIV | SHOW_DIS;
     }
 
+    static isValidDate(s: any) {
+        const bits = s.split('-');
+        const d = new Date(bits[0], bits[1] - 1, bits[2]);
+        return d && (d.getMonth() + 1) == bits[1];
+    }
     public validEntries() {
         const current = this.state.current;
+        if (!NewEntryForm.isValidDate(current.eventEndDate.toString())) {
+            current.eventEndDate = current.eventDate;
+        }
         // checking the basic ones
         const basicDetailsStatus = [
             { status: [null, ''].indexOf(current.participantName)           < 0,  msg: "Participant Name" },
