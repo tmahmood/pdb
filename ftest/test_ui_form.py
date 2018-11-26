@@ -1,3 +1,5 @@
+from time import sleep
+
 from selenium.common.exceptions import NoSuchElementException
 
 try:
@@ -12,6 +14,7 @@ class TestUiForm(TestUserInterface):
 
     def test_form_entry(self):
         """data entry form"""
+        self._login('region_dhak', 'khad_entry')
         self.do_entry_things()
         self.assertEqual(self.driver.current_url, f'{BASE_URL}create')
         try:
@@ -22,6 +25,7 @@ class TestUiForm(TestUserInterface):
 
     def test_form_entry_more_than_one_event(self):
         """entering more than own participants of more than one event"""
+        self._login('region_dhak', 'khad_entry')
         self.do_entry_things(extra_data={"eventName": "A test event", "eventDate": "2014-12-03"})
         for k in range(1, 2):
             self.do_entry_things(skip_event=True)
@@ -44,6 +48,7 @@ class TestUiForm(TestUserInterface):
 
     def test_form_entry_gender_selection(self):
         """data entry form gender selection"""
+        self._login('region_dhak', 'khad_entry')
         self.do_entry_things(extra_data={"participantGender": "Other"})
         self.assertEqual(self.driver.current_url, f'{BASE_URL}create')
         try:
@@ -58,6 +63,7 @@ class TestUiForm(TestUserInterface):
 
     def test_form_entry_refused_gender(self):
         """data entry form gender selection"""
+        self._login('region_dhak', 'khad_entry')
         self.do_entry_things(extra_data={"participantGender": "Refused"})
         self.assertEqual(self.driver.current_url, f'{BASE_URL}create')
         try:
@@ -69,3 +75,19 @@ class TestUiForm(TestUserInterface):
         pth = '/html/body/div/div/div/div/div[4]/div/div/div[1]/div[2]/div[1]/div/div[23]/span'
         elm = self.driver.find_element_by_xpath(pth)
         self.assertEqual('Refused', elm.text)
+
+    def test_editing_form(self):
+        self._login('region_dhak', 'khad_entry')
+        self.do_entry_things()
+        self.driver.get(f'{BASE_URL}pending')
+        pth = "id('ParticipantEditBtn0')"
+        self.driver.find_element_by_xpath(pth).click()
+        elm = self.driver.find_element_by_xpath('id("participantAge")')
+        elm.clear()
+        elm.send_keys(43)
+        self.driver.find_element_by_xpath('/html/body/div/div/div/div/div[4]/div[2]/button[1]').click()
+        sleep(5)
+        elm = self.driver.find_element_by_xpath(
+            "/html/body/div/div/div/div/div[4]/div/div/div[1]/div[2]/div[1]/div/div[22]/span"
+        )
+        self.assertEqual('43', elm.text)

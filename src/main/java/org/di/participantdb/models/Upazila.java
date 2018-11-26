@@ -57,7 +57,7 @@ public class Upazila implements Serializable {
     }
 
     @ManyToOne(optional=false)
-    @JsonIgnoreProperties({"upazilas", "getUpazilas"})
+    @JsonIgnoreProperties({"upazilas", "thanas", "unions"})
     @JoinColumn(name="district_id", referencedColumnName="id")
     private District district;
 

@@ -6,6 +6,8 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.firefox.options import Options
+
 
 try:
     from ftest.common import BASE_URL
@@ -38,17 +40,96 @@ class TestUserInterface(BaseTestClass):
     def setUp(self):
         super(TestUserInterface, self).setUp()
         # login using selenium
-        self.driver = webdriver.Firefox()
+        options = Options()
+        options.add_argument("-headless")
+        self.driver = webdriver.Firefox(options=options)
+
+    def _login(self, username='manager', password="F4R2uunztGLGikY8iDb"):
+        # login using selenium
         self.driver.get(f"{BASE_URL}login")
         elem = self.driver.find_element_by_name("username")
         elem.clear()
-        elem.send_keys("region_dhak")
+        elem.send_keys(username)
         elem = self.driver.find_element_by_name("password")
-        elem.send_keys("khad_entry")
+        elem.send_keys(password)
         elem.send_keys(Keys.RETURN)
         WebDriverWait(self.driver, 10).until(
             EC.url_changes(f'{BASE_URL}login')
         )
+
+    def _create_dummy_data(self):
+        self.phelper.create_a_participant(self.session_bari, extra_data={
+            "participantName": "Dr. Strange",
+            'participantRoleTeam': "ROLE_TEAM_NJSJ"
+        })
+        self.phelper.create_a_participant(self.session_bari, extra_data={
+            "participantName": "T. Stark",
+            'participantRoleTeam': "ROLE_TEAM_NJSJ"
+        })
+        self.phelper.create_a_participant(self.session_bari, extra_data={
+            "eventName": "Snap!",
+            'participantRoleTeam': "ROLE_TEAM_NJSJ"
+        })
+        self.phelper.create_a_participant(self.session_bari, extra_data={
+            "eventName": "Thanos Snapped!",
+            'participantRoleTeam': "ROLE_TEAM_NJSJ"
+        })
+        self.phelper.create_a_participant(self.session_bari, extra_data={
+            "participantName": "P. Parker",
+            'participantRoleTeam': "ROLE_TEAM_NJSJ"
+        })
+        self.phelper.create_a_participant(self.session_bari, extra_data={
+            "participantName": "Banner",
+            'participantRoleTeam': "ROLE_TEAM_NJSJ"
+        })
+        self.phelper.create_a_participant(self.session_bari, extra_data={
+            "participantName": "Thor",
+            'participantRoleTeam': "ROLE_TEAM_NJSJ"
+        })
+        self.phelper.create_a_participant(self.session_bari, extra_data={
+            "participantName": "Thanos",
+            'participantRoleTeam': "ROLE_TEAM_NJSJ"
+        })
+        _, _, pid = self.phelper.create_a_participant(self.session_bari, extra_data={
+            "participantName": "CaptainUnderpant",
+            'participantRoleTeam': "ROLE_TEAM_NJSJ"
+        })
+        # approved, so should not be visible in pending for region officer
+        _, _, pid = self.phelper.create_a_participant(self.session_bari, extra_data={
+            "participantName": "Captain",
+            'participantRoleTeam': "ROLE_TEAM_NJSJ"
+        })
+        resp = self.session_mngt.patch(
+            f'{BASE_URL}api/participants/{pid}',
+            json={"approvalStatus": 3})
+        _, _, pid = self.phelper.create_a_participant(self.session_bari, extra_data={
+            "participantName": "AntMan",
+            'participantRoleTeam': "ROLE_TEAM_NJSJ"
+        })
+        resp = self.session_mngt.patch(
+            f'{BASE_URL}api/participants/{pid}',
+            json={"approvalStatus": 3})
+        # from other team
+        self.phelper.create_a_participant(self.session_bari, extra_data={
+            "participantName": "Dr. Strange",
+            "participantRoleName": "ROLE_TEAM_PARTY_TRAINING"
+        })
+        self.phelper.create_a_participant(self.session_bari, extra_data={
+            "participantName": "T. Stark",
+            "participantRoleName": "ROLE_TEAM_PARTY_TRAINING"
+        })
+        self.phelper.create_a_participant(self.session_bari, extra_data={
+            "participantName": "P. Parker",
+            "participantRoleName": "ROLE_TEAM_PARTY_TRAINING"
+        })
+        self.phelper.create_a_participant(self.session_bari, extra_data={
+            "participantName": "Banner",
+            "participantRoleName": "ROLE_TEAM_PARTY_TRAINING"
+        })
+        self.phelper.create_a_participant(self.session_bari, extra_data={
+            "participantName": "Thor",
+            "participantRoleName": "ROLE_TEAM_PARTY_TRAINING"
+        })
 
     def tearDown(self):
         """ends"""

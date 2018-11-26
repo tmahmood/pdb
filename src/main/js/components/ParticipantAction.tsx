@@ -87,7 +87,7 @@ class ParticipantAction extends React.Component<any, IActionState> {
                                      action={(index: any, extra: any) => {
                                          this.props.showEditWindow(index, extra);
                                      }}
-                                     color="primary"
+                                     color="primary" id={"ParticipantEditBtn" + cellInfo.index}
                                      pending={props.pending} icon="fas fa-edit"
                                      extra={cellInfo.original.participantId}/>
         </React.Fragment>

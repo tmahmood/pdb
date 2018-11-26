@@ -89,6 +89,7 @@ public class Participant extends AuditModel implements Serializable {
     String ward;
     String instituteName;
 
+    @JsonIgnoreProperties({"participants"})
     @ManyToOne(optional=false)
     @JoinColumn(name="event_id", referencedColumnName="id")
     private Event event;

@@ -15,8 +15,13 @@ from selenium.webdriver.support import expected_conditions as EC
 
 class TestUiTable(TestUserInterface):
 
+    def setUp(self):
+        super(TestUiTable, self).setUp()
+        self._create_dummy_data()
+
     def test_ui_table_loading(self):
         """Check if table is loading correctly"""
+        self._login()
         self.driver.get(f"{BASE_URL}all")
         WebDriverWait(self.driver, 10).until(
             EC.presence_of_element_located(
@@ -28,6 +33,7 @@ class TestUiTable(TestUserInterface):
 
     def test_report_display(self):
         self.create_event_data_for_reporting()
+        self._login('region_dhak', 'khad_entry')
         self.driver.get(f'{BASE_URL}report')
         self.click_select_box('reportMonth', 'Jan')
         self.click_select_box('reportYear', '2017')

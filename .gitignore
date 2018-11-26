@@ -39,3 +39,4 @@ yarn-error.log
 __tests__/*.pyc
 out/
 venv/
+lib/
