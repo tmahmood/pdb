@@ -25,8 +25,6 @@ public class Event extends AuditModel {
     @Column(name = "id", insertable=false, updatable = false)
     private long id;
 
-    public Event() { }
-
     @Column(name="event_name")
     String eventName;
 

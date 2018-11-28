@@ -6,7 +6,6 @@ import org.di.participantdb.UserTypeDetect;
 import org.di.participantdb.models.Participant;
 import org.di.participantdb.models.QParticipant;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -20,15 +19,18 @@ public class TeamLeaderUser implements UserTypeDetect {
         this.authorities = authorities;
     }
 
-    @Override
-    public void listingCondition(List<BooleanExpression> conditionList, boolean pending, BooleanExpression userEqualsTo) {
-        String userRole = null;
+    public static String findTeamRole(Set<String> authorities) {
         for (String role : authorities) {
             if (role.startsWith("ROLE_TEAM_")) {
-                userRole = role;
-                break;
+                return role;
             }
         }
+        return null;
+    }
+
+    @Override
+    public void listingCondition(List<BooleanExpression> conditionList, boolean pending, BooleanExpression userEqualsTo) {
+        String userRole = findTeamRole(authorities);
         if (userRole == null) {
             conditionList.add(userEqualsTo);
         } else {

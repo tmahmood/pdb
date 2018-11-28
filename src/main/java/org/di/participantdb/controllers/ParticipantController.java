@@ -24,6 +24,7 @@ import org.springframework.hateoas.PagedResources;
 import org.springframework.hateoas.PagedResources.PageMetadata;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
@@ -66,7 +67,7 @@ class NewParticipantDetails {
     public String participantWard;
 }
 
-@RepositoryRestController
+@Controller
 @RequestMapping(path = "/api/participants")
 class ParticipantController extends ParticipantControllerBase {
     private final ApprovalRepository approvalRepository;
@@ -86,7 +87,7 @@ class ParticipantController extends ParticipantControllerBase {
     private final ParticipantlogRepository participantlogRepository;
     private final HashMap<HttpStatus, String> approvalStatusMessages;
 
-    QParticipant qParticipant = QParticipant.participant;
+    private QParticipant qParticipant = QParticipant.participant;
 
     @PersistenceContext
     EntityManager em;
@@ -474,13 +475,7 @@ class ParticipantController extends ParticipantControllerBase {
         Set<String> authorities = getAuthorities(user);
         BooleanExpression userEqualsTo = qParticipant.userName.eq(user.getName());
         if (UserTypeDetect.findUserType(authorities).getClass() != TeamLeaderUser.class) {
-            String userRole = null;
-            for (String role : authorities) {
-                if (role.startsWith("ROLE_TEAM_")) {
-                    userRole = role;
-                    break;
-                }
-            }
+            String userRole = TeamLeaderUser.findTeamRole(authorities);
             if (userRole == null) {
                 // if user role is not mentioned, there's something not right,
                 // return only user based result

@@ -15,17 +15,16 @@ class EventNameChange {
     public String eventName;
 }
 
+
 @CrossOrigin
 @Controller    // This means that this class is a Controller
 @RequestMapping(path = "/api/events")
 public class EventController {
     private EventRepository eventRepository;
-    private ParticipantRepository participantRepository;
 
     @Autowired
-    public EventController(EventRepository eventRepository, ParticipantRepository participantRepository) {
+    public EventController(EventRepository eventRepository) {
         this.eventRepository = eventRepository;
-        this.participantRepository = participantRepository;
     }
 
     private Event[] getEventToRename(Long id, EventNameChange eventNameChange) {
@@ -63,9 +62,7 @@ public class EventController {
         return vals;
     }
 
-    /*
-    rename only changes the name of the event, it will not make change if event with same name and date exists
-     */
+    /* rename only changes the name of the event, it will not make change if event with same name and date exists */
     @PostMapping(path = "/rename/{id}")
     public @ResponseBody
     List<Event> renameEvent(@PathVariable("id") Long id, @RequestBody EventNameChange eventNameChange) {

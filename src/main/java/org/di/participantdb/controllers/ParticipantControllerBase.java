@@ -4,14 +4,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.io.BaseEncoding;
 import com.querydsl.core.types.dsl.*;
-import org.apache.tomcat.jni.Local;
-import org.di.participantdb.usertypedetect.ManagerUser;
 import org.di.participantdb.UserTypeDetect;
 import org.di.participantdb.enums.Gender;
-import org.di.participantdb.models.Participant;
 import org.di.participantdb.models.QParticipant;
-import org.di.participantdb.usertypedetect.RegionalCoordinatorUser;
-import org.di.participantdb.usertypedetect.TeamLeaderUser;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.AuthorityUtils;
 
@@ -59,6 +54,10 @@ public class ParticipantControllerBase {
         buildQueryForGroup(actualObj, "gender", qparticipant.gender).ifPresent(queries::add);
         buildQueryForGroup(actualObj, qparticipant.approvalStatus).ifPresent(queries::add);
         findByPhoneNumber(actualObj, qparticipant).ifPresent(queries::add);
+        return buildFinalQuery(queries);
+    }
+
+    private Optional<BooleanExpression> buildFinalQuery(List<BooleanExpression> queries) {
         Optional<BooleanExpression> finalQuery = Optional.empty();
         for (BooleanExpression _query : queries) {
             finalQuery = Optional.ofNullable(finalQuery.map(q -> q.and(_query)).orElse(_query));
@@ -187,12 +186,7 @@ public class ParticipantControllerBase {
         UserTypeDetect detectUserType = UserTypeDetect.findUserType(authorities);
         detectUserType.listingCondition(conditionList, pending, userEqualsTo);
         search.ifPresent(s -> conditionList.add(getSearchCondition(s)));
-        Optional<BooleanExpression> conditions = Optional.empty();
-        for (BooleanExpression _query : conditionList) {
-            conditions = Optional.ofNullable(conditions.map(q -> q.and(_query)).orElse(_query));
-        }
-        System.out.println(conditions);
-        return conditions;
+        return buildFinalQuery(conditionList);
     }
 
     String getRegionFromAuthority(Set<String> authorities) {
