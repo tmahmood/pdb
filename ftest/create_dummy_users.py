@@ -21,14 +21,20 @@ class ParticipantCreateHelper(object):
             participant.data = {**participant.data, **extra_data}
         except TypeError:
             pass
-        pdata = participant.data
+        event_data = participant.event_data
+        participant_data = participant.data
         if extra_data and 'eventDate' in extra_data:
-            pdata['eventDate'] = set_event_date(extra_data['eventDate'])
+            event_data['eventDate'] = set_event_date(extra_data['eventDate'])
         if extra_data and 'eventEndDate' in extra_data:
-            pdata['eventEndDate'] = set_event_date(extra_data['eventEndDate'])
+            event_data['eventEndDate'] = set_event_date(extra_data['eventEndDate'])
+        response = req.post(
+            self.base_url + 'api/event/',
+            json=event_data, verify=False
+        )
+        participant_data['event'] = response['_links']['self']['href']
         response = req.post(
             self.base_url + 'api/participants/save',
-            json=pdata, verify=False
+            json=participant_data, verify=False
         )
         assert response.status_code == 200
         pid = response.json()["id"]

@@ -17,9 +17,9 @@ class EditingParticipant(object):
         super(EditingParticipant, self).__init__()
         self.json = json
         self.id = json["participantId"]
-        self.data = {'eventName': json['eventName'], 'eventDate': set_event_date(json['eventDate']),
-                     'eventEndDate': set_event_date(json['eventEndDate']),
-                     'participantName': json['name'], 'participantDesignation': json['designationName'],
+        self.event_data = {'eventName': json['eventName'], 'eventDate': set_event_date(json['eventDate']),
+                           'eventEndDate': set_event_date(json['eventEndDate']),}
+        self.data = {'participantName': json['name'], 'participantDesignation': json['designationName'],
                      'participantEmail': json['email'], 'participantPhone': json['phone'],
                      'participantGender': json['gender'], 'participantAge': json['age'],
                      'participantPartyId': json['partyId'], 'participantOrganization': json['organizationName'],
@@ -35,14 +35,15 @@ class EditingParticipant(object):
 class NewParticipantDistrictCommittee:
     def __init__(self):
         super(NewParticipantDistrictCommittee, self).__init__()
+        self.event_data = {}
         self.data = {}
         fake = faker.Faker()
-        self.data['eventName'] = ' '.join(fake.words())
-        self.data['eventDate'] = datetime.datetime.strftime(
+        self.event_data['eventName'] = ' '.join(fake.words())
+        self.event_data['eventDate'] = datetime.datetime.strftime(
             fake.past_datetime(start_date="-190d", tzinfo=None),
             "%Y-%m-%d"
         )
-        self.data['eventEndDate'] = datetime.datetime.strftime(
+        self.event_data['eventEndDate'] = datetime.datetime.strftime(
             fake.past_datetime(start_date="-160d", tzinfo=None),
             "%Y-%m-%d"
         )

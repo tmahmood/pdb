@@ -436,326 +436,335 @@ class NewEntryForm extends React.Component<any, any> {
                 inline: false,
                 size: "sm"
             },
-            layout: [{
-                fields: [
-                    {
-                        caption: "Event Name", field: 'eventName',
-                        fieldType: 'text', value: this.state.current.eventName
+            layout: [
+                {
+                    fields: [
+                        {
+                            caption: "Event Name", field: 'eventName',
+                            fieldType: 'text', value: this.state.current.eventName
+                        },
+                        {
+                            caption: "District", field: 'eventDistrict',
+                            fieldType: 'text', value: this.state.current.eventDistrict
+                        },
+                    ], size: [6, 6]
+                }, {
+                    fields: [
+                        {
+                            caption: "Event Date", field: 'eventDate',
+                            fieldType: 'date', value: this.state.current.eventDate
+                        }, {
+                            caption: "Event End Date", field: 'eventEndDate',
+                            fieldType: 'date', value: this.state.current.eventEndDate
+                        }, {
+                            caption: 'Team',
+                            changeCondition: () => [null, '', 'all'].indexOf(parent.state.whatChanged) >= 0,
+                            field: 'participantRoleName',
+                            fieldType: 'select',
+                            clearable: true,
+                            optionFunc: (team: any) => {
+                                return {
+                                    label: team.teamName + '-' + team.teamLeader,
+                                    value: team.roleName
+                                }
+                            }, source: props.apiLinks.teams, value: this.state.current.participantRoleName,
+                        }
+                    ], size: [4, 4, 4],
+                }, {fields: 'hr'
+                }, {
+                    fields: [{
+                        caption: 'Name',
+                        field: 'participantName', fieldType: "text",
+                        value: this.state.current.participantName,
                     }, {
-                        caption: "Event Date", field: 'eventDate',
-                        fieldType: 'date', value: this.state.current.eventDate
-                    }, {
-                        caption: "Event End Date", field: 'eventEndDate',
-                        fieldType: 'date', value: this.state.current.eventEndDate
-                    }, {
-                        caption: 'Team',
-                        changeCondition: () => [null, '', 'all'].indexOf(parent.state.whatChanged) >= 0,
-                        field: 'participantRoleName',
-                        fieldType: 'select',
+                        caption: "Age", field: "participantAge", fieldType: "number",
+                        value: this.state.current.participantAge,
+                    }],
+                    size: [6, 6],
+                }, {
+                    fields: [{
+                        caption: "Gender", field: "participantGender",
                         clearable: true,
-                        optionFunc: (team: any) => {
-                            return {
-                                label: team.teamName + '-' + team.teamLeader,
-                                value: team.roleName
+                        fieldType: "select",
+                        options: GENDER,
+                        value: GENDER.find(x => x.value === this.state.current.participantGender),
+                    }, {
+                        caption: "Party", changeCondition: () => ['all', null, ''].indexOf(parent.state.whatChanged) >= 0,
+                        clearable: true,
+                        field: 'participantPartyId', fieldType: "select",
+                        optionFunc: (party: any) => ({
+                            label: party.name,
+                            value: Number(party._links.self['href'].split('/').pop())
+                        }),
+                        source: props.apiLinks.parties,
+                        value: this.state.current.participantPartyId,
+                    }],
+                    size: [6, 6],
+                }, {
+                    fields: [{
+                        caption: "Email", field: "participantEmail", fieldType: "email",
+                        value: this.state.current.participantEmail,
+                    }, {
+                        caption: "Phone",
+                        feedback: <small>Phone number should be <b>11</b> digits, no need to include country code.
+                            Multiple phone numbers should be separated by <code>,</code></small>,
+                        field: 'participantPhone', fieldType: "text",
+                        update: this.handlePhoneChange,
+                        value: this.state.current.participantPhone,
+                    }],
+                    size: [6, 6],
+                }, { fields: 'hr' }, {
+                    fields: [{
+                        caption: 'Organization',
+                        changeCondition: () => ['all', "participantPartyId"].indexOf(parent.state.whatChanged) >= 0,
+                        clearable: true,
+                        field: 'participantOrganization',
+                        fieldType: this.isNonParty() ? 'create' : 'select',
+                        optionFunc: (org: any) => ({ label: org.name, value: org.name }),
+                        source: () => {
+                            if (parent.state.current.participantPartyId === null || parent.state.current.participantPartyId === '') {
+                                return null;
                             }
-                        }, source: props.apiLinks.teams, value: this.state.current.participantRoleName,
-                    }
-                ],
-                size: [3, 3, 3, 3],
-            }, { fields: 'hr' }, {
-                fields: [{
-                    caption: 'Name',
-                    field: 'participantName', fieldType: "text",
-                    value: this.state.current.participantName,
+                            return props.apiLinks.organizationUrl.replace('__party_id__',
+                                parent.state.current
+                                    .participantPartyId);
+                        },
+                        value: this.state.current.participantOrganization,
+                    }, {
+                        caption: 'Designation',
+                        changeCondition: () => {
+                            return ['all', "participantPartyId", "participantOrganization"]
+                                .indexOf(parent.state.whatChanged) >= 0;
+                        },
+                        clearable: true,
+                        field: 'participantDesignation', fieldType: 'create',
+                        optionFunc: (desig: any) => {
+                            return {
+                                label: desig.name,
+                                value: desig.name
+                            }
+                        },
+                        source: props.apiLinks.designations,
+                        value: this.state.current.participantDesignation,
+                    }],
+                    size: [6, 6],
                 }, {
-                    caption: "Age", field: "participantAge", fieldType: "number",
-                    value: this.state.current.participantAge,
-                }],
-                size: [6, 6],
-            }, {
-                fields: [{
-                    caption: "Gender", field: "participantGender",
-                    clearable: true,
-                    fieldType: "select",
-                    options: GENDER,
-                    value: GENDER.find(x => x.value === this.state.current.participantGender),
+                    fields: [{
+                        caption: 'Party Committee',
+                        changeCondition: () => ['all', "participantPartyId", "participantOrganization"].indexOf(parent.state.whatChanged) >= 0,
+                        clearable: true,
+                        field: 'participantCommittee', fieldType: 'create',
+                        optionFunc: (committee: any) => {
+                            return {
+                                extra: committee.extraDetails,
+                                label: committee.name,
+                                value: committee.name
+                            }
+                        }, source: props.apiLinks.committee,
+                        value: this.state.current.participantCommittee,
+                        visible: !this.isNonParty(),
+                    }],
+                    size: [6],
+                }, { fields: 'hr' }, { fields: 'br' }, {
+                    fields: [{
+                        caption: 'Division',
+                        changeCondition: () => ['all', null, ''].indexOf(parent.state.whatChanged) >= 0,
+                        clearable: true,
+                        field: 'participantDivision',
+                        fieldType: 'select',
+                        optionFunc: (division: any) => {
+                            return {
+                                label: division.name,
+                                value: division.divisionId
+                            }
+                        },
+                        source: props.apiLinks.divisions,
+                        value: parent.state.current.participantDivision,
+                    }, {
+                        caption: 'District',
+                        changeCondition: () => {
+                            return ['all', "participantDivision"]
+                                .indexOf(parent.state.whatChanged) >= 0;
+                        },
+                        clearable: true,
+                        field: 'participantDistrict',
+                        fieldType: 'select',
+                        optionFunc: (district: any) => {
+                            return {
+                                label: district.name,
+                                value: district.districtId
+                            }
+                        },
+                        source: () => {
+                            if (['', null].indexOf(parent.state.current.participantDivision) >= 0) {
+                                return null;
+                            }
+                            return props.apiLinks.districtUrl
+                                .replace('__division_id__',
+                                    parent.state.current
+                                        .participantDivision);
+                        },
+                        value: parent.state.current.participantDistrict,
+                    }, {
+                        caption: parent.isRequiredField(SHOW_UPZ) ? "Upazila *" : "Upazila",
+                        changeCondition: () => {
+                            return ['all', "participantDistrict"]
+                                .indexOf(parent.state.whatChanged) >= 0;
+                        },
+                        clearable: true,
+                        field: 'participantUpazila', fieldType: 'select',
+                        optionFunc: (upazila: any) => {
+                            return {
+                                label: upazila.name,
+                                value: upazila.upazilaId
+                            }
+                        },
+                        required: parent.state.upazilaRequired,
+                        source: () => {
+                            // if district is null, we don't need to look of upazila, so
+                            // leave early
+                            if ([null, ''].indexOf(parent.state.current.participantDistrict) >= 0) {
+                                return null;
+                            }
+                            return props.apiLinks.upazilaUrl
+                                .replace('__district_id__',
+                                    parent.state.current
+                                        .participantDistrict);
+                        },
+                        value: parent.state.current.participantUpazila, // this value!
+                        visible: (this.state.whatToShow & SHOW_UPZ) === SHOW_UPZ,
+                    }],
+                    size: [4, 4, 4],
                 }, {
-                    caption: "Party", changeCondition: () => ['all', null, ''].indexOf(parent.state.whatChanged) >= 0,
-                    clearable: true,
-                    field: 'participantPartyId', fieldType: "select",
-                    optionFunc: (party: any) => ({
-                        label: party.name,
-                        value: Number(party._links.self['href'].split('/').pop())
-                    }),
-                    source: props.apiLinks.parties,
-                    value: this.state.current.participantPartyId,
-                }],
-                size: [6, 6],
-            }, {
-                fields: [{
-                    caption: "Email", field: "participantEmail", fieldType: "email",
-                    value: this.state.current.participantEmail,
+                    fields: [{
+                        caption: parent.isRequiredField(SHOW_UNI) ? "Union *" : "Union",
+                        changeCondition: () => {
+                            return ['all', "participantUpazila"]
+                                .indexOf(parent.state.whatChanged) >= 0;
+                        },
+                        clearable: true,
+                        field: 'participantUnion',
+                        fieldType: "select",
+                        optionFunc: (union: any) => {
+                            return {
+                                label: union.name,
+                                value: union.unionId
+                            }
+                        },
+                        source: () => {
+                            // if upazila is null, we don't need to look of union
+                            if ([null, ''].indexOf(parent.state.current.participantUpazila) >= 0) {
+                                return null;
+                            }
+                            return props.apiLinks.unionUrl.replace('__upazila_id__',
+                                parent.state.current
+                                    .participantUpazila);
+                        },
+                        value: parent.state.current.participantUnion,
+                        visible: (this.state.whatToShow & SHOW_UNI) === SHOW_UNI,
+                    }, {
+                        caption: parent.isRequiredField(SHOW_THA) ? "Thana *" : "Thana",
+                        changeCondition: () => {
+                            return ['all', "participantDistrict"]
+                                .indexOf(parent.state.whatChanged) >= 0;
+                        },
+                        clearable: true,
+                        field: 'participantThana', fieldType: 'select',
+                        optionFunc: (thana: any) => {
+                            return {
+                                label: thana.name,
+                                value: thana.thanaId
+                            }
+                        },
+                        source: () => {
+                            // if district is null, we don't need to look of thana
+                            if ([null, ''].indexOf(parent.state.current.participantDistrict) >= 0) {
+                                return null;
+                            }
+                            return props.apiLinks.thanaUrl.replace('__district_id__',
+                                parent.state.current
+                                    .participantDistrict);
+                        },
+                        value: parent.state.current.participantThana,
+                        visible: (this.state.whatToShow & SHOW_THA) === SHOW_THA,
+                    }, {
+                        caption: 'Ward', field: 'participantWard', fieldType: 'number',
+                        value: parent.state.current.participantWard,
+                        visible: (this.state.whatToShow & SHOW_WRD) === SHOW_WRD,
+                    }],
+                    size: [4, 4, 4],
+                }, { fields: 'br' }, {
+                    fields: [{
+                        caption: parent.isRequiredField(SHOW_INS) ? "Committee Institute *" : "Committee Institute",
+                        field: 'participantWhichCommittee', fieldType: 'text',
+                        value: this.state.current.participantWhichCommittee,
+                        visible: (this.state.whatToShow & SHOW_INS) === SHOW_INS,
+                    }, {
+                        caption: "Administration",
+                        changeCondition: () => ['all'].indexOf(parent.state.whatChanged) >= 0,
+                        clearable: true,
+                        field: "whichAdministration",
+                        fieldType: "select",
+                        options: ADMINISTRATION,
+                        value: ADMINISTRATION.find(x => x.value === this.state.current.whichAdministration),
+                        visible: (this.state.whatToShow & SHOW_ADM) === SHOW_ADM,
+                    }],
+                    size: [6, 6],
                 }, {
-                    caption: "Phone",
-                    feedback: <small>Phone number should be <b>11</b> digits, no need to include country code.
-                                    Multiple phone numbers should be separated by <code>,</code></small>,
-                    field: 'participantPhone', fieldType: "text",
-                    update: this.handlePhoneChange,
-                    value: this.state.current.participantPhone,
-                }],
-                size: [6, 6],
-            }, { fields: 'hr' }, {
-                fields: [{
-                    caption: 'Organization',
-                    changeCondition: () => ['all', "participantPartyId"].indexOf(parent.state.whatChanged) >= 0,
-                    clearable: true,
-                    field: 'participantOrganization',
-                    fieldType: this.isNonParty() ? 'create' : 'select',
-                    optionFunc: (org: any) => ({ label: org.name, value: org.name }),
-                    source: () => {
-                        if (parent.state.current.participantPartyId === null || parent.state.current.participantPartyId === '') {
-                            return null;
-                        }
-                        return props.apiLinks.organizationUrl.replace('__party_id__',
-                            parent.state.current
-                                .participantPartyId);
-                    },
-                    value: this.state.current.participantOrganization,
+                    fields: [{
+                        caption: "Municipality",
+                        changeCondition: () => {
+                            return ['all', "participantDistrict", "participantDistrict"]
+                                .indexOf(parent.state.whatChanged) >= 0;
+                        },
+                        clearable: true,
+                        field: 'participantMunicipality', fieldType: 'select',
+                        optionFunc: (municipality: any) => {
+                            return {
+                                label: municipality.name,
+                                value: municipality.municipalityId
+                            }
+                        },
+                        source: () => {
+                            if ([null, ''].indexOf(parent.state.current.participantDistrict) >= 0) {
+                                return null;
+                            }
+                            return props.apiLinks.municipalityUrl.replace('__district_id__',
+                                parent.state.current.participantDistrict);
+                        },
+                        value: parent.state.current.participantMunicipality,
+                        visible: (this.state.whatToShow & SHOW_MUN) === SHOW_MUN || this.state.current.whichAdministration === "Municipality",
+                    }],
+                    size: [6],
                 }, {
-                    caption: 'Designation',
-                    changeCondition: () => {
-                        return ['all', "participantPartyId", "participantOrganization"]
-                            .indexOf(parent.state.whatChanged) >= 0;
-                    },
-                    clearable: true,
-                    field: 'participantDesignation', fieldType: 'create',
-                    optionFunc: (desig: any) => {
-                        return {
-                            label: desig.name,
-                            value: desig.name
-                        }
-                    },
-                    source: props.apiLinks.designations,
-                    value: this.state.current.participantDesignation,
+                    fields: [{
+                        caption: 'City Corporation',
+                        changeCondition: () => {
+                            return ['all', "participantDivision"]
+                                .indexOf(parent.state.whatChanged) >= 0;
+                        },
+                        clearable: true,
+                        field: 'participantCityCorporation', fieldType: 'select',
+                        optionFunc: (cityCorp: any) => {
+                            return {
+                                label: cityCorp.name,
+                                value: cityCorp.cityCorporationId
+                            }
+                        },
+                        source: () => {
+                            if ([null, ''].indexOf(parent.state.current.participantDivision) >= 0) {
+                                return null;
+                            }
+                            return props.apiLinks.cityCorpsUrl
+                                .replace('__division_id__',
+                                    parent.state.current
+                                        .participantDivision);
+                        },
+                        value: this.state.current.participantCityCorporation,
+                        visible: (this.state.whatToShow & SHOW_CCP) === SHOW_CCP || this.state.current.whichAdministration === "CityCorp",
+                    }],
+                    size: [6],
                 }],
-                size: [6, 6],
-            }, {
-                fields: [{
-                    caption: 'Party Committee',
-                    changeCondition: () => ['all', "participantPartyId", "participantOrganization"].indexOf(parent.state.whatChanged) >= 0,
-                    clearable: true,
-                    field: 'participantCommittee', fieldType: 'create',
-                    optionFunc: (committee: any) => {
-                        return {
-                            extra: committee.extraDetails,
-                            label: committee.name,
-                            value: committee.name
-                        }
-                    }, source: props.apiLinks.committee,
-                    value: this.state.current.participantCommittee,
-                    visible: !this.isNonParty(),
-                }],
-                size: [6],
-            }, { fields: 'hr' }, { fields: 'br' }, {
-                fields: [{
-                    caption: 'Division',
-                    changeCondition: () => ['all', null, ''].indexOf(parent.state.whatChanged) >= 0,
-                    clearable: true,
-                    field: 'participantDivision',
-                    fieldType: 'select',
-                    optionFunc: (division: any) => {
-                        return {
-                            label: division.name,
-                            value: division.divisionId
-                        }
-                    },
-                    source: props.apiLinks.divisions,
-                    value: parent.state.current.participantDivision,
-                }, {
-                    caption: 'District',
-                    changeCondition: () => {
-                        return ['all', "participantDivision"]
-                            .indexOf(parent.state.whatChanged) >= 0;
-                    },
-                    clearable: true,
-                    field: 'participantDistrict',
-                    fieldType: 'select',
-                    optionFunc: (district: any) => {
-                        return {
-                            label: district.name,
-                            value: district.districtId
-                        }
-                    },
-                    source: () => {
-                        if (['', null].indexOf(parent.state.current.participantDivision) >= 0) {
-                            return null;
-                        }
-                        return props.apiLinks.districtUrl
-                            .replace('__division_id__',
-                            parent.state.current
-                                .participantDivision);
-                    },
-                    value: parent.state.current.participantDistrict,
-                }, {
-                    caption: parent.isRequiredField(SHOW_UPZ) ? "Upazila *" : "Upazila",
-                    changeCondition: () => {
-                        return ['all', "participantDistrict"]
-                            .indexOf(parent.state.whatChanged) >= 0;
-                    },
-                    clearable: true,
-                    field: 'participantUpazila', fieldType: 'select',
-                    optionFunc: (upazila: any) => {
-                        return {
-                            label: upazila.name,
-                            value: upazila.upazilaId
-                        }
-                    },
-                    required: parent.state.upazilaRequired,
-                    source: () => {
-                        // if district is null, we don't need to look of upazila, so
-                        // leave early
-                        if ([null, ''].indexOf(parent.state.current.participantDistrict) >= 0) {
-                            return null;
-                        }
-                        return props.apiLinks.upazilaUrl
-                            .replace('__district_id__',
-                            parent.state.current
-                                .participantDistrict);
-                    },
-                    value: parent.state.current.participantUpazila, // this value!
-                    visible: (this.state.whatToShow & SHOW_UPZ) === SHOW_UPZ,
-                }],
-                size: [4, 4, 4],
-            }, {
-                fields: [{
-                    caption: parent.isRequiredField(SHOW_UNI) ? "Union *" : "Union",
-                    changeCondition: () => {
-                        return ['all', "participantUpazila"]
-                            .indexOf(parent.state.whatChanged) >= 0;
-                    },
-                    clearable: true,
-                    field: 'participantUnion',
-                    fieldType: "select",
-                    optionFunc: (union: any) => {
-                        return {
-                            label: union.name,
-                            value: union.unionId
-                        }
-                    },
-                    source: () => {
-                        // if upazila is null, we don't need to look of union
-                        if ([null, ''].indexOf(parent.state.current.participantUpazila) >= 0) {
-                            return null;
-                        }
-                        return props.apiLinks.unionUrl.replace('__upazila_id__',
-                            parent.state.current
-                                .participantUpazila);
-                    },
-                    value: parent.state.current.participantUnion,
-                    visible: (this.state.whatToShow & SHOW_UNI) === SHOW_UNI,
-                }, {
-                    caption: parent.isRequiredField(SHOW_THA) ? "Thana *" : "Thana",
-                    changeCondition: () => {
-                        return ['all', "participantDistrict"]
-                            .indexOf(parent.state.whatChanged) >= 0;
-                    },
-                    clearable: true,
-                    field: 'participantThana', fieldType: 'select',
-                    optionFunc: (thana: any) => {
-                        return {
-                            label: thana.name,
-                            value: thana.thanaId
-                        }
-                    },
-                    source: () => {
-                        // if district is null, we don't need to look of thana
-                        if ([null, ''].indexOf(parent.state.current.participantDistrict) >= 0) {
-                            return null;
-                        }
-                        return props.apiLinks.thanaUrl.replace('__district_id__',
-                            parent.state.current
-                                .participantDistrict);
-                    },
-                    value: parent.state.current.participantThana,
-                    visible: (this.state.whatToShow & SHOW_THA) === SHOW_THA,
-                }, {
-                    caption: 'Ward', field: 'participantWard', fieldType: 'number',
-                    value: parent.state.current.participantWard,
-                    visible: (this.state.whatToShow & SHOW_WRD) === SHOW_WRD,
-                }],
-                size: [4, 4, 4],
-            }, { fields: 'br' }, {
-                fields: [{
-                    caption: parent.isRequiredField(SHOW_INS) ? "Committee Institute *" : "Committee Institute",
-                    field: 'participantWhichCommittee', fieldType: 'text',
-                    value: this.state.current.participantWhichCommittee,
-                    visible: (this.state.whatToShow & SHOW_INS) === SHOW_INS,
-                }, {
-                    caption: "Administration",
-                    changeCondition: () => ['all'].indexOf(parent.state.whatChanged) >= 0,
-                    clearable: true,
-                    field: "whichAdministration",
-                    fieldType: "select",
-                    options: ADMINISTRATION,
-                    value: ADMINISTRATION.find(x => x.value === this.state.current.whichAdministration),
-                    visible: (this.state.whatToShow & SHOW_ADM) === SHOW_ADM,
-                }],
-                size: [6, 6],
-            }, {
-                fields: [{
-                    caption: "Municipality",
-                    changeCondition: () => {
-                        return ['all', "participantDistrict", "participantDistrict"]
-                            .indexOf(parent.state.whatChanged) >= 0;
-                    },
-                    clearable: true,
-                    field: 'participantMunicipality', fieldType: 'select',
-                    optionFunc: (municipality: any) => {
-                        return {
-                            label: municipality.name,
-                            value: municipality.municipalityId
-                        }
-                    },
-                    source: () => {
-                        if ([null, ''].indexOf(parent.state.current.participantDistrict) >= 0) {
-                            return null;
-                        }
-                        return props.apiLinks.municipalityUrl.replace('__district_id__',
-                            parent.state.current.participantDistrict);
-                    },
-                    value: parent.state.current.participantMunicipality,
-                    visible: (this.state.whatToShow & SHOW_MUN) === SHOW_MUN || this.state.current.whichAdministration === "Municipality",
-                }],
-                size: [6],
-            }, {
-                fields: [{
-                    caption: 'City Corporation',
-                    changeCondition: () => {
-                        return ['all', "participantDivision"]
-                            .indexOf(parent.state.whatChanged) >= 0;
-                    },
-                    clearable: true,
-                    field: 'participantCityCorporation', fieldType: 'select',
-                    optionFunc: (cityCorp: any) => {
-                        return {
-                            label: cityCorp.name,
-                            value: cityCorp.cityCorporationId
-                        }
-                    },
-                    source: () => {
-                        if ([null, ''].indexOf(parent.state.current.participantDivision) >= 0) {
-                            return null;
-                        }
-                        return props.apiLinks.cityCorpsUrl
-                            .replace('__division_id__',
-                            parent.state.current
-                                .participantDivision);
-                    },
-                    value: this.state.current.participantCityCorporation,
-                    visible: (this.state.whatToShow & SHOW_CCP) === SHOW_CCP || this.state.current.whichAdministration === "CityCorp",
-                }],
-                size: [6],
-            }],
             name: "NewParticipantForm",
         };
 

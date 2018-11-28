@@ -2,13 +2,11 @@ package org.di.participantdb;
 
 import com.querydsl.core.types.dsl.BooleanExpression;
 import org.di.participantdb.models.Participant;
-import org.di.participantdb.models.QParticipant;
 import org.di.participantdb.usertypedetect.DataEntryUser;
 import org.di.participantdb.usertypedetect.ManagerUser;
 import org.di.participantdb.usertypedetect.RegionalCoordinatorUser;
 import org.di.participantdb.usertypedetect.TeamLeaderUser;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 

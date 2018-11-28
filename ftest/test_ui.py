@@ -19,6 +19,7 @@ except ModuleNotFoundError:
     from participants import NewParticipantDistrictCommittee
 
 PARTIES = {1201: "AL", 1251: "BNP", 1301: "JP", 1351: "NonParty", 1352: "WPB", 1353: "JASAD", 1354: "CPB", }
+EVENTS = ['A Test Event']
 ROLES = {
     "ROLE_TEAM_NJSJ": "Narir Joy",
     "ROLE_TEAM_PARTY_TRAINING": "Political",
@@ -26,12 +27,12 @@ ROLES = {
     "ROLE_TEAM_MNE": "Research",
 }
 
-ENTRY_KEYS = ['eventName', 'eventDate', 'eventEndDate', 'participantName', 'participantRoleName', 'participantEmail',
-              'participantPartyId', 'participantPhone', 'participantGender', 'participantAge',
-              'participantOrganization', 'participantDesignation', 'participantCommittee',
-              'participantWhichCommittee', 'participantDivision', 'participantDistrict', 'participantUpazila',
-              'whichAdministration', 'participantMunicipality', 'participantCityCorporation', 'participantUnion',
-              'participantThana', 'participantWard']
+ENTRY_KEYS = ['eventId', 'participantName',
+              'participantRoleName', 'participantEmail', 'participantPartyId', 'participantPhone',
+              'participantGender', 'participantAge', 'participantOrganization', 'participantDesignation',
+              'participantCommittee', 'participantWhichCommittee', 'participantDivision', 'participantDistrict',
+              'participantUpazila', 'whichAdministration', 'participantMunicipality', 'participantCityCorporation',
+              'participantUnion', 'participantThana', 'participantWard']
 
 
 class TestUserInterface(BaseTestClass):
