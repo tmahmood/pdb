@@ -14,7 +14,7 @@ import java.util.List;
 import static javax.persistence.GenerationType.AUTO;
 
 
-
+@EqualsAndHashCode(callSuper = true)
 @Data
 @Accessors(chain = true)
 @Entity
@@ -93,7 +93,7 @@ public class Participant extends AuditModel implements Serializable {
     @ManyToOne(optional=false)
     @JoinColumn(name="event_id", referencedColumnName="id")
     private Event event;
-    
+
     @Column(name="user_name")
     private String userName;
 
@@ -109,7 +109,7 @@ public class Participant extends AuditModel implements Serializable {
 
     @OneToMany(mappedBy="participant", targetEntity=Approval.class, cascade=CascadeType.ALL)
     private List<Approval> approval;
-    
+
     private boolean deleted = false;
 
     public Participant() {

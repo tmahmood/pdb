@@ -2,6 +2,7 @@ package org.di.participantdb.models;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
 import javax.persistence.*;
@@ -11,6 +12,7 @@ import java.util.Date;
 import static javax.persistence.GenerationType.AUTO;
 
 
+@EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @Data
 @Entity

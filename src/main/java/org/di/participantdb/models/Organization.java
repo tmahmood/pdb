@@ -2,6 +2,7 @@ package org.di.participantdb.models;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.experimental.Accessors;
 
@@ -10,6 +11,7 @@ import javax.persistence.*;
 import static javax.persistence.GenerationType.AUTO;
 
 
+@EqualsAndHashCode(callSuper = true)
 @Data
 @Accessors(chain = true)
 @ToString(exclude = "party")

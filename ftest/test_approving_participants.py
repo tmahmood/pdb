@@ -39,7 +39,7 @@ class TestApprovingParticipants(BaseTestClass):
             else:
                 response = req_next.get(f"{PART_URL}pending")
             _json = response.json()
-            self.assertIn('_embedded', _json, (_json, from_level, after_level, old_resp.json()))
+            self.assertIn('_embedded', _json)
             d = _json["_embedded"]['participants']
             self.assertEqual(d[0]["approvalStatus"], after_level)
 

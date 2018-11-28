@@ -3,6 +3,7 @@ package org.di.participantdb.models;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 import org.thymeleaf.util.DateUtils;
 
@@ -13,6 +14,7 @@ import java.util.Date;
 import java.util.List;
 
 
+@EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @Data
 @Entity
@@ -44,6 +46,9 @@ public class Event extends AuditModel {
 
     @Column(name="role_name")
     private String roleName;
+
+    public Event() {
+    }
 
     public Event(String eventName, LocalDate eventDate, String roleName, LocalDate eventEndDate) {
         this.eventName = eventName;
