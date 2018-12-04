@@ -52,6 +52,6 @@ class TestEventNameChanging(BaseTestClass):
             f'{BASE_URL}api/events/rename/1',
             json={'eventName': 'Same event with correct name'}
         ).json()
-        self.assertEqual(0, len(jsn))
+        self.assertIn('error', jsn, jsn)
         jsn = self.session_bari.get(f'{EVNT_URL}1').json()
         self.assertEqual('Some wevent with wrong name', jsn['eventName'])

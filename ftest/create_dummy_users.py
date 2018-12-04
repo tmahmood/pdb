@@ -23,17 +23,21 @@ class ParticipantCreateHelper(object):
             pass
         event_data = participant.event_data
         participant_data = participant.data
-        if extra_data and 'eventDate' in extra_data:
-            event_data['eventDate'] = set_event_date(extra_data['eventDate'])
-        if extra_data and 'eventEndDate' in extra_data:
-            event_data['eventEndDate'] = set_event_date(extra_data['eventEndDate'])
+        if extra_data:
+            if 'eventName' in extra_data:
+                event_data['eventName'] = extra_data['eventName']
+            if 'eventDate' in extra_data:
+                event_data['eventDate'] = set_event_date(extra_data['eventDate'])
+            if 'eventEndDate' in extra_data:
+                event_data['eventEndDate'] = set_event_date(extra_data['eventEndDate'])
         response = req.post(
-            self.base_url + 'api/event/',
+            f'{self.base_url}api/events/findOrCreate',
             json=event_data, verify=False
         )
-        participant_data['event'] = response['_links']['self']['href']
+        jsn = response.json()
+        participant_data['event'] = {'id': jsn['_links']['self']['href'].split('/').pop()}
         response = req.post(
-            self.base_url + 'api/participants/save',
+            f'{self.base_url}api/participants/save',
             json=participant_data, verify=False
         )
         assert response.status_code == 200

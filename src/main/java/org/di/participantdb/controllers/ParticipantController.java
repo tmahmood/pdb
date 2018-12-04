@@ -5,7 +5,8 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.querydsl.core.Tuple;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQuery;
-import lombok.Data;
+import lombok.*;
+import lombok.experimental.Accessors;
 import org.apache.commons.lang3.StringUtils;
 import org.di.participantdb.UserTypeDetect;
 import org.di.participantdb.enums.Gender;
@@ -19,7 +20,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.rest.core.annotation.RestResource;
-import org.springframework.data.rest.webmvc.RepositoryRestController;
 import org.springframework.hateoas.PagedResources;
 import org.springframework.hateoas.PagedResources.PageMetadata;
 import org.springframework.http.HttpStatus;
@@ -40,11 +40,10 @@ import java.util.*;
 import static org.springframework.hateoas.mvc.ControllerLinkBuilder.linkTo;
 import static org.springframework.hateoas.mvc.ControllerLinkBuilder.methodOn;
 
+@Accessors(chain = true)
 @Data
 class NewParticipantDetails {
-    public String eventName;
-    public LocalDate eventDate;
-    public LocalDate eventEndDate;
+    public Event event;
     public String participantName;
     public String participantDesignation;
     public String participantEmail;
@@ -68,6 +67,7 @@ class NewParticipantDetails {
 }
 
 @Controller
+@RestResource
 @RequestMapping(path = "/api/participants")
 class ParticipantController extends ParticipantControllerBase {
     private final ApprovalRepository approvalRepository;
@@ -269,8 +269,7 @@ class ParticipantController extends ParticipantControllerBase {
         logParticipantEntry(newParticipant);
         // find event name and date from given event information, names are supposed
         // to be unique and of similar format
-        Event event = createEvent(newParticipant);
-        Participant participant = makeParticipantWithRequiredFields(event, newParticipant, participantId, user);
+        Participant participant = makeParticipantWithRequiredFields(newParticipant, participantId, user);
         /*
         Designation can be created on the fly, so we check if the Designation
         exist in the database or not. Create if it does not exists
@@ -349,7 +348,7 @@ class ParticipantController extends ParticipantControllerBase {
         return org;
     }
 
-    private Participant makeParticipantWithRequiredFields(Event event, NewParticipantDetails newParticipant, Long participantId, Principal user) {
+    private Participant makeParticipantWithRequiredFields(NewParticipantDetails newParticipant, Long participantId, Principal user) {
         Participant participant = new Participant();
         int approvalStatus = 1;
         participant.setApprovalStatus(approvalStatus);
@@ -357,10 +356,8 @@ class ParticipantController extends ParticipantControllerBase {
             Optional<Participant> p = participantRepository.findById(participantId);
             if (p.isPresent()) {
                 participant = p.get();
-                participant.setEvent(event);
             }
             approvalStatus = participant.getApprovalStatus();
-            participant.setEvent(event);
         } else {
             // TODO we need to log all the changes
             participant.setUserName(user.getName());
@@ -370,48 +367,18 @@ class ParticipantController extends ParticipantControllerBase {
         } else {
             participant.setApprovalStatus(1);
         }
+        System.out.println(newParticipant.event);
         participant.setPhone(newParticipant.participantPhone)
+                .setEvent(newParticipant.event)
                 .setName(newParticipant.participantName)
-                .setEvent(event).setAge(newParticipant.participantAge)
-                .setGender(newParticipant.participantGender).setEmail(newParticipant.participantEmail)
+                .setAge(newParticipant.participantAge)
+                .setGender(newParticipant.participantGender)
+                .setEmail(newParticipant.participantEmail)
                 .setPhone(newParticipant.participantPhone);
 
         divisionRepository.findById(newParticipant.participantDivision).ifPresent(participant::setDivision);
         districtRepository.findById(newParticipant.participantDistrict).ifPresent(participant::setDistrict);
         return participant;
-    }
-
-    private Event createEvent(NewParticipantDetails newParticipant) {
-        Event event = eventRepository.findByEventNameLowerAndEventDate(
-                // clean the event name, remove extra whitespace and make it lower, so it's easier to check uniqueness
-                // of the event name
-                newParticipant.eventName.toLowerCase().trim().replaceAll("( )+", " "),
-                newParticipant.eventDate);
-        // create the event if does not exist in the database
-        if (event == null) {
-            event = new Event(
-                    newParticipant.eventName,
-                    newParticipant.eventDate,
-                    newParticipant.participantRoleName,
-                    newParticipant.eventEndDate
-            );
-            // THIS IS A BAD CODE
-            // hibernate sequences are sometimes not synced with the database, which causes constraint error. which is
-            // annoying, so this hack keep trying to get the sequence to sync with database ignoring the pkey error
-            int tries = 0;
-            while (true) {
-                try {
-                    eventRepository.save(event);
-                    break;
-                } catch (Exception e) {
-                    tries++;
-                    if (tries > 10) {
-                        throw e;
-                    }
-                }
-            }
-        }
-        return event;
     }
 
     private void logParticipantEntry(NewParticipantDetails newParticipant) {

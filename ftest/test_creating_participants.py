@@ -58,21 +58,21 @@ class TestCreatingParticipants(BaseTestClass):
         """
         _, _, pid = self.phelper.create_a_participant(self.session_dhak)
         response = self.session_dhak.get(
-            BASE_URL + 'api/participants/%s' % pid,
+            f'{BASE_URL}api/participants/{pid}',
             verify=False
         )
-        participant = EditingParticipant(response.json())
+        jsn = response.json()
+        event = self.session_dhak.get(jsn['_links']['event']['href']).json()
+        event_id = event['_links']['self']['href'].split('/').pop()
+        participant = EditingParticipant(jsn, event_id)
         assert participant.data["userName"] == 'region_dhak'
         assert participant.id == participant.json["participantId"]
         response = self.session_dhak.post(
-            BASE_URL + 'api/participants/save?participantId=%s'
-            % participant.id,
+            f'{BASE_URL}api/participants/save?participantId={participant.id}',
             json=participant.data
         )
         self.assertEqual(response.status_code, 200)
-        response = self.session_dhak.get(
-            BASE_URL + 'api/participants/%s' % participant.id,
-            )
+        response = self.session_dhak.get(f'{BASE_URL}api/participants/{participant.id}')
         loaded = response.json()
         self.assertEqual(loaded["phone"], participant.data["participantPhone"])
         self.assertEqual(loaded["approvalStatus"], 2)
@@ -91,7 +91,7 @@ class TestCreatingParticipants(BaseTestClass):
         )
         response = self.session_dhak.get(
             f'{BASE_URL}api/participants/{response.json()["id"]}'
-            )
+        )
         loaded = response.json()
         self.assertEqual(loaded["phone"], participant.data["participantPhone"])
         self.assertEqual(loaded["approvalStatus"], 1)

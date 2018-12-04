@@ -121,31 +121,26 @@ class BaseTestClass(unittest.TestCase):
         self.phelper.create_participants(self.session_dhak, 4, data=pt_1)
         pt_1['participantGender'] = 'Female'
         self.phelper.create_participants(self.session_dhak, 3, data=pt_1)
-
         pt_2 = {'participantRoleName': 'ROLE_TEAM_NJSJ', 'eventName': 'Event 02', 'participantGender': 'Male',
                 'participantPartyId': 1251, 'eventDate': '2017-1-4'}
         self.phelper.create_participants(self.session_dhak, 2, data=pt_2)
         pt_2['participantGender'] = 'Female'
         self.phelper.create_participants(self.session_dhak, 4, data=pt_2)
-
         pt_3 = {'participantRoleName': 'ROLE_TEAM_NJSJ', 'eventName': 'Event 03', 'participantGender': 'Male',
                 'participantPartyId': 1301, 'eventDate': '2017-1-4'}
         self.phelper.create_participants(self.session_dhak, 3, data=pt_3)
         pt_3['participantGender'] = 'Female'
         self.phelper.create_participants(self.session_dhak, 3, data=pt_3)
-
         pt_4 = {'participantRoleName': 'ROLE_TEAM_NJSJ', 'eventName': 'Event 04', 'participantGender': 'Male',
                 'participantPartyId': 1351, 'eventDate': '2017-1-4'}
         self.phelper.create_participants(self.session_dhak, 3, data=pt_4)
         pt_4['participantGender'] = 'Female'
         self.phelper.create_participants(self.session_dhak, 1, data=pt_4)
-
         pt_5 = {'participantRoleName': 'ROLE_TEAM_NJSJ', 'eventName': 'Event 05', 'participantGender': 'Male',
                 'participantPartyId': 1352, 'eventDate': '2017-1-4'}
         self.phelper.create_participants(self.session_dhak, 3, data=pt_5)
         pt_5['participantGender'] = 'Female'
         self.phelper.create_participants(self.session_dhak, 1, data=pt_5)
-
         pt_6 = {'participantRoleName': 'ROLE_TEAM_NJSJ', 'eventName': 'Event 06', 'participantGender': 'Male',
                 'participantPartyId': 1353, 'eventDate': '2017-1-4'}
         self.phelper.create_participants(self.session_dhak, 3, data=pt_6)
