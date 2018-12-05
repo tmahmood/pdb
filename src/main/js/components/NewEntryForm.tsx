@@ -46,61 +46,16 @@ const DEF_UPZ:any =  DEFAULT | SHOW_UPZ;
 
 class NewEntryForm extends React.Component<any, any> {
 
-    public handleNewParticipantClick = () => {
-        if (!this.validEntries()) {
-            return;
+    constructor(props: any) {
+        super(props);
+        if (props.match.params.id) {
+            localStorage.setItem('usePreviousUrl', 'yes');
         }
-        const parent = this;
-        let url = this.props.apiLinks.saveParticipant;
-        if (this.state.current.participantId != null) {
-            url += '?participantId=' + this.state.current.participantId
+        if (props.id) {
+
         }
-        fetch(url, {
-            body: JSON.stringify(this.state.current),
-            credentials: 'include',
-            headers: {'Content-Type': 'application/json'},
-            method: 'post',
-        })
-            .then((response: any) => {
-                if (response.url.endsWith('login')) {
-                    parent.setState({
-                        hasError: true,
-                        message: "You've been logged out, please relogin in another window and try to save again"
-                    });
-                } else {
-                    return response.json();
-                }
-            })
-            .then(json => {
-                if (json.id) {
-                    parent.setState({
-                        hasError: false,
-                        message: null,
-                        notice: {
-                            color: "success",
-                            message: "Participant Saved",
-                        }
-                    });
-                    this.setState({resetting: true});
-                    setTimeout(() => {
-                        parent.setState(parent.setDefaultState());
-                        this.setState({resetting: false});
-                        if (this.props.id) {
-                            this.props.doneEditing(json);
-                        } else {
-                            this.props.history.push('/create');
-                            this.forceUpdate();
-                        }
-                    }, 2000);
-                } else {
-                    localStorage.setItem('lastEnteredData', JSON.stringify(parent.state.current));
-                    parent.setState({
-                        hasError: true,
-                        message: "Failed to save"
-                    });
-                }
-            });
-    };
+        this.state = NewEntryForm.setDefaultState();
+    }
 
     public isRequiredField(field: any) {
         return (this.state.requiredConditions & field) === field;
@@ -146,15 +101,43 @@ class NewEntryForm extends React.Component<any, any> {
         return d.getFullYear() + "-" + month + "-" + day;
     }
 
-    constructor(props: any) {
-        super(props);
-        if (props.match.params.id) {
-            localStorage.setItem('usePreviousUrl', 'yes');
-        }
-        if (props.id) {
-
-        }
-        this.state = this.setDefaultState();
+    public static setDefaultState() {
+        return {
+            current: {
+                event: localStorage.getItem('lastEvent') == null ? '' : localStorage.getItem('lastEvent'),
+                participantAge: '',
+                resetting: false,
+                participantCityCorporation: '',
+                participantCommittee: '',
+                participantDesignation: '',
+                participantDistrict: '',
+                participantDivision: '',
+                participantEmail: '',
+                participantGender: '',
+                participantMunicipality: '',
+                participantName: '',
+                participantOrganization: '',
+                participantPartyId: '',
+                participantPhone: '',
+                participantRoleName: '',
+                participantThana: '',
+                participantUnion: '',
+                participantUpazila: '',
+                participantWard: '',
+                participantWhichCommittee: '',
+            },
+            districtUrl: '',
+            editingParticipant: false,
+            hasError: false,
+            nonParty: true,
+            notice: {color: "secendary", message: ''},
+            organizationUrl: '',
+            phoneIsValid: true,
+            selectedValues: {},
+            showWhichInstitute: false,
+            upazilaUrl: '',
+            whatChanged: 'all',
+        };
     }
 
     public componentDidMount() {
@@ -345,6 +328,65 @@ class NewEntryForm extends React.Component<any, any> {
         }
     }
 
+    public handleNewParticipantClick = () => {
+        if (!this.validEntries()) {
+            return;
+        }
+        const parent = this;
+        let url = this.props.apiLinks.saveParticipant;
+        if (this.state.current.participantId != null) {
+            url += '?participantId=' + this.state.current.participantId
+        }
+        let current = this.state.current;
+        current.event = {id: current.event};
+        fetch(url, {
+            body: JSON.stringify(current),
+            credentials: 'include',
+            headers: {'Content-Type': 'application/json'},
+            method: 'post',
+        })
+            .then((response: any) => {
+                if (response.url.endsWith('login')) {
+                    parent.setState({
+                        hasError: true,
+                        message: "You've been logged out, please relogin in another window and try to save again"
+                    });
+                } else {
+                    return response.json();
+                }
+            })
+            .then(json => {
+                localStorage.setItem('lastEvent', current.event.id);
+                if (json.id) {
+                    parent.setState({
+                        hasError: false,
+                        message: null,
+                        notice: {
+                            color: "success",
+                            message: "Participant Saved",
+                        }
+                    });
+                    this.setState({resetting: true});
+                    setTimeout(() => {
+                        parent.setState(NewEntryForm.setDefaultState());
+                        this.setState({resetting: false});
+                        if (this.props.id) {
+                            this.props.doneEditing(json);
+                        } else {
+                            this.props.history.push('/create');
+                            this.forceUpdate();
+                        }
+                    }, 2000);
+                } else {
+                    localStorage.setItem('lastEnteredData', JSON.stringify(parent.state.current));
+                    parent.setState({
+                        hasError: true,
+                        message: "Failed to save"
+                    });
+                }
+            });
+    };
+
     loadUserDetails(id: string) {
         const url: string = this.props.apiLinks.allParticipants + id;
         fetch(url, {
@@ -367,6 +409,7 @@ class NewEntryForm extends React.Component<any, any> {
                 const whatToShow = this.whichFieldsToDisplay(json.committeeName);
                 this.setState({
                     current: {
+                        eventName: json.eventName || '',
                         participantAge: json.age || '',
                         participantApprovalStatus: json.approvalStatus || '',
                         participantCityCorporation: json.citycorporationId || '',
@@ -392,7 +435,7 @@ class NewEntryForm extends React.Component<any, any> {
                         participantWard: json.ward || '',
                         participantWhichCommittee: json.instituteName || '',
                         whichAdministration: whichAdministration || '',
-                        event: json._links.event.href.split('/').pop()
+                        event: json.eventId
                     },
                     editingParticipant: true,
                     nonParty,
@@ -402,7 +445,29 @@ class NewEntryForm extends React.Component<any, any> {
                 });
             });
     }
-    
+
+    public isNonParty() {
+        // if we are editing and have not made changes to form
+        if ((this.props.match.params.id || this.props.id) &&
+            !('participantPartyId' in this.state.selectedValues)) {
+            return this.state.nonParty;
+        }
+        // have we made any changes
+        if (!('participantPartyId' in this.state.selectedValues)) {
+            return true;
+        }
+        // finally check if actually non party or not
+        return this.state.selectedValues.participantPartyId.label === 'NonParty';
+    }
+
+    public needExtraInformation() {
+        try {
+            return this.state.selectedValues.participantCommittee.extra || false;
+        } catch (Exception) {
+            return false;
+        }
+    }
+
     public render() {
         const parent: any = this;
         const props = this.props;
@@ -429,12 +494,12 @@ class NewEntryForm extends React.Component<any, any> {
                             fieldType: 'select',
                             optionFunc: (event: any) => ({
                                 label: event.eventName,
-                                value: {'id': event._links.self.href.split('/').pop()}
+                                value: Number(event._links.self.href.split('/').pop())
                             }),
                             source: () => {
                                 return props.apiLinks.events;
                             },
-                            value: this.state.current.eventId,
+                            value: this.state.current.event,
                         },
                     ], size: [12]
                 }, {fields: 'hr'
@@ -754,68 +819,6 @@ class NewEntryForm extends React.Component<any, any> {
                     {this.props.id && <Button size="lg" color="danger" onClick={this.props.doneEditing}>Cancel</Button>}
                 </React.Fragment>}
         </React.Fragment>
-    }
-
-    public isNonParty() {
-        // if we are editing and have not made changes to form
-        if ((this.props.match.params.id || this.props.id) &&
-            !('participantPartyId' in this.state.selectedValues)) {
-            return this.state.nonParty;
-        }
-        // have we made any changes
-        if(!('participantPartyId' in this.state.selectedValues)) {
-            return true;
-        }
-        // finally check if actually non party or not
-        return this.state.selectedValues.participantPartyId.label === 'NonParty';
-    }
-
-    public needExtraInformation() {
-        try {
-            return this.state.selectedValues.participantCommittee.extra || false;
-        } catch(Exception) {
-            return false;
-        }
-    }
-
-    public setDefaultState(){
-        const state:any = {
-            current: {
-                event: '',
-                participantAge: '',
-                resetting: false,
-                participantCityCorporation: '',
-                participantCommittee: '',
-                participantDesignation: '',
-                participantDistrict: '',
-                participantDivision: '',
-                participantEmail: '',
-                participantGender: '',
-                participantMunicipality: '',
-                participantName: '',
-                participantOrganization: '',
-                participantPartyId: '',
-                participantPhone: '',
-                participantRoleName: '',
-                participantThana: '',
-                participantUnion: '',
-                participantUpazila: '',
-                participantWard: '',
-                participantWhichCommittee: '',
-            },
-            districtUrl: null,
-            editingParticipant: false,
-            hasError: false,
-            nonParty: true,
-            notice: { color: "secendary", message: null },
-            organizationUrl: null,
-            phoneIsValid: true,
-            selectedValues: {},
-            showWhichInstitute: false,
-            upazilaUrl: null,
-            whatChanged: 'all',
-        };
-        return state;
     }
 }
 

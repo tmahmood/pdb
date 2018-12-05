@@ -1,17 +1,11 @@
 package org.di.participantdb.assembler;
 
-import org.di.participantdb.controllers.EventController;
 import org.di.participantdb.models.Event;
-import org.di.participantdb.models.Participant;
-import org.di.participantdb.repositories.EventRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.hateoas.*;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
-import java.util.List;
-
-import static org.springframework.hateoas.mvc.ControllerLinkBuilder.linkTo;
 
 @Component
 public class EventResourceAssembler implements ResourceAssembler<Event, Resource<Event>> {

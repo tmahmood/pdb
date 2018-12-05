@@ -248,4 +248,8 @@ public class Participant extends AuditModel implements Serializable {
         }
         return committee.name + " Committee";
     }
+
+    public Long getEventId() {
+        return event.getId();
+    }
 }

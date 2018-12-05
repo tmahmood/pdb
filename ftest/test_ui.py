@@ -27,7 +27,7 @@ ROLES = {
     "ROLE_TEAM_MNE": "Research",
 }
 
-ENTRY_KEYS = ['participantName', 'participantEmail', 'participantPartyId', 'participantPhone',
+ENTRY_KEYS = ['event', 'participantName', 'participantEmail', 'participantPartyId', 'participantPhone',
               'participantGender', 'participantAge', 'participantOrganization', 'participantDesignation',
               'participantCommittee', 'participantWhichCommittee', 'participantDivision', 'participantDistrict',
               'participantUpazila', 'whichAdministration', 'participantMunicipality', 'participantCityCorporation',
@@ -157,6 +157,11 @@ class TestUserInterface(BaseTestClass):
         division = response.json()['name']
         response = self.session_mngt.get(f"{BASE_URL}api/districts/{participant.data['participantDistrict']}")
         district = response.json()['name']
+        if extra_data != {}:
+            participant.data = {**participant.data, **extra_data}
+        data = participant.data
+        event = self.phelper.create_event(participant, extra_data, self.session_bari)
+        data['event'] = event['eventName']
         self.driver.get(f"{BASE_URL}create")
         WebDriverWait(self.driver, 3).until(
             EC.presence_of_element_located(
@@ -166,18 +171,15 @@ class TestUserInterface(BaseTestClass):
         save_btn = self.driver.find_element(By.XPATH, '//button[@class="btn btn-success btn-lg"]')
         self.assertIsNotNone(save_btn)
         self.assertEqual(save_btn.text, 'Save Participant')
-        if extra_data != {}:
-            participant.data = {**participant.data, **extra_data}
-        data = participant.data
-        event = self.phelper.create_event(participant, None, self.session_bari)
-        data['eventId'] = event['_links']['self']['href'].split('/').pop()
         for key in ENTRY_KEYS:
             if data[key] is None:
                 continue
             elm = self.driver.find_element_by_id(key)
-            if key in ['participantDesignation', 'participantCommittee', 'participantGender',
+            if key in ['event', 'participantDesignation', 'participantCommittee', 'participantGender',
                        'participantUpazila', 'participantUnion', 'participantThana', 'participantDivision',
                        'participantDistrict', 'participantPartyId', 'participantOrganization']:
+                if key == 'event' and skip_event:
+                    continue
                 elm.click()
                 txt = elm.find_elements_by_tag_name('input')[0]
                 if key == 'participantPartyId':
@@ -192,8 +194,6 @@ class TestUserInterface(BaseTestClass):
                     txt.send_keys(char)
                 txt.send_keys(Keys.ENTER)
             else:
-                if skip_event and key in ['eventName', 'eventDate', 'eventEndDate']:
-                    continue
                 elm.clear()
                 elm.send_keys(data[key])
         save_btn.click()

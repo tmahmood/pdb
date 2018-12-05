@@ -9,6 +9,7 @@ import lombok.*;
 import lombok.experimental.Accessors;
 import org.apache.commons.lang3.StringUtils;
 import org.di.participantdb.UserTypeDetect;
+import org.di.participantdb.assembler.ParticipantResourceAssembler;
 import org.di.participantdb.enums.Gender;
 import org.di.participantdb.models.*;
 import org.di.participantdb.models.QParticipant;
@@ -22,6 +23,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.data.rest.core.annotation.RestResource;
 import org.springframework.hateoas.PagedResources;
 import org.springframework.hateoas.PagedResources.PageMetadata;
+import org.springframework.hateoas.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -36,6 +38,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.*;
+import java.util.stream.Collectors;
 
 import static org.springframework.hateoas.mvc.ControllerLinkBuilder.linkTo;
 import static org.springframework.hateoas.mvc.ControllerLinkBuilder.methodOn;
@@ -92,6 +95,8 @@ class ParticipantController extends ParticipantControllerBase {
     @PersistenceContext
     EntityManager em;
 
+    private ParticipantResourceAssembler participantResourceAssembler;
+
     @Autowired
     public ParticipantController(ParticipantRepository participantRepository,
                                  EventRepository eventRepository,
@@ -107,9 +112,8 @@ class ParticipantController extends ParticipantControllerBase {
                                  UnionRepository unionRepository,
                                  ThanaRepository thanaRepository,
                                  CitycorporationRepository citycorporationRepository,
-                                 MunicipalityRepository municipalityRepository
-
-    ) {
+                                 MunicipalityRepository municipalityRepository,
+                                 ParticipantResourceAssembler participantResourceAssembler) {
         this.participantRepository = participantRepository;
         this.approvalRepository = approvalRepository;
         this.participantlogRepository = participantlogRepository;
@@ -125,6 +129,7 @@ class ParticipantController extends ParticipantControllerBase {
         this.thanaRepository = thanaRepository;
         this.citycorporationRepository = citycorporationRepository;
         this.municipalityRepository = municipalityRepository;
+        this.participantResourceAssembler = participantResourceAssembler;
 
         approvalStatusMessages = new HashMap<>();
         approvalStatusMessages.put(HttpStatus.ACCEPTED, "Success");
@@ -220,11 +225,11 @@ class ParticipantController extends ParticipantControllerBase {
         }
     }
 
-    private ResponseEntity<PagedResources<Participant>> returnResult(Principal user, Pageable page, Optional<String> filter,
-                                                                     boolean isDeleted, boolean pending, Optional<String> search) {
+    private ResponseEntity<PagedResources<Resource<Participant>>> returnResult(Principal user, Pageable page, Optional<String> filter,
+                                                                               boolean isDeleted, boolean pending, Optional<String> search) {
         Optional<BooleanExpression> conditions = getResponseEntity(user, filter, pending, isDeleted, search);
         Page<Participant> participants = participantRepository.findAll(conditions.orElse(null), page);
-        PagedResources<Participant> resources = getPagedResourcesFromPage(participants);
+        PagedResources<Resource<Participant>> resources = getPagedResourcesFromPage(participants);
         if (isDeleted) {
             resources.add(linkTo(methodOn(ParticipantController.class).fromTrash(user, page, filter, search)).withSelfRel());
         } else if (pending) {
@@ -256,9 +261,16 @@ class ParticipantController extends ParticipantControllerBase {
         return returnResult(user, page, filter, false, true, search);
     }
 
-    private PagedResources<Participant> getPagedResourcesFromPage(Page<Participant> participants) {
-        Collection<Participant> participantCollection = new ArrayList<>(participants.getContent());
-        return new PagedResources<>(participantCollection, new PageMetadata(participants.getSize(), participants.getNumber(), participants.getTotalElements()));
+    private PagedResources<Resource<Participant>> getPagedResourcesFromPage(Page<Participant> participants) {
+        List<Resource<Participant>> participantCollection =
+                participants.getContent()
+                        .stream()
+                        .map(participantResourceAssembler::toResource)
+                        .collect(Collectors.toList());
+        return new PagedResources<>(
+                participantCollection,
+                new PageMetadata(participants.getSize(), participants.getNumber(), participants.getTotalElements())
+        );
     }
 
     @PostMapping(path = "/save")
@@ -367,9 +379,10 @@ class ParticipantController extends ParticipantControllerBase {
         } else {
             participant.setApprovalStatus(1);
         }
-        System.out.println(newParticipant.event);
+        Event event = eventRepository.findById(newParticipant.event.getId())
+                .orElse(newParticipant.event);
         participant.setPhone(newParticipant.participantPhone)
-                .setEvent(newParticipant.event)
+                .setEvent(event)
                 .setName(newParticipant.participantName)
                 .setAge(newParticipant.participantAge)
                 .setGender(newParticipant.participantGender)
