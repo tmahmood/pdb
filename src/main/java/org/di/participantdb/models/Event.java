@@ -47,6 +47,9 @@ public class Event extends AuditModel {
     @Column(name="role_name")
     private String roleName;
 
+    @Column(name = "region")
+    private String region;
+
     public Event() {
     }
 

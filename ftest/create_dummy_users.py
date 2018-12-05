@@ -12,7 +12,24 @@ class ParticipantCreateHelper(object):
         super(ParticipantCreateHelper, self).__init__()
         self.dummies = []
         self.base_url = base_url
-        
+
+    def create_event(self, participant, extra_data, req):
+        event_data = participant.event_data
+        if extra_data:
+            if 'eventName' in extra_data:
+                event_data['eventName'] = extra_data['eventName']
+            if 'eventDate' in extra_data:
+                event_data['eventDate'] = set_event_date(extra_data['eventDate'])
+            if 'eventEndDate' in extra_data:
+                event_data['eventEndDate'] = set_event_date(extra_data['eventEndDate'])
+            if 'eventRegion' in extra_data:
+                event_data['eventRegion'] = extra_data['eventRegion']
+        response = req.post(
+            f'{self.base_url}api/events/findOrCreate',
+            json=event_data, verify=False
+        )
+        return response.json()
+
     def create_a_participant(self, req, extra_data=None):
         """creating participant
         """
@@ -21,21 +38,11 @@ class ParticipantCreateHelper(object):
             participant.data = {**participant.data, **extra_data}
         except TypeError:
             pass
-        event_data = participant.event_data
         participant_data = participant.data
-        if extra_data:
-            if 'eventName' in extra_data:
-                event_data['eventName'] = extra_data['eventName']
-            if 'eventDate' in extra_data:
-                event_data['eventDate'] = set_event_date(extra_data['eventDate'])
-            if 'eventEndDate' in extra_data:
-                event_data['eventEndDate'] = set_event_date(extra_data['eventEndDate'])
-        response = req.post(
-            f'{self.base_url}api/events/findOrCreate',
-            json=event_data, verify=False
-        )
-        jsn = response.json()
-        participant_data['event'] = {'id': jsn['_links']['self']['href'].split('/').pop()}
+        event = self.create_event(participant, extra_data, req)
+        participant_data['event'] = {
+            'id': event['_links']['self']['href'].split('/').pop()
+        }
         response = req.post(
             f'{self.base_url}api/participants/save',
             json=participant_data, verify=False

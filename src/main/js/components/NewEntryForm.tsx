@@ -72,9 +72,6 @@ class NewEntryForm extends React.Component<any, any> {
                 }
             })
             .then(json => {
-                localStorage.setItem('lastEventName', parent.state.current.eventName);
-                localStorage.setItem('lastEventDate', parent.state.current.eventDate);
-                localStorage.setItem('lastEventEndDate', parent.state.current.eventEndDate);
                 if (json.id) {
                     parent.setState({
                         hasError: false,
@@ -273,16 +270,10 @@ class NewEntryForm extends React.Component<any, any> {
     }
     public validEntries() {
         const current = this.state.current;
-        if (!NewEntryForm.isValidDate(current.eventEndDate.toString())) {
-            current.eventEndDate = current.eventDate;
-        }
         // checking the basic ones
         const basicDetailsStatus = [
+            {status: [null, ''].indexOf(current.eventId) < 0, msg: "Evrnt Id"},
             { status: [null, ''].indexOf(current.participantName)           < 0,  msg: "Participant Name" },
-            { status: [null, ''].indexOf(current.eventName)                 < 0,  msg: "Event Name" },
-            { status: [null, ''].indexOf(current.eventDate)                 < 0,  msg: "Event Date" },
-            {status: [null, ''].indexOf(current.eventEndDate) < 0, msg: "Event End Date"},
-            { status: [null, ''].indexOf(current.participantRoleName)       < 0,  msg: "Team" },
             {status: [null, ''].indexOf(current.participantAge) < 0, msg: "Age"},
             {status: current.participantAge >= 10 && current.participantAge < 80, msg: "Invalid Age"},
             { status: [null, ''].indexOf(current.participantPhone)          < 0,  msg: "Phone" },
@@ -328,7 +319,7 @@ class NewEntryForm extends React.Component<any, any> {
             const requiredList:any = this.state.requiredConditions[current.participantCommittee];
             const missing:any = [];
             for(const ii of Object.keys(requiredList)) {
-                const num = requiredList[ii]
+                const num = requiredList[ii];
                 if((fields & num) === num) {
                     return true;
                 }
@@ -362,13 +353,6 @@ class NewEntryForm extends React.Component<any, any> {
             method: 'get',
         }).then(response => response.json())
             .then(json => {
-                // set date correctly
-                let d = new Date(Date.parse(json.eventDate));
-                const eventDateAsString = this.procDate(d);
-                //
-                d = new Date(Date.parse(json.eventEndDate));
-                const endDateAsString = this.procDate(d);
-                //
                 const nonParty: boolean = json.partyName === "NonParty";
                 let whichAdministration: string = '';
                 if (!nonParty) {
@@ -383,9 +367,6 @@ class NewEntryForm extends React.Component<any, any> {
                 const whatToShow = this.whichFieldsToDisplay(json.committeeName);
                 this.setState({
                     current: {
-                        eventDate: eventDateAsString || '',
-                        eventEndDate: endDateAsString || '',
-                        eventName: json.eventName || '',
                         participantAge: json.age || '',
                         participantApprovalStatus: json.approvalStatus || '',
                         participantCityCorporation: json.citycorporationId || '',
@@ -411,6 +392,7 @@ class NewEntryForm extends React.Component<any, any> {
                         participantWard: json.ward || '',
                         participantWhichCommittee: json.instituteName || '',
                         whichAdministration: whichAdministration || '',
+                        event: json._links.event.href.split('/').pop()
                     },
                     editingParticipant: true,
                     nonParty,
@@ -440,36 +422,21 @@ class NewEntryForm extends React.Component<any, any> {
                 {
                     fields: [
                         {
-                            caption: "Event Name", field: 'eventName',
-                            fieldType: 'text', value: this.state.current.eventName
-                        },
-                        {
-                            caption: "District", field: 'eventDistrict',
-                            fieldType: 'text', value: this.state.current.eventDistrict
-                        },
-                    ], size: [6, 6]
-                }, {
-                    fields: [
-                        {
-                            caption: "Event Date", field: 'eventDate',
-                            fieldType: 'date', value: this.state.current.eventDate
-                        }, {
-                            caption: "Event End Date", field: 'eventEndDate',
-                            fieldType: 'date', value: this.state.current.eventEndDate
-                        }, {
-                            caption: 'Team',
-                            changeCondition: () => [null, '', 'all'].indexOf(parent.state.whatChanged) >= 0,
-                            field: 'participantRoleName',
-                            fieldType: 'select',
+                            caption: 'Events',
+                            changeCondition: () => ['all'].indexOf(parent.state.whatChanged) >= 0,
                             clearable: true,
-                            optionFunc: (team: any) => {
-                                return {
-                                    label: team.teamName + '-' + team.teamLeader,
-                                    value: team.roleName
-                                }
-                            }, source: props.apiLinks.teams, value: this.state.current.participantRoleName,
-                        }
-                    ], size: [4, 4, 4],
+                            field: 'event',
+                            fieldType: 'select',
+                            optionFunc: (event: any) => ({
+                                label: event.eventName,
+                                value: {'id': event._links.self.href.split('/').pop()}
+                            }),
+                            source: () => {
+                                return props.apiLinks.events;
+                            },
+                            value: this.state.current.eventId,
+                        },
+                    ], size: [12]
                 }, {fields: 'hr'
                 }, {
                     fields: [{
@@ -814,9 +781,7 @@ class NewEntryForm extends React.Component<any, any> {
     public setDefaultState(){
         const state:any = {
             current: {
-                eventDate: localStorage.getItem('lastEventDate') == null ? null : localStorage.getItem('lastEventDate'),
-                eventEndDate: localStorage.getItem('lastEventEndDate') == null ? null : localStorage.getItem('lastEventEndDate'),
-                eventName: localStorage.getItem('lastEventName') == null ? null : localStorage.getItem('lastEventName'),
+                event: '',
                 participantAge: '',
                 resetting: false,
                 participantCityCorporation: '',

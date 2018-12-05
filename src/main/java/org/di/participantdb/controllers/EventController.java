@@ -87,8 +87,6 @@ public class EventController {
                 targetEvent.getEventDate()
         );
         if (event == null) {
-            System.out.print(">>");
-            System.out.println(targetEvent);
             event = eventRepository.save(targetEvent);
         }
         return eventResourceAssembler.toResource(event);

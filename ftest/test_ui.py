@@ -27,8 +27,7 @@ ROLES = {
     "ROLE_TEAM_MNE": "Research",
 }
 
-ENTRY_KEYS = ['eventId', 'participantName',
-              'participantRoleName', 'participantEmail', 'participantPartyId', 'participantPhone',
+ENTRY_KEYS = ['participantName', 'participantEmail', 'participantPartyId', 'participantPhone',
               'participantGender', 'participantAge', 'participantOrganization', 'participantDesignation',
               'participantCommittee', 'participantWhichCommittee', 'participantDivision', 'participantDistrict',
               'participantUpazila', 'whichAdministration', 'participantMunicipality', 'participantCityCorporation',
@@ -167,22 +166,22 @@ class TestUserInterface(BaseTestClass):
         save_btn = self.driver.find_element(By.XPATH, '//button[@class="btn btn-success btn-lg"]')
         self.assertIsNotNone(save_btn)
         self.assertEqual(save_btn.text, 'Save Participant')
-        data = participant.data
         if extra_data != {}:
-            data = {**data, **extra_data}
+            participant.data = {**participant.data, **extra_data}
+        data = participant.data
+        event = self.phelper.create_event(participant, None, self.session_bari)
+        data['eventId'] = event['_links']['self']['href'].split('/').pop()
         for key in ENTRY_KEYS:
             if data[key] is None:
                 continue
             elm = self.driver.find_element_by_id(key)
-            if key in ['participantDesignation', 'participantCommittee', 'participantGender', 'participantRoleName',
+            if key in ['participantDesignation', 'participantCommittee', 'participantGender',
                        'participantUpazila', 'participantUnion', 'participantThana', 'participantDivision',
                        'participantDistrict', 'participantPartyId', 'participantOrganization']:
                 elm.click()
                 txt = elm.find_elements_by_tag_name('input')[0]
                 if key == 'participantPartyId':
                     chars = PARTIES[data[key]]
-                elif key == 'participantRoleName':
-                    chars = ROLES[data[key]]
                 elif key == 'participantDivision':
                     chars = division
                 elif key == 'participantDistrict':

@@ -21,6 +21,10 @@ public interface EventRepository extends CrudRepository<Event, Long> {
 
     Event findByEventNameLowerAndEventDate(String eventNameLower, @DateTimeFormat(pattern="yyyy-MM-dd") LocalDate eventDate);
 
+    // @RestResource(path="userEvents", rel="userEvents")
+    // @Query("SELECT e FROM Event e where role_name like ")
+    // List<Event> findByUser(@Param("") String month);
+
     @RestResource(path="forMonth", rel="forMonth")
     @Query("SELECT e FROM Event e where to_char(date_trunc('month', eventDate), 'YYYY-MM') = :month")
     List<Event> findByMonth(@Param("month") String month);
