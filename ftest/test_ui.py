@@ -41,7 +41,7 @@ class TestUserInterface(BaseTestClass):
         super(TestUserInterface, self).setUp()
         # login using selenium
         options = Options()
-        options.add_argument("-headless")
+        # options.add_argument("-headless")
         self.driver = webdriver.Firefox(options=options)
 
     def _login(self, username='manager', password="F4R2uunztGLGikY8iDb"):
@@ -160,8 +160,9 @@ class TestUserInterface(BaseTestClass):
         if extra_data != {}:
             participant.data = {**participant.data, **extra_data}
         data = participant.data
-        event = self.phelper.create_event(participant, extra_data, self.session_bari)
-        data['event'] = event['eventName']
+        if not skip_event:
+            event = self.phelper.create_event(participant, extra_data, self.session_bari)
+            data['event'] = event['eventName']
         self.driver.get(f"{BASE_URL}create")
         WebDriverWait(self.driver, 3).until(
             EC.presence_of_element_located(
@@ -172,7 +173,10 @@ class TestUserInterface(BaseTestClass):
         self.assertIsNotNone(save_btn)
         self.assertEqual(save_btn.text, 'Save Participant')
         for key in ENTRY_KEYS:
-            if data[key] is None:
+            try:
+                if data[key] is None:
+                    continue
+            except KeyError:
                 continue
             elm = self.driver.find_element_by_id(key)
             if key in ['event', 'participantDesignation', 'participantCommittee', 'participantGender',

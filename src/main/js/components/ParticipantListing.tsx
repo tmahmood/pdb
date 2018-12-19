@@ -13,115 +13,23 @@ import TableColumn from './TableColumn';
 import ParticipantAction from './ParticipantAction';
 import RejectField from './RejectField';
 import ColumnVisibility from './ColumnVisibility'
-import NewEntryForm from "./NewEntryForm";
+import EditParticipant from "./EditParticipant";
 import SearchByAnything from "./SearchByAnything";
 import {object} from "prop-types";
+import {
+    ACTN, AGE_,
+    CICR,
+    COMT,
+    DESG,
+    DIST, DIVS, EDAT,
+    EEDT, EMAL, ENAM, GEND, initialState, INST, IParticipantListingState, MUNC, NAME, ORGN, PHON, PRTY, PTID,
+    REL_FIELDS,
+    RELATED, STAT, TEAM,
+    TEAM_ROLES,
+    THAN, UNIN, UPZL, USER,
+    WARD
+} from "./consts_participant_listing";
 
-
-const TEAM = 1;
-const STAT = 2;
-const ACTN = 4;
-const ENAM = 8;
-const EDAT = 16;
-const NAME = 32;
-const DESG = 64;
-const PRTY = 128;
-const ORGN = 256;
-const COMT = 512;
-const DIVS = 1024;
-const DIST = 1 << 11;
-const UPZL = 1 << 12;
-const THAN = 1 << 13;
-const CICR = 1 << 14;
-const MUNC = 1 << 15;
-const UNIN = 1 << 16;
-const WARD = 1 << 17;
-const AGE_ = 1 << 18;
-const GEND = 1 << 19;
-const PHON = 1 << 20;
-const EMAL = 1 << 21;
-const USER = 1 << 22;
-const INST = 1 << 23;
-const PTID = 1 << 24;
-const EEDT = 1 << 25;
-
-const TEAM_ROLES = [
-    "ROLE_MANAGER", "ROLE_STAGE_1", "ROLE_STAGE_2", 'ROLE_TEAM_NJSJ',
-    'ROLE_TEAM_FELLOWSHIP', 'ROLE_TEAM_PARTY_TRAINING', 'ROLE_TEAM_MNE',
-];
-
-const REL_FIELDS = [
-    'eventName', 'eventDate', 'designationName',
-    'organizationName', 'partyName', 'committeeName',
-    'participantId', 'divisionName', 'districtName',
-    'upazilaName', 'unionName', 'municipalityName',
-    'citycorporationName', 'thanaName',
-];
-// }}}
-//
-
-const RELATED: any = {
-    eventName: 'event.eventName', eventDate: 'event.eventDate', editing_id: null,
-    committeeName: 'committee.name', designationName: 'designation.name', organizationName: 'organization.name',
-    partyName: 'party.name', participantId: 'id', divisionName: 'division.name',
-    districtName: 'district.name', upazilaName: 'upazila.name', unionName: 'union.name',
-    municipalityName: 'municipality.name', citycorporationName: 'citycorporation.name', thanaName: 'thana.name',
-}
-
-interface IParticipantListingState {
-    actionType: any,
-    error?: any,
-    errorInfo?: any,
-    cityCorps: any,
-    currentSelectedRow: any,
-    doneLoading: boolean,
-    editing: boolean,
-    editing_id?: string,
-    editing_row?: number,
-    filters?: { [id: string]: any },
-    hasError: boolean,
-    limit: number,
-    locations: any,
-    municipalities: any,
-    pageDetails: any,
-    pages: number,
-    participants?: any,
-    rejected: any,
-    rowSelected: boolean,
-    selectedRows?: any,
-    selectingFilter: boolean,
-    showColumns: number,
-    thanas: any,
-    loading?: boolean,
-    tableState?: any,
-    reactTableInstance?: any,
-    totalItems: number,
-    searchString?: string,
-}
-
-const initialState:IParticipantListingState = {
-    actionType: null,
-    selectingFilter: false,
-    loading: true,
-    cityCorps: null,
-    currentSelectedRow: null,
-    doneLoading: false,
-    filters: JSON.parse(localStorage.getItem('filtering')) || {},
-    hasError: false,
-    limit: localStorage.getItem('pageSize') == null ? 20 : +localStorage.getItem('pageSize'),
-    locations: null,
-    municipalities: null,
-    pageDetails: null,
-    pages: 0,
-    rejected: {},
-    rowSelected: false,
-    selectedRows: { 'approve': [], 'reject': [] },
-    showColumns: localStorage.getItem('showColumns') == null ? 33554431 : +localStorage.getItem('showColumns'),
-    thanas: null,
-    participants: null,
-    totalItems: 0,
-    editing: false,
-};
 
 class ParticipantListing extends React.Component<any, IParticipantListingState> {
 
@@ -563,7 +471,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
                     </Col>
                     {state.editing &&
                     <Col md={10} className="borderAdded">
-                        <NewEntryForm {...this.props} id={state.editing_id} doneEditing={this.closeEditWindow}/>
+                        <EditParticipant {...this.props} id={state.editing_id} doneEditing={this.closeEditWindow}/>
                     </Col>
                     }
                 </Row>

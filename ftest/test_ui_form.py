@@ -9,8 +9,22 @@ except ModuleNotFoundError:
     from ftest.common import BASE_URL
     from ftest.test_ui import TestUserInterface
 
+'//*[@class="alert alert-danger fade show"]'
+ALERT_CLASS = '//*[@class="fixed-top alert alert-danger fade show"]'
+
 
 class TestUiForm(TestUserInterface):
+
+    def test_form_entry_without_event_selected(self):
+        """data entry form"""
+        self._login('region_dhak', 'khad_entry')
+        self.do_entry_things(skip_event=True)
+        self.assertEqual(self.driver.current_url, f'{BASE_URL}create')
+        try:
+            elm = self.driver.find_element_by_xpath(ALERT_CLASS)
+            self.assertIsNotNone(elm)
+        except NoSuchElementException:
+            pass
 
     def test_form_entry(self):
         """data entry form"""
@@ -18,7 +32,7 @@ class TestUiForm(TestUserInterface):
         self.do_entry_things()
         self.assertEqual(self.driver.current_url, f'{BASE_URL}create')
         try:
-            elm = self.driver.find_element_by_xpath('//*[@class="alert alert-danger fade show"]')
+            elm = self.driver.find_element_by_xpath(ALERT_CLASS)
             self.assertIsNone(elm)
         except NoSuchElementException:
             pass
@@ -52,7 +66,7 @@ class TestUiForm(TestUserInterface):
         self.do_entry_things(extra_data={"participantGender": "Other"})
         self.assertEqual(self.driver.current_url, f'{BASE_URL}create')
         try:
-            elm = self.driver.find_element_by_xpath('//*[@class="alert alert-danger fade show"]')
+            elm = self.driver.find_element_by_xpath(ALERT_CLASS)
             self.assertIsNone(elm)
         except NoSuchElementException:
             return
@@ -67,7 +81,7 @@ class TestUiForm(TestUserInterface):
         self.do_entry_things(extra_data={"participantGender": "Refused"})
         self.assertEqual(self.driver.current_url, f'{BASE_URL}create')
         try:
-            elm = self.driver.find_element_by_xpath('//*[@class="alert alert-danger fade show"]')
+            elm = self.driver.find_element_by_xpath(ALERT_CLASS)
             self.assertIsNone(elm)
         except NoSuchElementException:
             pass
