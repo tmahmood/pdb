@@ -10,12 +10,12 @@ from selenium.webdriver.support import expected_conditions as EC
 try:
     from base_test_class import BaseTestClass
     from participants import EditingParticipant
-    from common import BASE_URL
+    from common import BASE_URL, UI_PENDING_PARTICIPANTS, UI_ALL_PARTICIPANTS, UI_CREATE_PARTICIPANT
     from test_ui import TestUserInterface
 except ModuleNotFoundError:
     from ftest.base_test_class import BaseTestClass
     from ftest.participants import EditingParticipant
-    from ftest.common import BASE_URL
+    from ftest.common import BASE_URL, UI_PENDING_PARTICIPANTS, UI_ALL_PARTICIPANTS, UI_CREATE_PARTICIPANT
     from ftest.test_ui import TestUserInterface
 
 
@@ -89,7 +89,7 @@ class TestSearchByEverything(TestUserInterface):
 
     def test_do_search_anything(self):
         self._login()
-        self.driver.get(f"{BASE_URL}all")
+        self.driver.get(UI_ALL_PARTICIPANTS)
         elm = self.driver.find_element_by_xpath("id('SearchField')")
         elm.find_element_by_tag_name('input') \
             .send_keys("Captain")
@@ -102,7 +102,7 @@ class TestSearchByEverything(TestUserInterface):
 
     def test_do_search_pending(self):
         self._login(username='region_bari', password='irab_entry')
-        self.driver.get(f"{BASE_URL}pending")
+        self.driver.get(UI_PENDING_PARTICIPANTS)
         elm = self.driver.find_element_by_xpath("id('SearchField')")
         elm.find_element_by_tag_name('input') \
             .send_keys("Captain")
@@ -115,7 +115,7 @@ class TestSearchByEverything(TestUserInterface):
 
     def test_ui_table_loading(self):
         self._login()
-        self.driver.get(f"{BASE_URL}all")
+        self.driver.get(UI_ALL_PARTICIPANTS)
         WebDriverWait(self.driver, 10).until(
             EC.presence_of_element_located(
                 (By.CLASS_NAME, "nav-link")

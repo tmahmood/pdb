@@ -7,6 +7,10 @@ import NewEntryForm from './NewEntryForm';
 import ParticipantListing from './ParticipantListing';
 import User from './User';
 import Reporting from './Report';
+import DropdownToggle from "reactstrap/lib/DropdownToggle";
+import DropdownMenu from "reactstrap/lib/DropdownMenu";
+import DropdownItem from "reactstrap/lib/DropdownItem";
+import {UncontrolledDropdown} from "reactstrap/lib/Uncontrolled";
 
 const BASE_URL = '';
 const LOCATION_URL = '';
@@ -35,9 +39,9 @@ const initialState = {
         organizationUrl: BASE_URL + '/api/parties/__party_id__/organizations',
         orgs: BASE_URL + "/api/parties/organizations",
         participantApprove: BASE_URL + '/api/participants/__participant_id__/good',
-        participantCreate: BASE_URL + '/create',
+        participantCreate: BASE_URL + '/participants-create',
         participantDelete: BASE_URL + '/api/participants/',
-        participantEdit: BASE_URL + "/edit/",
+        participantEdit: BASE_URL + "/participants-edit/",
         participantExportAll: BASE_URL + '/participants/export/all',
         participantExportPending: BASE_URL + '/participants/export/pending',
         parties: BASE_URL + "/api/parties",
@@ -63,7 +67,7 @@ const initialState = {
         roles: [""],
     },
     userDetailsLoading: true,
-}
+};
 
 class App extends React.Component<any, State> {
 
@@ -91,45 +95,65 @@ class App extends React.Component<any, State> {
             });
     }
 
-    public getParticipantListing(props: any) {
-        return
-    }
-
     public render() {
         const parent = this;
         return (
             <Router>
                 <div className="App">
-                    <Navbar expand="sm" color="dark">
+                    <Navbar expand="sm" color="light">
                         <NavbarBrand href="/">Participant Database</NavbarBrand>
                         <Nav className="ml-auto">
-                            <NavItem>
-                                <NavLink key="participantListing" activeClassName="active"
-                                    className="nav-link" to="/all">Participants</NavLink>
-                            </NavItem>
-                            <NavItem>
-                                <NavLink key="participantListing" activeClassName="active"
-                                    className="nav-link"
-                                    to="/pending">Pending Participants</NavLink>
-                            </NavItem>
-                            <NavItem>
-                                <NavLink key="report" activeClassName="active"
-                                    className="nav-link"
-                                    to="/report">Report</NavLink>
-                            </NavItem>
-                            <NavItem>
-                                <NavLink key="trash" activeClassName="active"
-                                         className="nav-link"
-                                         to="/trash">Trash</NavLink>
-                            </NavItem>
-                            {this.state.userDetails && this.state.userDetails.roles.indexOf("ROLE_DATA_ENTRY") > -1 &&
-                                <NavItem>
-                                    <NavLink key="newParticipantDetails"
-                                        activeClassName="active"
-                                        className="nav-link"
-                                        to="/create">New Participant
-                                </NavLink>
-                                </NavItem>}
+                            <UncontrolledDropdown nav inNavbar>
+                                <DropdownToggle nav caret>
+                                    Participants
+                                </DropdownToggle>
+                                <DropdownMenu right>
+                                    {this.state.userDetails && this.state.userDetails.roles.indexOf("ROLE_DATA_ENTRY") > -1 &&
+                                    <DropdownItem>
+                                        <NavLink key="newParticipantDetails"
+                                                 activeClassName="active"
+                                                 className="nav-link"
+                                                 to="/participants-create">New
+                                        </NavLink>
+                                    </DropdownItem>}
+                                    <DropdownItem divider/>
+                                    <DropdownItem>
+                                        <NavLink key="participantListing" activeClassName="active"
+                                                 className="nav-link" to="/participants-all">All</NavLink>
+                                    </DropdownItem>
+                                    <DropdownItem>
+                                        <NavLink key="participantListing" activeClassName="active"
+                                                 className="nav-link"
+                                                 to="/participants-pending">Pending Participants</NavLink>
+                                    </DropdownItem>
+                                    <DropdownItem>
+                                        <NavLink key="trash" activeClassName="active"
+                                                 className="nav-link"
+                                                 to="/participants-trash">Trash</NavLink>
+                                    </DropdownItem>
+                                    <DropdownItem divider/>
+                                    <DropdownItem>
+                                        <NavLink key="report" activeClassName="active"
+                                                 className="nav-link"
+                                                 to="/participants-report">Report</NavLink>
+                                    </DropdownItem>
+                                </DropdownMenu>
+                            </UncontrolledDropdown>
+                            <UncontrolledDropdown nav inNavbar>
+                                <DropdownToggle nav caret>
+                                    Events
+                                </DropdownToggle>
+                                <DropdownMenu right>
+                                    <DropdownItem>
+                                        <NavLink key="newEventDetails"
+                                                 activeClassName="active"
+                                                 className="nav-link"
+                                                 to="/events-create">New
+                                        </NavLink>
+                                    </DropdownItem>
+                                    <DropdownItem divider/>
+                                </DropdownMenu>
+                            </UncontrolledDropdown>
                         </Nav>
                         <Nav className="ml-auto">
                             <NavItem>
@@ -143,20 +167,20 @@ class App extends React.Component<any, State> {
                     <Container fluid={true}>
                         {this.state.userDetails &&
                             <div className="Body">
-                                <Route path={"/all"}
-                                    render={this.participantListingAll(parent)} />
-                                <Route path={"/pending"}
-                                    render={this.participantListingPending(parent)} />
-                                <Route path={"/create"}
-                                    render={this.newEntryForm(parent)} />
-                                <Route path={"/report"}
-                                    render={this.report(parent)} />
-                                <Route path={"/trash"}
+                                <Route path={"/participants-all"}
+                                       render={this.participantListingAll(parent)}/>
+                                <Route path={"/participants-pending"}
+                                       render={this.participantListingPending(parent)}/>
+                                <Route path={"/participants-create"}
+                                       render={this.newEntryForm(parent)}/>
+                                <Route path={"/participants-report"}
+                                       render={this.report(parent)}/>
+                                <Route path={"/participants-trash"}
                                        render={this.trash(parent)}/>
                                 <Route path={"/logout"}
                                     render={this.logoutLink(parent)} />
-                                <Route path={"/edit/:id"}
-                                    render={this.editParticipant(parent)} />
+                                <Route path={"/participants-edit/:id"}
+                                       render={this.editParticipant(parent)}/>
                             </div>}
                     </Container>
                 </div>

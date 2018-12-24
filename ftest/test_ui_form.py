@@ -3,10 +3,10 @@ from time import sleep
 from selenium.common.exceptions import NoSuchElementException
 
 try:
-    from common import BASE_URL
+    from common import BASE_URL, UI_PENDING_PARTICIPANTS, UI_ALL_PARTICIPANTS, UI_CREATE_PARTICIPANT
     from test_ui import TestUserInterface
 except ModuleNotFoundError:
-    from ftest.common import BASE_URL
+    from ftest.common import BASE_URL, UI_PENDING_PARTICIPANTS, UI_ALL_PARTICIPANTS, UI_CREATE_PARTICIPANT
     from ftest.test_ui import TestUserInterface
 
 '//*[@class="alert alert-danger fade show"]'
@@ -19,7 +19,7 @@ class TestUiForm(TestUserInterface):
         """data entry form"""
         self._login('region_dhak', 'khad_entry')
         self.do_entry_things(skip_event=True)
-        self.assertEqual(self.driver.current_url, f'{BASE_URL}create')
+        self.assertEqual(self.driver.current_url, UI_CREATE_PARTICIPANT)
         try:
             elm = self.driver.find_element_by_xpath(ALERT_CLASS)
             self.assertIsNotNone(elm)
@@ -30,7 +30,7 @@ class TestUiForm(TestUserInterface):
         """data entry form"""
         self._login('region_dhak', 'khad_entry')
         self.do_entry_things()
-        self.assertEqual(self.driver.current_url, f'{BASE_URL}create')
+        self.assertEqual(self.driver.current_url, UI_CREATE_PARTICIPANT)
         try:
             elm = self.driver.find_element_by_xpath(ALERT_CLASS)
             self.assertIsNone(elm)
@@ -46,7 +46,7 @@ class TestUiForm(TestUserInterface):
         self.do_entry_things(extra_data={"eventName": "Another test event", "eventDate": "2014-10-08"})
         for k in range(1, 3):
             self.do_entry_things(skip_event=True)
-        self.driver.get(f'{BASE_URL}all')
+        self.driver.get(UI_ALL_PARTICIPANTS)
         elm = self.driver.find_element_by_xpath("id('SearchField')")
         btn = elm.find_element_by_tag_name("button")
         search_field = elm.find_element_by_tag_name('input')
@@ -64,13 +64,13 @@ class TestUiForm(TestUserInterface):
         """data entry form gender selection"""
         self._login('region_dhak', 'khad_entry')
         self.do_entry_things(extra_data={"participantGender": "Other"})
-        self.assertEqual(self.driver.current_url, f'{BASE_URL}create')
+        self.assertEqual(self.driver.current_url, UI_CREATE_PARTICIPANT)
         try:
             elm = self.driver.find_element_by_xpath(ALERT_CLASS)
             self.assertIsNone(elm)
         except NoSuchElementException:
             return
-        self.driver.get(f'{BASE_URL}all')
+        self.driver.get(UI_ALL_PARTICIPANTS)
         pth = '/html/body/div/div/div/div/div[4]/div/div/div[1]/div[2]/div[1]/div/div[23]/span'
         elm = self.driver.find_element_by_xpath(pth)
         self.assertEqual('Other', elm.text)
@@ -79,13 +79,13 @@ class TestUiForm(TestUserInterface):
         """data entry form gender selection"""
         self._login('region_dhak', 'khad_entry')
         self.do_entry_things(extra_data={"participantGender": "Refused"})
-        self.assertEqual(self.driver.current_url, f'{BASE_URL}create')
+        self.assertEqual(self.driver.current_url, UI_CREATE_PARTICIPANT)
         try:
             elm = self.driver.find_element_by_xpath(ALERT_CLASS)
             self.assertIsNone(elm)
         except NoSuchElementException:
             pass
-        self.driver.get(f'{BASE_URL}all')
+        self.driver.get(UI_ALL_PARTICIPANTS)
         pth = '/html/body/div/div/div/div/div[4]/div/div/div[1]/div[2]/div[1]/div/div[23]/span'
         elm = self.driver.find_element_by_xpath(pth)
         self.assertEqual('Refused', elm.text)
@@ -93,13 +93,15 @@ class TestUiForm(TestUserInterface):
     def test_editing_form(self):
         self._login('region_dhak', 'khad_entry')
         self.do_entry_things()
-        self.driver.get(f'{BASE_URL}pending')
+        self.driver.get(UI_PENDING_PARTICIPANTS)
         pth = "id('ParticipantEditBtn0')"
         self.driver.find_element_by_xpath(pth).click()
         elm = self.driver.find_element_by_xpath('id("participantAge")')
         elm.clear()
         elm.send_keys(43)
-        self.driver.find_element_by_xpath('/html/body/div/div/div/div/div[4]/div[2]/button[1]').click()
+        self.driver.find_element_by_xpath(
+            '//button[@class="btn btn-success btn-lg"]'
+        ).click()
         sleep(5)
         elm = self.driver.find_element_by_xpath(
             "/html/body/div/div/div/div/div[4]/div/div/div[1]/div[2]/div[1]/div/div[22]/span"

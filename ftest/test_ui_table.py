@@ -3,10 +3,12 @@ from time import sleep
 from selenium.webdriver.support.wait import WebDriverWait
 
 try:
-    from common import BASE_URL
     from test_ui import TestUserInterface
+    from common import BASE_URL, UI_PENDING_PARTICIPANTS, UI_ALL_PARTICIPANTS, UI_CREATE_PARTICIPANT, \
+        UI_REPORT_PARTICIPANTS
 except ModuleNotFoundError:
-    from ftest.common import BASE_URL
+    from ftest.common import BASE_URL, UI_PENDING_PARTICIPANTS, UI_ALL_PARTICIPANTS, UI_CREATE_PARTICIPANT, \
+        UI_REPORT_PARTICIPANTS
     from ftest.test_ui import TestUserInterface
 
 from selenium.webdriver.common.by import By
@@ -22,7 +24,7 @@ class TestUiTable(TestUserInterface):
     def test_ui_table_loading(self):
         """Check if table is loading correctly"""
         self._login()
-        self.driver.get(f"{BASE_URL}all")
+        self.driver.get(UI_ALL_PARTICIPANTS)
         WebDriverWait(self.driver, 10).until(
             EC.presence_of_element_located(
                 (By.CLASS_NAME, "nav-link")
@@ -34,10 +36,12 @@ class TestUiTable(TestUserInterface):
     def test_report_display(self):
         self.create_event_data_for_reporting()
         self._login('region_dhak', 'khad_entry')
-        self.driver.get(f'{BASE_URL}report')
+        self.driver.get(UI_REPORT_PARTICIPANTS)
         self.click_select_box('reportMonth', 'Jan')
         self.click_select_box('reportYear', '2017')
-        btn = self.driver.find_element_by_tag_name('button')
+        btn = self.driver.find_element_by_xpath(
+            '//button[@class="btn btn-primary"]'
+        )
         btn.click()
         sleep(2)
         # get the last table

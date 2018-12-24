@@ -1,4 +1,3 @@
-import unittest
 from time import sleep
 
 from selenium import webdriver
@@ -10,11 +9,11 @@ from selenium.webdriver.firefox.options import Options
 
 
 try:
-    from ftest.common import BASE_URL
+    from ftest.common import BASE_URL, UI_PENDING_PARTICIPANTS, UI_ALL_PARTICIPANTS, UI_CREATE_PARTICIPANT
     from ftest.base_test_class import BaseTestClass
     from ftest.participants import NewParticipantDistrictCommittee
 except ModuleNotFoundError:
-    from common import BASE_URL
+    from common import BASE_URL, UI_CREATE_PARTICIPANT
     from base_test_class import BaseTestClass
     from participants import NewParticipantDistrictCommittee
 
@@ -41,8 +40,13 @@ class TestUserInterface(BaseTestClass):
         super(TestUserInterface, self).setUp()
         # login using selenium
         options = Options()
-        # options.add_argument("-headless")
+        options.add_argument("-headless")
         self.driver = webdriver.Firefox(options=options)
+
+    def tearDown(self):
+        """ends"""
+        super(TestUserInterface, self).tearDown()
+        self.driver.close()
 
     def _login(self, username='manager', password="F4R2uunztGLGikY8iDb"):
         # login using selenium
@@ -131,11 +135,6 @@ class TestUserInterface(BaseTestClass):
             "participantRoleName": "ROLE_TEAM_PARTY_TRAINING"
         })
 
-    def tearDown(self):
-        """ends"""
-        super(TestUserInterface, self).tearDown()
-        self.driver.close()
-
     def click_select_box(self, elm_id, inp):
         elm = self.driver.find_element_by_id(elm_id)
         elm.click()
@@ -163,7 +162,7 @@ class TestUserInterface(BaseTestClass):
         if not skip_event:
             event = self.phelper.create_event(participant, extra_data, self.session_bari)
             data['event'] = event['eventName']
-        self.driver.get(f"{BASE_URL}create")
+        self.driver.get(UI_CREATE_PARTICIPANT)
         WebDriverWait(self.driver, 3).until(
             EC.presence_of_element_located(
                 (By.CLASS_NAME, "form-control")

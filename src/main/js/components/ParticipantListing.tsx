@@ -37,15 +37,15 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
 
     // events
 
-    public closeEditWindow = (updated_participant_data: any) => {
+    public closeEditWindow = (updatedParticipantData: any) => {
         let state = this.state;
         let rtData = state.reactTableInstance.state.data;
         let row_data = rtData[state.editing_row];
         let changes: number = 0;
-        for (let k in updated_participant_data) {
+        for (let k in updatedParticipantData) {
             if (row_data.hasOwnProperty(k)) {
-                if (updated_participant_data[k] !== row_data[k]) {
-                    row_data[k] = updated_participant_data[k];
+                if (updatedParticipantData[k] !== row_data[k]) {
+                    row_data[k] = updatedParticipantData[k];
                     changes++;
                 }
             }
@@ -222,7 +222,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
                 if (elm.participantId in rejected) {
                     rejected[elm.participantId].rejected[elm.fieldName] = elm.note;
                 } else {
-                    const r: any = {}
+                    const r: any = {};
                     r[elm.fieldName] = elm.note;
                     rejected[elm.participantId] = {
                         id: elm.participantId,

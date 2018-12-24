@@ -16,7 +16,6 @@ import {
     SHOW_UPZ, SHOW_VALS,
     SHOW_WRD
 } from "./consts";
-import Navbar from "reactstrap/lib/Navbar";
 
 class BaseParticipantForm extends React.Component<any, any> {
 
@@ -292,7 +291,7 @@ class BaseParticipantForm extends React.Component<any, any> {
                         if (this.props.id) {
                             this.props.doneEditing(json);
                         } else {
-                            this.props.history.push('/create');
+                            this.props.history.push('/participants-create');
                             this.forceUpdate();
                         }
                     }, 2000);

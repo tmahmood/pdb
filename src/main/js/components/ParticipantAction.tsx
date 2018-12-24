@@ -9,12 +9,12 @@ interface IActionState {
 }
 
 class ParticipantAction extends React.Component<any, IActionState> {
-    state: IActionState
+    state: IActionState;
     constructor(props: any) {
         super(props);
         this.state = {
             cellInfo: props.cellInfo
-        }
+        };
         this.updateCurrentSelectedRow = this.updateCurrentSelectedRow.bind(this);
     }
 
@@ -47,7 +47,6 @@ class ParticipantAction extends React.Component<any, IActionState> {
             fetch(url, {credentials: 'include'}).then(response => props.refreshTable())
         } else if (actionType === 'delete') {
             localStorage.setItem('usePreviousUrl', 'no');
-            const parent = this;
             const url = props.apiLinks.participantDelete + extra;
             fetch(url, {credentials: 'include', method: 'DELETE'}).then(response => props.refreshTable())
         } else if (actionType === 'trash') {
