@@ -11,6 +11,7 @@ import DropdownToggle from "reactstrap/lib/DropdownToggle";
 import DropdownMenu from "reactstrap/lib/DropdownMenu";
 import DropdownItem from "reactstrap/lib/DropdownItem";
 import {UncontrolledDropdown} from "reactstrap/lib/Uncontrolled";
+import NewEventForm from "./NewEventForm";
 
 const BASE_URL = '';
 const LOCATION_URL = '';
@@ -181,6 +182,8 @@ class App extends React.Component<any, State> {
                                     render={this.logoutLink(parent)} />
                                 <Route path={"/participants-edit/:id"}
                                        render={this.editParticipant(parent)}/>
+                                <Route path={"/events-create"}
+                                       render={this.newEvent(parent)}/>
                             </div>}
                     </Container>
                 </div>
@@ -198,6 +201,10 @@ class App extends React.Component<any, State> {
 
     private report(parent: this): ((props: RouteComponentProps<any, StaticContext>) => React.ReactNode) | undefined {
         return (props: any) => <Reporting {...parent.state} {...props} />;
+    }
+
+    private newEvent(parent: this): ((props: RouteComponentProps<any, StaticContext>) => React.ReactNode) | undefined {
+        return (props: any) => <NewEventForm {...parent.state} {...props} />;
     }
 
     private newEntryForm(parent: this): ((props: RouteComponentProps<any, StaticContext>) => React.ReactNode) | undefined {

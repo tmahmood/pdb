@@ -1,23 +1,100 @@
+from collections import namedtuple
 from time import sleep
 
+import selenium
 from selenium.common.exceptions import NoSuchElementException
 
 try:
     from common import BASE_URL, UI_PENDING_PARTICIPANTS, UI_ALL_PARTICIPANTS, UI_CREATE_PARTICIPANT, \
-        UI_CREATE_EVENT_FORM
+        UI_CREATE_EVENT_FORM, EVNT_URL, select_in_field
     from test_ui import TestUserInterface
 except ModuleNotFoundError:
     from ftest.common import BASE_URL, UI_PENDING_PARTICIPANTS, UI_ALL_PARTICIPANTS, UI_CREATE_PARTICIPANT, \
-        UI_CREATE_EVENT_FORM
+        UI_CREATE_EVENT_FORM, EVNT_URL, select_in_field
     from ftest.test_ui import TestUserInterface
 
 ALERT_CLASS = '//*[@class="fixed-top alert alert-danger fade show"]'
+NOTICE_CLASS = '//*[@class="fixed-top alert alert-secondary fade show"]'
+
+User = namedtuple('User', 'name pswd')
 
 
 class TestUiEventForm(TestUserInterface):
 
-    def test_form_event_creation(self):
+    def _fill_event_form(self, user, data, save=True):
+        self._login(user.name, user.pswd)
+        self.driver.get(UI_CREATE_EVENT_FORM)
+        for key in data:
+            try:
+                self.driver.find_element_by_xpath(
+                    f'id("{key}")'
+                ).send_keys(data[key])
+            except selenium.common.exceptions.ElementNotInteractableException:
+                elm = self.driver.find_element_by_xpath(
+                    f'id("{key}")'
+                )
+                select_in_field(elm, data[key])
+        if save:
+            self.driver.find_element_by_xpath('//button[@class="btn btn-success btn-lg"]').click()
+
+    def test_event_form_loading(self):
         """data entry form"""
         self._login('region_dhak', 'khad_entry')
         self.driver.get(UI_CREATE_EVENT_FORM)
-        self.assertEqual(self.driver.current_url, UI_CREATE_EVENT_FORM)
+        elm = self.driver.find_element_by_xpath('//input')
+        self.assertIsNotNone(elm)
+
+    def test_alerts_are_not_visible_unless_error(self):
+        """Alerts should not be shown by default"""
+        self._login('region_dhak', 'khad_entry')
+        self.driver.get(UI_CREATE_EVENT_FORM)
+        try:
+            self.driver.find_element_by_xpath(ALERT_CLASS)
+        except NoSuchElementException:
+            pass
+        try:
+            self.driver.find_element_by_xpath(NOTICE_CLASS)
+        except NoSuchElementException:
+            pass
+        # lets click save button, now we should have error notice
+        self.driver.find_element_by_xpath('//button[@class="btn btn-success btn-lg"]').click()
+        elm = self.driver.find_element_by_xpath(ALERT_CLASS)
+        self.assertIsNotNone(elm)
+        self.assertEqual("Missing Event name, Event Date, Event End Date, Team, District", elm.text)
+
+    def test_event_date_constraints(self):
+        self._login('region_dhak', 'khad_entry')
+        test_event = {
+            'eventName': 'A new event',
+            'eventDate': '2014-04-03',
+            'eventEndDate': '2014-04-02',
+            'roleName': 'Narir Joy e Sobar Joy',
+            'district': 'Dhaka'
+        }
+        self._fill_event_form(User('region_dhak', 'khad_entry'), test_event)
+        elm = self.driver.find_element_by_xpath(ALERT_CLASS)
+        self.assertEqual("Event End date is set to earlier then starting date", elm.text)
+
+    def test_if_all_fields_exists(self):
+        self._login('region_dhak', 'khad_entry')
+        self.driver.get(UI_CREATE_EVENT_FORM)
+        self.assertIsNotNone(self.driver.find_element_by_xpath('id("eventName")'))
+        self.assertIsNotNone(self.driver.find_element_by_xpath('id("eventDate")'))
+        self.assertIsNotNone(self.driver.find_element_by_xpath('id("eventEndDate")'))
+        self.assertIsNotNone(self.driver.find_element_by_xpath('id("roleName")'))
+        self.assertIsNotNone(self.driver.find_element_by_xpath('id("district")'))
+
+    def test_save_event(self):
+        test_event = {
+            'eventName': 'A new event',
+            'eventDate': '2014-04-01',
+            'eventEndDate': '2014-04-02',
+            'roleName': 'Narir Joy e Sobar Joy',
+            'district': 'Dhaka'
+        }
+        self._fill_event_form(User('region_dhak', 'khad_entry'), test_event)
+        events = self.session_dhak.get(EVNT_URL).json()
+        self.assertEqual(events['_embedded']['events'][0]['eventNameLower'], 'a new event')
+        self.assertEqual(events['_embedded']['events'][0]['eventDate'], '2014-04-01')
+        self.assertEqual(events['_embedded']['events'][0]['eventEndDate'], '2014-04-02')
+        self.assertEqual(events['_embedded']['events'][0]['roleName'], 'ROLE_TEAM_NJSJ')

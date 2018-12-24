@@ -46,6 +46,25 @@ const DefaultFormState = () => {
     };
 };
 
-export {DefaultFormState}
+const DefaultEventFormState = () => {
+    return {
+        current: {
+            eventName: '',
+            eventDate: '',
+            eventEndDate: '',
+            roleName: '',
+            district: ''
+        },
+        hasError: false,
+        notice: {color: "secendary", message: ''},
+        selectedValues: {},
+        whatChanged: 'all',
+        promises: '',
+        resetting: false,
+    };
+};
+
+
+export {DefaultFormState, DefaultEventFormState}
 
 
