@@ -11,7 +11,6 @@ const DefaultFormState = () => {
         current: {
             event: localStorage.getItem('lastEvent') == null ? '' : localStorage.getItem('lastEvent'),
             participantAge: '',
-            resetting: false,
             participantCityCorporation: '',
             participantCommittee: '',
             participantDesignation: '',
@@ -42,6 +41,7 @@ const DefaultFormState = () => {
         showWhichInstitute: false,
         upazilaUrl: '',
         whatChanged: 'all',
+        resetting: false,
         promises: ''
     };
 };

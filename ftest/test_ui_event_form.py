@@ -15,6 +15,7 @@ except ModuleNotFoundError:
 
 ALERT_CLASS = '//*[@class="fixed-top alert alert-danger fade show"]'
 NOTICE_CLASS = '//*[@class="fixed-top alert alert-secondary fade show"]'
+NOTICE_SUCCESS_CLASS = '//*[@class="alert alert-success fade show"]'
 
 User = namedtuple('User', 'name pswd')
 
@@ -93,6 +94,9 @@ class TestUiEventForm(TestUserInterface):
             'district': 'Dhaka'
         }
         self._fill_event_form(User('region_dhak', 'khad_entry'), test_event)
+        sleep(1)
+        elm = self.driver.find_element_by_xpath(NOTICE_SUCCESS_CLASS)
+        self.assertEqual("New event created", elm.text)
         events = self.session_dhak.get(EVNT_URL).json()
         self.assertEqual(events['_embedded']['events'][0]['eventNameLower'], 'a new event')
         self.assertEqual(events['_embedded']['events'][0]['eventDate'], '2014-04-01')

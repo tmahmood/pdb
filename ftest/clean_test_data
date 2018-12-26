@@ -15,3 +15,4 @@ EOF
 echo "$QUERY";
 
 psql -hlocalhost -U postgres test -w <<< "$QUERY" >/dev/null 2>&1
+rm .attach_pid*

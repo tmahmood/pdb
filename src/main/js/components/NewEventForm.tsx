@@ -177,24 +177,26 @@ class NewEventForm extends React.Component<any, any> {
                 }
             })
             .then(json => {
-                if (json.id) {
+                // once event is saved, we want to provide status of the process
+                // if data is saved correctly we'll show a success notice,
+                // otherwise error notification
+                if (json._links.self.href) {
+                    // all good, we'll show a success notice for few seconds
+                    // and reset the form
                     parent.setState({
-                        hasError: false,
-                        message: null,
-                        notice: {
-                            color: "success",
-                            message: "Event Saved",
-                        }
-                    });
-                    this.setState({resetting: true}, () => {
-                        parent.setState(DefaultEventFormState());
-                        this.setState({resetting: false});
-                        if (this.props.id) {
-                            this.props.doneEditing(json);
-                        } else {
-                            this.props.history.push('/events-create');
-                            this.forceUpdate();
-                        }
+                        hasError: false, message: null, resetting: true,
+                        notice: {color: "success", message: "New event created"},
+                    }, () => {
+                        setTimeout(() => {
+                            parent.setState(DefaultEventFormState(), () => {
+                                if (this.props.id) {
+                                    this.props.doneEditing(json);
+                                } else {
+                                    this.props.history.push('/events-create');
+                                    this.forceUpdate();
+                                }
+                            });
+                        }, 2000);
                     });
                 } else {
                     parent.setState({

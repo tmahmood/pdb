@@ -274,27 +274,24 @@ class BaseParticipantForm extends React.Component<any, any> {
                 }
             })
             .then(json => {
+                // load the previous event
                 localStorage.setItem('lastEvent', current.event.id);
                 if (json.id) {
                     parent.setState({
-                        hasError: false,
-                        message: null,
-                        notice: {
-                            color: "success",
-                            message: "Participant Saved",
-                        }
+                        hasError: false, message: null, resetting: true,
+                        notice: {color: "success", message: "Participant Saved"}
+                    }, () => {
+                        setTimeout(() => {
+                            parent.setState(DefaultFormState(), () => {
+                                if (parent.props.id) {
+                                    parent.props.doneEditing(json);
+                                } else {
+                                    parent.props.history.push('/participants-create');
+                                    parent.forceUpdate();
+                                }
+                            });
+                        }, 2000);
                     });
-                    this.setState({resetting: true});
-                    setTimeout(() => {
-                        parent.setState(DefaultFormState());
-                        this.setState({resetting: false});
-                        if (this.props.id) {
-                            this.props.doneEditing(json);
-                        } else {
-                            this.props.history.push('/participants-create');
-                            this.forceUpdate();
-                        }
-                    }, 2000);
                 } else {
                     localStorage.setItem('lastEnteredData', JSON.stringify(parent.state.current));
                     parent.setState({
