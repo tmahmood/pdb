@@ -102,3 +102,4 @@ class TestUiEventForm(TestUserInterface):
         self.assertEqual(events['_embedded']['events'][0]['eventDate'], '2014-04-01')
         self.assertEqual(events['_embedded']['events'][0]['eventEndDate'], '2014-04-02')
         self.assertEqual(events['_embedded']['events'][0]['roleName'], 'ROLE_TEAM_NJSJ')
+        self.assertEqual(events['_embedded']['events'][0]['region'], 'ROLE_ENTRY_DHAK', events)

@@ -4,7 +4,6 @@ import * as React from 'react';
 import FormFields from 'reactjs_dynamic_form';
 import {Alert, Button, Form} from 'reactstrap';
 import {DefaultEventFormState} from "./Common";
-import {start} from "repl";
 
 class NewEventForm extends React.Component<any, any> {
 
@@ -148,6 +147,13 @@ class NewEventForm extends React.Component<any, any> {
                 hasError: true, message: "Missing " + errors
             });
             return;
+        }
+        for (let ii in this.props.userDetails.roles) {
+            let role = this.props.userDetails.roles[ii];
+            if (role.startsWith("ROLE_ENTRY")) {
+                current.region = role;
+                break;
+            }
         }
         // fields are not empty, now check other constraints
         // end date should not be less than start date
