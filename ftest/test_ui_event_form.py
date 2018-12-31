@@ -116,3 +116,9 @@ class TestUiEventForm(TestUserInterface):
         event = events['_embedded']['events'][0]
         party = self.session_dhak.get(event['_links']['party']['href']).json()
         self.assertEqual('AL', party['name'])
+
+    def test_event_full_name(self):
+        self._fill_event_form(User('region_dhak', 'khad_entry'), TEST_EVENT)
+        events = self.session_dhak.get(EVNT_URL).json()
+        event = events['_embedded']['events'][0]
+        self.assertEqual('A new event_Dhaka_AL', event['eventFullName'])

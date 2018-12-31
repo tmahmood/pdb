@@ -17,6 +17,7 @@ class NewEventForm extends React.Component<any, any> {
         let val = field_value;
         const c = this.state.current;
         const s = this.state.selectedValues;
+        let sopt = this.state.selectedOptions;
         let whatChanged = '';
         if (val === undefined) {
             c[field.target.name] = field.target.value;
@@ -25,7 +26,13 @@ class NewEventForm extends React.Component<any, any> {
             c[field] = val;
             whatChanged = field;
         }
-        this.setState({current: c, whatChanged, selectedValues: s});
+        sopt[whatChanged] = opt;
+        this.setState({
+            current: c,
+            whatChanged,
+            selectedValues: s,
+            selectedOptions: sopt,
+        });
     };
 
     render() {
@@ -185,6 +192,7 @@ class NewEventForm extends React.Component<any, any> {
             return;
         }
         let parent = this;
+        current.eventFullName = `${current.eventName}_${state.selectedOptions.district.label}_${state.selectedOptions.party.label}`;
         fetch(this.props.apiLinks.events, {
             body: JSON.stringify(current),
             credentials: 'include',

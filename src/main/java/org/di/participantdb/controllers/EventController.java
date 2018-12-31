@@ -89,6 +89,7 @@ public class EventController {
         if (event == null) {
             event = eventRepository.save(targetEvent);
         }
+        System.out.println(event);
         return eventResourceAssembler.toResource(event);
     }
 

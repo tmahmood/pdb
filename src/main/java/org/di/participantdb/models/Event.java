@@ -5,12 +5,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
-import org.thymeleaf.util.DateUtils;
 
 import javax.persistence.*;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.Date;
 import java.util.List;
 
 
@@ -33,6 +30,9 @@ public class Event extends AuditModel {
     @Column(name="event_name_lower")
     String eventNameLower;
 
+    @Column(name = "event_full_name")
+    String eventFullName;
+
     @OneToMany(mappedBy = "event", targetEntity = Participant.class, cascade = CascadeType.ALL)
     @JsonIgnoreProperties({"event"})
     @JsonProperty("participants")
@@ -50,6 +50,7 @@ public class Event extends AuditModel {
     @Column(name = "region")
     private String region;
 
+
     @ManyToOne
     @JsonIgnoreProperties({"events"})
     @JoinColumn(name = "district_id", referencedColumnName = "id")
@@ -64,5 +65,8 @@ public class Event extends AuditModel {
     public void prepare() {
         this.eventName = eventName.trim().replaceAll("( )+", " ");
         this.eventNameLower = eventName.toLowerCase();
+        // event name, district, venue type, organizer, party
+        // this.eventFullName = eventName + "_" + district.getName() + "_" + party.getName();
     }
+
 }

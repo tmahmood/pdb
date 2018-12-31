@@ -62,6 +62,7 @@ const DefaultEventFormState = () => {
         whatChanged: 'all',
         promises: '',
         resetting: false,
+        selectedOptions: {}
     };
 };
 
