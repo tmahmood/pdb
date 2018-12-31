@@ -19,6 +19,15 @@ NOTICE_SUCCESS_CLASS = '//*[@class="alert alert-success fade show"]'
 
 User = namedtuple('User', 'name pswd')
 
+TEST_EVENT = {
+    'eventName': 'A new event',
+    'eventDate': '2014-04-01',
+    'eventEndDate': '2014-04-02',
+    'roleName': 'Narir Joy e Sobar Joy',
+    'district': 'Dhaka',
+    'party': 'Al'
+}
+
 
 class TestUiEventForm(TestUserInterface):
 
@@ -61,17 +70,13 @@ class TestUiEventForm(TestUserInterface):
         self.driver.find_element_by_xpath('//button[@class="btn btn-success btn-lg"]').click()
         elm = self.driver.find_element_by_xpath(ALERT_CLASS)
         self.assertIsNotNone(elm)
-        self.assertEqual("Missing Event name, Event Date, Event End Date, Team, District", elm.text)
+        self.assertEqual("Missing Event name, Event Date, Event End Date, Team, District, Party", elm.text)
 
     def test_event_date_constraints(self):
         self._login('region_dhak', 'khad_entry')
-        test_event = {
-            'eventName': 'A new event',
-            'eventDate': '2014-04-03',
-            'eventEndDate': '2014-04-02',
-            'roleName': 'Narir Joy e Sobar Joy',
-            'district': 'Dhaka'
-        }
+        # noinspection PyDictCreation
+        test_event = {**TEST_EVENT}
+        test_event['eventEndDate'] = '2014-03-02'
         self._fill_event_form(User('region_dhak', 'khad_entry'), test_event)
         elm = self.driver.find_element_by_xpath(ALERT_CLASS)
         self.assertEqual("Event End date is set to earlier then starting date", elm.text)
@@ -84,16 +89,10 @@ class TestUiEventForm(TestUserInterface):
         self.assertIsNotNone(self.driver.find_element_by_xpath('id("eventEndDate")'))
         self.assertIsNotNone(self.driver.find_element_by_xpath('id("roleName")'))
         self.assertIsNotNone(self.driver.find_element_by_xpath('id("district")'))
+        self.assertIsNotNone(self.driver.find_element_by_xpath('id("party")'))
 
     def test_save_event(self):
-        test_event = {
-            'eventName': 'A new event',
-            'eventDate': '2014-04-01',
-            'eventEndDate': '2014-04-02',
-            'roleName': 'Narir Joy e Sobar Joy',
-            'district': 'Dhaka'
-        }
-        self._fill_event_form(User('region_dhak', 'khad_entry'), test_event)
+        self._fill_event_form(User('region_dhak', 'khad_entry'), TEST_EVENT)
         sleep(1)
         elm = self.driver.find_element_by_xpath(NOTICE_SUCCESS_CLASS)
         self.assertEqual("New event created", elm.text)
@@ -102,4 +101,18 @@ class TestUiEventForm(TestUserInterface):
         self.assertEqual(events['_embedded']['events'][0]['eventDate'], '2014-04-01')
         self.assertEqual(events['_embedded']['events'][0]['eventEndDate'], '2014-04-02')
         self.assertEqual(events['_embedded']['events'][0]['roleName'], 'ROLE_TEAM_NJSJ')
-        self.assertEqual(events['_embedded']['events'][0]['region'], 'ROLE_ENTRY_DHAK', events)
+        self.assertEqual(events['_embedded']['events'][0]['region'], 'ROLE_ENTRY_DHAK')
+
+    def test_check_district(self):
+        self._fill_event_form(User('region_dhak', 'khad_entry'), TEST_EVENT)
+        events = self.session_dhak.get(EVNT_URL).json()
+        event = events['_embedded']['events'][0]
+        district = self.session_dhak.get(event['_links']['district']['href']).json()
+        self.assertEqual('Dhaka', district['name'])
+
+    def test_check_party(self):
+        self._fill_event_form(User('region_dhak', 'khad_entry'), TEST_EVENT)
+        events = self.session_dhak.get(EVNT_URL).json()
+        event = events['_embedded']['events'][0]
+        party = self.session_dhak.get(event['_links']['party']['href']).json()
+        self.assertEqual('AL', party['name'])

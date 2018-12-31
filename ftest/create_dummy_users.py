@@ -40,9 +40,7 @@ class ParticipantCreateHelper(object):
             pass
         participant_data = participant.data
         event = self.create_event(participant, extra_data, req)
-        participant_data['event'] = {
-            'id': event['_links']['self']['href'].split('/').pop()
-        }
+        participant_data['event'] = {'id': event['_links']['self']['href'].split('/').pop()}
         response = req.post(
             f'{self.base_url}api/participants/save',
             json=participant_data, verify=False

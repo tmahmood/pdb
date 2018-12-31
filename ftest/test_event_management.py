@@ -19,7 +19,12 @@ class TestCreatingEvent(BaseTestClass):
             f'{BASE_URL}api/events',
             json={
                 "eventName": "A test event",
-                "eventDate": "2014-03-04"
+                "eventDate": "2014-03-04",
+                "eventEndDate": "2014-03-04",
+                "roleName": "ROLE_BARI_ENTRY",
+                "district": f"{BASE_URL}api/districts/1",
+                "party": f"{BASE_URL}api/parties/1201",
+                "region": "ROLE_ENTRY_BARI"
             }
         )
         response = self.session_bari.get(f'{BASE_URL}api/events/1')
@@ -32,12 +37,14 @@ class TestCreatingEvent(BaseTestClass):
             json={
                 "eventName": "A test event",
                 "eventDate": "2014-03-04",
-                "roleName": "ROLE_DHAK_ENTRY",
+                "roleName": "ROLE_BARI_ENTRY",
                 "eventEndDate": "2014-03-04",
+                "district": {"id": 1},
+                "party": {"id": 1201},
+                "region": "ROLE_ENTRY_BARI"
             }
         )
         event = response.json()
-        print(event)
         self.assertIsNotNone(event["_links"]['self']['href'])
         self.assertIsNotNone(event["eventName"], event)
 
@@ -53,6 +60,8 @@ class TestCreatingEvent(BaseTestClass):
                 "eventDate": "2014-03-04",
                 "roleName": "ROLE_DHAK_ENTRY",
                 "eventEndDate": "2014-03-04",
+                "district": f"{BASE_URL}api/districts/1",
+                "party": f"{BASE_URL}api/parties/1201",
             }
         )
         # create again

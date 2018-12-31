@@ -60,6 +60,10 @@ public class District implements Serializable {
     @OneToMany(mappedBy="district", targetEntity=Upazila.class, cascade=CascadeType.ALL)
     private List<Upazila> upazilas;
 
+    @JsonProperty("events")
+    @OneToMany(mappedBy = "district", targetEntity = Event.class, cascade = CascadeType.ALL)
+    private List<Event> events;
+
     @JsonProperty("municipalities")
     @OneToMany(mappedBy="district", targetEntity=Municipality.class, cascade=CascadeType.ALL)
     private List<Municipality> municipalities;

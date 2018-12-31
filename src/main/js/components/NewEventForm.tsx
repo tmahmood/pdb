@@ -98,15 +98,33 @@ class NewEventForm extends React.Component<any, any> {
                             optionFunc: (district: any) => {
                                 return {
                                     label: district.name,
-                                    value: district.districtId
+                                    value: district._links.self.href
                                 }
                             },
                             source: () => {
                                 return props.apiLinks.districts
                             },
                             value: state.current.district,
+                        }, {
+                            caption: 'Party',
+                            changeCondition: () => {
+                                return ['all'].indexOf(state.whatChanged) >= 0;
+                            },
+                            clearable: true,
+                            field: 'party',
+                            fieldType: 'select',
+                            optionFunc: (party: any) => {
+                                return {
+                                    label: party.name,
+                                    value: party._links.self.href
+                                }
+                            },
+                            source: () => {
+                                return props.apiLinks.parties
+                            },
+                            value: state.current.party,
                         }
-                    ], size: [6]
+                    ], size: [6, 6]
                 }
             ]
         };
@@ -140,6 +158,7 @@ class NewEventForm extends React.Component<any, any> {
             {status: [null, ''].indexOf(current.eventEndDate) < 0, msg: "Event End Date"},
             {status: [null, ''].indexOf(current.roleName) < 0, msg: "Team"},
             {status: [null, ''].indexOf(current.district) < 0, msg: "District"},
+            {status: [null, ''].indexOf(current.party) < 0, msg: "Party"},
         ];
         const errors = basicDetailsStatus.filter(x => x.status === false).map(x => x.msg).join(", ");
         if (errors.length !== 0) {

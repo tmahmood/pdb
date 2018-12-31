@@ -53,7 +53,8 @@ const DefaultEventFormState = () => {
             eventDate: '',
             eventEndDate: '',
             roleName: '',
-            district: ''
+            district: '',
+            party: ''
         },
         hasError: false,
         notice: {color: "secendary", message: ''},

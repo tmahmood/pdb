@@ -32,5 +32,4 @@ public class Party extends AuditModel {
     @JsonIgnoreProperties({"party", "getParty"})
     @OneToMany(mappedBy = "party", targetEntity = Organization.class, cascade = CascadeType.ALL)
     private List<Organization> organizations;
-
 }

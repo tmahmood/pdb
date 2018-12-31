@@ -1,4 +1,4 @@
-defaultTasks 'webpack', 'build', 'copyBinary', 'restartDocker'
+defaultTasks 'webpack', 'build', 'copyBinary', 'restartServer'
 
 buildscript {
 	ext {
@@ -46,9 +46,8 @@ idea {
     }
 }
 
-task restartDocker(type: Exec) {
-    inputs.file("run/pdb-${version}.jar")
-    commandLine "docker-compose", "restart"
+task restartServer(type: Exec) {
+    commandLine "./runserver.sh", "${version}"
 }
 
 task yarn(type: Exec) {

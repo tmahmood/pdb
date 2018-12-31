@@ -50,16 +50,14 @@ public class Event extends AuditModel {
     @Column(name = "region")
     private String region;
 
-    public Event() {
-    }
+    @ManyToOne
+    @JsonIgnoreProperties({"events"})
+    @JoinColumn(name = "district_id", referencedColumnName = "id")
+    private District district;
 
-    public Event(String eventName, LocalDate eventDate, String roleName, LocalDate eventEndDate) {
-        this.eventName = eventName;
-        this.eventDate = eventDate;
-        prepare();
-        this.eventEndDate = eventEndDate;
-        this.roleName = roleName;
-    }
+    @ManyToOne
+    @JoinColumn(name = "party_id", referencedColumnName = "id")
+    private Party party;
 
     @PrePersist
     @PreUpdate
@@ -67,5 +65,4 @@ public class Event extends AuditModel {
         this.eventName = eventName.trim().replaceAll("( )+", " ");
         this.eventNameLower = eventName.toLowerCase();
     }
-
 }

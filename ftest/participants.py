@@ -4,6 +4,13 @@ import random
 import faker
 from dateutil import parser
 
+try:
+    from common import BASE_URL, UI_PENDING_PARTICIPANTS, UI_ALL_PARTICIPANTS, UI_CREATE_PARTICIPANT, \
+        UI_CREATE_EVENT_FORM, EVNT_URL, select_in_field
+except ModuleNotFoundError:
+    from ftest.common import BASE_URL, UI_PENDING_PARTICIPANTS, UI_ALL_PARTICIPANTS, UI_CREATE_PARTICIPANT, \
+        UI_CREATE_EVENT_FORM, EVNT_URL, select_in_field
+
 
 def set_event_date(date_str):
     return datetime.datetime.strftime(
@@ -51,6 +58,9 @@ class NewParticipantDistrictCommittee:
             "%Y-%m-%d"
         )
         self.event_data['roleName'] = 'ROLE_TEAM_NJSJ'
+        self.event_data['party'] = {"id": 1201}
+        self.event_data['district'] = {"id": 18}
+        #
         self.data['participantName'] = fake.first_name()
         self.data['participantDesignation'] = fake.job()
         self.data['participantEmail'] = None

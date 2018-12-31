@@ -18,6 +18,8 @@ class TestCreatingParticipants(BaseTestClass):
         participant = NewParticipantDistrictCommittee()
         event_data = participant.event_data
         participant.event_data['eventName'] = "A new event"
+        participant.event_data["district"] = f"{BASE_URL}api/districts/1"
+        participant.event_data["party"] = f"{BASE_URL}api/parties/1201"
         response = self.session_dhak.post(
             f'{BASE_URL}api/events/',
             json=event_data
