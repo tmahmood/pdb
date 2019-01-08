@@ -57,7 +57,7 @@ public class SecurityConfiguration extends WebSecurityConfigurerAdapter {
         http
                 .cors().and()
                 .formLogin()
-                .defaultSuccessUrl("/all", true)
+                .defaultSuccessUrl("/participants-all", true)
                 .permitAll()
                 .and()
                 .authorizeRequests()

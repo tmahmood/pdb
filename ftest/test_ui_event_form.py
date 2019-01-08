@@ -25,14 +25,16 @@ TEST_EVENT = {
     'eventEndDate': '2014-04-02',
     'roleName': 'Narir Joy e Sobar Joy',
     'district': 'Dhaka',
-    'party': 'Al'
+    'party': 'Al',
+    'organizer': 'DI'
 }
 
 
 class TestUiEventForm(TestUserInterface):
 
-    def _fill_event_form(self, user, data, save=True):
-        self._login(user.name, user.pswd)
+    def _fill_event_form(self, user, data, save=True, login=True):
+        if login:
+            self._login(user.name, user.pswd)
         self.driver.get(UI_CREATE_EVENT_FORM)
         for key in data:
             try:
@@ -90,6 +92,7 @@ class TestUiEventForm(TestUserInterface):
         self.assertIsNotNone(self.driver.find_element_by_xpath('id("roleName")'))
         self.assertIsNotNone(self.driver.find_element_by_xpath('id("district")'))
         self.assertIsNotNone(self.driver.find_element_by_xpath('id("party")'))
+        self.assertIsNotNone(self.driver.find_element_by_xpath('id("organizer")'))
 
     def test_save_event(self):
         self._fill_event_form(User('region_dhak', 'khad_entry'), TEST_EVENT)
@@ -121,4 +124,30 @@ class TestUiEventForm(TestUserInterface):
         self._fill_event_form(User('region_dhak', 'khad_entry'), TEST_EVENT)
         events = self.session_dhak.get(EVNT_URL).json()
         event = events['_embedded']['events'][0]
+        self.assertEqual('A new event_Dhaka_AL_DI', event['eventFullName'])
+
+    def test_event_organizer(self):
+        self._fill_event_form(User('region_dhak', 'khad_entry'), TEST_EVENT)
+        events = self.session_dhak.get(EVNT_URL).json()
+        event = events['_embedded']['events'][0]
+        self.assertEqual('DI', event['organizer'])
+
+    def test_event_optional_field_handling(self):
+        # handling optional fields
+        # noinspection PyDictCreation
+        test_event = {**TEST_EVENT}
+        test_event['organizer'] = ''
+        self._fill_event_form(User('region_dhak', 'khad_entry'), test_event)
+        events = self.session_dhak.get(EVNT_URL).json()
+        event = events['_embedded']['events'][0]
+        self.assertEqual('', event['organizer'])
         self.assertEqual('A new event_Dhaka_AL', event['eventFullName'])
+
+    def test_duplicate_event_handling(self):
+        # what should happen when we enter same event twice
+        self._fill_event_form(User('region_dhak', 'khad_entry'), TEST_EVENT)
+        self._fill_event_form(User('region_dhak', 'khad_entry'), TEST_EVENT, login=False)
+        elm = self.driver.find_element_by_xpath('id("eventName")')
+        self.assertEqual(TEST_EVENT['eventName'], elm.get_attribute('value'))
+        elm = self.driver.find_element_by_xpath(ALERT_CLASS)
+        self.assertEqual("Event with same name and date exists, Please check.", elm.text)

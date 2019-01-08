@@ -349,7 +349,7 @@ class BaseParticipantForm extends React.Component<any, any> {
                             field: 'event',
                             fieldType: 'select',
                             optionFunc: (event: any) => ({
-                                label: event.eventName,
+                                label: event.eventFullName,
                                 value: Number(event._links.self.href.split('/').pop())
                             }),
                             source: () => {

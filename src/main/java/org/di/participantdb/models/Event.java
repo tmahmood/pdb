@@ -8,6 +8,7 @@ import lombok.experimental.Accessors;
 
 import javax.persistence.*;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -30,9 +31,6 @@ public class Event extends AuditModel {
     @Column(name="event_name_lower")
     String eventNameLower;
 
-    @Column(name = "event_full_name")
-    String eventFullName;
-
     @OneToMany(mappedBy = "event", targetEntity = Participant.class, cascade = CascadeType.ALL)
     @JsonIgnoreProperties({"event"})
     @JsonProperty("participants")
@@ -50,6 +48,8 @@ public class Event extends AuditModel {
     @Column(name = "region")
     private String region;
 
+    @Column(name = "organizer")
+    private String organizer;
 
     @ManyToOne
     @JsonIgnoreProperties({"events"})
@@ -65,8 +65,15 @@ public class Event extends AuditModel {
     public void prepare() {
         this.eventName = eventName.trim().replaceAll("( )+", " ");
         this.eventNameLower = eventName.toLowerCase();
-        // event name, district, venue type, organizer, party
-        // this.eventFullName = eventName + "_" + district.getName() + "_" + party.getName();
+    }
+
+    public String getEventFullName() {
+        StringBuilder sb = new StringBuilder(eventName);
+        sb.append("_").append(district.getName()).append("_").append(party.getName());
+        if (!organizer.equals("")) {
+            sb.append("_").append(organizer);
+        }
+        return sb.toString();
     }
 
 }

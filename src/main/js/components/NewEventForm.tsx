@@ -13,11 +13,11 @@ class NewEventForm extends React.Component<any, any> {
         this.state = DefaultEventFormState();
     }
 
-    public updateCurrentFieldWithValue = (field: any, field_value: any, opt: any, original: any) => {
+    public updateCurrentFieldWithValue = (field: any, field_value: any, opt: any, _original: any) => {
         let val = field_value;
         const c = this.state.current;
         const s = this.state.selectedValues;
-        let sopt = this.state.selectedOptions;
+        let selectedOptions = this.state.selectedOptions;
         let whatChanged = '';
         if (val === undefined) {
             c[field.target.name] = field.target.value;
@@ -26,12 +26,12 @@ class NewEventForm extends React.Component<any, any> {
             c[field] = val;
             whatChanged = field;
         }
-        sopt[whatChanged] = opt;
+        selectedOptions[whatChanged] = opt;
         this.setState({
             current: c,
             whatChanged,
             selectedValues: s,
-            selectedOptions: sopt,
+            selectedOptions: selectedOptions,
         });
     };
 
@@ -130,8 +130,13 @@ class NewEventForm extends React.Component<any, any> {
                                 return props.apiLinks.parties
                             },
                             value: state.current.party,
-                        }
-                    ], size: [6, 6]
+                        }, {
+                            caption: "Organizer",
+                            field: "organizer",
+                            fieldType: "text",
+                            value: state.current.organizer
+                        },
+                    ], size: [4, 4, 4]
                 }
             ]
         };
@@ -199,7 +204,8 @@ class NewEventForm extends React.Component<any, any> {
             headers: {'Content-Type': 'application/json'},
             method: 'post',
         })
-            .then((response: any) => {
+            .then(
+                (response: any) => {
                 if (response.url.endsWith('login')) {
                     parent.setState({
                         hasError: true,
@@ -213,7 +219,16 @@ class NewEventForm extends React.Component<any, any> {
                 // once event is saved, we want to provide status of the process
                 // if data is saved correctly we'll show a success notice,
                 // otherwise error notification
-                if (json._links.self.href) {
+                if ('cause' in json) {
+                    let msg = "Failed to save. This the error I got: " + json['cause']['message'];
+                    if (json['cause']['message'] == 'could not execute statement') {
+                        msg = "Event with same name and date exists, Please check."
+                    }
+                    parent.setState({
+                        hasError: true,
+                        message: msg
+                    });
+                } else {
                     // all good, we'll show a success notice for few seconds
                     // and reset the form
                     parent.setState({
@@ -230,11 +245,6 @@ class NewEventForm extends React.Component<any, any> {
                                 }
                             });
                         }, 2000);
-                    });
-                } else {
-                    parent.setState({
-                        hasError: true,
-                        message: "Failed to save"
                     });
                 }
             });

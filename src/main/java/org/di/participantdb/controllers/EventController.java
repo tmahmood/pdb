@@ -19,11 +19,6 @@ class EventNameChange {
     public String eventName;
 }
 
-
-@ResponseStatus(value = HttpStatus.NOT_FOUND)
-class ResourceNotFoundException extends RuntimeException {
-}
-
 @ResponseStatus(value = HttpStatus.UNPROCESSABLE_ENTITY)
 class InvalidResources extends RuntimeException {
 }
@@ -33,14 +28,12 @@ class InvalidResources extends RuntimeException {
 @RequestMapping(path = "/api/events")
 public class EventController {
     private EventRepository eventRepository;
-    private EntityLinks entityLinks;
     private EventResourceAssembler eventResourceAssembler;
 
     @Autowired
-    public EventController(EventResourceAssembler eventResourceAssembler, EventRepository eventRepository, EntityLinks entityLinks) {
+    public EventController(EventResourceAssembler eventResourceAssembler, EventRepository eventRepository) {
         this.eventResourceAssembler = eventResourceAssembler;
         this.eventRepository = eventRepository;
-        this.entityLinks = entityLinks;
     }
 
     private Event[] getEventToRename(Long id, EventNameChange eventNameChange) {
