@@ -16,6 +16,8 @@ except ModuleNotFoundError:
 ALERT_CLASS = '//*[@class="fixed-top alert alert-danger fade show"]'
 NOTICE_CLASS = '//*[@class="fixed-top alert alert-secondary fade show"]'
 NOTICE_SUCCESS_CLASS = '//*[@class="alert alert-success fade show"]'
+PARTICIPANT_ALERT_CLASS = '//*[@class="fixed-bottom alert alert-danger fade show"]'
+PARTICIPANT_NOTICE_SUCCESS_CLASS = '//*[@class="alert alert-secendary fade show"]'
 
 User = namedtuple('User', 'name pswd')
 
@@ -25,6 +27,16 @@ TEST_EVENT = {
     'eventEndDate': '2014-04-02',
     'roleName': 'Narir Joy e Sobar Joy',
     'district': 'Dhaka',
+    'party': 'Al',
+    'organizer': 'DI'
+}
+
+TEST_EVENT_ANOTHER = {
+    'eventName': 'Another new event',
+    'eventDate': '2014-04-01',
+    'eventEndDate': '2014-04-02',
+    'roleName': 'Narir Joy e Sobar Joy',
+    'district': 'Barishal',
     'party': 'Al',
     'organizer': 'DI'
 }
@@ -143,6 +155,15 @@ class TestUiEventForm(TestUserInterface):
         self.assertEqual('', event['organizer'])
         self.assertEqual('A new event_Dhaka_AL', event['eventFullName'])
 
+    def test_event_with_same_name_and_date_different_party(self):
+        # what should happen when we enter same event twice
+        test_event = {**TEST_EVENT}
+        self._fill_event_form(User('region_dhak', 'khad_entry'), test_event)
+        test_event['party'] = 'BNP'
+        self._fill_event_form(User('region_dhak', 'khad_entry'), test_event, login=False)
+        elm = self.driver.find_element_by_xpath(NOTICE_SUCCESS_CLASS)
+        self.assertIsNotNone(elm)
+
     def test_duplicate_event_handling(self):
         # what should happen when we enter same event twice
         self._fill_event_form(User('region_dhak', 'khad_entry'), TEST_EVENT)
@@ -151,3 +172,21 @@ class TestUiEventForm(TestUserInterface):
         self.assertEqual(TEST_EVENT['eventName'], elm.get_attribute('value'))
         elm = self.driver.find_element_by_xpath(ALERT_CLASS)
         self.assertEqual("Event with same name and date exists, Please check.", elm.text)
+
+    def test_event_user_isolation(self):
+        # event for one region should not be visible to other region
+        self._fill_event_form(User('region_dhak', 'khad_entry'), TEST_EVENT)
+        self._fill_event_form(User('region_bari', 'irab_entry'), TEST_EVENT_ANOTHER)
+        self._login('region_dhak', 'khad_entry')
+        self.do_entry_things(extra_data={
+            'event': TEST_EVENT_ANOTHER['eventName']
+        }, event_selected=False, req=self.session_dhak, should_add=False)
+        elm = self.driver.find_element_by_xpath(PARTICIPANT_ALERT_CLASS)
+        self.assertEqual("Missing following fields: Events", elm.text)
+        # now with correct event
+        self.driver.get(UI_CREATE_PARTICIPANT)
+        self.do_entry_things(extra_data={
+            'event': TEST_EVENT['eventName']
+        }, event_selected=False, req=self.session_dhak, should_add=False)
+        elm = self.driver.find_element_by_xpath(PARTICIPANT_NOTICE_SUCCESS_CLASS)
+        self.assertIsNotNone(elm)

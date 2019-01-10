@@ -327,6 +327,7 @@ class BaseParticipantForm extends React.Component<any, any> {
     public render() {
         const parent: any = this;
         const props = this.props;
+        let userRole = props.userDetails.roles.find((value: string) => value.startsWith('ROLE_ENTRY_'));
         const fields = {
             defaults: {
                 headers: {credentials: "include"},
@@ -353,7 +354,7 @@ class BaseParticipantForm extends React.Component<any, any> {
                                 value: Number(event._links.self.href.split('/').pop())
                             }),
                             source: () => {
-                                return props.apiLinks.events;
+                                return props.apiLinks.eventsByRegion + "?region=" + userRole;
                             },
                             value: this.state.current.event,
                         },

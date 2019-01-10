@@ -74,6 +74,8 @@ class TestCreatingEvent(BaseTestClass):
                 "eventDate": "2014-03-04",
                 "roleName": "ROLE_DHAK_ENTRY",
                 "eventEndDate": "2014-03-04",
+                "district": {"id": 1},
+                "party": {"id": 1201},
             }
         ).json()
         self.assertEqual(already_created, created_again)

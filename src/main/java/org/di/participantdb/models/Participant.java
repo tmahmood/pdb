@@ -89,9 +89,9 @@ public class Participant extends AuditModel implements Serializable {
     String ward;
     String instituteName;
 
-    @JsonIgnoreProperties({"participants"})
     @ManyToOne(optional=false)
     @JoinColumn(name="event_id", referencedColumnName="id")
+    @JsonIgnoreProperties({"participants"})
     private Event event;
 
     @Column(name="user_name")
@@ -117,15 +117,19 @@ public class Participant extends AuditModel implements Serializable {
 
     // {{{
     public String getEventName(){
-        return event.getEventName();
+        try {
+            return event.getEventFullName();
+        } catch (NullPointerException ne) {
+            return event.getEventName();
+        }
     }
 
-    public LocalDate getEventDate(){
-        return event.getEventDate();
+    public String getEventDate() {
+        return event.getEventDate().toString();
     }
 
-    public LocalDate getEventEndDate() {
-        return event.getEventEndDate();
+    public String getEventEndDate() {
+        return event.getEventEndDate().toString();
     }
 
     public Long getParticipantId() {
@@ -233,6 +237,33 @@ public class Participant extends AuditModel implements Serializable {
     public String getThanaName() {
         if (thana != null) return thana.getName();
         return null;
+    }
+
+
+    public String combineNames(String n1, String n2) {
+        StringBuilder toReturn = new StringBuilder();
+        if (n1 != null && n2 != null) {
+            toReturn.append(n1).append("/").append(n2);
+        } else if (n1 != null) {
+            toReturn.append(n1);
+        } else if (n2 != null) {
+            toReturn.append(n2);
+        }
+        return toReturn.toString().equals("") ? null : toReturn.toString();
+    }
+
+    public String getCitycorporationSlashMunicipality() {
+        return combineNames(
+                citycorporation != null ? citycorporation.getName() : null,
+                municipality != null ? municipality.getName() : null
+        );
+    }
+
+    public String getThanaSlashUpazila() {
+        return combineNames(
+                thana != null ? thana.getName() : null,
+                upazila != null ? upazila.getName() : null
+        );
     }
 
     public String getPhoneWithBDCode() {

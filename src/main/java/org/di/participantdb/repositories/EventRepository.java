@@ -1,5 +1,6 @@
 package org.di.participantdb.repositories;
 
+import org.di.participantdb.models.Party;
 import org.springframework.data.repository.CrudRepository;
 
 
@@ -14,20 +15,25 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.data.rest.core.annotation.RestResource;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.lang.NonNull;
+import org.springframework.lang.NonNullApi;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 
 public interface EventRepository extends CrudRepository<Event, Long> {
 
-    Event findByEventNameLowerAndEventDate(String eventNameLower, @DateTimeFormat(pattern="yyyy-MM-dd") LocalDate eventDate);
-
-    // @RestResource(path="userEvents", rel="userEvents")
-    // @Query("SELECT e FROM Event e where role_name like ")
-    // List<Event> findByUser(@Param("") String month);
+    Event findByEventNameLowerAndEventDateAndParty(
+            String eventNameLower,
+            @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate eventDate,
+            Party party
+    );
 
     @RestResource(path="forMonth", rel="forMonth")
     @Query("SELECT e FROM Event e where to_char(date_trunc('month', eventDate), 'YYYY-MM') = :month")
     List<Event> findByMonth(@Param("month") String month);
+
+    @RestResource(path = "forRegion", rel = "forRegion")
+    List<Event> findByRegion(@Param("region") String region);
 
     @RestResource(path="forDateRange", rel="forDateRange")
     List<Event> findByEventDateIsBetween(

@@ -92,7 +92,7 @@ class TestUiForm(TestUserInterface):
 
     def test_editing_form(self):
         self._login('region_dhak', 'khad_entry')
-        self.do_entry_things()
+        self.do_entry_things(extra_data={'eventRegion': 'ROLE_ENTRY_DHAK'})
         self.driver.get(UI_PENDING_PARTICIPANTS)
         pth = "id('ParticipantEditBtn0')"
         self.driver.find_element_by_xpath(pth).click()

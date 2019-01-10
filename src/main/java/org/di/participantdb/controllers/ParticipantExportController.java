@@ -32,7 +32,7 @@ public class ParticipantExportController extends ParticipantControllerBase {
         this.participantRepository = participantRepository;
     }
 
-    void generateCSVFromResult(Iterable<Participant> participants, PrintWriter out) throws IOException {
+    private void generateCSVFromResult(Iterable<Participant> participants, PrintWriter out) {
         // create mapper and schema
         CsvMapper mapper = new CsvMapper();
         mapper.addMixIn(Participant.class, ParticipantMixin.class);

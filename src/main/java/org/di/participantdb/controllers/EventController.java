@@ -45,9 +45,10 @@ public class EventController {
         Event event = eventToUpdate.get();
         event.setEventName(eventNameChange.eventName).prepare();
         // find if any event with similar name and date exists in db
-        Event existingEvent = eventRepository.findByEventNameLowerAndEventDate(
+        Event existingEvent = eventRepository.findByEventNameLowerAndEventDateAndParty(
                 event.getEventNameLower(),
-                event.getEventDate()
+                event.getEventDate(),
+                event.getParty()
         );
         // return both
         return new Event[]{existingEvent, event};
@@ -75,14 +76,14 @@ public class EventController {
     public @ResponseBody
     Resource<Event> findOrCreateEvent(@RequestBody Event targetEvent) {
         targetEvent.prepare();
-        Event event = eventRepository.findByEventNameLowerAndEventDate(
+        Event event = eventRepository.findByEventNameLowerAndEventDateAndParty(
                 targetEvent.getEventNameLower(),
-                targetEvent.getEventDate()
+                targetEvent.getEventDate(),
+                targetEvent.getParty()
         );
         if (event == null) {
             event = eventRepository.save(targetEvent);
         }
-        System.out.println(event);
         return eventResourceAssembler.toResource(event);
     }
 

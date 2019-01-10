@@ -142,7 +142,11 @@ class TestUserInterface(BaseTestClass):
         txt.send_keys(inp)
         txt.send_keys(Keys.ENTER)
 
-    def do_entry_things(self, extra_data=None, skip_event=False):
+    def do_entry_things(self, extra_data=None, skip_event=False, event_selected=True, req=None, should_add=True):
+        if not req:
+            req = self.session_bari
+            if extra_data is None:
+                extra_data = {'eventRegion': 'ROLE_ENTRY_BARI'}
         if extra_data is None:
             extra_data = {}
         participant = NewParticipantDistrictCommittee()
@@ -160,8 +164,9 @@ class TestUserInterface(BaseTestClass):
             participant.data = {**participant.data, **extra_data}
         data = participant.data
         if not skip_event:
-            event = self.phelper.create_event(participant, extra_data, self.session_bari)
-            data['event'] = event['eventName']
+            if should_add:
+                event = self.phelper.create_event(participant, extra_data, req)
+                data['event'] = event['eventName']
         self.driver.get(UI_CREATE_PARTICIPANT)
         WebDriverWait(self.driver, 3).until(
             EC.presence_of_element_located(
@@ -182,7 +187,8 @@ class TestUserInterface(BaseTestClass):
                        'participantUpazila', 'participantUnion', 'participantThana', 'participantDivision',
                        'participantDistrict', 'participantPartyId', 'participantOrganization']:
                 if key == 'event' and skip_event:
-                    continue
+                    if event_selected:
+                        continue
                 elm.click()
                 txt = elm.find_elements_by_tag_name('input')[0]
                 if key == 'participantPartyId':

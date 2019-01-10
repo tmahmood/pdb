@@ -16,8 +16,8 @@ import java.util.Date;
         "Committee",
         "Division",
         "District",
-        "City Corporation", "Municipality",
-        "Upazila", "Thana", "Institute Name",
+        "City Corporation/Municipality",
+        "Thana/Upazila", "Institute Name",
         "Union", "Ward",
         "Age", "Gender", "Phone", "Email"
 })
@@ -41,11 +41,19 @@ public abstract class ParticipantMixin {
     abstract String getCommitteeWithCommitteeIfMissing();
     @JsonProperty("Division") abstract String getDivisionName();
     @JsonProperty("District") abstract String getDistrictName();
-    @JsonProperty("Upazila") abstract String getUpazilaName();
-    @JsonProperty("Thana") abstract String getThanaName();
+
+    @JsonProperty("Thana/Upazila")
+    abstract String getThanaSlashUpazila();
+
+    // @JsonProperty("Upazila") abstract String getUpazilaName();
+    // @JsonProperty("Thana") abstract String getThanaName();
     @JsonProperty("Union") abstract String getUnionName();
-    @JsonProperty("City Corporation") abstract String getCitycorporationName();
-    @JsonProperty("Municipality") abstract String getMunicipalityName();
+
+    @JsonProperty("City Corporation/Municipality")
+    abstract String getCitycorporationSlashMunicipality();
+
+    //@JsonProperty("City Corporation") abstract String getCitycorporationName();
+    //@JsonProperty("Municipality") abstract String getMunicipalityName();
     @JsonProperty("Age") abstract int getAge();
     @JsonProperty("Gender") abstract String getGender();
 

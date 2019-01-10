@@ -326,7 +326,6 @@ class ParticipantController extends ParticipantControllerBase {
     }
 
     private Designation getDesignation(NewParticipantDetails newParticipant) {
-        //TODO: Must check after removing extra whitespace and using lower case
         String designationCleanedUp = StringUtils.capitalize(newParticipant.participantDesignation.trim().replaceAll("( )+", " "));
         Designation designation = designationRepository.findByNameIgnoreCase(designationCleanedUp);
         if (designation == null) {

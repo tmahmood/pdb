@@ -16,7 +16,7 @@ import java.util.List;
 @Accessors(chain = true)
 @Data
 @Entity
-@Table(name="events", uniqueConstraints={@UniqueConstraint(columnNames = {"event_name_lower" , "event_date"})})
+@Table(name = "events", uniqueConstraints = {@UniqueConstraint(columnNames = {"event_name_lower", "party_id", "event_date"})})
 public class Event extends AuditModel {
 
     @Id
@@ -68,12 +68,17 @@ public class Event extends AuditModel {
     }
 
     public String getEventFullName() {
-        StringBuilder sb = new StringBuilder(eventName);
-        sb.append("_").append(district.getName()).append("_").append(party.getName());
-        if (!organizer.equals("")) {
-            sb.append("_").append(organizer);
+        try {
+            StringBuilder sb = new StringBuilder(eventName);
+            sb.append("_").append(district.getName()).append("_").append(party.getName());
+            if (!organizer.equals("")) {
+                sb.append("_").append(organizer);
+            }
+            return sb.toString();
+        } catch (NullPointerException ne) {
+            return eventName;
         }
-        return sb.toString();
+
     }
 
 }

@@ -30,6 +30,7 @@ public class ParticipantDBApplication {
         return "forward:/";
     }
 
+    // ...
     @RequestMapping("/user")
     @ResponseBody
     public Map<String, Object> user(Principal user) {

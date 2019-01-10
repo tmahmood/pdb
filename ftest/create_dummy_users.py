@@ -23,7 +23,10 @@ class ParticipantCreateHelper(object):
             if 'eventEndDate' in extra_data:
                 event_data['eventEndDate'] = set_event_date(extra_data['eventEndDate'])
             if 'eventRegion' in extra_data:
-                event_data['eventRegion'] = extra_data['eventRegion']
+                event_data['region'] = extra_data['eventRegion']
+            else:
+                event_data['region'] = 'ROLE_ENTRY_DHAK'
+
         response = req.post(
             f'{self.base_url}api/events/findOrCreate',
             json=event_data, verify=False
