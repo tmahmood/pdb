@@ -1,6 +1,7 @@
 package org.di.participantdb.models;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -39,6 +40,7 @@ public class Event extends AuditModel {
     @Column(name="event_date")
     LocalDate eventDate;
 
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     @Column(name = "event_end_date")
     LocalDate eventEndDate;
 
@@ -65,6 +67,10 @@ public class Event extends AuditModel {
     public void prepare() {
         this.eventName = eventName.trim().replaceAll("( )+", " ");
         this.eventNameLower = eventName.toLowerCase();
+        if (eventEndDate == null) {
+            eventEndDate = eventDate;
+        }
+
     }
 
     public String getEventFullName() {

@@ -129,7 +129,11 @@ public class Participant extends AuditModel implements Serializable {
     }
 
     public String getEventEndDate() {
-        return event.getEventEndDate().toString();
+        try {
+            return event.getEventEndDate().toString();
+        } catch (NullPointerException ne) {
+            return event.getEventDate().toString();
+        }
     }
 
     public Long getParticipantId() {
