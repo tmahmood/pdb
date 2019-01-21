@@ -15,9 +15,10 @@ except ModuleNotFoundError:
 
 ALERT_CLASS = '//*[@class="fixed-top alert alert-danger fade show"]'
 NOTICE_CLASS = '//*[@class="fixed-top alert alert-secondary fade show"]'
-NOTICE_SUCCESS_CLASS = '//*[@class="alert alert-success fade show"]'
+NOTICE_SUCCESS_CLASS = '//*[@class="fixed-top alert alert-success fade show"]'
 PARTICIPANT_ALERT_CLASS = '//*[@class="fixed-bottom alert alert-danger fade show"]'
 PARTICIPANT_NOTICE_SUCCESS_CLASS = '//*[@class="alert alert-secendary fade show"]'
+PARTICIPANT_NOTICE_SUCCESS_CLASS_BOT = '//*[@class="fixed-bottom alert alert-secendary fade show"]'
 
 User = namedtuple('User', 'name pswd')
 

@@ -41,6 +41,7 @@ const initialState = {
         organizationUrl: BASE_URL + '/api/parties/__party_id__/organizations',
         orgs: BASE_URL + "/api/parties/organizations",
         participantApprove: BASE_URL + '/api/participants/__participant_id__/good',
+        participantApproval: BASE_URL + '/api/participants/__participant_id__/approval',
         participantCreate: BASE_URL + '/participants-create',
         participantDelete: BASE_URL + '/api/participants/',
         participantEdit: BASE_URL + "/participants-edit/",
@@ -111,14 +112,15 @@ class App extends React.Component<any, State> {
                                 </DropdownToggle>
                                 <DropdownMenu right>
                                     {this.state.userDetails && this.state.userDetails.roles.indexOf("ROLE_DATA_ENTRY") > -1 &&
-                                    <DropdownItem>
-                                        <NavLink key="newParticipantDetails"
-                                                 activeClassName="active"
-                                                 className="nav-link"
-                                                 to="/participants-create">New
-                                        </NavLink>
-                                    </DropdownItem>}
-                                    <DropdownItem divider/>
+                                    <React.Fragment>
+                                        <DropdownItem>
+                                            <NavLink key="newParticipantDetails"
+                                                     activeClassName="active"
+                                                     className="nav-link"
+                                                     to="/participants-create">New
+                                            </NavLink>
+                                        </DropdownItem>
+                                        <DropdownItem divider/></React.Fragment>}
                                     <DropdownItem>
                                         <NavLink key="participantListing" activeClassName="active"
                                                  className="nav-link" to="/participants-all">All</NavLink>

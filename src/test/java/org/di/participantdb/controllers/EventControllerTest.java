@@ -19,7 +19,7 @@ class EventControllerTest {
 
     @Test
     void testFindOrCreateEvent() {
-        assertTrue(true);
+        assertTrue(false);
     }
 
 }

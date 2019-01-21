@@ -107,6 +107,12 @@ class TestListingParticipants(BaseTestClass):
         for participant in data:
             self.assertIn(participant['region'], 'ROLE_ENTRY_DHAK')
 
+    def test_bd_phone_gen(self):
+        self.phelper.create_a_participant(self.session_dhak, extra_data={"participantPhone": "017625215263,0362726373"})
+        response = self.session_dhak.get(f'{PART_URL}1')
+        participant = response.json()
+        self.assertEqual('=\"+88017625215263,+880362726373\"', participant["phoneWithBDCode"], participant)
+
 
 if __name__ == "__main__":
     unittest.main()

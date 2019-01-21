@@ -47,7 +47,6 @@ class EditParticipant extends BaseParticipantForm {
                 const whatToShow = this.whichFieldsToDisplay(json.committeeName);
                 this.setState({
                     current: {
-                        eventName: json.eventName || '',
                         participantAge: json.age || '',
                         participantApprovalStatus: json.approvalStatus || '',
                         participantCityCorporation: json.citycorporationId || '',

@@ -80,28 +80,6 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         this.setState({ actionType, currentSelectedRow: index, rowSelected: true, });
     };
 
-    public updateRejectedRow = (field: string, note: string) => {
-        const rejected: any = this.state.rejected;
-        let colRejected: any = {};
-        const pid: number = this.state.participants[this.state.currentSelectedRow].participantId;
-        // already rejected?
-        if (pid in this.state.rejected) {
-            colRejected = this.state.rejected[pid].rejected;
-        }
-        // remove if removed
-        if (field in colRejected) {
-            delete colRejected[field];
-        } else {
-            // add this as rejected
-            colRejected[field] = note;
-        }
-        rejected[pid] = {
-            id: pid,
-            rejected: colRejected
-        };
-        this.setState({ rejected });
-    };
-
     // end events
     public fetchData = (state: any, instance: any) => {
         let pageSize: string = state.pageSize;
@@ -209,75 +187,19 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
             }).catch((error) => {
                 this.setState({ loading: false });
             });
-        // find the rejected ones and highlight the rejected fields
-        this.fetchJSONData(this.props.apiLinks.approvals, (json:any) => {
-            const data = json._embedded.approvals;
-            const rejected: any = this.state.rejected;
-            const reviewedBy: any = [];
-            data.forEach((elm: any) => {
-                // add user name who reviewed the data
-                if (reviewedBy.indexOf(elm.userName) < 0) {
-                    reviewedBy.push(elm.userName);
-                }
-                if (elm.participantId in rejected) {
-                    rejected[elm.participantId].rejected[elm.fieldName] = elm.note;
-                } else {
-                    const r: any = {};
-                    r[elm.fieldName] = elm.note;
-                    rejected[elm.participantId] = {
-                        id: elm.participantId,
-                        rejected: r
-                    }
-                }
-            });
-            this.setState({ rejected });
-        });
     }
 
-    public updateSelectedRows = (id: any, isSelected: boolean, to: string) => {
-        const selectedRows = this.state.selectedRows;
-        ParticipantListing.remove(selectedRows.approve, id);
-        ParticipantListing.remove(selectedRows.reject, id);
-        if (isSelected) {
-            if (to === 'approve') {
-                if (selectedRows.approve.indexOf(id) < 0) {
-                    selectedRows.approve.push(id);
-                }
-            } else {
-                if (selectedRows.reject.indexOf(id) < 0) {
-                    selectedRows.reject.push(id);
-                }
-            }
-        }
-        this.setState({ selectedRows });
-    };
 
     /// }}}
     // {{{ states
-    public toggleIsOpen = () => {
-        if (this.state.currentSelectedRow >= 0 && this.props.userDetails.roles.indexOf('ROLE_DATA_ENTRY') < 0) {
-            const pid: number = this.state.participants[this.state.currentSelectedRow].participantId;
-            if (pid in this.state.rejected) {
-                let d:any = {};
-                d[pid] = this.state.rejected[pid];
-                fetch(this.props.apiLinks.updateApprovalStatus, {
-                    body: JSON.stringify(d),
-                    credentials: 'include',
-                    headers: { 'Content-Type': 'application/json' },
-                    method: 'post',
-                })
-                .then(response => {
-                    response.json();
-                    let rejected = this.state.rejected;
-                    delete rejected[pid];
-                    this.setState({ rejected });
-                })
-                .then(json => this.refreshTable());
-            }
-        }
+    onApprovalUpdate = (status: boolean) => {
         this.setState({
             rowSelected: !this.state.rowSelected,
             currentSelectedRow: null,
+        }, () => {
+            if (status) {
+                this.refreshTable();
+            }
         });
     };
 
@@ -477,11 +399,12 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
                 </Row>
             <Row>
             </Row>
-            {this.state.currentSelectedRow !== null && <RejectField show={this.state.rowSelected} toggle={this.toggleIsOpen}
-                                                                    target={this.state.currentSelectedRow} {...this.state.participants[this.state.currentSelectedRow]}
-                                                                    rejected={this.state.rejected} {...this.props}
-                                                                    updateRejectedRow={this.updateRejectedRow}
-                    />}
+            {this.state.currentSelectedRow !== null &&
+            <RejectField {...this.state.participants[this.state.currentSelectedRow]}
+                         {...this.props}
+                         show={this.state.rowSelected}
+                         onApprovalUpdate={this.onApprovalUpdate}
+                         target={this.state.currentSelectedRow}/>}
         </React.Fragment>
     }
 

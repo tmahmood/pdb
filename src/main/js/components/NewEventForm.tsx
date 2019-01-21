@@ -142,7 +142,7 @@ class NewEventForm extends React.Component<any, any> {
         };
         return <React.Fragment>
             <Alert isOpen={state.hasError} color="danger" className="fixed-top">{state.message}</Alert>
-            <Alert isOpen={state.notice.message !== null} color={state.notice.color}>
+            <Alert isOpen={state.notice.message !== null} className="fixed-top" color={state.notice.color}>
                 {state.notice.message}
             </Alert>
             <Alert isOpen={state.resetting} color="secondary">Resetting form, please wait!</Alert>

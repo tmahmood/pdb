@@ -18,6 +18,6 @@ public class ParticipantControllerTest {
 
     @Test
     public void add() {
-        assertTrue(true);
+        fail();
     }
 }

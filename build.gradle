@@ -42,7 +42,7 @@ repositories {
 
 idea {
     module {
-        sourceDirs += file($/build/classes/java/main/org/di/participantdb/models/$)
+        sourceDirs += file($/out/production/classes/generated/org/di/participantdb/models/$)
     }
 }
 
@@ -115,7 +115,7 @@ dependencies {
     compileOnly 'org.projectlombok:lombok:1.18.4'
     annotationProcessor 'org.projectlombok:lombok:1.18.4'
     annotationProcessor 'org.springframework.boot:spring-boot-starter-data-jpa' // needed because the query dsl annotation processor doesn't recognize javax.persistence.Entity
-    implementation "com.querydsl:querydsl-apt:$querydslVersion:jpa" // Magic happens here
+    //implementation "com.querydsl:querydsl-apt:$querydslVersion:jpa" // Magic happens here
     annotationProcessor "com.querydsl:querydsl-apt:$querydslVersion:jpa" // Magic happens here
     //implementation "com.querydsl:querydsl-core:$querydslVersion"
     implementation "com.querydsl:querydsl-jpa:$querydslVersion"

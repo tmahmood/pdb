@@ -8,9 +8,15 @@ import org.di.participantdb.enums.Gender;
 import javax.persistence.*;
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
+import static java.util.stream.Collectors.joining;
+import static java.util.stream.Collectors.toCollection;
 import static javax.persistence.GenerationType.AUTO;
 
 
@@ -271,7 +277,12 @@ public class Participant extends AuditModel implements Serializable {
     }
 
     public String getPhoneWithBDCode() {
-        return "=\"+88" + phone + "\"";
+        List<String> collect = Arrays.asList("=\"",
+                Arrays.stream(phone.split(","))
+                        .map(s -> "+88" + s)
+                        .collect(joining(",")),
+                "\"");
+        return String.join("", collect);
     }
 
     public String getCommitteeWithCommitteeIfMissing() {
