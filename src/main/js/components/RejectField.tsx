@@ -1,7 +1,7 @@
 import * as React from 'react';
-import {Button, ButtonGroup, Popover, PopoverBody, PopoverHeader, Row} from 'reactstrap';
+import {Button, ButtonGroup, Col, Popover, PopoverBody, PopoverHeader, Row, Table} from 'reactstrap';
 import SimpleDate from './SimpleDate';
-import TableGroup from "./TableGroup";
+import ApprovalToolBox from "./ApprovalToolBox";
 
 
 interface IRejectFieldState {
@@ -24,6 +24,12 @@ class RejectField extends React.Component<any, any> {
             .then(json => {
                 this.setState({
                     approvals: json._embedded.approvals
+                }, () => {
+                    let rejected = this.state.rejected;
+                    for (let key in Object.keys(this.state.approvals)) {
+                        let e = this.state.approvals[key];
+                        rejected[e.fieldName] = e.note;
+                    }
                 });
             });
     }
@@ -48,6 +54,11 @@ class RejectField extends React.Component<any, any> {
 
     render() {
         const key = 'participant_details_field_key_' + this.props.participantId + '_';
+        let rejected: any = {};
+        for (let key in Object.keys(this.state.approvals)) {
+            let field = this.state.approvals[key];
+            rejected[field['fieldName']] = true;
+        }
         const dataGroups = [
             {
                 rows: [
@@ -81,11 +92,15 @@ class RejectField extends React.Component<any, any> {
             }
         ].map((group: any, index: number) => {
             return <Row key={key + index}>{group.size.map((size: number, indexInner: number) => {
-                return <TableGroup source={this.props} key={key + '_inner_' + indexInner + '_' + group.rows[indexInner]}
-                                   rows={group.rows[indexInner]} size={size}
-                                   updateRejectedRow={this.updateRejectedRow}
-                                   fixedSize={this.props.fixedSize || false}
-                                   getRejected={this.getRejected}/>
+                return <Col md={this.props.size}>
+                    <Table size="sm" striped={true} bordered={true} className="smallTable">
+                        <tbody>
+                        {group.rows[indexInner] && group.rows[indexInner].map((elm: any) => {
+                            return this.renderApprovalToolBox(elm[0], elm[1], elm[2], elm[3] || null);
+                        })}
+                        </tbody>
+                    </Table>
+                </Col>
             })
             }</Row>
         });
@@ -102,11 +117,22 @@ class RejectField extends React.Component<any, any> {
                     <ButtonGroup>
                         {this.ifRowSelectedAndUserNotDataEntry() &&
                         <Button size="sm" onClick={this.toggleIsOpen} color="success">Save</Button>}
-                        <Button size="sm" onClick={this.toggleClose} color="danger">Cancel</Button>
+                        <Button size="sm" onClick={this.toggleClose} color="danger">Close</Button>
                     </ButtonGroup>
                 </PopoverBody>
             </Popover>
         );
+    }
+
+    public renderApprovalToolBox(caption: any, field: any, hasAction: any, view?: any) {
+        return <ApprovalToolBox caption={caption}
+                                whichField={field}
+                                withAction={hasAction}
+                                source={this.props}
+                                updateRejectedRow={this.updateRejectedRow}
+                                rejected={this.state.rejected}
+                                approvals={this.state.approvals}
+                                view={view || null}/>
     }
 
     ifRowSelectedAndUserNotDataEntry = () => {

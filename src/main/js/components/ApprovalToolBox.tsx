@@ -8,10 +8,7 @@ class ApprovalToolBox extends React.Component<any, any> {
     }
 
     public rejected() {
-        if(this.props.rejected != null) {
-            return this.props.whichField in this.props.rejected;
-        }
-        return false;
+        return this.props.whichField in this.props.rejected;
     }
 
     public handleRejectButtonClick(target:any) {

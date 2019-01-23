@@ -10,12 +10,13 @@ class TableGroup extends React.Component<any, any> {
 
     public renderApprovalToolBox(caption: any, field: any, hasAction: any, view?: any) {
         return <ApprovalToolBox caption={caption}
-            whichField={field}
-            withAction={hasAction}
-            source={this.props.source}
-            updateRejectedRow={this.props.updateRejectedRow}
-            rejected={this.props.getRejected()}
-            view={view || null} />
+                                whichField={field}
+                                withAction={hasAction}
+                                source={this.props.source}
+                                updateRejectedRow={this.props.updateRejectedRow}
+                                rejected={this.props.rejected}
+                                approvals={this.props.approvals}
+                                view={view || null}/>
     }
 
     public render() {
