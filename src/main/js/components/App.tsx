@@ -113,7 +113,7 @@ class App extends React.Component<any, State> {
                                 <DropdownMenu right>
                                     {this.state.userDetails && this.state.userDetails.roles.indexOf("ROLE_DATA_ENTRY") > -1 &&
                                     <React.Fragment>
-                                        <DropdownItem>
+                                        <DropdownItem tag="div">
                                             <NavLink key="newParticipantDetails"
                                                      activeClassName="active"
                                                      className="nav-link"
@@ -121,22 +121,22 @@ class App extends React.Component<any, State> {
                                             </NavLink>
                                         </DropdownItem>
                                         <DropdownItem divider/></React.Fragment>}
-                                    <DropdownItem>
+                                    <DropdownItem tag="div">
                                         <NavLink key="participantListing" activeClassName="active"
                                                  className="nav-link" to="/participants-all">All</NavLink>
                                     </DropdownItem>
-                                    <DropdownItem>
+                                    <DropdownItem tag="div">
                                         <NavLink key="participantListing" activeClassName="active"
                                                  className="nav-link"
                                                  to="/participants-pending">Pending Participants</NavLink>
                                     </DropdownItem>
-                                    <DropdownItem>
+                                    <DropdownItem tag="div">
                                         <NavLink key="trash" activeClassName="active"
                                                  className="nav-link"
                                                  to="/participants-trash">Trash</NavLink>
                                     </DropdownItem>
                                     <DropdownItem divider/>
-                                    <DropdownItem>
+                                    <DropdownItem tag="div">
                                         <NavLink key="report" activeClassName="active"
                                                  className="nav-link"
                                                  to="/participants-report">Report</NavLink>
@@ -148,7 +148,7 @@ class App extends React.Component<any, State> {
                                     Events
                                 </DropdownToggle>
                                 <DropdownMenu right>
-                                    <DropdownItem>
+                                    <DropdownItem tag="div">
                                         <NavLink key="newEventDetails"
                                                  activeClassName="active"
                                                  className="nav-link"
