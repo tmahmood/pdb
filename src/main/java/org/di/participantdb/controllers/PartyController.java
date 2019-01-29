@@ -17,75 +17,10 @@ import java.util.ArrayList;
 import lombok.Data;
 
 
-@Data
-class PartyOrgs {
-    String name;
-    List<String> organizations;
-}
 
-@Data
-class RetPartyOrgs {
-    long id;
-    HashMap<String, Long>organizations;
-}
-
-
-/// grrr
 @Controller    // This means that this class is a Controller
 @RequestMapping(path="/api/parties")
 public class PartyController {
-    private PartyRepository partyRepository;
-    private OrganizationRepository organizationRepository;
-
-
-    @PostMapping(path="/addWithOrgs")
-    public @ResponseBody List<Party> add(@RequestBody List<PartyOrgs> allData) {
-        List<Party> parties = new ArrayList<Party>();
-        for (PartyOrgs newOrg : allData) {
-            Party party = partyRepository.findByName(newOrg.getName());
-            if (party == null) {
-                party = new Party();
-                party.setName(newOrg.getName());
-                partyRepository.save(party);
-            }
-            System.out.println(newOrg.getOrganizations());
-            for (String orgName : newOrg.getOrganizations()) {
-                Organization org = organizationRepository.findByNameAndParty(orgName, party);
-                if (org == null) {
-                    org = new Organization();
-                    org.setName(orgName);
-                    org.setParty(party);
-                    organizationRepository.save(org);
-                }
-            }
-            parties.add(party);
-        }
-        return parties;
-    }
-
-    @CrossOrigin
-    @GetMapping(path="/withOrgs")
-    public @ResponseBody HashMap<String, List<String>> getOrganizations() {
-        HashMap<String, List<String>> result = new HashMap<String, List<String>>();
-        Iterable<Organization> organizations = organizationRepository.findAll();
-        for (Organization org : organizations) {
-            String partyName = org.getParty().getName();
-            if (!result.containsKey(partyName)) {
-                result.put(partyName, new ArrayList<>());
-            }
-            List<String> ar = result.get(partyName);
-            ar.add(org.getName());
-        }
-        return result;
-    }
-
-
-    @Autowired
-    public PartyController(PartyRepository partyRepository, OrganizationRepository organizationRepository) {
-        this.partyRepository = partyRepository;
-        this.organizationRepository = organizationRepository;
-    }
-
 
 }
 

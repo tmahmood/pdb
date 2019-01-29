@@ -168,23 +168,19 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         }))
     }
 
-    public fetchJSONData(url: string, onReceive:any) {
-        return fetch(url, { credentials: 'include' })
-            .then(response => response.json())
-            .then(json => onReceive(json));
-    }
-
     public loadPageData(url: string) {
         this.setState({ participants: null });
         // first load participants
-        this.fetchJSONData(url, (json: any) => {
+        fetch(url, {credentials: 'include'})
+            .then(response => response.json())
+            .then((json: any) => {
                 this.setState({
                     loading: false, pageDetails: json.page,
                     pages: json.page.totalPages,
                     participants: json._embedded.participants,
                     totalItems: json.page.totalElements
                 });
-            }).catch((error) => {
+            }).catch(() => {
                 this.setState({ loading: false });
             });
     }
