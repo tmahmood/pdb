@@ -135,9 +135,9 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         const filters = this.getFiltering();
         let url: string = '';
         if (this.props.pending) {
-            url = `${this.props.apiLinks.participantExportPending}?filter=${filters}`;
+            url = `${this.props.apiLinks.participantExportPending}?filter=${filters}&search=${this.state.searchString}`;
         } else {
-            url = `${this.props.apiLinks.participantExportAll}?filter=${filters}`;
+            url = `${this.props.apiLinks.participantExportAll}?filter=${filters}&search=${this.state.searchString}`;
         }
         window.open(url, '_blank');
     };

@@ -47,12 +47,17 @@ public class ParticipantExportController extends ParticipantControllerBase {
         }
     }
 
-    @Transactional(readOnly=true)
-    @RequestMapping(value = "/all", method = RequestMethod.GET)
-    public void getAllForUser(Principal user, @Param("filter") Optional<String> filter, HttpServletResponse response, Optional<String> search) throws IOException {
+    void updateResponse(HttpServletResponse response) {
+
         response.addHeader("Content-Type", "application/csv");
         response.addHeader("Content-Disposition", "attachment; filename=all.csv");
         response.setCharacterEncoding("UTF-8");
+    }
+
+    @Transactional(readOnly=true)
+    @RequestMapping(value = "/all", method = RequestMethod.GET)
+    public void getAllForUser(Principal user, @Param("filter") Optional<String> filter, HttpServletResponse response, Optional<String> search) throws IOException {
+        updateResponse(response);
         Optional<BooleanExpression> conditions = getResponseEntity(user, filter, false, false, search);
         Iterable<Participant> participants = participantRepository.findAll(conditions.orElse(null));
         generateCSVFromResult(participants, response.getWriter());
@@ -61,9 +66,7 @@ public class ParticipantExportController extends ParticipantControllerBase {
     @Transactional(readOnly=true)
     @RequestMapping(value = "/pending", method = RequestMethod.GET)
     public void getPendingForUser(Principal user, @Param("filter") Optional<String> filter, HttpServletResponse response, Optional<String> search) throws IOException {
-        response.addHeader("Content-Type", "application/csv");
-        response.addHeader("Content-Disposition", "attachment; filename=all.csv");
-        response.setCharacterEncoding("UTF-8");
+        updateResponse(response);
         Optional<BooleanExpression> conditions = getResponseEntity(user, filter, true, false, search);
         if(!conditions.isPresent())  {
             throw new IOException();
