@@ -40,3 +40,4 @@ __tests__/*.pyc
 out/
 venv/
 lib/
+keystore
