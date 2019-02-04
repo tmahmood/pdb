@@ -34,6 +34,9 @@
       "node"
     ]
   },
+  "resolutions": {
+    "terser": "3.14.1"
+  },
   "dependencies": {
     "babel-core": "^6.26.3",
     "base64-js": "^1.3.0",
