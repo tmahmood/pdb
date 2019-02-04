@@ -44,13 +44,13 @@ class RegionSelector extends React.Component<any, IRegionSelector> {
     public render() {
         return <React.Fragment>
             <Col md={6}>
-                <Select multi={true} onChange={this.updateDistrictSelection} options={this.state.divisions}
+                <Select isMulti={true} onChange={this.updateDistrictSelection} options={this.state.divisions}
                         placeholder={this.props.placeholder} value={this.props.filters.divisions}
-                        removeSelected={true}/></Col>
+                        hideSelectedOptions={true}/></Col>
             <Col md={6}>
-                <Select multi={true} onChange={(value: any) => this.props.updateFilter('districts', value)}
+                <Select isMulti={true} onChange={(value: any) => this.props.updateFilter('districts', value)}
                         options={this.state.districts} placeholder={this.props.placeholder}
-                        value={this.props.filters.districts} removeSelected={true}/></Col>
+                        value={this.props.filters.districts} hideSelectedOptions={true}/></Col>
         </React.Fragment>
 
     }
