@@ -282,6 +282,9 @@ class ParticipantController extends ParticipantControllerBase {
         // find event name and date from given event information, names are supposed
         // to be unique and of similar format
         Participant participant = makeParticipantWithRequiredFields(newParticipant, participantId, user);
+        //
+        participant.setRoleName(newParticipant.participantRoleName)
+                .setRegion(getRegionFromAuthority(getAuthorities(user)));
         /*
         Designation can be created on the fly, so we check if the Designation
         exist in the database or not. Create if it does not exists
@@ -296,12 +299,9 @@ class ParticipantController extends ParticipantControllerBase {
                     );
         });
         // Organization can be created as same as Designation
-        participant
-                .setWard(newParticipant.participantWard)
+        participant.setWard(newParticipant.participantWard)
                 .setParty(participant.getOrganization().getParty())
-                .setInstituteName(newParticipant.participantWhichCommittee)
-                .setRoleName(newParticipant.participantRoleName)
-                .setRegion(getRegionFromAuthority(getAuthorities(user)));
+                .setInstituteName(newParticipant.participantWhichCommittee);
         thanaRepository.findById(newParticipant.participantThana).ifPresent(participant::setThana);
         unionRepository.findById(newParticipant.participantUnion).ifPresent(participant::setUnion);
         // if Participant is non-party, no need to go through rest of the process

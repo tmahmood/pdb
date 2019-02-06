@@ -8,7 +8,7 @@ interface ISearchState {
 
 
 const initialState = {
-    searchString: localStorage.getItem("search") || ''
+    searchString: ''
 }
 
 class SearchByAnything extends React.Component<any, ISearchState> {

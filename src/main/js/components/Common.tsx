@@ -58,12 +58,15 @@ const DefaultEventFormState = () => {
             organizer: '',
         },
         hasError: false,
-        notice: {color: "secendary", message: ''},
+        notice: {color: "secondary", message: ''},
         selectedValues: {},
         whatChanged: 'all',
         promises: '',
         resetting: false,
-        selectedOptions: {}
+        selectedOptions: {},
+        teams: [{}],
+        parties: [{}],
+        districts: [{}]
     };
 };
 

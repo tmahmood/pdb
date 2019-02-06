@@ -17,7 +17,6 @@ class NewEventForm extends React.Component<any, any> {
         let val = field_value;
         const c = this.state.current;
         const s = this.state.selectedValues;
-        let selectedOptions = this.state.selectedOptions;
         let whatChanged = '';
         if (val === undefined) {
             c[field.target.name] = field.target.value;
@@ -26,13 +25,57 @@ class NewEventForm extends React.Component<any, any> {
             c[field] = val;
             whatChanged = field;
         }
-        selectedOptions[whatChanged] = opt;
+        s[whatChanged] = opt;
         this.setState({
             current: c,
             whatChanged,
             selectedValues: s,
-            selectedOptions: selectedOptions,
+            selectedOptions: s,
         });
+    };
+
+    public getRequiredPromises(props: any) {
+        return [
+            this.getPromise(props.apiLinks.teams, "teams", (team: any) => {
+                return {label: team.teamName, value: team.roleName}
+            }),
+            this.getPromise(props.apiLinks.parties, "parties", (party: any) => {
+                return {
+                    label: party.name,
+                    value: party._links.self.href
+                }
+            }),
+            this.getPromise(props.apiLinks.districts, "districts", (district: any) => {
+                return {
+                    label: district.name,
+                    value: district._links.self.href
+                }
+            })
+        ];
+    }
+
+    public getPromise(url: string, field: string, optFunc: any) {
+        return fetch(url, {credentials: 'include'})
+            .then(response => response.json())
+            .then(json => {
+                let listing = json._embedded[field];
+                let options = Object.keys(listing).map(key => optFunc(listing[key]));
+                this.setState({
+                    [field]: options
+                });
+            });
+    }
+
+
+    public componentDidMount() {
+        let promises = this.getRequiredPromises(this.props);
+        Promise.all(promises)
+            .then(() => {
+                this.forceUpdate();
+                this.setState({
+                    loaded: true
+                });
+            });
     };
 
     render() {
@@ -53,27 +96,17 @@ class NewEventForm extends React.Component<any, any> {
             layout: [
                 {
                     fields: [
-                        {caption: "Event", field: "eventName", fieldType: "text", value: state.current.eventName},
                         {
+                            caption: "Event", field: "eventName", fieldType: "text", value: state.current.eventName,
+                            hintText: <small>Enter ONLY the event name, no need to add party/district/organizer</small>
+                        }, {
                             caption: 'Team',
-                            changeCondition: () => {
-                                return ['all'].indexOf(state.whatChanged) >= 0;
-                            },
                             clearable: true,
                             field: 'roleName',
                             fieldType: 'select',
-                            optionFunc: (team: any) => {
-                                return {
-                                    label: team.teamName,
-                                    value: team.roleName
-                                }
-                            },
-                            source: () => {
-                                return props.apiLinks.teams
-                            },
-                            value: state.current.roleName,
+                            options: this.state.teams,
+                            value: state.selectedValues.roleName,
                         }
-
                     ], size: [6, 6]
                 },
                 {
@@ -83,53 +116,29 @@ class NewEventForm extends React.Component<any, any> {
                             field: "eventDate",
                             fieldType: "date",
                             value: state.current.eventDate
-                        },
-                        {
+                        }, {
                             caption: "Event End Date",
                             field: "eventEndDate",
                             fieldType: "date",
                             value: state.current.eventEndDate
                         },
                     ], size: [6, 6]
-                },
-                {
+                }, {
                     fields: [
                         {
                             caption: 'District',
-                            changeCondition: () => {
-                                return ['all'].indexOf(state.whatChanged) >= 0;
-                            },
                             clearable: true,
                             field: 'district',
                             fieldType: 'select',
-                            optionFunc: (district: any) => {
-                                return {
-                                    label: district.name,
-                                    value: district._links.self.href
-                                }
-                            },
-                            source: () => {
-                                return props.apiLinks.districts
-                            },
-                            value: state.current.district,
+                            options: state.districts,
+                            value: state.selectedValues.district,
                         }, {
                             caption: 'Party',
-                            changeCondition: () => {
-                                return ['all'].indexOf(state.whatChanged) >= 0;
-                            },
                             clearable: true,
                             field: 'party',
                             fieldType: 'select',
-                            optionFunc: (party: any) => {
-                                return {
-                                    label: party.name,
-                                    value: party._links.self.href
-                                }
-                            },
-                            source: () => {
-                                return props.apiLinks.parties
-                            },
-                            value: state.current.party,
+                            options: state.parties,
+                            value: state.selectedValues.party,
                         }, {
                             caption: "Organizer",
                             field: "organizer",
