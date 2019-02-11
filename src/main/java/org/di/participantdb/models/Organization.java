@@ -29,7 +29,7 @@ public class Organization extends AuditModel {
     String name;
 
     @ManyToOne
-    @JsonIgnoreProperties({"organizations", "getOrganizations"})
+    @JsonIgnoreProperties({"organizations", "organization", "participants", "participant"})
     @JoinColumn(name="party_id", referencedColumnName="id")
     private Party party;
 

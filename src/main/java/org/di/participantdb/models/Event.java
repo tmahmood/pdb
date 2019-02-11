@@ -87,4 +87,8 @@ public class Event extends AuditModel {
 
     }
 
+    public String toString() {
+        return getEventFullName();
+    }
+
 }

@@ -101,5 +101,6 @@ export const initialState: IParticipantListingState = {
     participants: null,
     totalItems: 0,
     editing: false,
+    searchString: '',
 };
 

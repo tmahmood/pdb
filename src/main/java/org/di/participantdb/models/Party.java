@@ -29,7 +29,7 @@ public class Party extends AuditModel {
     String name;
 
     @JsonProperty("organizations")
-    @JsonIgnoreProperties({"party", "getParty"})
+    @JsonIgnoreProperties({"party", "participants"})
     @OneToMany(mappedBy = "party", targetEntity = Organization.class, cascade = CascadeType.ALL)
     private List<Organization> organizations;
 }
