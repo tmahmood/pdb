@@ -88,6 +88,7 @@ class ParticipantController extends ParticipantControllerBase {
     private final CitycorporationRepository citycorporationRepository;
     private final MunicipalityRepository municipalityRepository;
     private final ParticipantlogRepository participantlogRepository;
+    private final SkipConditionRepository skipConditionRepository;
     private final HashMap<HttpStatus, String> approvalStatusMessages;
 
     private QParticipant qParticipant = QParticipant.participant;
@@ -113,6 +114,7 @@ class ParticipantController extends ParticipantControllerBase {
                                  ThanaRepository thanaRepository,
                                  CitycorporationRepository citycorporationRepository,
                                  MunicipalityRepository municipalityRepository,
+                                 SkipConditionRepository skipConditionRepository,
                                  ParticipantResourceAssembler participantResourceAssembler) {
         this.participantRepository = participantRepository;
         this.approvalRepository = approvalRepository;
@@ -129,6 +131,7 @@ class ParticipantController extends ParticipantControllerBase {
         this.thanaRepository = thanaRepository;
         this.citycorporationRepository = citycorporationRepository;
         this.municipalityRepository = municipalityRepository;
+        this.skipConditionRepository = skipConditionRepository;
         this.participantResourceAssembler = participantResourceAssembler;
 
         approvalStatusMessages = new HashMap<>();
@@ -370,6 +373,8 @@ class ParticipantController extends ParticipantControllerBase {
     private Participant makeParticipantWithRequiredFields(NewParticipantDetails newParticipant, Long participantId, Principal user) {
         Participant participant = new Participant();
         int approvalStatus = 1;
+        // we want to skip approval status depending on user role
+        //Set<String> authorities = getAuthorities(user);
         participant.setApprovalStatus(approvalStatus);
         if (participantId != null) { // are we editing
             Optional<Participant> p = participantRepository.findById(participantId);
@@ -395,7 +400,6 @@ class ParticipantController extends ParticipantControllerBase {
                 .setGender(newParticipant.participantGender)
                 .setEmail(newParticipant.participantEmail)
                 .setPhone(newParticipant.participantPhone);
-
         divisionRepository.findById(newParticipant.participantDivision).ifPresent(participant::setDivision);
         districtRepository.findById(newParticipant.participantDistrict).ifPresent(participant::setDistrict);
         return participant;

@@ -5,11 +5,13 @@ truncate pdb.designations cascade;
 truncate pdb.events cascade;
 truncate pdb.participantlogs cascade;
 truncate pdb.participants cascade;
+truncate pdb.skip_conditions cascade;
 ALTER SEQUENCE pdb.participant_seq RESTART WITH 1;
 ALTER SEQUENCE pdb.event_seq RESTART WITH 1;
 ALTER SEQUENCE pdb.designation_seq RESTART WITH 1;
 ALTER SEQUENCE pdb.organization_seq RESTART WITH 1;
 ALTER SEQUENCE pdb.participantlog_seq RESTART WITH 1;
+ALTER SEQUENCE pdb.skip_conditions_seq RESTART WITH 1;
 EOF
 )
 echo "$QUERY";
