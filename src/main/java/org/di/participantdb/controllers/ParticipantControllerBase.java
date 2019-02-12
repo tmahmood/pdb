@@ -153,6 +153,9 @@ public class ParticipantControllerBase {
     }
 
     private BooleanExpression getSearchCondition(String keyword) {
+        if (keyword == "") {
+            return null;
+        }
         QParticipant qParticipant = QParticipant.participant;
         return qParticipant.name.likeIgnoreCase("%" + keyword.toLowerCase() + "%")
                 .or(qParticipant.event.eventName.likeIgnoreCase("%" + keyword.toLowerCase() + "%"))
@@ -185,7 +188,11 @@ public class ParticipantControllerBase {
         conditionList.add(checkDeleted);
         UserTypeDetect detectUserType = UserTypeDetect.findUserType(authorities);
         detectUserType.listingCondition(conditionList, pending, userEqualsTo);
-        search.ifPresent(s -> conditionList.add(getSearchCondition(s)));
+        search.ifPresent(s -> {
+            if (!s.equals("")) {
+                conditionList.add(getSearchCondition(s));
+            }
+        });
         return buildFinalQuery(conditionList);
     }
 
