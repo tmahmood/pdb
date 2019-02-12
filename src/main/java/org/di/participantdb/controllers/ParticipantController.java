@@ -283,7 +283,7 @@ class ParticipantController extends ParticipantControllerBase {
         // to be unique and of similar format
         Participant participant = makeParticipantWithRequiredFields(newParticipant, participantId, user);
         //
-        participant.setRoleName(newParticipant.participantRoleName)
+        participant.setRoleName(newParticipant.event.getRoleName())
                 .setRegion(getRegionFromAuthority(getAuthorities(user)));
         /*
         Designation can be created on the fly, so we check if the Designation
