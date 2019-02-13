@@ -21,6 +21,7 @@ class TestApprovingParticipants(BaseTestClass):
     def _do_approval_things(self, req, req_next, from_level, after_level, should_fail=False):
         # create a participant
         response, p, pid = self.phelper.create_a_participant(self.session_bari)
+        print(p)
         purl = f"{PART_URL}{pid}"
         # patch the participant to current level we need the participant to have
         response = self.session_admin.patch(purl, json={"approvalStatus": from_level})

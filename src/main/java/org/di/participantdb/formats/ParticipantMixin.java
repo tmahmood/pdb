@@ -18,7 +18,7 @@ import java.util.Date;
         "District",
         "City Corporation/Municipality",
         "Thana/Upazila", "Institute Name",
-        "Union", "Ward",
+        "Union/Ward",
         "Age", "Gender", "Phone", "Email"
 })
 @JsonAutoDetect(getterVisibility = JsonAutoDetect.Visibility.NONE)
@@ -44,6 +44,9 @@ public abstract class ParticipantMixin {
 
     @JsonProperty("Thana/Upazila")
     abstract String getThanaSlashUpazila();
+
+    @JsonProperty("Union/Ward")
+    abstract String getUnionSlashWard();
 
     // @JsonProperty("Upazila") abstract String getUpazilaName();
     // @JsonProperty("Thana") abstract String getThanaName();

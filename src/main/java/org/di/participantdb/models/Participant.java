@@ -250,7 +250,7 @@ public class Participant extends AuditModel implements Serializable {
     }
 
 
-    public String combineNames(String n1, String n2) {
+    private String combineNames(String n1, String n2) {
         StringBuilder toReturn = new StringBuilder();
         if (n1 != null && n2 != null) {
             toReturn.append(n1).append("/").append(n2);
@@ -275,6 +275,14 @@ public class Participant extends AuditModel implements Serializable {
                 upazila != null ? upazila.getName() : null
         );
     }
+
+    public String getUnionSlashWard() {
+        return combineNames(
+                ward,
+                union != null ? union.getName() : null
+        );
+    }
+
 
     public String getPhoneWithBDCode() {
         List<String> collect = Arrays.asList("=\"",
