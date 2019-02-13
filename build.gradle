@@ -42,7 +42,7 @@ repositories {
 
 idea {
     module {
-        sourceDirs += file($/out/production/classes/generated/org/di/participantdb/models/$)
+        sourceDirs += file($/build/generated/sources/annotationProcessor/java/main/org/di/participantdb/models/$)
     }
 }
 

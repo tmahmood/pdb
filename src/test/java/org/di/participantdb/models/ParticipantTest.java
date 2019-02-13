@@ -13,6 +13,6 @@ class ParticipantTest {
     void getPhoneWithBDCode() {
         Participant participant = new Participant();
         participant.setPhone("0171173823623,32389238932");
-        assertEquals("+880171173823623,+88389238932", participant.getPhoneWithBDCode());
+        assertEquals("=\"+880171173823623,+8832389238932\"", participant.getPhoneWithBDCode());
     }
 }
