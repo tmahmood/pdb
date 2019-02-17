@@ -36,6 +36,26 @@ def compare_results(url, for_whom, count):
     return jsn, result_str
 
 
+class UserRelevantParticipant(object):
+
+    def __init__(self, user, password, team, region):
+        self.session = requests.Session()
+        self.user = user
+        self.password = password
+        self.team = team
+        self.region = region
+
+    def login(self):
+        self.session.post(
+            BASE_URL + 'login',
+            data={"username": self.user, "password": self.password},
+            verify=False
+        )
+
+    def __del__(self):
+        self.session.close()
+
+
 class BaseTestClass(unittest.TestCase):
     """
     base test class

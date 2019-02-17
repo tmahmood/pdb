@@ -24,9 +24,10 @@ class ParticipantCreateHelper(object):
                 event_data['eventEndDate'] = set_event_date(extra_data['eventEndDate'])
             if 'eventRegion' in extra_data:
                 event_data['region'] = extra_data['eventRegion']
+            if 'participantRoleName' in extra_data:
+                event_data['roleName'] = extra_data['participantRoleName']
             else:
                 event_data['region'] = 'ROLE_ENTRY_DHAK'
-
         response = req.post(
             f'{self.base_url}api/events/findOrCreate',
             json=event_data, verify=False
@@ -62,8 +63,8 @@ class ParticipantCreateHelper(object):
 
     def create_participants_for_team(self, req, team, n=1):
         """create n number of participants"""
-        teamrole = {'participantRoleName': team}
-        return self.create_participants(req, n, teamrole)
+        team_role = {'participantRoleName': team}
+        return self.create_participants(req, n, team_role)
 
 
 def main():

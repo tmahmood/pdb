@@ -87,7 +87,6 @@ class TestApprovingParticipants(BaseTestClass):
             zip([int(pid)], [{'rejected': {
                 'ward': 'Check WRD',
                 'gender': 'Check GNDR'
-
             }}]))
         response = self.session_wyc_dhak.post(
             url, json.dumps(data),
@@ -102,8 +101,3 @@ class TestApprovingParticipants(BaseTestClass):
             note_data = response.json()
             self.assertIn(note_data['note'], ['Check WRD', 'Check GNDR'])
             self.assertIn(note_data['fieldName'], ['ward', 'gender'])
-
-    def test_approval_notes(self):
-        """we need better way to handle rejections (LOL)"""
-        pass
-
