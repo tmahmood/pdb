@@ -162,8 +162,11 @@ class BaseParticipantForm extends React.Component<any, any> {
     // display fields according to a set of rules.
     // we'll display all the fields anyway. So this will be removed
     public whichFieldsToDisplay(currentCommittee: string) {
-        if (currentCommittee in this.state.visibilityConditions) {
-            return this.state.visibilityConditions[currentCommittee];
+
+        if (currentCommittee !== undefined) {
+            if (currentCommittee in this.state.visibilityConditions) {
+                return this.state.visibilityConditions[currentCommittee];
+            }
         }
         return SHOW_DIV | SHOW_DIS;
     }

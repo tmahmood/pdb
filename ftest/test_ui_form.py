@@ -1,6 +1,9 @@
 from time import sleep
 
-from selenium.common.exceptions import NoSuchElementException
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.common.exceptions import NoSuchElementException, TimeoutException
 
 try:
     from common import BASE_URL, UI_PENDING_PARTICIPANTS, UI_ALL_PARTICIPANTS, UI_CREATE_PARTICIPANT
@@ -96,14 +99,21 @@ class TestUiForm(TestUserInterface):
         self.driver.get(UI_PENDING_PARTICIPANTS)
         pth = "id('ParticipantEditBtn0')"
         self.driver.find_element_by_xpath(pth).click()
-        elm = self.driver.find_element_by_xpath('id("participantAge")')
-        elm.clear()
-        elm.send_keys(43)
+        try:
+            elm = WebDriverWait(driver=self.driver, timeout=10) \
+                .until(EC.presence_of_element_located((By.ID, "participantAge")))
+            elm.clear()
+            elm.send_keys(43)
+        except TimeoutException:
+            self.fail("Timeout occurred")
         self.driver.find_element_by_xpath(
             '//button[@class="btn btn-success btn-lg"]'
         ).click()
-        sleep(5)
-        elm = self.driver.find_element_by_xpath(
-            "/html/body/div/div/div/div/div[4]/div/div/div[1]/div[2]/div[1]/div/div[22]/span"
-        )
-        self.assertEqual('43', elm.text)
+        sleep(3)
+        XP = "/html/body/div/div/div/div/div[4]/div/div/div[1]/div[2]/div[1]/div/div[22]/span"
+        try:
+            elm = WebDriverWait(driver=self.driver, timeout=10) \
+                .until(EC.presence_of_element_located((By.XPATH, XP)))
+            self.assertEqual('43', elm.text)
+        except TimeoutException:
+            self.fail("Timeout occurred")
