@@ -16,7 +16,7 @@ class TestSkipApprovalByCondition(BaseTestClass):
     def test_jump_condition(self):
         """jump conditions"""
         # get all skipping conditions
-        data = {"skipLevel": 1, "forRole": "ROLE_DHAK_ENTRY", "toLevel": 3}
+        data = {"skipLevel": 1, "forRole": "ROLE_ENTRY_DHAK", "toLevel": 3}
         url = f'{BASE_URL}api/skipConditions'
         condition = self.session_dhak.post(url, json=data).json()
         url = f'{BASE_URL}api/skipConditions'
@@ -24,10 +24,11 @@ class TestSkipApprovalByCondition(BaseTestClass):
         self.assertEqual(conditions['_embedded']['skipConditions'][0], condition)
 
     def test_approval_condition_follow(self):
-        data = {"skipLevel": 1, "forRole": "ROLE_DHAK_ENTRY", "toLevel": 3}
+        data = {"skipLevel": 1, "forRole": "ROLE_ENTRY_DHAK", "toLevel": 3}
         url = f'{BASE_URL}api/skipConditions'
         _ = self.session_mngt.post(url, json=data).json()
         # condition is created now lets try it
-        self.phelper.create_a_participant(self.session_dhak)
+        r, participant, pid = self.phelper.create_a_participant(self.session_dhak)
+        self.assertEqual(participant['approvalStatus'], 3)
         participant = self.session_dhak.get(f'{PART_URL}1').json()
         self.assertEqual(participant['approvalStatus'], 3)

@@ -296,6 +296,11 @@ class ParticipantController extends ParticipantControllerBase {
         }
         participant.setRoleName(roleName)
                 .setRegion(getRegionFromAuthority(getAuthorities(user)));
+        // update approval status
+        participant.setApprovalStatus(
+                determineApprovalStatus(
+                        participant.getRegion(), participant.getApprovalStatus()
+                ));
         /*
         Designation can be created on the fly, so we check if the Designation
         exist in the database or not. Create if it does not exists
@@ -386,7 +391,7 @@ class ParticipantController extends ParticipantControllerBase {
             // TODO we need to log all the changes
             participant.setUserName(user.getName());
         }
-        if (participantId != null && (approvalStatus == 0 || approvalStatus == 1 || approvalStatus == 2)) {
+        if (participantId != null && approvalStatus <= 2) {
             participant.setApprovalStatus(2);
         } else {
             participant.setApprovalStatus(1);
@@ -403,6 +408,16 @@ class ParticipantController extends ParticipantControllerBase {
         divisionRepository.findById(newParticipant.participantDivision).ifPresent(participant::setDivision);
         districtRepository.findById(newParticipant.participantDistrict).ifPresent(participant::setDistrict);
         return participant;
+    }
+
+    protected int determineApprovalStatus(String roleName, int currentApprovalStatus) {
+        // check
+        // determineApprovalStatus(user, participant.);
+        List<SkipCondition> shouldBeOneSkipCondition = skipConditionRepository.findByForRoleAndSkipLevel(roleName, currentApprovalStatus);
+        if (shouldBeOneSkipCondition.isEmpty()) {
+            return currentApprovalStatus;
+        }
+        return shouldBeOneSkipCondition.get(0).getToLevel();
     }
 
     private void logParticipantEntry(NewParticipantDetails newParticipant) {

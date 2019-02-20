@@ -10,7 +10,10 @@ import javax.persistence.*;
 @Accessors(chain = true)
 @Data
 @Entity
-@Table(name = "skip_conditions")
+@Table(
+        name = "skip_conditions",
+        uniqueConstraints = {@UniqueConstraint(columnNames = {"for_role", "skip_level"})}
+)
 public class SkipCondition extends AuditModel {
 
     @Column(name = "for_role")
