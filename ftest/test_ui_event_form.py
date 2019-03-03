@@ -174,6 +174,18 @@ class TestUiEventForm(TestUserInterface):
         elm = self.driver.find_element_by_xpath(ALERT_CLASS)
         self.assertEqual("Event with same name and date exists, Please check.", elm.text)
 
+    def test_duplicate_event_region_wise_handling(self):
+        # what should happen when we enter same event twice
+        self._fill_event_form(User('region_dhak', 'khad_entry'), TEST_EVENT)
+        self._fill_event_form(User('region_bari', 'irab_entry'), TEST_EVENT)
+        #
+        self._fill_event_form(User('region_dhak', 'khad_entry'), TEST_EVENT)
+        elm = self.driver.find_element_by_xpath('id("eventName")')
+        #
+        self.assertEqual(TEST_EVENT['eventName'], elm.get_attribute('value'))
+        elm = self.driver.find_element_by_xpath(ALERT_CLASS)
+        self.assertEqual("Event with same name and date exists, Please check.", elm.text)
+
     def test_event_user_isolation(self):
         # event for one region should not be visible to other region
         self._fill_event_form(User('region_dhak', 'khad_entry'), TEST_EVENT)

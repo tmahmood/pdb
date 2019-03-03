@@ -17,7 +17,7 @@ import java.util.List;
 @Accessors(chain = true)
 @Data
 @Entity
-@Table(name = "events", uniqueConstraints = {@UniqueConstraint(columnNames = {"event_name_lower", "party_id", "event_date"})})
+@Table(name = "events", uniqueConstraints = {@UniqueConstraint(columnNames = {"event_name_lower", "party_id", "event_date", "region"})})
 public class Event extends AuditModel {
 
     @Id
