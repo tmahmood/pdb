@@ -73,6 +73,7 @@ public class Participant extends AuditModel implements Serializable {
     Division division;
 
     @ManyToOne
+    @JsonIgnoreProperties({"district", "unions"})
     @JoinColumn(name="upazila_id", referencedColumnName = "id")
     Upazila upazila;
 
@@ -81,14 +82,17 @@ public class Participant extends AuditModel implements Serializable {
     private Thana thana;
 
     @ManyToOne
+    @JsonIgnoreProperties({"district"})
     @JoinColumn(name="municipality_id", referencedColumnName = "id")
     Municipality municipality;
 
     @ManyToOne
+    @JsonIgnoreProperties({"district"})
     @JoinColumn(name="citycorporation_id", referencedColumnName = "id")
     private Citycorporation citycorporation;
 
     @ManyToOne
+    @JsonIgnoreProperties({"district"})
     @JoinColumn(name="union_id", referencedColumnName = "id")
     private Union union;
 

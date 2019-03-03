@@ -52,7 +52,7 @@ public class Division implements Serializable {
     private String name;
 
     @OneToMany(mappedBy="division", targetEntity=District.class, cascade=CascadeType.ALL)
-    @JsonIgnoreProperties({"division", "getDivision"})
+    @JsonIgnoreProperties({"division", "events"})
     @JsonProperty("districts")
     private List<District> districts;
 
