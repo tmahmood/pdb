@@ -29,6 +29,7 @@ import {
     THAN, UNIN, UPZL, USER,
     WARD
 } from "./consts_participant_listing";
+import {type} from "os";
 
 
 class ParticipantListing extends React.Component<any, IParticipantListingState> {
@@ -408,7 +409,11 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         let keys = Object.keys(this.state.filters);
         for (let i in keys) {
             let v = this.state.filters[keys[i]];
-            if(v !== '' && v !== undefined && (v.hasOwnProperty('length') && v.length > 0)) {
+            if (typeof v == "object") {
+                if (v.hasOwnProperty('length') && v.length > 0) {
+                    return "primary";
+                }
+            } else if (v !== '' && v !== undefined) {
                 return "primary";
             }
         }
