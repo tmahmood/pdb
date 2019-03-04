@@ -40,7 +40,7 @@ class TestUserInterface(BaseTestClass):
         super(TestUserInterface, self).setUp()
         # login using selenium
         options = Options()
-        options.add_argument("-headless")
+        # options.add_argument("-headless")
         self.driver = webdriver.Firefox(options=options)
 
     def tearDown(self):

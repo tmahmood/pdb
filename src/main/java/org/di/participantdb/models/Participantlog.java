@@ -1,18 +1,22 @@
 package org.di.participantdb.models;
 
-import com.google.common.io.BaseEncoding;
 import lombok.Data;
-import org.hibernate.annotations.Type;
+import lombok.EqualsAndHashCode;
+import lombok.experimental.Accessors;
 
 import javax.persistence.*;
 
-import java.io.UnsupportedEncodingException;
+import java.nio.charset.StandardCharsets;
+import java.util.Optional;
 
+import static com.google.common.io.BaseEncoding.*;
 import static javax.persistence.GenerationType.AUTO;
 
 
-
+@EqualsAndHashCode(callSuper = true)
 @Entity
+@Data
+@Accessors(chain = true)
 @Table(name="participantlogs")
 public class Participantlog extends AuditModel{
 
@@ -22,25 +26,22 @@ public class Participantlog extends AuditModel{
     @Column(name = "id", updatable = false, nullable = false)
     private long id;
 
+    private String userName;
+
     private String participantData;
+
+    private String action;
+    private long participantId;
 
     public String getParticipantData() {
         if (id < 1318) {
             return participantData;
         }
-
-        try {
-            String txt = new String(BaseEncoding.base64().decode(participantData), "UTF-8");
-            return txt;
-        } catch (UnsupportedEncodingException e) {
-            e.printStackTrace();
-        }
-        return "";
+        return new String(base64().decode(participantData), StandardCharsets.UTF_8);
     }
 
     public void setParticipantData(String participantData) {
-
-        String encodedData = BaseEncoding.base64().encode(participantData.getBytes());
-        this.participantData = encodedData;
+        this.participantData = base64().encode(participantData.getBytes());
     }
+
 }

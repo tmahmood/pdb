@@ -9,6 +9,7 @@ import lombok.Data;
 import org.di.participantdb.models.*;
 import org.di.participantdb.models.Participant;
 import org.di.participantdb.repositories.*;
+import org.di.participantdb.services.ParticipantLogService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.rest.webmvc.RepositoryRestController;
 import org.springframework.hateoas.Resource;
@@ -31,6 +32,7 @@ class ApprovalController {
 
     private final ParticipantRepository participantRepository;
     private final ApprovalRepository approvalRepository;
+    private ParticipantLogService participantLogService;
 
     @GetMapping(path="/")
     public ResponseEntity<?> getForCurrentUser(Principal user) {
@@ -77,7 +79,15 @@ class ApprovalController {
         return approvalIds;
     }
 
+    @Autowired
+    public ApprovalController(ParticipantRepository participantRepository, ApprovalRepository approvalRepository, ParticipantLogService participantLogService) {
+        this.participantRepository = participantRepository;
+        this.approvalRepository = approvalRepository;
+        this.participantLogService = participantLogService;
+    }
+
     private Long saveApproval(boolean status, Participant p, String note, String fieldName, Principal user) {
+        participantLogService.log(null, user, "REJECTED", p.getId());
         try {
             Approval approval = new Approval(user.getName(), note, fieldName, p);
             approvalRepository.save(approval);
@@ -92,11 +102,5 @@ class ApprovalController {
             e.printStackTrace();
             return -1L;
         }
-    }
-
-    @Autowired
-    public ApprovalController(ParticipantRepository participantRepository, ApprovalRepository approvalRepository) {
-        this.participantRepository = participantRepository;
-        this.approvalRepository = approvalRepository;
     }
 }

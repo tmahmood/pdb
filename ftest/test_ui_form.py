@@ -97,9 +97,11 @@ class TestUiForm(TestUserInterface):
         self._login('region_dhak', 'khad_entry')
         self.do_entry_things(extra_data={'eventRegion': 'ROLE_ENTRY_DHAK'})
         self.driver.get(UI_PENDING_PARTICIPANTS)
-        pth = "id('ParticipantEditBtn0')"
-        self.driver.find_element_by_xpath(pth).click()
         try:
+            pth = "id('ParticipantEditBtn0')"
+            WebDriverWait(driver=self.driver, timeout=10) \
+                .until(EC.presence_of_element_located((By.ID, "ParticipantEditBtn0"))) \
+                .click()
             elm = WebDriverWait(driver=self.driver, timeout=10) \
                 .until(EC.presence_of_element_located((By.ID, "participantAge")))
             elm.clear()

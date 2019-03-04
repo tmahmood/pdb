@@ -5,15 +5,13 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.querydsl.core.Tuple;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQuery;
-import lombok.*;
-import lombok.experimental.Accessors;
 import org.apache.commons.lang3.StringUtils;
 import org.di.participantdb.UserTypeDetect;
 import org.di.participantdb.assembler.ParticipantResourceAssembler;
-import org.di.participantdb.enums.Gender;
 import org.di.participantdb.models.*;
 import org.di.participantdb.models.QParticipant;
 import org.di.participantdb.repositories.*;
+import org.di.participantdb.services.ParticipantLogService;
 import org.di.participantdb.usertypedetect.ManagerUser;
 import org.di.participantdb.usertypedetect.TeamLeaderUser;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,32 +41,6 @@ import java.util.stream.Collectors;
 import static org.springframework.hateoas.mvc.ControllerLinkBuilder.linkTo;
 import static org.springframework.hateoas.mvc.ControllerLinkBuilder.methodOn;
 
-@Accessors(chain = true)
-@Data
-class NewParticipantDetails {
-    public Event event;
-    public String participantName;
-    public String participantDesignation;
-    public String participantEmail;
-    public String participantPhone;
-    public Gender participantGender;
-    public int participantAge;
-    public Long participantPartyId;
-    public String participantOrganization;
-    public String participantCommittee;
-    public String participantWhichCommittee;
-    public long participantDivision;
-    public long participantDistrict;
-    public long participantUpazila;
-    public String whichAdministration;
-    public long participantMunicipality;
-    public long participantCityCorporation;
-    public long participantUnion;
-    public String participantRoleName;
-    public long participantThana;
-    public String participantWard;
-}
-
 @Controller
 @RestResource
 @RequestMapping(path = "/api/participants")
@@ -90,6 +62,7 @@ class ParticipantController extends ParticipantControllerBase {
     private final ParticipantlogRepository participantlogRepository;
     private final SkipConditionRepository skipConditionRepository;
     private final HashMap<HttpStatus, String> approvalStatusMessages;
+    private final ParticipantLogService participantLogService;
 
     private QParticipant qParticipant = QParticipant.participant;
 
@@ -115,7 +88,7 @@ class ParticipantController extends ParticipantControllerBase {
                                  CitycorporationRepository citycorporationRepository,
                                  MunicipalityRepository municipalityRepository,
                                  SkipConditionRepository skipConditionRepository,
-                                 ParticipantResourceAssembler participantResourceAssembler) {
+                                 ParticipantLogService participantLogService, ParticipantResourceAssembler participantResourceAssembler) {
         this.participantRepository = participantRepository;
         this.approvalRepository = approvalRepository;
         this.participantlogRepository = participantlogRepository;
@@ -132,6 +105,7 @@ class ParticipantController extends ParticipantControllerBase {
         this.citycorporationRepository = citycorporationRepository;
         this.municipalityRepository = municipalityRepository;
         this.skipConditionRepository = skipConditionRepository;
+        this.participantLogService = participantLogService;
         this.participantResourceAssembler = participantResourceAssembler;
 
         approvalStatusMessages = new HashMap<>();
@@ -162,6 +136,7 @@ class ParticipantController extends ParticipantControllerBase {
         HashMap<Long, String> approvalIds = new HashMap<>();
         // go through all the approvals
         participantIds.forEach((participantId) -> {
+            participantLogService.log(null, user, "APPROVED", participantId);
             HttpStatus k = approveParticipant(participantId, approvalRepository, user);
             approvalIds.put(participantId, approvalStatusMessages.get(k));
         });
@@ -199,6 +174,7 @@ class ParticipantController extends ParticipantControllerBase {
     @RestResource
     @RequestMapping(path = "/{id}/good", method = RequestMethod.GET)
     public ResponseEntity<?> goodParticipant(Principal user, @PathVariable("id") Long id) {
+        participantLogService.log(null, user, "APPROVED", id);
         HttpStatus k = approveParticipant(id, approvalRepository, user);
         return returnResponse(k);
     }
@@ -281,7 +257,8 @@ class ParticipantController extends ParticipantControllerBase {
     Participant add(@RequestBody NewParticipantDetails newParticipant,
                     @RequestParam(name = "participantId", required = false) Long participantId,
                     Principal user) {
-        logParticipantEntry(newParticipant);
+        participantLogService.log(newParticipant, user, participantId == null ? "NEW" : "UPDATE");
+
         // find event name and date from given event information, names are supposed
         // to be unique and of similar format
         Participant participant = makeParticipantWithRequiredFields(newParticipant, participantId, user);
@@ -410,7 +387,7 @@ class ParticipantController extends ParticipantControllerBase {
         return participant;
     }
 
-    protected int determineApprovalStatus(String roleName, int currentApprovalStatus) {
+    private int determineApprovalStatus(String roleName, int currentApprovalStatus) {
         // check
         // determineApprovalStatus(user, participant.);
         List<SkipCondition> shouldBeOneSkipCondition = skipConditionRepository.findByForRoleAndSkipLevel(roleName, currentApprovalStatus);
@@ -418,19 +395,6 @@ class ParticipantController extends ParticipantControllerBase {
             return currentApprovalStatus;
         }
         return shouldBeOneSkipCondition.get(0).getToLevel();
-    }
-
-    private void logParticipantEntry(NewParticipantDetails newParticipant) {
-        ObjectMapper mapper = new ObjectMapper();
-        //Object to JSON in String
-        try {
-            String jsonInString = mapper.writeValueAsString(newParticipant);
-            Participantlog participantLog = new Participantlog();
-            participantLog.setParticipantData(jsonInString);
-            participantlogRepository.save(participantLog);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
     }
 
     @Transactional(readOnly = true)
