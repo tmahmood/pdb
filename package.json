@@ -51,7 +51,7 @@
     "react-router": "^4.3.1",
     "react-router-dom": "^4.2.2",
     "react-select": "^2.3.0",
-    "react-table": "^6.8.6",
+    "react-table": "6.8.6",
     "reactjs_dynamic_form": "^0.0.32",
     "reactstrap": "^5.0.0-beta.3",
     "text-encoder-lite": "^1.0.1"
