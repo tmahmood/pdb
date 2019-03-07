@@ -26,7 +26,7 @@ TEST_EVENT = {
     'eventName': 'A new event',
     'eventDate': '2014-04-01',
     'eventEndDate': '2014-04-02',
-    'roleName': 'Narir Joy e Sobar Joy',
+    'roleName': 'ROLE_TEAM_NJSJ',
     'district': 'Dhaka',
     'party': 'Al',
     'organizer': 'DI'
@@ -36,8 +36,28 @@ TEST_EVENT_ANOTHER = {
     'eventName': 'Another new event',
     'eventDate': '2014-04-01',
     'eventEndDate': '2014-04-02',
-    'roleName': 'Narir Joy e Sobar Joy',
+    'roleName': 'ROLE_TEAM_NJSJ',
     'district': 'Barishal',
+    'party': 'Al',
+    'organizer': 'DI'
+}
+
+TEST_EVENT_DIS1 = {
+    'eventName': 'A new event',
+    'eventDate': '2014-06-01',
+    'eventEndDate': '2014-06-02',
+    'roleName': 'ROLE_TEAM_NJSJ',
+    'district': 'Chattogram North',
+    'party': 'Al',
+    'organizer': 'DI'
+}
+
+TEST_EVENT_DIS2 = {
+    'eventName': 'A new event',
+    'eventDate': '2014-06-01',
+    'eventEndDate': '2014-06-02',
+    'roleName': 'ROLE_TEAM_NJSJ',
+    'district': 'Chattogram South',
     'party': 'Al',
     'organizer': 'DI'
 }
@@ -162,6 +182,14 @@ class TestUiEventForm(TestUserInterface):
         self._fill_event_form(User('region_dhak', 'khad_entry'), test_event)
         test_event['party'] = 'BNP'
         self._fill_event_form(User('region_dhak', 'khad_entry'), test_event, login=False)
+        elm = self.driver.find_element_by_xpath(NOTICE_SUCCESS_CLASS)
+        self.assertIsNotNone(elm)
+
+    def test_event_with_same_name_and_date_same_party_different_district(self):
+        # what should happen when we enter same event twice
+        test_event = {**TEST_EVENT_DIS1}
+        self._fill_event_form(User('region_dhak', 'khad_entry'), TEST_EVENT_DIS1)
+        self._fill_event_form(User('region_dhak', 'khad_entry'), TEST_EVENT_DIS2, login=False)
         elm = self.driver.find_element_by_xpath(NOTICE_SUCCESS_CLASS)
         self.assertIsNotNone(elm)
 
