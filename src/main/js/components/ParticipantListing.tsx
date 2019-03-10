@@ -74,8 +74,12 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         this.setState({ showColumns });
     };
 
-    public checkField = (whichField: number) => { return (whichField & this.state.showColumns) === whichField; } 
-    public showSearchFilterSelection = () => { this.setState({ selectingFilter: !this.state.selectingFilter, }); }
+    public checkField = (whichField: number) => {
+        return (whichField & this.state.showColumns) === whichField;
+    };
+    public showSearchFilterSelection = () => {
+        this.setState({selectingFilter: !this.state.selectingFilter,});
+    };
 
     public showReviewWindow = (index:number, actionType:string) => {
         this.setState({ actionType, currentSelectedRow: index, rowSelected: true, });
@@ -210,7 +214,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         return list;
     }
 
-    public onMarkAsApprovedClick = (event:any) => {
+    public onMarkAsApprovedClick = () => {
         fetch(this.props.apiLinks.markAllApproved, {
             body: JSON.stringify(this.state.participants.map((p:any)=> p.participantId)),
             credentials: 'include',
@@ -218,7 +222,6 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
             method: 'post',
         })
         .then(response => response.json())
-        .then(json => this.refreshTable());
     };
 
     // }}}

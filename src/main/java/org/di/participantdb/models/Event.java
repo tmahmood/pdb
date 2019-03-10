@@ -16,6 +16,13 @@ import java.util.List;
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @Data
+@NamedEntityGraph(
+        name = "event-entity-graph-with-district-party",
+        attributeNodes = {
+                @NamedAttributeNode("district"),
+                @NamedAttributeNode("party"),
+        }
+)
 @Entity
 @Table(name = "events", uniqueConstraints = {@UniqueConstraint(
         columnNames = {"event_name_lower", "party_id", "event_date", "region", "district_id"})}
@@ -57,7 +64,7 @@ public class Event extends AuditModel {
 
     private String endNote;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     @JsonIgnoreProperties({"events"})
     @JoinColumn(name = "district_id", referencedColumnName = "id")
     private District district;

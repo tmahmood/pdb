@@ -17,6 +17,7 @@ UI_PENDING_PARTICIPANTS = f'{BASE_URL}participants-pending'
 UI_TRASHED_PARTICIPANTS = f'{BASE_URL}participants-trash'
 UI_REPORT_PARTICIPANTS = f'{BASE_URL}participants-report'
 UI_CREATE_EVENT_FORM = f'{BASE_URL}events-create'
+UI_EVENTS_LIST = f'{BASE_URL}events-all'
 
 ResponseEnt = namedtuple("ResponseEnt", ["response", "participant", "participant_id"])
 

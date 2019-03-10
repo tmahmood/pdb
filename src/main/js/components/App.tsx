@@ -3,6 +3,7 @@ import {RouteComponentProps, StaticContext} from 'react-router';
 import {BrowserRouter as Router, NavLink, Redirect, Route} from 'react-router-dom';
 import {Container, Nav, Navbar, NavbarBrand, NavItem} from 'reactstrap';
 
+import EventListing from './EventListing';
 import NewEntryForm from './NewEntryForm';
 import ParticipantListing from './ParticipantListing';
 import User from './User';
@@ -156,6 +157,10 @@ class App extends React.Component<any, State> {
                                         </NavLink>
                                     </DropdownItem>
                                     <DropdownItem divider/>
+                                    <DropdownItem tag="div">
+                                        <NavLink key="eventListing" activeClassName="active"
+                                                 className="nav-link" to="/events-all">All</NavLink>
+                                    </DropdownItem>
                                 </DropdownMenu>
                             </UncontrolledDropdown>
                         </Nav>
@@ -187,6 +192,8 @@ class App extends React.Component<any, State> {
                                        render={this.editParticipant(parent)}/>
                                 <Route path={"/events-create"}
                                        render={this.newEvent(parent)}/>
+                                <Route path={"/events-all"}
+                                       render={this.eventListing(parent)}/>
                             </div>}
                     </Container>
                 </div>
@@ -212,6 +219,10 @@ class App extends React.Component<any, State> {
 
     private newEntryForm(parent: this): ((props: RouteComponentProps<any, StaticContext>) => React.ReactNode) | undefined {
         return (props: any) => <NewEntryForm {...parent.state} {...props} />;
+    }
+
+    private eventListing(parent: this): ((props: RouteComponentProps<any, StaticContext>) => React.ReactNode) | undefined {
+        return (props: any) => <EventListing {...parent.state} {...props} />;
     }
 
     private trash(parent: this): ((props: RouteComponentProps<any, StaticContext>) => React.ReactNode) | undefined {
