@@ -55,6 +55,8 @@ public class Event extends AuditModel {
     @Column(name = "organizer")
     private String organizer;
 
+    private String endNote;
+
     @ManyToOne
     @JsonIgnoreProperties({"events"})
     @JoinColumn(name = "district_id", referencedColumnName = "id")
@@ -81,6 +83,9 @@ public class Event extends AuditModel {
             sb.append("_").append(district.getName()).append("_").append(party.getName());
             if (!organizer.equals("")) {
                 sb.append("_").append(organizer);
+            }
+            if (!endNote.equals("")) {
+                sb.append("_").append(endNote);
             }
             return sb.toString();
         } catch (NullPointerException ne) {

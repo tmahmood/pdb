@@ -56,6 +56,7 @@ const DefaultEventFormState = () => {
             district: '',
             party: '',
             organizer: '',
+            endNote: ''
         },
         hasError: false,
         notice: {color: "secondary", message: ''},

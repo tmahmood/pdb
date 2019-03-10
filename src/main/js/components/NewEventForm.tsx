@@ -121,7 +121,7 @@ class NewEventForm extends React.Component<any, any> {
                             field: "eventEndDate",
                             fieldType: "date",
                             value: state.current.eventEndDate
-                        },
+                        }
                     ], size: [6, 6]
                 }, {
                     fields: [
@@ -139,13 +139,23 @@ class NewEventForm extends React.Component<any, any> {
                             fieldType: 'select',
                             options: state.parties,
                             value: state.selectedValues.party,
-                        }, {
+                        }
+                    ], size: [6, 6]
+                }, {
+                    fields: [
+                        {
                             caption: "Organizer",
                             field: "organizer",
                             fieldType: "text",
                             value: state.current.organizer
+                        }, {
+                            caption: "End Note",
+                            field: "endNote",
+                            fieldType: "text",
+                            value: state.current.endNote,
+                            hintText: <small>Episode/Stage etc; optional</small>
                         },
-                    ], size: [4, 4, 4]
+                    ], size: [6, 6]
                 }
             ]
         };
