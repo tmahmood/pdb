@@ -192,8 +192,6 @@ class App extends React.Component<any, State> {
                                        render={this.editParticipant(parent)}/>
                                 <Route path={"/events-create"}
                                        render={this.newEvent(parent)}/>
-                                <Route path={"/events-all"}
-                                       render={this.eventListing(parent)}/>
                             </div>}
                     </Container>
                 </div>
