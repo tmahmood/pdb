@@ -69,7 +69,7 @@ public class Event extends AuditModel {
     @JoinColumn(name = "district_id", referencedColumnName = "id")
     private District district;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "party_id", referencedColumnName = "id")
     private Party party;
 
@@ -85,8 +85,8 @@ public class Event extends AuditModel {
     }
 
     public String getEventFullName() {
+        StringBuilder sb = new StringBuilder(eventName);
         try {
-            StringBuilder sb = new StringBuilder(eventName);
             sb.append("_").append(district.getName()).append("_").append(party.getName());
             if (!organizer.equals("")) {
                 sb.append("_").append(organizer);
@@ -94,11 +94,9 @@ public class Event extends AuditModel {
             if (!endNote.equals("")) {
                 sb.append("_").append(endNote);
             }
-            return sb.toString();
-        } catch (NullPointerException ne) {
-            return eventName;
+        } catch (NullPointerException ignored) {
         }
-
+        return sb.toString();
     }
     public String toString() {
         return getEventFullName();
