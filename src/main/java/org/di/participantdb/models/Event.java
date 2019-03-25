@@ -25,7 +25,7 @@ import java.util.List;
 )
 @Entity
 @Table(name = "events", uniqueConstraints = {@UniqueConstraint(
-        columnNames = {"event_name_lower", "party_id", "event_date", "region", "district_id"})}
+        columnNames = {"event_name_lower", "party_id", "event_date", "region", "district_id", "end_note"})}
 )
 public class Event extends AuditModel {
 
@@ -62,6 +62,7 @@ public class Event extends AuditModel {
     @Column(name = "organizer")
     private String organizer;
 
+    @Column(name = "end_note")
     private String endNote;
 
     @ManyToOne(fetch = FetchType.EAGER)
