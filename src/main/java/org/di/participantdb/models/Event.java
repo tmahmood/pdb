@@ -29,31 +29,27 @@ import java.util.List;
 )
 public class Event extends AuditModel {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO, generator = "GEN_EVENT")
-    @SequenceGenerator(name = "GEN_EVENT", sequenceName = "event_seq", allocationSize=1)
-    @Column(name = "id", insertable=false, updatable = false)
-    private long id;
-
-    @Column(name="event_name")
+    @Column(name = "event_name")
     String eventName;
-
-    @Column(name="event_name_lower")
+    @Column(name = "event_name_lower")
     String eventNameLower;
+    @Column(name = "event_date")
+    LocalDate eventDate;
 
     @OneToMany(mappedBy = "event", targetEntity = Participant.class, cascade = CascadeType.ALL)
     @JsonIgnoreProperties({"event"})
     @JsonProperty("participants")
     List<Participant> participants;
-
-    @Column(name="event_date")
-    LocalDate eventDate;
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO, generator = "GEN_EVENT")
+    @SequenceGenerator(name = "GEN_EVENT", sequenceName = "event_seq", allocationSize = 1)
+    @Column(name = "id", insertable = false, updatable = false)
+    private long id;
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     @Column(name = "event_end_date")
     LocalDate eventEndDate;
-
-    @Column(name="role_name")
+    @Column(name = "role_name")
     private String roleName;
 
     @Column(name = "region")
@@ -99,6 +95,7 @@ public class Event extends AuditModel {
         }
         return sb.toString();
     }
+
     public String toString() {
         return getEventFullName();
     }
