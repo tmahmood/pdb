@@ -12,7 +12,7 @@ const EventListing = (props: any) => {
     let [pages, setPages] = useState(1);
     useEffect(() => {
         setLoading(true);
-        fetch(props.apiLinks.eventsByRegion)
+        fetch(props.apiLinks.eventsByRegion, {credentials: "include"})
             .then(response => response.json())
             .then(data => setEvents(data._embedded.events))
             .then(() => setLoading(false));
@@ -42,14 +42,14 @@ const EventListing = (props: any) => {
                               fieldValue={(data: any) => data.name}/>
         </ErrorBoundary>)
     });
+
     return (
         <Row className="addSomeSpace">
             <Col md={12}>
                 <ErrorBoundary>
                     <ReactTable data={events} className="-highlight"
-                                loading={loading} columns={cols} pages={pages}
-                                style={{height: "600px"}}
-                                defaultPageSize={limit} onFetchData={this.fetchData} manual={true}
+                                loading={loading} style={{height: "600px"}}
+                                manual={true}
                     />
                 </ErrorBoundary>
             </Col>
