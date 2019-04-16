@@ -27,8 +27,10 @@ public class ParticipantLogService {
 
     public void log(NewParticipantDetails newParticipant, Principal user, String action, Long participantId) {
         ObjectMapper mapper = new ObjectMapper();
-        //Object to JSON in String
-        newParticipant.event = eventRepository.findById(newParticipant.event.getId()).get();
+        if (newParticipant != null) {
+            //Object to JSON in String
+            newParticipant.event = eventRepository.findById(newParticipant.event.getId()).get();
+        }
         Participantlog participantLog = new Participantlog();
         try {
             String jsonInString = mapper.writeValueAsString(newParticipant);
