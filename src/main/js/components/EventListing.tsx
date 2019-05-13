@@ -3,7 +3,6 @@ import {useEffect, useState} from "react";
 import {Col, Row} from "reactstrap";
 import ErrorBoundary from "./ErrorBoundary";
 import ReactTable from "react-table";
-import FetchTextFromUrl from "./FetchTextFromUrl";
 
 const EventListing = (props: any) => {
     let [events, setEvents] = useState([]);
@@ -20,7 +19,7 @@ const EventListing = (props: any) => {
 
     let cols = [];
     cols.push({Header: 'Id', width: 80, Cell: (cellInfo: any) => cellInfo.original._links.self.href.split('/').pop()});
-    cols.push({Header: 'Event Name', accessor: 'eventName', width: 440});
+    cols.push({Header: 'Event Name', width: 440, accessor: 'eventFullName'});
     cols.push({
         Header: 'Team', width: 180, accessor: 'roleName',
         Cell: (cellInfo: any) => cellInfo.value == null ? '' : cellInfo.value.replace("ROLE_TEAM_", '')
@@ -28,26 +27,14 @@ const EventListing = (props: any) => {
     cols.push({Header: 'Event Date', width: 120, accessor: 'eventDate'});
     cols.push({Header: 'Event End Date', width: 120, accessor: 'eventEndDate'});
     cols.push({Header: 'Organizer', width: 80, accessor: 'organizer'});
-    cols.push({
-        Header: 'Party', width: 80,
-        Cell: (cellInfo: any) => (<ErrorBoundary>
-            <FetchTextFromUrl url={cellInfo.original._links.party.href}
-                              fieldValue={(data: any) => data.name}/>
-        </ErrorBoundary>)
-    });
-    cols.push({
-        Header: 'District', width: 80,
-        Cell: (cellInfo: any) => (<ErrorBoundary>
-            <FetchTextFromUrl url={cellInfo.original._links.district.href}
-                              fieldValue={(data: any) => data.name}/>
-        </ErrorBoundary>)
-    });
+    cols.push({Header: 'Party', width: 80, accessor: 'party.name'});
+    cols.push({Header: 'District', width: 80, accessor: 'district.name'});
 
     return (
         <Row className="addSomeSpace">
             <Col md={12}>
                 <ErrorBoundary>
-                    <ReactTable data={events} className="-highlight"
+                    <ReactTable data={events} className="-highlight" columns={cols}
                                 loading={loading} style={{height: "600px"}}
                                 manual={true}
                     />

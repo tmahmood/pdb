@@ -1,24 +1,22 @@
 package org.di.participantdb.repositories;
 
+import org.di.participantdb.models.EventDetailsProjection;
 import org.di.participantdb.models.Party;
 import org.springframework.data.repository.CrudRepository;
 
 
 import org.di.participantdb.models.Event;
-import org.di.participantdb.models.Participant;
 
-import java.time.DateTimeException;
 import java.time.LocalDate;
-import java.util.Date;
 import java.util.List;
 import org.springframework.data.repository.query.Param;
+import org.springframework.data.rest.core.annotation.RepositoryRestResource;
 import org.springframework.data.rest.core.annotation.RestResource;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.lang.NonNull;
-import org.springframework.lang.NonNullApi;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
+
 
 public interface EventRepository extends CrudRepository<Event, Long> {
 

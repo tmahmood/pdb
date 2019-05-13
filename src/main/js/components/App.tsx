@@ -13,6 +13,7 @@ import DropdownMenu from "reactstrap/lib/DropdownMenu";
 import DropdownItem from "reactstrap/lib/DropdownItem";
 import {UncontrolledDropdown} from "reactstrap/lib/Uncontrolled";
 import NewEventForm from "./NewEventForm";
+import ParticipantCategoryView from "./ParticipantCategoryView";
 
 const BASE_URL = '';
 const LOCATION_URL = '';
@@ -43,6 +44,7 @@ const initialState = {
         orgs: BASE_URL + "/api/parties/organizations",
         participantApprove: BASE_URL + '/api/participants/__participant_id__/good',
         participantApproval: BASE_URL + '/api/participants/__participant_id__/approval',
+        participantCategoryAttendance: BASE_URL + '/api/participantCategory/search/attendance',
         participantCreate: BASE_URL + '/participants-create',
         participantDelete: BASE_URL + '/api/participants/',
         participantEdit: BASE_URL + "/participants-edit/",
@@ -142,6 +144,16 @@ class App extends React.Component<any, State> {
                                                  className="nav-link"
                                                  to="/participants-report">Report</NavLink>
                                     </DropdownItem>
+                                    {this.state.userDetails &&
+                                    (this.state.userDetails.roles.indexOf("ROLE_ADMIN") > -1 ||
+                                        this.state.userDetails.roles.indexOf("ROLE_MANAGER") > -1)
+                                    &&
+                                    <DropdownItem tag="div">
+                                        <NavLink key="participantCategoryAttendance"
+                                                 className="nav-link" to="/participant-category-attendance">
+                                            Attendance by category
+                                        </NavLink>
+                                    </DropdownItem>}
                                 </DropdownMenu>
                             </UncontrolledDropdown>
                             <UncontrolledDropdown nav inNavbar>
@@ -192,6 +204,10 @@ class App extends React.Component<any, State> {
                                        render={this.editParticipant(parent)}/>
                                 <Route path={"/events-create"}
                                        render={this.newEvent(parent)}/>
+                                <Route path={"/participant-category-attendance"}
+                                       render={this.participantCategoryAttendance(parent)}/>
+                                <Route path={"/events-all"}
+                                       render={this.eventListing(parent)}/>
                             </div>}
                     </Container>
                 </div>
@@ -233,6 +249,10 @@ class App extends React.Component<any, State> {
 
     private participantListingAll(parent: this): ((props: RouteComponentProps<any, StaticContext>) => React.ReactNode) | undefined {
         return (props: any) => <ParticipantListing {...parent.state} {...props} />;
+    }
+
+    private participantCategoryAttendance(parent: this): ((props: RouteComponentProps<any, StaticContext>) => React.ReactNode) | undefined {
+        return (props: any) => <ParticipantCategoryView {...parent.state} {...props} />;
     }
 }
 

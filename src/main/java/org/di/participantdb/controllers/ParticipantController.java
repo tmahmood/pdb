@@ -59,7 +59,6 @@ class ParticipantController extends ParticipantControllerBase {
     private final ThanaRepository thanaRepository;
     private final CitycorporationRepository citycorporationRepository;
     private final MunicipalityRepository municipalityRepository;
-    private final ParticipantlogRepository participantlogRepository;
     private final SkipConditionRepository skipConditionRepository;
     private final HashMap<HttpStatus, String> approvalStatusMessages;
     private final ParticipantLogService participantLogService;
@@ -78,7 +77,6 @@ class ParticipantController extends ParticipantControllerBase {
                                  OrganizationRepository organizationRepository,
                                  PartyRepository partyRepository,
                                  CommitteeRepository committeeRepository,
-                                 ParticipantlogRepository participantlogRepository,
                                  ApprovalRepository approvalRepository,
                                  DivisionRepository divisionRepository,
                                  DistrictRepository districtRepository,
@@ -91,7 +89,6 @@ class ParticipantController extends ParticipantControllerBase {
                                  ParticipantLogService participantLogService, ParticipantResourceAssembler participantResourceAssembler) {
         this.participantRepository = participantRepository;
         this.approvalRepository = approvalRepository;
-        this.participantlogRepository = participantlogRepository;
         this.eventRepository = eventRepository;
         this.designationRepository = designationRepository;
         this.organizationRepository = organizationRepository;
