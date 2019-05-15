@@ -2,6 +2,8 @@ package org.di.participantdb.controllers;
 
 
 import com.querydsl.core.Tuple;
+import com.querydsl.core.types.Expression;
+import com.querydsl.core.types.dsl.Expressions;
 import com.querydsl.jpa.impl.JPAQuery;
 import lombok.Data;
 import lombok.experimental.Accessors;
@@ -31,9 +33,10 @@ import static org.springframework.hateoas.mvc.ControllerLinkBuilder.linkTo;
 @Data
 class ParticipantAttendance {
     String name;
-    String categoryName;
     String phone;
     String partyName;
+    boolean masterTrainer;
+    boolean fellow;
     Long attendance;
 }
 
@@ -54,33 +57,33 @@ public class ParticipantCategoryController {
     }
 
     @RestResource
-    @RequestMapping(path = "/api/participantCategory/search/attendance", produces = {MediaType.APPLICATION_JSON_VALUE})
+    @RequestMapping(path = "/api/participantCategories/search/attendance", produces = {MediaType.APPLICATION_JSON_VALUE})
     @ResponseBody
     ResponseEntity<Resources<Resource<ParticipantAttendance>>> findAttendance() {
         JPAQuery<?> query = new JPAQuery<Void>(em);
         JPAQuery<Tuple> tupleJPAQuery = query.from(qParticipantCategory)
-                .select(qParticipant.name, qParticipantCategory.categoryName, qParticipantCategory.phone,
-                        qParticipant.party.name, qParticipantCategory.count())
-                .join(qParticipant)
-                .on(
-                        qParticipant.phone.eq(qParticipantCategory.phone)
-                )
-                .groupBy(qParticipant.name, qParticipantCategory.categoryName,
+                .select(qParticipantCategory.name, qParticipantCategory.masterTrainer, qParticipantCategory.fellow,
+                        qParticipantCategory.phone, qParticipant.party.name, qParticipantCategory.count())
+                .join(qParticipant).on(
+                        qParticipantCategory.phone.eq(qParticipant.phone.prepend("+88")))
+                .groupBy(qParticipantCategory.name, qParticipantCategory.masterTrainer, qParticipantCategory.fellow,
                         qParticipantCategory.phone, qParticipant.party.name);
         List<Tuple> fetch = tupleJPAQuery.fetch();
         return new ResponseEntity<>(_toJson(fetch), HttpStatus.OK);
     }
 
     private Resources<Resource<ParticipantAttendance>> _toJson(List<Tuple> results) {
+        System.out.println(results.size());
         List<ParticipantAttendance> json = new ArrayList<>();
         for (Tuple t : results) {
             ParticipantAttendance pg = new ParticipantAttendance();
             pg
-                    .setName(t.get(qParticipant.name))
-                    .setCategoryName(t.get(qParticipantCategory.categoryName))
+                    .setName(t.get(qParticipantCategory.name))
                     .setPhone(t.get(qParticipantCategory.phone))
+                    .setMasterTrainer(t.get(qParticipantCategory.masterTrainer))
+                    .setFellow(t.get(qParticipantCategory.fellow))
                     .setPartyName(t.get(qParticipant.party.name))
-                    .setAttendance(t.get(4, Long.class));
+                    .setAttendance(t.get(5, Long.class));
             json.add(pg);
         }
         return Resources.wrap(json);

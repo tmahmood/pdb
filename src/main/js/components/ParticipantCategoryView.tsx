@@ -15,11 +15,17 @@ const ParticipantCategoryView = (props: any) => {
     }, []);
     let cols = [];
     cols.push({Header: 'Name', accessor: 'name', width: 440});
-    cols.push({Header: 'Category Name', width: 180, accessor: 'categoryName'});
-    cols.push({Header: 'Phone', width: 120, accessor: 'phone'});
+    cols.push({Header: 'Phone', width: 220, accessor: 'phone'});
     cols.push({Header: 'Party', width: 120, accessor: 'partyName'});
-    cols.push({Header: 'Attendance', width: 80, accessor: 'attendance'});
-
+    cols.push({
+        Header: 'Master Trainer', width: 150, accessor: 'masterTrainer',
+        Cell: (cellData: any) => cellData.original.masterTrainer ? 'Yes' : "No"
+    });
+    cols.push({
+        Header: 'Fellow', width: 80, accessor: 'fellow',
+        Cell: (cellData: any) => cellData.original.fellow ? 'Yes' : "No"
+    });
+    cols.push({Header: 'Attendance', width: 140, accessor: 'attendance'});
     return (
         <Row className="addSomeSpace">
             <Col md={12}>
