@@ -6,8 +6,12 @@ class TableColumn extends React.Component<any, any> {
     }
 
 
-public render() {
-        return <span>{this.props.value}</span>;
+    public render() {
+        if (this.props.value === undefined || this.props.value === '') {
+            return <span className="mutedLabel">{'<n/a>'}</span>
+        } else {
+            return <span>{this.props.value}</span>;
+        }
     }
 }
 

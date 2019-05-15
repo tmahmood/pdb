@@ -11,11 +11,11 @@ const EventListing = (props: any) => {
     let [pages, setPages] = useState(1);
     useEffect(() => {
         setLoading(true);
-        fetch(props.apiLinks.eventsByRegion, {credentials: "include"})
+        fetch(props.url, {credentials: "include"})
             .then(response => response.json())
             .then(data => setEvents(data._embedded.events))
             .then(() => setLoading(false));
-    }, []);
+    }, [props.url]);
 
     let cols = [];
     cols.push({Header: 'Id', width: 80, Cell: (cellInfo: any) => cellInfo.original._links.self.href.split('/').pop()});
@@ -36,7 +36,6 @@ const EventListing = (props: any) => {
                 <ErrorBoundary>
                     <ReactTable data={events} className="-highlight" columns={cols}
                                 loading={loading} style={{height: "600px"}}
-                                manual={true}
                     />
                 </ErrorBoundary>
             </Col>

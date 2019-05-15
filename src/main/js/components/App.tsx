@@ -236,7 +236,7 @@ class App extends React.Component<any, State> {
     }
 
     private eventListing(parent: this): ((props: RouteComponentProps<any, StaticContext>) => React.ReactNode) | undefined {
-        return (props: any) => <EventListing {...parent.state} {...props} />;
+        return (props: any) => <EventListing url={parent.state.apiLinks.eventsByRegion}/>;
     }
 
     private trash(parent: this): ((props: RouteComponentProps<any, StaticContext>) => React.ReactNode) | undefined {

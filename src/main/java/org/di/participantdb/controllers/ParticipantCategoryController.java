@@ -65,7 +65,7 @@ public class ParticipantCategoryController {
                 .select(qParticipantCategory.name, qParticipantCategory.masterTrainer, qParticipantCategory.fellow,
                         qParticipantCategory.phone, qParticipant.party.name, qParticipantCategory.count())
                 .join(qParticipant).on(
-                        qParticipantCategory.phone.eq(qParticipant.phone.prepend("+88")))
+                        qParticipantCategory.phone.eq(qParticipant.phone))
                 .groupBy(qParticipantCategory.name, qParticipantCategory.masterTrainer, qParticipantCategory.fellow,
                         qParticipantCategory.phone, qParticipant.party.name);
         List<Tuple> fetch = tupleJPAQuery.fetch();

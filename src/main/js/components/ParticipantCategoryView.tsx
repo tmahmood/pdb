@@ -1,11 +1,14 @@
 import {useEffect, useState} from "react";
 import * as React from "react";
-import {Col, Row, Table} from "reactstrap";
+import {Button, Col, Row, Table} from "reactstrap";
 import ErrorBoundary from "./ErrorBoundary";
 import ReactTable from "react-table";
+import ParticipantEventView from "./ParticipantEventView";
 
 const ParticipantCategoryView = (props: any) => {
     const [attendances, setParticipantAttendances] = useState();
+    const [participantPhone, setParticipantPhone] = useState();
+    const onButtonClicked = (ev: any) => setParticipantPhone(ev.target.value);
     useEffect(() => {
         fetch(props.apiLinks.participantCategoryAttendance, {credentials: "include"})
             .then(response => response.json())
@@ -26,15 +29,22 @@ const ParticipantCategoryView = (props: any) => {
         Cell: (cellData: any) => cellData.original.fellow ? 'Yes' : "No"
     });
     cols.push({Header: 'Attendance', width: 140, accessor: 'attendance'});
+    cols.push({
+        Header: 'Action',
+        width: 140,
+        Cell: (cellData: any) => <Button size="sm" onClick={onButtonClicked}
+                                         value={cellData.original.phone}>Events</Button>
+    });
     return (
         <Row className="addSomeSpace">
             <Col md={12}>
                 <ErrorBoundary>
                     <ReactTable data={attendances} className="-highlight" columns={cols}
-                                style={{height: "600px"}}
+                                style={{height: "600px", width: "100%"}}
                     />
                 </ErrorBoundary>
             </Col>
+            <ParticipantEventView phone={participantPhone} eventsUrl={props.apiLinks.events}/>
         </Row>);
 };
 
