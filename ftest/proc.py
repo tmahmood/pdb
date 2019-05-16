@@ -1,15 +1,28 @@
 import csv
-
 import requests
 import sys
-
 import urllib3
+import unittest
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-BASE_URL = 'https://localhost:8094/'
+BASE_URL = 'https://106.187.49.19:8094/'
 URL_PCAT = f'{BASE_URL}api/participantCategories'
 URL_SRCH = f'{BASE_URL}api/participantCategories/search/findByPhone?phone='
+
+
+class TestCase(unittest.TestCase):
+
+    def test_single_phone_number_fix(self):
+        self.assertEqual(fix_phone('8801711981336'), '+8801711981336')
+        self.assertEqual(fix_phone('01713-951425'), '+8801713951425')
+
+    def test_multi_phone_number_fix(self):
+        self.assertEqual(fix_phone("+8801721698327,+88 01819628733"), '+8801721698327,+8801819628733')
+        self.assertEqual(fix_phone("01711164171, 01818689030"), '+8801711164171,+8801818689030')
+
+    def test_phone_number_fix_without_leading_zero(self):
+        self.assertEqual(fix_phone("1721698327,+88 01819628733"), '+8801721698327,+8801819628733')
 
 
 def connect():
@@ -23,6 +36,22 @@ def connect():
     return session_mngt
 
 
+def fix_phone(p):
+    phone = p.replace(' ', '').replace('-', '')
+    phones = phone.split(',')
+    phones_ar = []
+    for ph in phones:
+        if not ph.startswith('+'):
+            if ph.startswith('88'):
+                ph = f"+{ph}"
+            elif ph.startswith('0'):
+                ph = f"+88{ph}"
+            else:
+                ph = f"+880{ph}"
+        phones_ar.append(ph)
+    return ','.join(phones_ar)
+
+
 def import_data():
     session = connect()
     with open(sys.argv[1]) as fptr:
@@ -30,14 +59,8 @@ def import_data():
         reader = csv.DictReader(fptr)
         for line in reader:
             p = dict(line)
-            if not p['Phone'].startswith('+'):
-                if p['Phone'].startswith('88'):
-                    p['Phone'] = f"+{p['Phone']}"
-                elif p['Phone'].startswith('0'):
-                    p['Phone'] = f"+88{p['Phone']}"
-                else:
-                    p['Phone'] = f"+880{p['Phone']}"
-            data = {"name": p['Name'], "phone": p['Phone'], 'masterTrainer': p['masterTrainer'] == 'Yes',
+            phone = fix_phone(p['Phone']).replace('+88', '')
+            data = {"name": p['Name'], "phone": phone, 'masterTrainer': p['masterTrainer'] == 'Yes',
                     'fellow': p['fellow'] == 'Yes', 'category': ''}
             if data['phone'] not in all_data:
                 all_data[data['phone']] = data
@@ -54,6 +77,7 @@ def set_field(field_name, all_data, p):
     p_phone = p['phone']
     if p[field_name] and not all_data[p_phone][field_name]:
         all_data[p_phone][field_name] = True
+
 
 def main():
     """Entry point"""
