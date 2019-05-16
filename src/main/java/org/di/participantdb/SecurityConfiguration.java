@@ -65,7 +65,7 @@ public class SecurityConfiguration extends WebSecurityConfigurerAdapter {
                 .permitAll()
                 .and()
                 .authorizeRequests()
-                .antMatchers("/login", "/*/dist/bundle.js.map").permitAll()
+                .antMatchers("/login", "**/**/dist/bundle.js.map").permitAll()
                 .anyRequest().authenticated()
                 .and()
                 .csrf()

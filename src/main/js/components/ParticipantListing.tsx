@@ -36,6 +36,23 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
 
     readonly state: IParticipantListingState = initialState;
 
+    constructor(props: any) {
+        super(props);
+    }
+
+    componentDidMount(): void {
+        this.updateWindowDimensions();
+        window.addEventListener('resize', this.updateWindowDimensions);
+    }
+
+    componentWillUnmount() {
+        window.removeEventListener('resize', this.updateWindowDimensions);
+    }
+
+    updateWindowDimensions = () => {
+        this.setState({windowWidth: window.innerWidth, windowHeight: window.innerHeight});
+    };
+
     // events
 
     public closeEditWindow = (updatedParticipantData: any) => {
@@ -239,9 +256,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
             Header: headerName,
             accessor,
         };
-        if (width) {
-            d.width = width;
-        }
+        d.width = width ? width : 180;
         return d;
     }
 
@@ -270,17 +285,17 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
                                                      showReviewWindow={parent.showReviewWindow}
             />
         });
-        this.checkField(USER) && cols.push({Header: 'User', accessor: 'userName', width: 80});
-        this.checkField(ENAM) && cols.push(this.getHeader('Event Name', 'eventName'));
+        this.checkField(USER) && cols.push({Header: 'User', accessor: 'userName', width: 140});
+        this.checkField(ENAM) && cols.push(this.getHeader('Event Name', 'eventName', undefined, 350));
         this.checkField(EDAT) && cols.push(this.getHeader('Event Date', 'eventDate', (cellInfo: any, props: any) =>
-            <SimpleDate date={cellInfo.original.eventDate}/>, 100));
+            <SimpleDate date={cellInfo.original.eventDate}/>, 160));
         this.checkField(EEDT) && cols.push(this.getHeader('Event End Date', 'eventEndDate', (cellInfo: any, props: any) =>
-            <SimpleDate date={cellInfo.original.eventEndDate}/>, 100));
-        this.checkField(NAME) && cols.push(parent.getHeader('Name', 'name'));
-        this.checkField(DESG) && cols.push(parent.getHeader('Designation', 'designationName'));
+            <SimpleDate date={cellInfo.original.eventEndDate}/>, 160));
+        this.checkField(NAME) && cols.push(parent.getHeader('Name', 'name', undefined, 350));
+        this.checkField(DESG) && cols.push(parent.getHeader('Designation', 'designationName', undefined, 350));
         this.checkField(PRTY) && cols.push(parent.getHeader('Party', 'partyName', undefined, 30));
-        this.checkField(ORGN) && cols.push(parent.getHeader('Organization', 'organizationName'));
-        this.checkField(COMT) && cols.push(parent.getHeader('Committee', 'committeeName', undefined, 70));
+        this.checkField(ORGN) && cols.push(parent.getHeader('Organization', 'organizationName', undefined, 350));
+        this.checkField(COMT) && cols.push(parent.getHeader('Committee', 'committeeName', undefined, 280));
         this.checkField(DIVS) && cols.push(parent.getHeader('Division', 'divisionName'));
         this.checkField(DIST) && cols.push(parent.getHeader('District', 'districtName'));
         this.checkField(UPZL) && cols.push(parent.getHeader('Upazila', 'upazilaName'));
@@ -288,9 +303,9 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         this.checkField(CICR) && cols.push(parent.getHeader('City Corporation', 'citycorporationName'));
         this.checkField(MUNC) && cols.push(parent.getHeader('Municipality', 'municipalityName'));
         this.checkField(UNIN) && cols.push(parent.getHeader('Union', 'unionName'));
-        this.checkField(WARD) && cols.push(parent.getHeader('Ward', 'ward', undefined, 30));
-        this.checkField(INST) && cols.push(parent.getHeader('Institute', 'instituteName', undefined, 30));
-        this.checkField(AGE_) && cols.push(parent.getHeader('Age', 'age', undefined, 30));
+        this.checkField(WARD) && cols.push(parent.getHeader('Ward', 'ward', undefined, 70));
+        this.checkField(INST) && cols.push(parent.getHeader('Institute', 'instituteName', undefined, 70));
+        this.checkField(AGE_) && cols.push(parent.getHeader('Age', 'age', undefined, 70));
         this.checkField(GEND) && cols.push(parent.getHeader('Gender', 'gender', undefined, 70));
         this.checkField(PHON) && cols.push(parent.getHeader('Phone', 'phone'));
         this.checkField(EMAL) && cols.push(parent.getHeader('Email', 'email'));
@@ -354,10 +369,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         // prepare table and columns
         const columns = parent.getParticipantColumns();
         const {...state} = this.state;
-        let height = "700px";
-        if (state.participants) {
-            height = (state.participants.size * 20) + "px";
-        }
+        let tableHeight = (state.windowHeight - 200) + "px";
         return <React.Fragment>
             <Row>
                 <Col md={4}>
@@ -403,7 +415,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
                     <ErrorBoundary>
                         <ReactTable data={state.participants || []}
                                     loading={state.loading} columns={columns} pages={state.pages}
-                                    style={{height}}
+                                    style={{height: tableHeight}}
                                     defaultPageSize={state.limit} onFetchData={this.fetchData} manual={true}
                         />
                     </ErrorBoundary>

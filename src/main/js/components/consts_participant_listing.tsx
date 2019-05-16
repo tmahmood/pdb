@@ -77,6 +77,8 @@ export interface IParticipantListingState {
     reactTableInstance?: any,
     totalItems: number,
     searchString?: string,
+    windowHeight?: number,
+    windowWidth?: number,
 }
 
 export const initialState: IParticipantListingState = {

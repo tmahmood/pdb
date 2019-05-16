@@ -112,6 +112,7 @@ span.error {
 }
 
 .mutedLabel {
+    text-align: center;
     font-weight: bold;
-    color: dimgray;
+    color: rgb(191, 193, 187);
 }
