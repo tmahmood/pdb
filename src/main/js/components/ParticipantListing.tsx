@@ -60,12 +60,10 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         let rtData = state.reactTableInstance.state.data;
         let row_data = rtData[state.editing_row];
         let changes: number = 0;
-        for (let k in updatedParticipantData) {
-            if (row_data.hasOwnProperty(k)) {
-                if (updatedParticipantData[k] !== row_data[k]) {
-                    row_data[k] = updatedParticipantData[k];
-                    changes++;
-                }
+        for (let k of updatedParticipantData) {
+            if (updatedParticipantData[k] !== row_data[k]) {
+                row_data[k] = updatedParticipantData[k];
+                changes++;
             }
         }
         rtData[state.editing_row] = row_data;
@@ -239,6 +237,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
             method: 'post',
         })
             .then(response => response.json())
+            .then(() => this.refreshTable())
     };
 
     // }}}
