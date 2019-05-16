@@ -8,7 +8,11 @@ import ParticipantEventView from "./ParticipantEventView";
 const ParticipantCategoryView = (props: any) => {
     const [attendances, setParticipantAttendances] = useState();
     const [participantPhone, setParticipantPhone] = useState();
-    const onButtonClicked = (ev: any) => setParticipantPhone(ev.target.value);
+    const [showEvents, setShowEvents] = useState(false);
+    const onButtonClicked = (ev: any) => {
+        setParticipantPhone(ev.target.value);
+        setShowEvents(true);
+    };
     useEffect(() => {
         fetch(props.apiLinks.participantCategoryAttendance, {credentials: "include"})
             .then(response => response.json())
@@ -33,7 +37,9 @@ const ParticipantCategoryView = (props: any) => {
         Header: 'Action',
         width: 140,
         Cell: (cellData: any) => <Button size="sm" onClick={onButtonClicked}
-                                         value={cellData.original.phone}>Events</Button>
+                                         id={'btn_' + cellData.original.phone}
+                                         value={cellData.original.phone}>Events
+        </Button>
     });
     return (
         <Row className="addSomeSpace">
@@ -44,7 +50,7 @@ const ParticipantCategoryView = (props: any) => {
                     />
                 </ErrorBoundary>
             </Col>
-            <ParticipantEventView phone={participantPhone} eventsUrl={props.apiLinks.events}/>
+            <ParticipantEventView phone={participantPhone} eventsUrl={props.apiLinks.events} show={showEvents}/>
         </Row>);
 };
 

@@ -1,29 +1,32 @@
 import * as React from "react";
 import {useEffect, useState} from "react";
 import EventListing from "./EventListing";
-import {Modal, ModalBody, ModalHeader} from "reactstrap";
+import {Popover, PopoverBody} from "reactstrap";
 
 interface IParticipantEventView {
     phone: string,
     eventsUrl: string,
+    show?: boolean
 }
 
 const ParticipantEventView = (props: IParticipantEventView) => {
     let [eventListByPhone, setEventListByPhone] = useState();
-    let [showing, setShowing] = useState(false);
+    let [showing, setShowing] = useState(props.show !== undefined ? props.show : false);
     useEffect(() => {
         if (props.phone !== undefined) {
-            setEventListByPhone(`${props.eventsUrl}/search/eventsByParticipantPhone?phone=${props.phone}`);
+            setEventListByPhone(`${props.eventsUrl}/eventsByParticipantPhone/${props.phone}`);
             setShowing(true);
         }
-    }, [props.phone]);
+    }, [props.phone, props.show]);
     const toggle = () => setShowing(!showing);
-    return <Modal isOpen={showing} toggle={toggle} backdrop={true} size="lg">
-        <ModalHeader toggle={toggle}>Events</ModalHeader>
-        <ModalBody>
-            <EventListing url={eventListByPhone}/>
-        </ModalBody>
-    </Modal>
+    return <span>
+        {props.phone &&
+        <Popover isOpen={showing} toggle={toggle} backdrop={true} size="lg" target={'btn_' + props.phone}>
+            <PopoverBody>
+                <EventListing url={eventListByPhone}/>
+            </PopoverBody>
+        </Popover>}
+    </span>
 };
 
 export default ParticipantEventView;

@@ -44,7 +44,6 @@ public interface EventRepository extends CrudRepository<Event, Long> {
     @Query("delete from Event o where o.id not in (select event.id from Participant)")
     void deleteUnusedEvents();
 
-    @RestResource(path = "eventsByParticipantPhone", rel = "eventsByParticipantPhone")
     @Query("select e from Event e join Participant pt on pt.event = e where pt.phone = :phone")
-    List<Event> eventsWithParticipantPhone(String phone);
+    List<EventDetailsProjection> eventsWithParticipantPhone(String phone);
 }

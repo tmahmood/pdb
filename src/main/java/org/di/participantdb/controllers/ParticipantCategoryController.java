@@ -26,6 +26,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import static org.springframework.hateoas.mvc.ControllerLinkBuilder.linkTo;
 
@@ -80,8 +81,8 @@ public class ParticipantCategoryController {
             pg
                     .setName(t.get(qParticipantCategory.name))
                     .setPhone(t.get(qParticipantCategory.phone))
-                    .setMasterTrainer(t.get(qParticipantCategory.masterTrainer))
-                    .setFellow(t.get(qParticipantCategory.fellow))
+                    .setMasterTrainer(Optional.ofNullable(t.get(qParticipantCategory.masterTrainer)).orElse(false))
+                    .setFellow(Optional.ofNullable(t.get(qParticipantCategory.fellow)).orElse(false))
                     .setPartyName(t.get(qParticipant.party.name))
                     .setAttendance(t.get(5, Long.class));
             json.add(pg);

@@ -18,7 +18,7 @@ const EventListing = (props: any) => {
     }, [props.url]);
 
     let cols = [];
-    cols.push({Header: 'Id', width: 80, Cell: (cellInfo: any) => cellInfo.original._links.self.href.split('/').pop()});
+    cols.push({Header: 'Id', width: 80, accessor: 'id'});
     cols.push({Header: 'Event Name', width: 440, accessor: 'eventFullName'});
     cols.push({
         Header: 'Team', width: 180, accessor: 'roleName',

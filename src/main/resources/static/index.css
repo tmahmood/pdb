@@ -3,8 +3,12 @@ body {
 }
 
 .ReactTable {
-    font-family: 'IBM Plex Mono', monospace;
+    font-family: 'Roboto mono', monospace;
     font-size: .9em;
+}
+
+.rt-tbody {
+    overflow-x: hidden !important;
 }
 
 .fixedSizeTable {

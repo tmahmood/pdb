@@ -71,7 +71,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         let showColumns: number = this.state.showColumns;
         showColumns ^= item;
         localStorage.setItem('showColumns', String(showColumns));
-        this.setState({ showColumns });
+        this.setState({showColumns});
     };
 
     public checkField = (whichField: number) => {
@@ -81,8 +81,8 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         this.setState({selectingFilter: !this.state.selectingFilter,});
     };
 
-    public showReviewWindow = (index:number, actionType:string) => {
-        this.setState({ actionType, currentSelectedRow: index, rowSelected: true, });
+    public showReviewWindow = (index: number, actionType: string) => {
+        this.setState({actionType, currentSelectedRow: index, rowSelected: true,});
     };
 
     // end events
@@ -174,7 +174,7 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
     }
 
     public loadPageData(url: string) {
-        this.setState({ participants: null });
+        this.setState({participants: null});
         // first load participants
         fetch(url, {credentials: 'include'})
             .then(response => response.json())
@@ -186,8 +186,8 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
                     totalItems: json.page.totalElements
                 });
             }).catch(() => {
-                this.setState({ loading: false });
-            });
+            this.setState({loading: false});
+        });
     }
 
 
@@ -216,12 +216,12 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
 
     public onMarkAsApprovedClick = () => {
         fetch(this.props.apiLinks.markAllApproved, {
-            body: JSON.stringify(this.state.participants.map((p:any)=> p.participantId)),
+            body: JSON.stringify(this.state.participants.map((p: any) => p.participantId)),
             credentials: 'include',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {'Content-Type': 'application/json'},
             method: 'post',
         })
-        .then(response => response.json())
+            .then(response => response.json())
     };
 
     // }}}
@@ -231,8 +231,10 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         const d: any = {
             Cell: (cellInfo: any) => {
                 let vw: any = cellInfo.original[accessor];
-                if (view) { vw = view(cellInfo, parent.props); }
-                return <TableColumn value={vw} fieldName={accessor} id={cellInfo.original.participantId} />
+                if (view) {
+                    vw = view(cellInfo, parent.props);
+                }
+                return <TableColumn value={vw} fieldName={accessor} id={cellInfo.original.participantId}/>
             },
             Header: headerName,
             accessor,
@@ -247,8 +249,18 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         const parent = this;
         const cols = [];
         this.checkField(PTID) && cols.push({Header: '#', accessor: 'participantId', width: 80});
-        this.checkField(TEAM) && cols.push({ Header: 'Team', width: 60, accessor: 'roleName', Cell: (cellInfo: any) => cellInfo.value.replace("ROLE_TEAM_", '') });
-        this.checkField(STAT) && cols.push({ Header: 'Status', accessor: 'approvalStatus', width: 80, Cell: (props: any) => <ApprovalStatus approvalStatus={props.value} /> });
+        this.checkField(TEAM) && cols.push({
+            Header: 'Team',
+            width: 60,
+            accessor: 'roleName',
+            Cell: (cellInfo: any) => cellInfo.value.replace("ROLE_TEAM_", '')
+        });
+        this.checkField(STAT) && cols.push({
+            Header: 'Status',
+            accessor: 'approvalStatus',
+            width: 80,
+            Cell: (props: any) => <ApprovalStatus approvalStatus={props.value}/>
+        });
         this.checkField(ACTN) && cols.push({
             Header: 'Action', className: 'action', width: 160,
             Cell: (props: any) => <ParticipantAction userDetails={this.props.userDetails} cellInfo={props}
@@ -258,9 +270,10 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
                                                      showReviewWindow={parent.showReviewWindow}
             />
         });
-        this.checkField(USER) && cols.push({ Header: 'User', accessor: 'userName', width: 80 });
+        this.checkField(USER) && cols.push({Header: 'User', accessor: 'userName', width: 80});
         this.checkField(ENAM) && cols.push(this.getHeader('Event Name', 'eventName'));
-        this.checkField(EDAT) && cols.push(this.getHeader('Event Date', 'eventDate', (cellInfo: any, props: any) => <SimpleDate date={cellInfo.original.eventDate} />, 100));
+        this.checkField(EDAT) && cols.push(this.getHeader('Event Date', 'eventDate', (cellInfo: any, props: any) =>
+            <SimpleDate date={cellInfo.original.eventDate}/>, 100));
         this.checkField(EEDT) && cols.push(this.getHeader('Event End Date', 'eventEndDate', (cellInfo: any, props: any) =>
             <SimpleDate date={cellInfo.original.eventEndDate}/>, 100));
         this.checkField(NAME) && cols.push(parent.getHeader('Name', 'name'));
@@ -341,6 +354,10 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
         // prepare table and columns
         const columns = parent.getParticipantColumns();
         const {...state} = this.state;
+        let height = "700px";
+        if (state.participants) {
+            height = (state.participants.size * 20) + "px";
+        }
         return <React.Fragment>
             <Row>
                 <Col md={4}>
@@ -381,22 +398,22 @@ class ParticipantListing extends React.Component<any, IParticipantListingState> 
             </Row>
             <div>
             </div>
-                <Row className="addSomeSpace">
-                    <Col md={state.editing ? 2 : 12}>
-                        <ErrorBoundary>
-                            <ReactTable data={state.participants || []} className="-highlight"
-                                        loading={state.loading} columns={columns} pages={state.pages}
-                                        style={{height: "600px"}}
-                                        defaultPageSize={state.limit} onFetchData={this.fetchData} manual={true}
-                            />
-                        </ErrorBoundary>
-                    </Col>
-                    {state.editing &&
-                    <Col md={10} className="borderAdded">
-                        <EditParticipant {...this.props} id={state.editing_id} doneEditing={this.closeEditWindow}/>
-                    </Col>
-                    }
-                </Row>
+            <Row className="addSomeSpace">
+                <Col md={state.editing ? 2 : 12}>
+                    <ErrorBoundary>
+                        <ReactTable data={state.participants || []}
+                                    loading={state.loading} columns={columns} pages={state.pages}
+                                    style={{height}}
+                                    defaultPageSize={state.limit} onFetchData={this.fetchData} manual={true}
+                        />
+                    </ErrorBoundary>
+                </Col>
+                {state.editing &&
+                <Col md={10} className="borderAdded">
+                    <EditParticipant {...this.props} id={state.editing_id} doneEditing={this.closeEditWindow}/>
+                </Col>
+                }
+            </Row>
             <Row>
             </Row>
             {this.state.currentSelectedRow !== null &&

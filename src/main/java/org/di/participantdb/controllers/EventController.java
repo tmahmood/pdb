@@ -2,9 +2,10 @@ package org.di.participantdb.controllers;
 
 import lombok.Data;
 import org.di.participantdb.assembler.EventResourceAssembler;
+import org.di.participantdb.models.EventDetailsProjection;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.hateoas.EntityLinks;
 import org.springframework.hateoas.Resource;
+import org.springframework.hateoas.Resources;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
@@ -85,6 +86,13 @@ public class EventController {
             event = eventRepository.save(targetEvent);
         }
         return eventResourceAssembler.toResource(event);
+    }
+
+    @GetMapping(path = "/eventsByParticipantPhone/{phone}")
+    public @ResponseBody
+    Resources<Resource<EventDetailsProjection>> eventsByParticipantPhone(@PathVariable String phone) {
+        List<EventDetailsProjection> eventDetailsProjections = eventRepository.eventsWithParticipantPhone(phone);
+        return Resources.wrap(eventDetailsProjections);
     }
 
     /* rename only changes the name of the event, it will not make change if event with same name and date exists */
