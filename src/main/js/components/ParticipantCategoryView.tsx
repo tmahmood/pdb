@@ -1,6 +1,6 @@
 import {useEffect, useState} from "react";
 import * as React from "react";
-import {Button, Col, Row, Table} from "reactstrap";
+import {Button, ButtonGroup, Col, Row, Table} from "reactstrap";
 import ErrorBoundary from "./ErrorBoundary";
 import ReactTable from "react-table";
 import ParticipantEventView from "./ParticipantEventView";
@@ -24,14 +24,7 @@ const ParticipantCategoryView = (props: any) => {
     cols.push({Header: 'Name', accessor: 'name', width: 440});
     cols.push({Header: 'Phone', width: 220, accessor: 'phone'});
     cols.push({Header: 'Party', width: 120, accessor: 'partyName'});
-    cols.push({
-        Header: 'Master Trainer', width: 150, accessor: 'masterTrainer',
-        Cell: (cellData: any) => cellData.original.masterTrainer ? 'Yes' : "No"
-    });
-    cols.push({
-        Header: 'Fellow', width: 80, accessor: 'fellow',
-        Cell: (cellData: any) => cellData.original.fellow ? 'Yes' : "No"
-    });
+    cols.push({Header: 'Category', width: 150, accessor: 'category'});
     cols.push({Header: 'Attendance', width: 140, accessor: 'attendance'});
     cols.push({
         Header: 'Action',
@@ -41,7 +34,19 @@ const ParticipantCategoryView = (props: any) => {
                                          value={cellData.original.phone}>Events
         </Button>
     });
-    return (
+
+    let exportCurrentFilter = () => {
+        window.open(props.apiLinks.participantExportAttendance, '_blank');
+    };
+    return (<>
+        <Row>
+            <Col md={12}>
+                <ButtonGroup>
+                    <Button size="sm" onClick={exportCurrentFilter} color="secondary"><i
+                        className="fas fa-save"/>{' '}Export</Button>
+                </ButtonGroup>
+            </Col>
+        </Row>
         <Row className="addSomeSpace">
             <Col md={12}>
                 <ErrorBoundary>
@@ -51,7 +56,8 @@ const ParticipantCategoryView = (props: any) => {
                 </ErrorBoundary>
             </Col>
             <ParticipantEventView phone={participantPhone} eventsUrl={props.apiLinks.events} show={showEvents}/>
-        </Row>);
+        </Row>
+    </>);
 };
 
 export default ParticipantCategoryView;

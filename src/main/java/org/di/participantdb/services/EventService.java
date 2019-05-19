@@ -26,24 +26,6 @@ public class EventService {
         this.eventRepository = eventRepository;
     }
 
-    private Event[] getEventToRename(Long id, EventNameChange eventNameChange) {
-        Optional<Event> eventToUpdate = eventRepository.findById(id);
-        if (!eventToUpdate.isPresent()) {
-            return null;
-        }
-        // set event and prepare event
-        Event event = eventToUpdate.get();
-        event.setEventName(eventNameChange.eventName).prepare();
-        // find if any event with similar name and date exists in db
-        Event existingEvent = eventRepository.findByEventNameLowerAndEventDateAndParty(
-                event.getEventNameLower(),
-                event.getEventDate(),
-                event.getParty()
-        );
-        // return both
-        return new Event[]{existingEvent, event};
-    }
-
     private boolean ifBothAreValidEvents(Event[] events) {
         if (events == null) {
             return false;

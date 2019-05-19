@@ -47,7 +47,7 @@ public class ParticipantExportController extends ParticipantControllerBase {
         }
     }
 
-    void updateResponse(HttpServletResponse response) {
+    private void updateResponse(HttpServletResponse response) {
 
         response.addHeader("Content-Type", "application/csv");
         response.addHeader("Content-Disposition", "attachment; filename=all.csv");

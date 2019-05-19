@@ -48,14 +48,9 @@ public abstract class ParticipantMixin {
     @JsonProperty("Union/Ward")
     abstract String getUnionSlashWard();
 
-    // @JsonProperty("Upazila") abstract String getUpazilaName();
-    // @JsonProperty("Thana") abstract String getThanaName();
-    // @JsonProperty("Union") abstract String getUnionName();
     @JsonProperty("City Corporation/Municipality")
     abstract String getCitycorporationSlashMunicipality();
 
-    //@JsonProperty("City Corporation") abstract String getCitycorporationName();
-    //@JsonProperty("Municipality") abstract String getMunicipalityName();
     @JsonProperty("Age") abstract int getAge();
     @JsonProperty("Gender") abstract String getGender();
 
@@ -63,5 +58,4 @@ public abstract class ParticipantMixin {
     abstract String getPhoneWithBDCode();
     @JsonProperty("Email") abstract String getEmail();
     @JsonProperty("Institute Name") abstract String getInstituteName();
-    // @JsonProperty("Ward") abstract String getWard();
 }
