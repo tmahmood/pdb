@@ -91,7 +91,7 @@ public class EventController {
     @GetMapping(path = "/eventsByParticipantPhone/{phone}")
     public @ResponseBody
     Resources<Resource<EventDetailsProjection>> eventsByParticipantPhone(@PathVariable String phone) {
-        List<EventDetailsProjection> eventDetailsProjections = eventRepository.eventsWithParticipantPhone(phone);
+        Iterable<EventDetailsProjection> eventDetailsProjections = eventRepository.eventsWithParticipantPhone(phone);
         return Resources.wrap(eventDetailsProjections);
     }
 

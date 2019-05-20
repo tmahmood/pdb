@@ -10,7 +10,6 @@ import org.di.participantdb.models.Event;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.data.repository.query.Param;
-import org.springframework.data.rest.core.annotation.RepositoryRestResource;
 import org.springframework.data.rest.core.annotation.RestResource;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -45,5 +44,5 @@ public interface EventRepository extends CrudRepository<Event, Long> {
     void deleteUnusedEvents();
 
     @Query("select e from Event e join Participant pt on pt.event = e where pt.phone = :phone")
-    List<EventDetailsProjection> eventsWithParticipantPhone(String phone);
+    Iterable<EventDetailsProjection> eventsWithParticipantPhone(String phone);
 }

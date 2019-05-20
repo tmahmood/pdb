@@ -1,11 +1,11 @@
 package org.di.participantdb.controllers;
 
 
-import com.fasterxml.jackson.databind.ObjectWriter;
-import com.fasterxml.jackson.dataformat.csv.CsvMapper;
-import com.fasterxml.jackson.dataformat.csv.CsvSchema;
-import org.di.participantdb.formats.ParticipantAttendanceMixin;
-import org.di.participantdb.models.ParticipantCategory;
+import com.querydsl.core.Tuple;
+import javassist.bytecode.ByteArray;
+import org.apache.tomcat.util.http.fileupload.IOUtils;
+import org.di.participantdb.models.EventDetailsProjection;
+import org.di.participantdb.repositories.EventRepository;
 import org.di.participantdb.services.ParticipantCategoryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.rest.core.annotation.RestResource;
@@ -20,10 +20,11 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.servlet.http.HttpServletResponse;
-import java.io.IOException;
-import java.io.PrintWriter;
+import java.io.*;
 import java.security.Principal;
 import java.util.List;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 @RestController
 public class ParticipantCategoryController {
@@ -31,7 +32,7 @@ public class ParticipantCategoryController {
     private ParticipantCategoryService participantCategoryService;
 
     @Autowired
-    public ParticipantCategoryController(ParticipantCategoryService participantCategoryService) {
+    public ParticipantCategoryController(ParticipantCategoryService participantCategoryService, EventRepository eventRepository) {
         this.participantCategoryService = participantCategoryService;
     }
 
@@ -60,6 +61,17 @@ public class ParticipantCategoryController {
                 participantCategoryService.findAttendance()
         );
         participantCategoryService.generateCSVFromResult(attendance, response.getWriter());
+    }
+
+
+    @Transactional(readOnly = true)
+    @RequestMapping(path = "/participantCategories/exportZip")
+    public void zipFiles(HttpServletResponse response) throws IOException {
+        response.setContentType("application/octet-stream");
+        response.setHeader("Content-Disposition", "attachment;filename=download.zip");
+        response.setStatus(HttpServletResponse.SC_OK);
+        participantCategoryService.exportParticipatedEvents(response);
+
     }
 
 }

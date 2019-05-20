@@ -45,7 +45,7 @@ const initialState = {
         participantApprove: BASE_URL + '/api/participants/__participant_id__/good',
         participantApproval: BASE_URL + '/api/participants/__participant_id__/approval',
         participantCategoryAttendance: BASE_URL + '/api/participantCategories/search/attendance',
-        participantExportAttendance: BASE_URL + '/participantCategories/export',
+        participantExportAttendance: BASE_URL + '/participantCategories/exportZip',
         participantCreate: BASE_URL + '/participants-create',
         participantDelete: BASE_URL + '/api/participants/',
         participantEdit: BASE_URL + "/participants-edit/",
