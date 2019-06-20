@@ -59,14 +59,19 @@ public class SecurityConfiguration extends WebSecurityConfigurerAdapter {
     @Override
     protected void configure(HttpSecurity http) throws Exception {
         http
-                .cors().and()
+                .cors()
+                .and()
                 .formLogin()
                 .defaultSuccessUrl("/participants-all", true)
                 .permitAll()
                 .and()
                 .authorizeRequests()
-                .antMatchers("/login", "**/**/dist/bundle.js.map").permitAll()
-                .anyRequest().authenticated()
+                .antMatchers(
+                        "/static/**/**", "/login",
+                        "**/**/dist/bundle.js.map"
+                ).permitAll()
+                .anyRequest()
+                .authenticated()
                 .and()
                 .csrf()
                 .disable()

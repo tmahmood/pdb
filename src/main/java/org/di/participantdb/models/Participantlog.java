@@ -33,15 +33,5 @@ public class Participantlog extends AuditModel{
     private String action;
     private long participantId;
 
-    public String getParticipantData() {
-        if (id < 1318) {
-            return participantData;
-        }
-        return new String(base64().decode(participantData), StandardCharsets.UTF_8);
-    }
-
-    public void setParticipantData(String participantData) {
-        this.participantData = base64().encode(participantData.getBytes());
-    }
 
 }

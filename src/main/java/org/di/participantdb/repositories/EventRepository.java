@@ -44,5 +44,5 @@ public interface EventRepository extends CrudRepository<Event, Long> {
     void deleteUnusedEvents();
 
     @Query("select e from Event e join Participant pt on pt.event = e where pt.phone = :phone")
-    Iterable<EventDetailsProjection> eventsWithParticipantPhone(String phone);
+    Iterable<EventDetailsProjection> eventsWithParticipantPhone(@Param("phone") String phone);
 }
