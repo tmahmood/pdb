@@ -73,31 +73,6 @@ jar {
     version =  "${version}"
 }
 
-task doTest(type: Exec) {
-    commandLine 'ftest/clean_test_data'
-    inputs.dir("build/")
-    inputs.file("ftest/test.py")
-    commandLine 'nosetests', '-v', '--nologcapture', 'ftest'
-}
-
-task doFileTest(type: Exec) {
-    commandLine 'ftest/clean_test_data'
-    inputs.dir("build/")
-    inputs.file("ftest/test.py")
-    if(project.hasProperty("f")) {
-        commandLine 'nosetests', '-v', '--nologcapture', 'ftest/' + project.property('f') + '.py'
-    }
-}
-
-task doSingleTest(type: Exec) {
-    commandLine 'ftest/clean_test_data'
-    inputs.dir("build/")
-    inputs.file("ftest/test.py")
-    if(project.hasProperty("f") && project.hasProperty("c") && project.hasProperty("m")) {
-        commandLine 'nosetests', '-v', '--nologcapture', 'ftest/' + project.property('f') + '.py:' + project.property('c') + '.' + project.property('m')
-    }
-}
-
 dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.boot:spring-boot-starter-web'
