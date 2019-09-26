@@ -404,9 +404,9 @@ class ParticipantController extends ParticipantControllerBase {
         // join pdb.parties p on pt.party_id = p.id group by p.name, pt.role_name,
         // pt.gender order by role_name, p.name, gender
         JPAQuery<Tuple> tupleJPAQuery = query.from(qParticipant)
-                .select(qParticipant.roleName, qParticipant.gender, qParticipant.party.name, qParticipant.count())
+                .select(qParticipant.event.roleName, qParticipant.gender, qParticipant.party.name, qParticipant.count())
                 .where(filterByDateRange)
-                .groupBy(qParticipant.roleName, qParticipant.gender, qParticipant.party.name);
+                .groupBy(qParticipant.event.roleName, qParticipant.gender, qParticipant.party.name);
         getFinalJPAQuery(tupleJPAQuery, user);
         List<Tuple> fetch = tupleJPAQuery.fetch();
         return _toJson(fetch, false);
@@ -426,9 +426,9 @@ class ParticipantController extends ParticipantControllerBase {
         // group by p.name, pt.role_name, pt.gender, event_name
         // order by role_name, p.name, gender, event_name
         JPAQuery<Tuple> tupleJPAQuery = query.from(qParticipant)
-                .select(qParticipant.event.eventName, qParticipant.roleName, qParticipant.gender, qParticipant.party.name, qParticipant.count())
+                .select(qParticipant.event.eventName, qParticipant.event.roleName, qParticipant.gender, qParticipant.party.name, qParticipant.count())
                 .where(filterByDateRange)
-                .groupBy(qParticipant.roleName, qParticipant.event.eventName, qParticipant.gender, qParticipant.party.name);
+                .groupBy(qParticipant.event.eventName, qParticipant.event.roleName, qParticipant.gender, qParticipant.party.name);
         tupleJPAQuery.orderBy(
                 qParticipant.event.eventName.asc(),
                 qParticipant.gender.asc()
@@ -448,7 +448,7 @@ class ParticipantController extends ParticipantControllerBase {
                 // return only user based result
                 tupleJPAQuery.where(userEqualsTo);
             } else {
-                BooleanExpression ifBelongsToTeam = qParticipant.roleName.eq(userRole);
+                BooleanExpression ifBelongsToTeam = qParticipant.event.roleName.eq(userRole);
                 tupleJPAQuery.where(ifBelongsToTeam);
             }
         } else if (UserTypeDetect.findUserType(authorities).getClass() != ManagerUser.class) {
@@ -470,9 +470,9 @@ class ParticipantController extends ParticipantControllerBase {
         for (Tuple t : results) {
             ObjectNode one = mapper.createObjectNode();
             if (!withEvent) {
-                one.put("roleName", t.get(qParticipant.roleName));
+                one.put("roleName", t.get(qParticipant.event.roleName));
             } else {
-                one.put("roleName", t.get(qParticipant.roleName));
+                one.put("roleName", t.get(qParticipant.event.roleName));
                 one.put("eventName", t.get(qParticipant.event.eventName));
             }
             one.put("gender", String.valueOf(t.get(qParticipant.gender)));

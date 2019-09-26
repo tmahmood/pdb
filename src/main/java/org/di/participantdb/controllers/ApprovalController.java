@@ -8,6 +8,7 @@ import lombok.Data;
 
 import org.di.participantdb.models.*;
 import org.di.participantdb.models.Participant;
+import org.di.participantdb.models.QApproval;
 import org.di.participantdb.repositories.*;
 import org.di.participantdb.services.ParticipantLogService;
 import org.springframework.beans.factory.annotation.Autowired;
