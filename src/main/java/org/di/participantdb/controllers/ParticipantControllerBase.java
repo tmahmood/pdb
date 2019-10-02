@@ -158,6 +158,11 @@ public class ParticipantControllerBase {
             return null;
         }
         QParticipant qParticipant = QParticipant.participant;
+        try {
+            long id = Long.parseLong(keyword);
+            return qParticipant.id.eq(id).or(qParticipant.phone.likeIgnoreCase("%" + keyword.toLowerCase() + "%"));
+        } catch (NumberFormatException ignored) {
+        }
         return qParticipant.name.likeIgnoreCase("%" + keyword.toLowerCase() + "%")
                 .or(qParticipant.event.eventName.likeIgnoreCase("%" + keyword.toLowerCase() + "%"))
                 .or(qParticipant.party.name.likeIgnoreCase("%" + keyword.toLowerCase() + "%"))
@@ -167,8 +172,7 @@ public class ParticipantControllerBase {
                 .or(qParticipant.instituteName.likeIgnoreCase("%" + keyword.toLowerCase() + "%"))
                 .or(qParticipant.organization.name.likeIgnoreCase("%" + keyword.toLowerCase() + "%"))
                 .or(qParticipant.committee.name.likeIgnoreCase("%" + keyword.toLowerCase() + "%"))
-                .or(qParticipant.designation.name.likeIgnoreCase("%" + keyword.toLowerCase() + "%"))
-                ;
+                .or(qParticipant.designation.name.likeIgnoreCase("%" + keyword.toLowerCase() + "%"));
     }
 
     Optional<BooleanExpression> getResponseEntity(Principal user, Optional<String> filter, boolean pending, boolean isDeleted, Optional<String> search) {
