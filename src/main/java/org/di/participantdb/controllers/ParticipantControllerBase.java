@@ -50,8 +50,9 @@ public class ParticipantControllerBase {
         buildQueryForGroup(actualObj, "organizations", qparticipant.organization.name).ifPresent(queries::add);
         buildQueryForGroup(actualObj, "divisions", qparticipant.division.id).ifPresent(queries::add);
         buildQueryForGroup(actualObj, "districts", qparticipant.district.id).ifPresent(queries::add);
+        buildQueryForGroup(actualObj, "parties", qparticipant.party.name).ifPresent(queries::add);
         buildQueryForDate(actualObj, qparticipant.event.eventDate).ifPresent(queries::add);
-        buildQueryForGroup(actualObj, "gender", qparticipant.gender).ifPresent(queries::add);
+        buildQueryForGroup(actualObj, qparticipant.gender).ifPresent(queries::add);
         buildQueryForGroup(actualObj, qparticipant.approvalStatus).ifPresent(queries::add);
         findByPhoneNumber(actualObj, qparticipant).ifPresent(queries::add);
         return buildFinalQuery(queries);
@@ -97,9 +98,9 @@ public class ParticipantControllerBase {
         return Optional.empty();
     }
 
-    private Optional<BooleanExpression> buildQueryForGroup(JsonNode actualObj, String filterKey, EnumPath<Gender> colPath) {
+    private Optional<BooleanExpression> buildQueryForGroup(JsonNode actualObj, EnumPath<Gender> colPath) {
         Optional<BooleanExpression> _query = Optional.empty();
-        for (final JsonNode objNode : actualObj.path(filterKey).findValues("value")) {
+        for (final JsonNode objNode : actualObj.path("gender").findValues("value")) {
             BooleanExpression q = colPath.eq(Gender.valueOf(objNode.asText()));
             _query = appendToExistingQuery(_query, q);
         }
@@ -109,7 +110,7 @@ public class ParticipantControllerBase {
     private Optional<LocalDate> getDateFromString(JsonNode actualObj, String field) {
         try {
             String obj = actualObj.findValue(field).asText();
-            Long num = Long.parseLong(obj);
+            long num = Long.parseLong(obj);
             LocalDate sd = Instant.ofEpochMilli(num).atZone(ZoneId.systemDefault()).toLocalDate();
             return Optional.of(sd);
         } catch(NullPointerException | NumberFormatException ignored) {
@@ -153,7 +154,7 @@ public class ParticipantControllerBase {
     }
 
     private BooleanExpression getSearchCondition(String keyword) {
-        if (keyword == "") {
+        if (keyword.equals("")) {
             return null;
         }
         QParticipant qParticipant = QParticipant.participant;

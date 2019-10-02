@@ -402,8 +402,8 @@ class ParticipantController extends ParticipantControllerBase {
         BooleanExpression filterByDateRange = createDateRangeFilter(month);
         // select p.name, gender, role_name, count(*) from pdb.participants pt
         // join pdb.parties p on pt.party_id = p.id group by p.name, pt.role_name,
-        // pt.gender order by role_name, p.name, gender
         JPAQuery<Tuple> tupleJPAQuery = query.from(qParticipant)
+                // pt.gender order by role_name, p.name, gender
                 .select(qParticipant.event.roleName, qParticipant.gender, qParticipant.party.name, qParticipant.count())
                 .where(filterByDateRange)
                 .groupBy(qParticipant.event.roleName, qParticipant.gender, qParticipant.party.name);
