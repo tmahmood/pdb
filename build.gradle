@@ -23,7 +23,6 @@ apply plugin: 'io.spring.dependency-management'
 
 group = 'org.di'
 version = "${version}"
-sourceCompatibility = 11
 
 
 repositories {
