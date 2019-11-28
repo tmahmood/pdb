@@ -9,6 +9,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.di.participantdb.UserTypeDetect;
 import org.di.participantdb.assembler.ParticipantResourceAssembler;
 import org.di.participantdb.models.*;
+import org.di.participantdb.models.QIndividual;
 import org.di.participantdb.models.QParticipant;
 import org.di.participantdb.repositories.*;
 import org.di.participantdb.services.ParticipantLogService;
@@ -69,6 +70,7 @@ class ParticipantController extends ParticipantControllerBase {
     EntityManager em;
 
     private ParticipantResourceAssembler participantResourceAssembler;
+    private IndividualRepository individualRepository;
 
     @Autowired
     public ParticipantController(ParticipantRepository participantRepository,
@@ -86,7 +88,7 @@ class ParticipantController extends ParticipantControllerBase {
                                  CitycorporationRepository citycorporationRepository,
                                  MunicipalityRepository municipalityRepository,
                                  SkipConditionRepository skipConditionRepository,
-                                 ParticipantLogService participantLogService, ParticipantResourceAssembler participantResourceAssembler) {
+                                 ParticipantLogService participantLogService, ParticipantResourceAssembler participantResourceAssembler, IndividualRepository individualRepository) {
         this.participantRepository = participantRepository;
         this.approvalRepository = approvalRepository;
         this.eventRepository = eventRepository;
@@ -104,6 +106,7 @@ class ParticipantController extends ParticipantControllerBase {
         this.skipConditionRepository = skipConditionRepository;
         this.participantLogService = participantLogService;
         this.participantResourceAssembler = participantResourceAssembler;
+        this.individualRepository = individualRepository;
 
         approvalStatusMessages = new HashMap<>();
         approvalStatusMessages.put(HttpStatus.ACCEPTED, "Success");
@@ -507,4 +510,51 @@ class ParticipantController extends ParticipantControllerBase {
         return existingEvent;
     }
 
+    @RequestMapping("/individualEvents")
+    @ResponseBody
+    public String updateIndividualEvents() {
+        // update individual's participant to events
+        JPAQuery<?> query = new JPAQuery<Void>(em);
+        JPAQuery<Tuple> tupleJPAQuery = query.from(qParticipant)
+                .select(qParticipant.name, qParticipant.phone, qParticipant.event.id)
+                .groupBy(qParticipant.name, qParticipant.phone, qParticipant.event.id);
+        tupleJPAQuery.orderBy(
+                qParticipant.name.asc(),
+                qParticipant.phone.asc()
+        );
+        HashMap<String, Individual> people = new HashMap<>();
+        HashMap<Long, Optional<Event>> events = new HashMap<>();
+        tupleJPAQuery.fetch().forEach(participant -> {
+            // get the details
+            String name = participant.get(qParticipant.name);
+            String phone = participant.get(qParticipant.phone);
+            Long eventId = participant.get(qParticipant.event.id);
+            Individual individual;
+            if (people.containsKey(name + phone)) {
+                individual = people.get(name + phone);
+            } else {
+                individual = individualRepository.findByNameAndPhone(name, phone);
+                people.put(name + phone, individual);
+            }
+            // find individual by phone
+            // get the event
+            Optional<Event> byId;
+            if (events.containsKey(eventId)) {
+                byId = events.get(eventId);
+            } else {
+                byId = eventRepository.findById(eventId);
+                events.put(eventId, byId);
+            }
+            System.out.println(byId);
+            System.out.println(individual);
+            // add individual to event
+            byId.ifPresent(event -> {
+                Set<Individual> individuals = event.getIndividuals();
+                individuals.add(individual);
+                event.setIndividuals(individuals);
+                eventRepository.save(event);
+            });
+        });
+        return "Done";
+    }
 }

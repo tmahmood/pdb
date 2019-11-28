@@ -11,6 +11,7 @@ import javax.persistence.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 
 @EqualsAndHashCode(callSuper = true)
@@ -40,6 +41,17 @@ public class Event extends AuditModel {
     @JsonIgnoreProperties({"event"})
     @JsonProperty("participants")
     List<Participant> participants;
+
+    @ManyToMany(
+            fetch = FetchType.EAGER,
+            targetEntity = Individual.class,
+            cascade = CascadeType.MERGE)
+    @JoinTable(name = "event_participant",
+            joinColumns = @JoinColumn(name = "event_id", referencedColumnName = "id"),
+            inverseJoinColumns = @JoinColumn(name = "individual_id", referencedColumnName = "id")
+    )
+    Set<Individual> individuals;
+
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO, generator = "GEN_EVENT")
     @SequenceGenerator(name = "GEN_EVENT", sequenceName = "event_seq", allocationSize = 1)
