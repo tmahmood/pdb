@@ -9,8 +9,8 @@ import org.di.participantdb.repositories.EventRepository;
 import org.di.participantdb.services.ParticipantCategoryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.rest.core.annotation.RestResource;
-import org.springframework.hateoas.Resource;
-import org.springframework.hateoas.Resources;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.CollectionModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -39,7 +39,7 @@ public class ParticipantCategoryController {
     @RestResource
     @RequestMapping(path = "/api/participantCategories/search/attendance", produces = {MediaType.APPLICATION_JSON_VALUE})
     @ResponseBody
-    ResponseEntity<Resources<Resource<ParticipantAttendance>>> findAttendance() {
+    ResponseEntity<CollectionModel<EntityModel<ParticipantAttendance>>> findAttendance() {
         return new ResponseEntity<>(
                 participantCategoryService.toJson(
                         participantCategoryService.findAttendance()

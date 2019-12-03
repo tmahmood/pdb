@@ -13,12 +13,12 @@ import org.di.participantdb.repositories.*;
 import org.di.participantdb.services.ParticipantLogService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.rest.webmvc.RepositoryRestController;
-import org.springframework.hateoas.Resource;
+import org.springframework.hateoas.EntityModel;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import static org.springframework.hateoas.mvc.ControllerLinkBuilder.linkTo;
-import static org.springframework.hateoas.mvc.ControllerLinkBuilder.methodOn;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
 @Data
 class ApprovalLogEntry {
@@ -40,7 +40,7 @@ class ApprovalController {
         QApproval qApproval = QApproval.approval;
         BooleanExpression approvalStatusForUserEntries = qApproval.participant.userName.eq(user.getName());
         Iterable<Approval> approvalNotes = approvalRepository.findAll(approvalStatusForUserEntries);
-        Resource<?> resources = new Resource<>(approvalNotes);
+        EntityModel<?> resources = new EntityModel<>(approvalNotes);
         resources.add(linkTo(methodOn(ApprovalController.class).getForCurrentUser(user)).withSelfRel());
         return ResponseEntity.ok(resources);
     }

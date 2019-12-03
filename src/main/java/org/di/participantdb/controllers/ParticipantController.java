@@ -20,9 +20,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.rest.core.annotation.RestResource;
-import org.springframework.hateoas.PagedResources;
-import org.springframework.hateoas.PagedResources.PageMetadata;
-import org.springframework.hateoas.Resource;
+import org.springframework.hateoas.PagedModel;
+import org.springframework.hateoas.PagedModel.PageMetadata;
+import org.springframework.hateoas.EntityModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -39,8 +39,8 @@ import java.time.ZoneId;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static org.springframework.hateoas.mvc.ControllerLinkBuilder.linkTo;
-import static org.springframework.hateoas.mvc.ControllerLinkBuilder.methodOn;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
 @Controller
 @RestResource
@@ -204,11 +204,11 @@ class ParticipantController extends ParticipantControllerBase {
         }
     }
 
-    private ResponseEntity<PagedResources<Resource<Participant>>> returnResult(Principal user, Pageable page, Optional<String> filter,
-                                                                               boolean isDeleted, boolean pending, Optional<String> search) {
+    private ResponseEntity<PagedModel<EntityModel<Participant>>> returnResult(Principal user, Pageable page, Optional<String> filter,
+                                                                              boolean isDeleted, boolean pending, Optional<String> search) {
         Optional<BooleanExpression> conditions = getResponseEntity(user, filter, pending, isDeleted, search);
         Page<Participant> participants = participantRepository.findAll(conditions.orElse(null), page);
-        PagedResources<Resource<Participant>> resources = getPagedResourcesFromPage(participants);
+        PagedModel<EntityModel<Participant>> resources = getPagedResourcesFromPage(participants);
         if (isDeleted) {
             resources.add(linkTo(methodOn(ParticipantController.class).fromTrash(user, page, filter, search)).withSelfRel());
         } else if (pending) {
@@ -240,13 +240,13 @@ class ParticipantController extends ParticipantControllerBase {
         return returnResult(user, page, filter, false, true, search);
     }
 
-    private PagedResources<Resource<Participant>> getPagedResourcesFromPage(Page<Participant> participants) {
-        List<Resource<Participant>> participantCollection =
+    private PagedModel<EntityModel<Participant>> getPagedResourcesFromPage(Page<Participant> participants) {
+        List<EntityModel<Participant>> participantCollection =
                 participants.getContent()
                         .stream()
-                        .map(participantResourceAssembler::toResource)
+                        .map(participantResourceAssembler::toModel)
                         .collect(Collectors.toList());
-        return new PagedResources<>(
+        return new PagedModel<>(
                 participantCollection,
                 new PageMetadata(participants.getSize(), participants.getNumber(), participants.getTotalElements())
         );

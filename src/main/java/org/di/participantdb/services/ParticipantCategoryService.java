@@ -15,8 +15,8 @@ import org.di.participantdb.models.QParticipant;
 import org.di.participantdb.models.QParticipantCategory;
 import org.di.participantdb.repositories.EventRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.hateoas.Resource;
-import org.springframework.hateoas.Resources;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.CollectionModel;
 import org.springframework.stereotype.Component;
 
 import javax.persistence.EntityManager;
@@ -58,8 +58,8 @@ public class ParticipantCategoryService {
         return tupleJPAQuery.fetch();
     }
 
-    public Resources<Resource<ParticipantAttendance>> toJson(List<Tuple> results) {
-        return Resources.wrap(convertTuplesToListOfObjects(results));
+    public CollectionModel<EntityModel<ParticipantAttendance>> toJson(List<Tuple> results) {
+        return CollectionModel.wrap(convertTuplesToListOfObjects(results));
     }
 
     public List<ParticipantAttendance> convertTuplesToListOfObjects(List<Tuple> results) {

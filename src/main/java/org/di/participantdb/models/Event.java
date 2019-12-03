@@ -38,7 +38,7 @@ public class Event extends AuditModel {
     LocalDate eventDate;
 
     @OneToMany(mappedBy = "event", targetEntity = Participant.class, cascade = CascadeType.ALL)
-    @JsonIgnoreProperties({"event"})
+    @JsonIgnoreProperties({"event", "individuals", "individual"})
     @JsonProperty("participants")
     List<Participant> participants;
 
@@ -50,6 +50,7 @@ public class Event extends AuditModel {
             joinColumns = @JoinColumn(name = "event_id", referencedColumnName = "id"),
             inverseJoinColumns = @JoinColumn(name = "individual_id", referencedColumnName = "id")
     )
+    @JsonIgnoreProperties({"events", "individuals"})
     Set<Individual> individuals;
 
     @Id
@@ -90,7 +91,6 @@ public class Event extends AuditModel {
         if (eventEndDate == null) {
             eventEndDate = eventDate;
         }
-
     }
 
     public String getEventFullName() {

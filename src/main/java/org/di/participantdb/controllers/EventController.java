@@ -4,8 +4,8 @@ import lombok.Data;
 import org.di.participantdb.assembler.EventResourceAssembler;
 import org.di.participantdb.models.EventDetailsProjection;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.hateoas.Resource;
-import org.springframework.hateoas.Resources;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.CollectionModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
@@ -75,7 +75,7 @@ public class EventController {
 
     @PostMapping(path = "/findOrCreate")
     public @ResponseBody
-    Resource<Event> findOrCreateEvent(@RequestBody Event targetEvent) {
+    EntityModel<Event> findOrCreateEvent(@RequestBody Event targetEvent) {
         targetEvent.prepare();
         Event event = eventRepository.findByEventNameLowerAndEventDateAndParty(
                 targetEvent.getEventNameLower(),
@@ -85,25 +85,25 @@ public class EventController {
         if (event == null) {
             event = eventRepository.save(targetEvent);
         }
-        return eventResourceAssembler.toResource(event);
+        return eventResourceAssembler.toModel(event);
     }
 
     @GetMapping(path = "/eventsByParticipantPhone/{phone}")
     public @ResponseBody
-    Resources<Resource<EventDetailsProjection>> eventsByParticipantPhone(@PathVariable String phone) {
+    CollectionModel<EntityModel<EventDetailsProjection>> eventsByParticipantPhone(@PathVariable String phone) {
         Iterable<EventDetailsProjection> eventDetailsProjections = eventRepository.eventsWithParticipantPhone(phone);
-        return Resources.wrap(eventDetailsProjections);
+        return CollectionModel.wrap(eventDetailsProjections);
     }
 
     /* rename only changes the name of the event, it will not make change if event with same name and date exists */
     @PostMapping(path = "/rename/{id}")
     public @ResponseBody
-    Resource<Event> renameEvent(@PathVariable("id") Long id, @RequestBody EventNameChange eventNameChange) {
+    EntityModel<Event> renameEvent(@PathVariable("id") Long id, @RequestBody EventNameChange eventNameChange) {
         Event[] events = getEventToRename(id, eventNameChange);
         if (!ifBothAreValidEvents(events)) {
             throw new InvalidResources();
         }
         eventRepository.save(events[1]);
-        return eventResourceAssembler.toResource(events[1]);
+        return eventResourceAssembler.toModel(events[1]);
     }
 }
