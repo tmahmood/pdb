@@ -204,8 +204,8 @@ class ParticipantController extends ParticipantControllerBase {
         }
     }
 
-    private ResponseEntity<PagedModel<EntityModel<Participant>>> returnResult(Principal user, Pageable page, Optional<String> filter,
-                                                                              boolean isDeleted, boolean pending, Optional<String> search) {
+    protected ResponseEntity<PagedModel<EntityModel<Participant>>> returnResult(Principal user, Pageable page, Optional<String> filter,
+                                                                                boolean isDeleted, boolean pending, Optional<String> search) {
         Optional<BooleanExpression> conditions = getResponseEntity(user, filter, pending, isDeleted, search);
         Page<Participant> participants = participantRepository.findAll(conditions.orElse(null), page);
         PagedModel<EntityModel<Participant>> resources = getPagedResourcesFromPage(participants);
@@ -545,16 +545,19 @@ class ParticipantController extends ParticipantControllerBase {
                 byId = eventRepository.findById(eventId);
                 events.put(eventId, byId);
             }
-            System.out.println(byId);
-            System.out.println(individual);
             // add individual to event
             byId.ifPresent(event -> {
                 Set<Individual> individuals = event.getIndividuals();
                 individuals.add(individual);
                 event.setIndividuals(individuals);
-                eventRepository.save(event);
             });
         });
+        eventRepository.saveAll(
+                events.values().stream()
+                        .filter(Optional::isPresent)
+                        .map(Optional::get)
+                        .collect(Collectors.toList())
+        );
         return "Done";
     }
 }

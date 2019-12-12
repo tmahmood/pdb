@@ -1,5 +1,6 @@
 package org.di.participantdb.models;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.*;
 import lombok.experimental.Accessors;
@@ -20,7 +21,7 @@ import static java.util.stream.Collectors.toCollection;
 import static javax.persistence.GenerationType.AUTO;
 
 
-@EqualsAndHashCode(callSuper = true)
+@EqualsAndHashCode(callSuper = true, exclude = {"event"})
 @Data
 @Accessors(chain = true)
 @Entity
@@ -99,9 +100,9 @@ public class Participant extends AuditModel implements Serializable {
     String ward;
     String instituteName;
 
-    @ManyToOne(optional=false)
+    @ManyToOne(optional = false, fetch = FetchType.EAGER)
     @JoinColumn(name = "event_id", referencedColumnName = "id")
-    @JsonIgnoreProperties({"participants", "individuals"})
+    @JsonIgnoreProperties({"participants", "individuals", "event.individuals"})
     private Event event;
 
     @Column(name="user_name")

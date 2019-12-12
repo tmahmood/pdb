@@ -1,5 +1,6 @@
 package org.di.participantdb.models;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.EqualsAndHashCode;
@@ -13,7 +14,7 @@ import java.util.Set;
 import static javax.persistence.GenerationType.AUTO;
 
 
-@EqualsAndHashCode(callSuper = true)
+@EqualsAndHashCode(callSuper = true, exclude = {"events"})
 @Accessors(chain = true)
 @Data
 @Entity
@@ -55,8 +56,8 @@ public class Individual extends AuditModel {
             targetEntity = Event.class,
             cascade = CascadeType.ALL,
             mappedBy = "individuals",
-            fetch = FetchType.EAGER)
-    @JsonIgnoreProperties({"individuals", "events", "events"})
+            fetch = FetchType.LAZY)
+    @JsonIgnoreProperties({"individuals", "participants"})
     Set<Event> events;
 
     @Id

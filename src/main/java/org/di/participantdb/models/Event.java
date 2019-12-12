@@ -1,5 +1,6 @@
 package org.di.participantdb.models;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -14,7 +15,7 @@ import java.util.List;
 import java.util.Set;
 
 
-@EqualsAndHashCode(callSuper = true)
+@EqualsAndHashCode(callSuper = true, exclude = {"individuals", "participants"})
 @Accessors(chain = true)
 @Data
 @NamedEntityGraph(
@@ -38,19 +39,19 @@ public class Event extends AuditModel {
     LocalDate eventDate;
 
     @OneToMany(mappedBy = "event", targetEntity = Participant.class, cascade = CascadeType.ALL)
-    @JsonIgnoreProperties({"event", "individuals", "individual"})
+    @JsonIgnoreProperties({"event"})
     @JsonProperty("participants")
     List<Participant> participants;
 
     @ManyToMany(
-            fetch = FetchType.EAGER,
+            fetch = FetchType.LAZY,
             targetEntity = Individual.class,
             cascade = CascadeType.MERGE)
     @JoinTable(name = "event_participant",
             joinColumns = @JoinColumn(name = "event_id", referencedColumnName = "id"),
             inverseJoinColumns = @JoinColumn(name = "individual_id", referencedColumnName = "id")
     )
-    @JsonIgnoreProperties({"events", "individuals"})
+    @JsonIgnoreProperties({"events", "participants"})
     Set<Individual> individuals;
 
     @Id
