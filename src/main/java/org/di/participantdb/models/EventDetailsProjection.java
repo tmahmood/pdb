@@ -14,18 +14,11 @@ import java.util.Date;
 public interface EventDetailsProjection {
     Long getId();
 
-    @Value("#{target.eventName + (target.district != null ?  '_' + target.district.name : '') + (target.party != null ? '_' + target.party.name : '') + (target.endNote != null ? '_' + target.endNote : '')}")
     String getEventFullName();
 
     PartyProjection getParty();
 
-    DistrictProjection getDistrict();
-
-    @Value("#{(target.party != null ? target.party.name : '')}")
-    String getPartyName();
-
-    @Value("#{(target.district != null ? target.district.name : '')}")
-    String getDistrictName();
+    District getDistrict();
 
     String getEndNote();
 

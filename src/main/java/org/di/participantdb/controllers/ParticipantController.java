@@ -9,9 +9,9 @@ import org.apache.commons.lang3.StringUtils;
 import org.di.participantdb.UserTypeDetect;
 import org.di.participantdb.assembler.ParticipantResourceAssembler;
 import org.di.participantdb.models.*;
-import org.di.participantdb.models.QIndividual;
 import org.di.participantdb.models.QParticipant;
 import org.di.participantdb.repositories.*;
+import org.di.participantdb.services.ParticipantListingService;
 import org.di.participantdb.services.ParticipantLogService;
 import org.di.participantdb.usertypedetect.ManagerUser;
 import org.di.participantdb.usertypedetect.TeamLeaderUser;
@@ -25,6 +25,8 @@ import org.springframework.hateoas.PagedModel.PageMetadata;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -45,7 +47,7 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 @Controller
 @RestResource
 @RequestMapping(path = "/api/participants")
-class ParticipantController extends ParticipantControllerBase {
+class ParticipantController {
     private final ApprovalRepository approvalRepository;
     private final ParticipantRepository participantRepository;
     private final EventRepository eventRepository;
@@ -71,6 +73,7 @@ class ParticipantController extends ParticipantControllerBase {
 
     private ParticipantResourceAssembler participantResourceAssembler;
     private IndividualRepository individualRepository;
+    private ParticipantListingService participantListingService;
 
     @Autowired
     public ParticipantController(ParticipantRepository participantRepository,
@@ -88,7 +91,10 @@ class ParticipantController extends ParticipantControllerBase {
                                  CitycorporationRepository citycorporationRepository,
                                  MunicipalityRepository municipalityRepository,
                                  SkipConditionRepository skipConditionRepository,
-                                 ParticipantLogService participantLogService, ParticipantResourceAssembler participantResourceAssembler, IndividualRepository individualRepository) {
+                                 ParticipantLogService participantLogService,
+                                 ParticipantResourceAssembler participantResourceAssembler,
+                                 IndividualRepository individualRepository,
+                                 ParticipantListingService participantListingService) {
         this.participantRepository = participantRepository;
         this.approvalRepository = approvalRepository;
         this.eventRepository = eventRepository;
@@ -107,6 +113,7 @@ class ParticipantController extends ParticipantControllerBase {
         this.participantLogService = participantLogService;
         this.participantResourceAssembler = participantResourceAssembler;
         this.individualRepository = individualRepository;
+        this.participantListingService = participantListingService;
 
         approvalStatusMessages = new HashMap<>();
         approvalStatusMessages.put(HttpStatus.ACCEPTED, "Success");
@@ -160,7 +167,7 @@ class ParticipantController extends ParticipantControllerBase {
         return trashOrRestoreParticipant(id, false);
     }
 
-    private ResponseEntity<?> trashOrRestoreParticipant(@PathVariable("id") Long id, boolean delete) {
+    private ResponseEntity<?> trashOrRestoreParticipant(Long id, boolean delete) {
         Optional<Participant> _participant = participantRepository.findById(id);
         if (!_participant.isPresent()) {
             return returnResponse(HttpStatus.NOT_FOUND);
@@ -182,7 +189,7 @@ class ParticipantController extends ParticipantControllerBase {
     private HttpStatus approveParticipant(Long id, ApprovalRepository approvalRepository, Principal user) {
 
         Optional<Participant> _participant = participantRepository.findById(id);
-        if (!_participant.isPresent()) {
+        if (_participant.isEmpty()) {
             return HttpStatus.NOT_FOUND;
         }
         Participant participant = _participant.get();
@@ -206,8 +213,11 @@ class ParticipantController extends ParticipantControllerBase {
 
     protected ResponseEntity<PagedModel<EntityModel<Participant>>> returnResult(Principal user, Pageable page, Optional<String> filter,
                                                                                 boolean isDeleted, boolean pending, Optional<String> search) {
-        Optional<BooleanExpression> conditions = getResponseEntity(user, filter, pending, isDeleted, search);
-        Page<Participant> participants = participantRepository.findAll(conditions.orElse(null), page);
+        final SearchAttributes searchAttributes = new SearchAttributes()
+                .onlyPending(pending).filterBy(filter).onlyDeleted(isDeleted)
+                .signedInUser(user).searchBy(search);
+        BooleanExpression conditionsBuilt = participantListingService.buildConditions(searchAttributes);
+        Page<Participant> participants = participantRepository.findAll(conditionsBuilt, page);
         PagedModel<EntityModel<Participant>> resources = getPagedResourcesFromPage(participants);
         if (isDeleted) {
             resources.add(linkTo(methodOn(ParticipantController.class).fromTrash(user, page, filter, search)).withSelfRel());
@@ -221,22 +231,19 @@ class ParticipantController extends ParticipantControllerBase {
 
     @RestResource
     @RequestMapping(path = "/trash", method = RequestMethod.GET)
-    public ResponseEntity<?> fromTrash(Principal user, Pageable page, @Param("filter") Optional<String> filter,
-                                       @Param("search") Optional<String> search) {
+    public ResponseEntity<?> fromTrash(Principal user, Pageable page, @Param("filter") Optional<String> filter, @Param("search") Optional<String> search) {
         return returnResult(user, page, filter, true, false, search);
     }
 
     @Transactional(readOnly = true)
     @GetMapping(path = "/")
-    public ResponseEntity<?> getAllForUser(Principal user, Pageable page, @Param("filter") Optional<String> filter,
-                                           @Param("search") Optional<String> search) {
+    public ResponseEntity<?> getAllForUser(Principal user, Pageable page, @Param("filter") Optional<String> filter, @Param("search") Optional<String> search) {
         return returnResult(user, page, filter, false, false, search);
     }
 
     @Transactional(readOnly = true)
     @GetMapping(path = "/pending")
-    public ResponseEntity<?> getPendingForUser(Principal user, Pageable page, @Param("filter") Optional<String> filter,
-                                               @Param("search") Optional<String> search) {
+    public ResponseEntity<?> getPendingForUser(Principal user, Pageable page, @Param("filter") Optional<String> filter, @Param("search") Optional<String> search) {
         return returnResult(user, page, filter, false, true, search);
     }
 
@@ -258,7 +265,6 @@ class ParticipantController extends ParticipantControllerBase {
                     @RequestParam(name = "participantId", required = false) Long participantId,
                     Principal user) {
         participantLogService.log(newParticipant, user, participantId == null ? "NEW" : "UPDATE");
-
         // find event name and date from given event information, names are supposed
         // to be unique and of similar format
         Participant participant = makeParticipantWithRequiredFields(newParticipant, participantId, user);
@@ -266,7 +272,7 @@ class ParticipantController extends ParticipantControllerBase {
         String roleName = newParticipant.event.getRoleName();
         if (roleName == null) {
             Optional<Event> ev = eventRepository.findById(newParticipant.event.getId());
-            if (!ev.isPresent()) {
+            if (ev.isEmpty()) {
                 throw new InvalidResources();
             }
             roleName = ev.get().getRoleName();
@@ -559,5 +565,13 @@ class ParticipantController extends ParticipantControllerBase {
                         .collect(Collectors.toList())
         );
         return "Done";
+    }
+
+    String getRegionFromAuthority(Set<String> authorities) {
+        return authorities.stream().filter(authority -> authority.startsWith("ROLE_ENTRY_")).findFirst().orElse("ROLE_ENTRY_DHAK");
+    }
+
+    Set<String> getAuthorities(Principal user) {
+        return AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
     }
 }

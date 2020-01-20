@@ -22,7 +22,6 @@ public interface UserTypeDetect {
             return new TeamLeaderUser(authorities);
         }
         if (authorities.contains("ROLE_APPROVAL_STAGE_1") || authorities.contains("ROLE_APPROVAL_STAGE_2")) {
-            System.out.println("REGIONAL_USER");
             return new RegionalCoordinatorUser(authorities);
         }
         return new DataEntryUser(authorities);

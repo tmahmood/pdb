@@ -7,6 +7,7 @@ import com.querydsl.core.types.dsl.BooleanExpression;
 import org.di.participantdb.formats.ParticipantMixin;
 import org.di.participantdb.models.Participant;
 import org.di.participantdb.repositories.ParticipantNonPagedRepository;
+import org.di.participantdb.services.ParticipantListingService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Controller;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 
 import javax.servlet.http.HttpServletResponse;
+import javax.validation.Valid;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.security.Principal;
@@ -22,14 +24,15 @@ import java.util.Optional;
 
 @Controller
 @RequestMapping(path = "/participants/export")
-public class ParticipantExportController extends ParticipantControllerBase {
+public class ParticipantExportController {
     private final ParticipantNonPagedRepository participantRepository;
-
+    private ParticipantListingService participantListingService;
 
 
     @Autowired
-    public ParticipantExportController(ParticipantNonPagedRepository participantRepository) {
+    public ParticipantExportController(ParticipantNonPagedRepository participantRepository, ParticipantListingService participantListingService) {
         this.participantRepository = participantRepository;
+        this.participantListingService = participantListingService;
     }
 
     private void generateCSVFromResult(Iterable<Participant> participants, PrintWriter out) {
@@ -48,18 +51,20 @@ public class ParticipantExportController extends ParticipantControllerBase {
     }
 
     private void updateResponse(HttpServletResponse response) {
-
         response.addHeader("Content-Type", "application/csv");
         response.addHeader("Content-Disposition", "attachment; filename=all.csv");
         response.setCharacterEncoding("UTF-8");
     }
 
-    @Transactional(readOnly=true)
+    @Transactional(readOnly = true)
     @RequestMapping(value = "/all", method = RequestMethod.GET)
-    public void getAllForUser(Principal user, @Param("filter") Optional<String> filter, HttpServletResponse response, Optional<String> search) throws IOException {
+    public void getAllForUser(Principal user, HttpServletResponse response, @Valid ParticipantRequestAttributes pageAttributes) throws IOException {
         updateResponse(response);
-        Optional<BooleanExpression> conditions = getResponseEntity(user, filter, false, false, search);
-        Iterable<Participant> participants = participantRepository.findAll(conditions.orElse(null));
+        BooleanExpression conditions = participantListingService.buildConditions(
+                new SearchAttributes().onlyPending(false).signedInUser(user)
+                        .filterBy(pageAttributes.filter).onlyDeleted(false)
+                        .searchBy(pageAttributes.search));
+        Iterable<Participant> participants = participantRepository.findAll(conditions);
         generateCSVFromResult(participants, response.getWriter());
     }
 
@@ -67,11 +72,11 @@ public class ParticipantExportController extends ParticipantControllerBase {
     @RequestMapping(value = "/pending", method = RequestMethod.GET)
     public void getPendingForUser(Principal user, @Param("filter") Optional<String> filter, HttpServletResponse response, Optional<String> search) throws IOException {
         updateResponse(response);
-        Optional<BooleanExpression> conditions = getResponseEntity(user, filter, true, false, search);
-        if(!conditions.isPresent())  {
-            throw new IOException();
-        }
-        Iterable<Participant> participants = participantRepository.findAll(conditions.get());
+        BooleanExpression conditions = participantListingService.buildConditions(
+                new SearchAttributes().onlyPending(false)
+                        .filterBy(filter).onlyDeleted(false).signedInUser(user)
+                        .searchBy(search));
+        Iterable<Participant> participants = participantRepository.findAll(conditions);
         generateCSVFromResult(participants, response.getWriter());
     }
 }

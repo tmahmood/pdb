@@ -1,14 +1,16 @@
-package org.di.participantdb.controllers;
+package org.di.participantdb.services;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.io.BaseEncoding;
 import com.querydsl.core.types.dsl.*;
 import org.di.participantdb.UserTypeDetect;
+import org.di.participantdb.controllers.SearchAttributes;
 import org.di.participantdb.enums.Gender;
 import org.di.participantdb.models.QParticipant;
+import org.di.participantdb.repositories.ParticipantRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.stereotype.Service;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -17,45 +19,27 @@ import java.security.Principal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
-public class ParticipantControllerBase {
+@Service
+public class ParticipantListingService {
 
+    final
+    ParticipantRepository participantRepository;
     @PersistenceContext
     private EntityManager em;
 
-    private Optional<BooleanExpression> getFiltering(Optional<String> filter, QParticipant qparticipant) throws IOException {
-        // filtering
-        // we receive filtering data as json
-        // {
-        //      "events": [
-        //                  { "value": "Some event name" }
-        //      ]
-        // }
+    @Autowired
+    public ParticipantListingService(ParticipantRepository participantRepository) {
+        this.participantRepository = participantRepository;
+    }
 
-        if (!filter.isPresent()) {
-            return Optional.empty();
-        }
-        String filterData = new String(BaseEncoding.base64().decode(filter.get()), "UTF-8");
-        ObjectMapper mapper = new ObjectMapper();
-        JsonNode actualObj = mapper.readTree(filterData);
-        List<BooleanExpression> queries = new ArrayList<>();
-        if (actualObj == null) {
-            return Optional.empty();
-        }
-        buildQueryForGroup(actualObj, "events", qparticipant.event.eventName).ifPresent(queries::add);
-        buildQueryForGroup(actualObj, "userName", qparticipant.userName).ifPresent(queries::add);
-        buildQueryForGroup(actualObj, "teams", qparticipant.event.roleName).ifPresent(queries::add);
-        buildQueryForGroup(actualObj, "committees", qparticipant.committee.name).ifPresent(queries::add);
-        buildQueryForGroup(actualObj, "organizations", qparticipant.organization.name).ifPresent(queries::add);
-        buildQueryForGroup(actualObj, "divisions", qparticipant.division.id).ifPresent(queries::add);
-        buildQueryForGroup(actualObj, "districts", qparticipant.district.id).ifPresent(queries::add);
-        buildQueryForGroup(actualObj, "parties", qparticipant.party.name).ifPresent(queries::add);
-        buildQueryForDate(actualObj, qparticipant.event.eventDate).ifPresent(queries::add);
-        buildQueryForGroup(actualObj, qparticipant.gender).ifPresent(queries::add);
-        buildQueryForGroup(actualObj, qparticipant.approvalStatus).ifPresent(queries::add);
-        findByPhoneNumber(actualObj, qparticipant).ifPresent(queries::add);
-        return buildFinalQuery(queries);
+    public BooleanExpression buildConditions(SearchAttributes pattr) {
+        Optional<BooleanExpression> conditions = getResponseEntity(pattr);
+        return conditions.orElse(null);
     }
 
     private Optional<BooleanExpression> buildFinalQuery(List<BooleanExpression> queries) {
@@ -90,7 +74,7 @@ public class ParticipantControllerBase {
 
     private Optional<BooleanExpression> findByPhoneNumber(JsonNode actualObj, QParticipant qParticipant) {
         JsonNode phoneObj = actualObj.path("phone");
-        if (phoneObj!= null)  {
+        if (phoneObj != null) {
             if (phoneObj.asText() != "") {
                 return Optional.of(qParticipant.phone.like("%" + phoneObj.asText() + "%"));
             }
@@ -113,7 +97,7 @@ public class ParticipantControllerBase {
             long num = Long.parseLong(obj);
             LocalDate sd = Instant.ofEpochMilli(num).atZone(ZoneId.systemDefault()).toLocalDate();
             return Optional.of(sd);
-        } catch(NullPointerException | NumberFormatException ignored) {
+        } catch (NullPointerException | NumberFormatException ignored) {
         }
         return Optional.empty();
     }
@@ -127,7 +111,7 @@ public class ParticipantControllerBase {
         BooleanExpression q;
         if (startDate.isPresent() && endDate.isPresent()) {
             q = colPath.goe(startDate.get()).and(colPath.loe(endDate.get()));
-        } else if(startDate.isPresent()) {
+        } else if (startDate.isPresent()) {
             LocalDate pd = startDate.get().minusDays(1);
             LocalDate nd = startDate.get().plusDays(1);
             q = colPath.between(pd, nd);
@@ -148,57 +132,90 @@ public class ParticipantControllerBase {
         return _query;
     }
 
+    protected void applyUserRoleToSearchResult(Principal user, boolean pending, List<BooleanExpression> conditionList, QParticipant qparticipant) {
+        Set<String> authorities = getAuthorities(user);
+        BooleanExpression userEqualsTo = qparticipant.userName.eq(user.getName());
+        UserTypeDetect.findUserType(authorities)
+                .listingCondition(conditionList, pending, userEqualsTo);
+    }
+
     private Optional<BooleanExpression> appendToExistingQuery(Optional<BooleanExpression> query, BooleanExpression q) {
         query = query.map(booleanExpression -> Optional.of(booleanExpression.or(q))).orElseGet(() -> Optional.of(q));
         return query;
     }
 
-    private BooleanExpression getSearchCondition(String keyword) {
-        if (keyword.equals("")) {
-            return null;
-        }
+    private BooleanExpression getSearchCondition(String likeKeyWord, Long id) {
         QParticipant qParticipant = QParticipant.participant;
-        try {
-            long id = Long.parseLong(keyword);
-            return qParticipant.id.eq(id).or(qParticipant.phone.likeIgnoreCase("%" + keyword.toLowerCase() + "%"));
-        } catch (NumberFormatException ignored) {
+        if (id != 0) {
+            return qParticipant.id.eq(id).or(qParticipant.phone.likeIgnoreCase(likeKeyWord));
         }
-        return qParticipant.name.likeIgnoreCase("%" + keyword.toLowerCase() + "%")
-                .or(qParticipant.event.eventName.likeIgnoreCase("%" + keyword.toLowerCase() + "%"))
-                .or(qParticipant.party.name.likeIgnoreCase("%" + keyword.toLowerCase() + "%"))
-                .or(qParticipant.phone.likeIgnoreCase("%" + keyword.toLowerCase() + "%"))
-                .or(qParticipant.division.name.likeIgnoreCase("%" + keyword.toLowerCase() + "%"))
-                .or(qParticipant.district.name.likeIgnoreCase("%" + keyword.toLowerCase() + "%"))
-                .or(qParticipant.instituteName.likeIgnoreCase("%" + keyword.toLowerCase() + "%"))
-                .or(qParticipant.organization.name.likeIgnoreCase("%" + keyword.toLowerCase() + "%"))
-                .or(qParticipant.committee.name.likeIgnoreCase("%" + keyword.toLowerCase() + "%"))
-                .or(qParticipant.designation.name.likeIgnoreCase("%" + keyword.toLowerCase() + "%"));
+        return qParticipant.name.likeIgnoreCase(likeKeyWord)
+                .or(qParticipant.event.eventName.likeIgnoreCase(likeKeyWord))
+                .or(qParticipant.party.name.likeIgnoreCase(likeKeyWord))
+                .or(qParticipant.phone.likeIgnoreCase(likeKeyWord))
+                .or(qParticipant.division.name.likeIgnoreCase(likeKeyWord))
+                .or(qParticipant.district.name.likeIgnoreCase(likeKeyWord))
+                .or(qParticipant.instituteName.likeIgnoreCase(likeKeyWord))
+                .or(qParticipant.organization.name.likeIgnoreCase(likeKeyWord))
+                //.or(qParticipant.committee.name.likeIgnoreCase(likeKeyWord))
+                .or(qParticipant.designation.name.likeIgnoreCase(likeKeyWord));
     }
 
-    Optional<BooleanExpression> getResponseEntity(Principal user, Optional<String> filter, boolean pending, boolean isDeleted, Optional<String> search) {
-        Set<String> authorities = getAuthorities(user);
+    Optional<BooleanExpression> getResponseEntity(SearchAttributes searchAttributes) {
         QParticipant qparticipant = QParticipant.participant;
         List<BooleanExpression> conditionList = new ArrayList<>();
-        try {
-            Optional<BooleanExpression> tmp = getFiltering(filter, qparticipant);
-            tmp.ifPresent(conditionList::add);
-        } catch(Exception e){
-            e.printStackTrace();
+        // determine if filter is provided and set required conditions
+        if (searchAttributes.isFiltersValid()) {
+            Optional<BooleanExpression> tmp;
+            try {
+                tmp = setFiltering(searchAttributes.getActualObj(), qparticipant);
+                tmp.ifPresent(conditionList::add);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
         }
-        BooleanExpression userEqualsTo = qparticipant.userName.eq(user.getName());
+        // check if we want deleted participants
         BooleanExpression checkDeleted = qparticipant.deleted.isFalse();
-        if (isDeleted)  {
+        if (searchAttributes.isDeleted()) {
             checkDeleted = qparticipant.deleted.isTrue();
         }
         conditionList.add(checkDeleted);
-        UserTypeDetect detectUserType = UserTypeDetect.findUserType(authorities);
-        detectUserType.listingCondition(conditionList, pending, userEqualsTo);
-        search.ifPresent(s -> {
-            if (!s.equals("")) {
-                conditionList.add(getSearchCondition(s));
-            }
-        });
+        // are we doing a search?
+        if (searchAttributes.isSearchKeyProvided()) {
+            conditionList.add(
+                    getSearchCondition(
+                            searchAttributes.getKeyword(),
+                            searchAttributes.getParticipantId()
+                    )
+            );
+        }
+        applyUserRoleToSearchResult(searchAttributes.getUser(), searchAttributes.isPending(), conditionList, qparticipant);
+        // finalize the query
         return buildFinalQuery(conditionList);
+    }
+
+    private Optional<BooleanExpression> setFiltering(JsonNode actualObj, QParticipant qparticipant) throws IOException {
+        // filtering
+        // we receive filtering data as json
+        // {
+        //      "events": [
+        //                  { "value": "Some event name" }
+        //      ]
+        // }
+        List<BooleanExpression> queries = new ArrayList<>();
+        buildQueryForGroup(actualObj, "events", qparticipant.event.eventName).ifPresent(queries::add);
+        buildQueryForGroup(actualObj, "userName", qparticipant.userName).ifPresent(queries::add);
+        buildQueryForGroup(actualObj, "teams", qparticipant.event.roleName).ifPresent(queries::add);
+        buildQueryForGroup(actualObj, "committees", qparticipant.committee.name).ifPresent(queries::add);
+        buildQueryForGroup(actualObj, "organizations", qparticipant.organization.name).ifPresent(queries::add);
+        buildQueryForGroup(actualObj, "divisions", qparticipant.division.id).ifPresent(queries::add);
+        buildQueryForGroup(actualObj, "districts", qparticipant.district.id).ifPresent(queries::add);
+        buildQueryForGroup(actualObj, "parties", qparticipant.party.name).ifPresent(queries::add);
+        buildQueryForDate(actualObj, qparticipant.event.eventDate).ifPresent(queries::add);
+        buildQueryForGroup(actualObj, qparticipant.gender).ifPresent(queries::add);
+        buildQueryForGroup(actualObj, qparticipant.approvalStatus).ifPresent(queries::add);
+        findByPhoneNumber(actualObj, qparticipant).ifPresent(queries::add);
+        return buildFinalQuery(queries);
     }
 
     String getRegionFromAuthority(Set<String> authorities) {
@@ -210,4 +227,3 @@ public class ParticipantControllerBase {
     }
 
 }
-
