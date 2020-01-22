@@ -11,6 +11,7 @@ import org.di.participantdb.assembler.ParticipantResourceAssembler;
 import org.di.participantdb.models.*;
 import org.di.participantdb.models.QParticipant;
 import org.di.participantdb.repositories.*;
+import org.di.participantdb.services.PageResourceBuilder;
 import org.di.participantdb.services.ParticipantListingService;
 import org.di.participantdb.services.ParticipantLogService;
 import org.di.participantdb.usertypedetect.ManagerUser;
@@ -41,6 +42,8 @@ import java.time.ZoneId;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static org.di.participantdb.services.UserAccessService.getAuthorities;
+import static org.di.participantdb.services.UserAccessService.getRegionFromAuthority;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
@@ -74,6 +77,7 @@ class ParticipantController {
     private ParticipantResourceAssembler participantResourceAssembler;
     private IndividualRepository individualRepository;
     private ParticipantListingService participantListingService;
+    private PageResourceBuilder<Participant> participantPageResourceBuilder = new PageResourceBuilder<>();
 
     @Autowired
     public ParticipantController(ParticipantRepository participantRepository,
@@ -114,6 +118,7 @@ class ParticipantController {
         this.participantResourceAssembler = participantResourceAssembler;
         this.individualRepository = individualRepository;
         this.participantListingService = participantListingService;
+
 
         approvalStatusMessages = new HashMap<>();
         approvalStatusMessages.put(HttpStatus.ACCEPTED, "Success");
@@ -218,7 +223,7 @@ class ParticipantController {
                 .signedInUser(user).searchBy(search);
         BooleanExpression conditionsBuilt = participantListingService.buildConditions(searchAttributes);
         Page<Participant> participants = participantRepository.findAll(conditionsBuilt, page);
-        PagedModel<EntityModel<Participant>> resources = getPagedResourcesFromPage(participants);
+        PagedModel<EntityModel<Participant>> resources = participantPageResourceBuilder.getPagedResourcesFromPage(participants, participantResourceAssembler);
         if (isDeleted) {
             resources.add(linkTo(methodOn(ParticipantController.class).fromTrash(user, page, filter, search)).withSelfRel());
         } else if (pending) {
@@ -245,18 +250,6 @@ class ParticipantController {
     @GetMapping(path = "/pending")
     public ResponseEntity<?> getPendingForUser(Principal user, Pageable page, @Param("filter") Optional<String> filter, @Param("search") Optional<String> search) {
         return returnResult(user, page, filter, false, true, search);
-    }
-
-    private PagedModel<EntityModel<Participant>> getPagedResourcesFromPage(Page<Participant> participants) {
-        List<EntityModel<Participant>> participantCollection =
-                participants.getContent()
-                        .stream()
-                        .map(participantResourceAssembler::toModel)
-                        .collect(Collectors.toList());
-        return new PagedModel<>(
-                participantCollection,
-                new PageMetadata(participants.getSize(), participants.getNumber(), participants.getTotalElements())
-        );
     }
 
     @PostMapping(path = "/save")
@@ -531,6 +524,7 @@ class ParticipantController {
         HashMap<String, Individual> people = new HashMap<>();
         HashMap<Long, Optional<Event>> events = new HashMap<>();
         tupleJPAQuery.fetch().forEach(participant -> {
+            System.out.println(participant);
             // get the details
             String name = participant.get(qParticipant.name);
             String phone = participant.get(qParticipant.phone);
@@ -555,23 +549,17 @@ class ParticipantController {
             byId.ifPresent(event -> {
                 Set<Individual> individuals = event.getIndividuals();
                 individuals.add(individual);
+                System.out.println(individual);
                 event.setIndividuals(individuals);
             });
         });
-        eventRepository.saveAll(
+        final Iterable<Event> events1 = eventRepository.saveAll(
                 events.values().stream()
                         .filter(Optional::isPresent)
                         .map(Optional::get)
                         .collect(Collectors.toList())
         );
+        System.out.println(events1);
         return "Done";
-    }
-
-    String getRegionFromAuthority(Set<String> authorities) {
-        return authorities.stream().filter(authority -> authority.startsWith("ROLE_ENTRY_")).findFirst().orElse("ROLE_ENTRY_DHAK");
-    }
-
-    Set<String> getAuthorities(Principal user) {
-        return AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
     }
 }

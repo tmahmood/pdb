@@ -1,18 +1,29 @@
 package org.di.participantdb.controllers;
 
+import com.querydsl.core.types.dsl.BooleanExpression;
 import lombok.Data;
 import org.di.participantdb.assembler.EventResourceAssembler;
-import org.di.participantdb.models.EventDetailsProjection;
+import org.di.participantdb.models.QEvent;
+import org.di.participantdb.services.PageResourceBuilder;
+import org.di.participantdb.services.UserAccessService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.rest.core.annotation.RestResource;
 import org.springframework.hateoas.EntityModel;
-import org.springframework.hateoas.CollectionModel;
+import org.springframework.hateoas.PagedModel;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.di.participantdb.models.Event;
 import org.di.participantdb.repositories.EventRepository;
 
-import java.util.*;
+import java.security.Principal;
+
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
 
 @Data
@@ -26,10 +37,12 @@ class InvalidResources extends RuntimeException {
 
 @CrossOrigin
 @Controller    // This means that this class is a Controller
+@RestResource
 @RequestMapping(path = "/api/events")
 public class EventController {
     private EventRepository eventRepository;
     private EventResourceAssembler eventResourceAssembler;
+    private PageResourceBuilder<Event> eventPageResourceBuilder = new PageResourceBuilder<>();
 
     @Autowired
     public EventController(EventResourceAssembler eventResourceAssembler, EventRepository eventRepository) {
@@ -37,73 +50,15 @@ public class EventController {
         this.eventRepository = eventRepository;
     }
 
-    private Event[] getEventToRename(Long id, EventNameChange eventNameChange) {
-        Optional<Event> eventToUpdate = eventRepository.findById(id);
-        if (!eventToUpdate.isPresent()) {
-            return null;
-        }
-        // set event and prepare event
-        Event event = eventToUpdate.get();
-        event.setEventName(eventNameChange.eventName).prepare();
-        // find if any event with similar name and date exists in db
-        Event existingEvent = eventRepository.findByEventNameLowerAndEventDateAndParty(
-                event.getEventNameLower(),
-                event.getEventDate(),
-                event.getParty()
-        );
-        // return both
-        return new Event[]{existingEvent, event};
-    }
-
-    private boolean ifBothAreValidEvents(Event[] events) {
-        if (events == null) {
-            return false;
-        }
-        if (events[1] == null) {
-            return false;
-        }
-        return events[0] == null;
-    }
-
-    @GetMapping(path = "/deleteUnused")
-    public HashMap<String, String> deleteUnusedEvents() {
-        eventRepository.deleteUnusedEvents();
-        HashMap<String, String> vals = new HashMap<>();
-        vals.put("status", "Deleted");
-        return vals;
-    }
-
-    @PostMapping(path = "/findOrCreate")
+    @Transactional(readOnly = true)
+    @RequestMapping(value = "/forRegion")
     public @ResponseBody
-    EntityModel<Event> findOrCreateEvent(@RequestBody Event targetEvent) {
-        targetEvent.prepare();
-        Event event = eventRepository.findByEventNameLowerAndEventDateAndParty(
-                targetEvent.getEventNameLower(),
-                targetEvent.getEventDate(),
-                targetEvent.getParty()
-        );
-        if (event == null) {
-            event = eventRepository.save(targetEvent);
-        }
-        return eventResourceAssembler.toModel(event);
+    ResponseEntity<PagedModel<EntityModel<Event>>> forRegion(Principal user, Pageable page) {
+        final String regionFromAuthority = UserAccessService.getRegionFromAuthority(UserAccessService.getAuthorities(user));
+        final Page<Event> byRegion = eventRepository.findByRegion(page, regionFromAuthority);
+        PagedModel<EntityModel<Event>> resources = eventPageResourceBuilder.getPagedResourcesFromPage(byRegion, eventResourceAssembler);
+        resources.add(linkTo(methodOn(EventController.class).forRegion(user, page)).withSelfRel());
+        return ResponseEntity.ok(resources);
     }
 
-    @GetMapping(path = "/eventsByParticipantPhone/{phone}")
-    public @ResponseBody
-    CollectionModel<EntityModel<EventDetailsProjection>> eventsByParticipantPhone(@PathVariable String phone) {
-        Iterable<EventDetailsProjection> eventDetailsProjections = eventRepository.eventsWithParticipantPhone(phone);
-        return CollectionModel.wrap(eventDetailsProjections);
-    }
-
-    /* rename only changes the name of the event, it will not make change if event with same name and date exists */
-    @PostMapping(path = "/rename/{id}")
-    public @ResponseBody
-    EntityModel<Event> renameEvent(@PathVariable("id") Long id, @RequestBody EventNameChange eventNameChange) {
-        Event[] events = getEventToRename(id, eventNameChange);
-        if (!ifBothAreValidEvents(events)) {
-            throw new InvalidResources();
-        }
-        eventRepository.save(events[1]);
-        return eventResourceAssembler.toModel(events[1]);
-    }
 }

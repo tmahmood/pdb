@@ -33,10 +33,8 @@ public class ParticipantResourceAssembler implements RepresentationModelAssemble
                 "event", "union", "municipality", "designation", "approval"
         };
         EntityModel<Participant> resource = new EntityModel<>(entity, links);
-        for (String field :
-                fields) {
+        for (String field : fields) {
             resource.add(entityLinks.linkFor(Participant.class).slash(entity.getId()).slash(field).withRel(field));
-
         }
         resource.add(entityLinks.linkToItemResource(Participant.class, entity.getId()));
         resource.add(entityLinks.linkToItemResource(Participant.class, entity.getId()).withSelfRel());
