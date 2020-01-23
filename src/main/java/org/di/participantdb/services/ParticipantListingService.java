@@ -3,7 +3,7 @@ package org.di.participantdb.services;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.querydsl.core.types.dsl.*;
 import org.di.participantdb.UserTypeDetect;
-import org.di.participantdb.controllers.SearchAttributes;
+import org.di.participantdb.pojos.SearchAttributes;
 import org.di.participantdb.enums.Gender;
 import org.di.participantdb.models.QParticipant;
 import org.di.participantdb.repositories.ParticipantRepository;

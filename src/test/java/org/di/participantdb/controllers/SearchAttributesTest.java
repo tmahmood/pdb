@@ -1,5 +1,6 @@
 package org.di.participantdb.controllers;
 
+import org.di.participantdb.pojos.SearchAttributes;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
@@ -12,7 +13,6 @@ class SearchAttributesTest {
 
     @Test
     void hasFilter() {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
         SearchAttributes searchAttributes =
                 new SearchAttributes();
         String testFilter = "eyJldmVudERhdGVTdGFydCI6IiIsImV2ZW50RGF0ZUVuZCI6IiIsInRlYW1zIjpbXSwiZXZlbnRzIjpbXSwib3JnYW5pemF0aW9ucyI6W3sibGFiZWwiOiJQcm90aG9tIGFsbyIsInZhbHVlIjoiUHJvdGhvbSBhbG8ifV0sImNvbW1pdHRlZXMiOltdLCJnZW5kZXIiOltdLCJhcHByb3ZhbFN0YXR1cyI6W10sInBhcnRpZXMiOltdfQ==";
@@ -29,7 +29,6 @@ class SearchAttributesTest {
 
     @Test
     void hasSearchDefault() {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
         SearchAttributes searchAttributes =
                 new SearchAttributes();
         String searchkey = "Issue";
@@ -41,7 +40,6 @@ class SearchAttributesTest {
 
     @Test
     void hasSearchPhone() {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
         SearchAttributes searchAttributes =
                 new SearchAttributes();
         String searchkey = "01711";
@@ -54,7 +52,6 @@ class SearchAttributesTest {
 
     @Test
     void hasSearchPhoneEmpty() {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
         SearchAttributes searchAttributes =
                 new SearchAttributes();
         searchAttributes.searchBy(Optional.of(""));
@@ -66,7 +63,6 @@ class SearchAttributesTest {
 
     @Test
     void buildDefault() {
-        Principal mockPrincipal = Mockito.mock(Principal.class);
         SearchAttributes searchAttributes =
                 new SearchAttributes();
         ParticipantListQuery searcher = searchAttributes.buildSearcher();

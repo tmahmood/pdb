@@ -10,6 +10,7 @@ import org.di.participantdb.UserTypeDetect;
 import org.di.participantdb.assembler.ParticipantResourceAssembler;
 import org.di.participantdb.models.*;
 import org.di.participantdb.models.QParticipant;
+import org.di.participantdb.pojos.SearchAttributes;
 import org.di.participantdb.repositories.*;
 import org.di.participantdb.services.PageResourceBuilder;
 import org.di.participantdb.services.ParticipantListingService;
@@ -22,12 +23,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.rest.core.annotation.RestResource;
 import org.springframework.hateoas.PagedModel;
-import org.springframework.hateoas.PagedModel.PageMetadata;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -241,7 +239,7 @@ class ParticipantController {
     }
 
     @Transactional(readOnly = true)
-    @GetMapping(path = "/")
+    @GetMapping(path = "")
     public ResponseEntity<?> getAllForUser(Principal user, Pageable page, @Param("filter") Optional<String> filter, @Param("search") Optional<String> search) {
         return returnResult(user, page, filter, false, false, search);
     }
@@ -511,7 +509,7 @@ class ParticipantController {
 
     @RequestMapping("/individualEvents")
     @ResponseBody
-    public String updateIndividualEvents() {
+    public Iterable<Event> updateIndividualEvents() {
         // update individual's participant to events
         JPAQuery<?> query = new JPAQuery<Void>(em);
         JPAQuery<Tuple> tupleJPAQuery = query.from(qParticipant)
@@ -524,7 +522,6 @@ class ParticipantController {
         HashMap<String, Individual> people = new HashMap<>();
         HashMap<Long, Optional<Event>> events = new HashMap<>();
         tupleJPAQuery.fetch().forEach(participant -> {
-            System.out.println(participant);
             // get the details
             String name = participant.get(qParticipant.name);
             String phone = participant.get(qParticipant.phone);
@@ -549,7 +546,6 @@ class ParticipantController {
             byId.ifPresent(event -> {
                 Set<Individual> individuals = event.getIndividuals();
                 individuals.add(individual);
-                System.out.println(individual);
                 event.setIndividuals(individuals);
             });
         });
@@ -559,7 +555,6 @@ class ParticipantController {
                         .map(Optional::get)
                         .collect(Collectors.toList())
         );
-        System.out.println(events1);
-        return "Done";
+        return events1;
     }
 }

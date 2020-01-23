@@ -1,4 +1,4 @@
-package org.di.participantdb.controllers;
+package org.di.participantdb.pojos;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -7,6 +7,8 @@ import com.google.common.io.BaseEncoding;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import lombok.Data;
 import lombok.experimental.Accessors;
+import org.di.participantdb.controllers.ParticipantListQuery;
+import org.di.participantdb.controllers.ParticipantsListForUser;
 import org.di.participantdb.models.QParticipant;
 
 import java.nio.charset.StandardCharsets;

@@ -15,4 +15,10 @@ public class UserAccessService {
     public static Set<String> getAuthorities(Principal user) {
         return AuthorityUtils.authorityListToSet(((Authentication) user).getAuthorities());
     }
+
+    public static String getRegionFromUser(Principal user) {
+        return getAuthorities(user).stream()
+                .filter(authority -> authority.startsWith("ROLE_ENTRY_"))
+                .findFirst().orElse("ROLE_ENTRY_DHAK");
+    }
 }

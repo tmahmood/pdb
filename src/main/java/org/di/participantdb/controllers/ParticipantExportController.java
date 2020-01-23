@@ -6,6 +6,7 @@ import com.fasterxml.jackson.dataformat.csv.CsvSchema;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import org.di.participantdb.formats.ParticipantMixin;
 import org.di.participantdb.models.Participant;
+import org.di.participantdb.pojos.SearchAttributes;
 import org.di.participantdb.repositories.ParticipantNonPagedRepository;
 import org.di.participantdb.services.ParticipantListingService;
 import org.springframework.beans.factory.annotation.Autowired;

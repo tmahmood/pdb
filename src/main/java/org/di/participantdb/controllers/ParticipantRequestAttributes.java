@@ -9,8 +9,8 @@ import java.util.Optional;
 @Data
 @Accessors(chain = true)
 public class ParticipantRequestAttributes {
-    Optional<String> filter;
-    Optional<String> search;
+    public Optional<String> filter;
+    public Optional<String> search;
 
     public static ParticipantRequestAttributes getParticipantReqAttr(Optional<String> filter, Optional<String> search) {
         ParticipantRequestAttributes participantRequestAttributes = new ParticipantRequestAttributes();
