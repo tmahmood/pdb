@@ -21,6 +21,7 @@ import org.di.participantdb.models.Event;
 import org.di.participantdb.repositories.EventRepository;
 
 import java.security.Principal;
+import java.time.LocalDate;
 
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
@@ -54,10 +55,32 @@ public class EventController {
     @RequestMapping(value = "/forRegion")
     public @ResponseBody
     ResponseEntity<PagedModel<EntityModel<Event>>> forRegion(Principal user, Pageable page) {
-        final String regionFromAuthority = UserAccessService.getRegionFromAuthority(UserAccessService.getAuthorities(user));
-        final Page<Event> byRegion = eventRepository.findByRegion(page, regionFromAuthority);
+        final String regionFromAuthority = UserAccessService.getRegionFromUser(user);
+        final Page<Event> byRegion = regionFromAuthority.equals("") ?
+                eventRepository.findAll(page) :
+                eventRepository.findByRegion(page, regionFromAuthority);
         PagedModel<EntityModel<Event>> resources = eventPageResourceBuilder.getPagedResourcesFromPage(byRegion, eventResourceAssembler);
         resources.add(linkTo(methodOn(EventController.class).forRegion(user, page)).withSelfRel());
+        return ResponseEntity.ok(resources);
+    }
+
+    @Transactional(readOnly = true)
+    @RequestMapping(value = "/forRegionByTimePeriod/{year}/{month}")
+    public @ResponseBody
+    ResponseEntity<PagedModel<EntityModel<Event>>> forRegionByTimePeriod(Principal user, Pageable page, @PathVariable Integer year, @PathVariable Integer month) {
+        final String regionFromAuthority = UserAccessService.getRegionFromUser(user);
+        final LocalDate startDate = LocalDate.of(year, month, 1);
+        int nextMonth = month + 1;
+        if (nextMonth > 12) {
+            year++;
+            nextMonth = 1;
+        }
+        final LocalDate endDate = LocalDate.of(year, nextMonth, 1);
+        final Page<Event> byRegion = regionFromAuthority.equals("") ?
+                eventRepository.findByEventDateBetween(page, startDate, endDate) :
+                eventRepository.findByRegionAndEventDateBetween(page, regionFromAuthority, startDate, endDate);
+        PagedModel<EntityModel<Event>> resources = eventPageResourceBuilder.getPagedResourcesFromPage(byRegion, eventResourceAssembler);
+        resources.add(linkTo(methodOn(EventController.class).forRegionByTimePeriod(user, page, year, month)).withSelfRel());
         return ResponseEntity.ok(resources);
     }
 

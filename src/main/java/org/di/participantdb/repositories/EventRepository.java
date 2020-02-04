@@ -12,16 +12,22 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.lang.Nullable;
 import org.springframework.security.access.prepost.PreAuthorize;
 
+import java.time.LocalDate;
 import java.util.List;
 
 
 @PreAuthorize("hasAuthority('ROLE_USER')")
-public interface EventRepository extends
-        PagingAndSortingRepository<Event, Long>, QuerydslPredicateExecutor<Event> {
+public interface EventRepository extends PagingAndSortingRepository<Event, Long>, QuerydslPredicateExecutor<Event> {
+
+    @Override
+    Page<Event> findAll(@Nullable Pageable page);
 
     Page<Event> findByRegion(Pageable page, String region);
+
+    Page<Event> findByRegionAndEventDateBetween(Pageable page, String region, LocalDate startDate, LocalDate endDate);
 
     @Query("select e from Event e join Participant pt on pt.event = e where pt.phone = :phone")
     Iterable<EventDetailsProjection> eventsWithParticipantPhone(@Param("phone") String phone);
 
+    Page<Event> findByEventDateBetween(Pageable page, LocalDate starDate, LocalDate endDate);
 }

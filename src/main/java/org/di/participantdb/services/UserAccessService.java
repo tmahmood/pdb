@@ -9,7 +9,10 @@ import java.util.Set;
 public class UserAccessService {
 
     public static String getRegionFromAuthority(Set<String> authorities) {
-        return authorities.stream().filter(authority -> authority.startsWith("ROLE_ENTRY_")).findFirst().orElse("ROLE_ENTRY_DHAK");
+        return authorities.stream()
+                .filter(authority -> authority.startsWith("ROLE_ENTRY_"))
+                .findFirst()
+                .orElse("ROLE_ENTRY_DHAK");
     }
 
     public static Set<String> getAuthorities(Principal user) {
@@ -19,6 +22,7 @@ public class UserAccessService {
     public static String getRegionFromUser(Principal user) {
         return getAuthorities(user).stream()
                 .filter(authority -> authority.startsWith("ROLE_ENTRY_"))
-                .findFirst().orElse("ROLE_ENTRY_DHAK");
+                .findFirst()
+                .orElse("");
     }
 }
