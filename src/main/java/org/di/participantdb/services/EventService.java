@@ -25,15 +25,4 @@ public class EventService {
         this.eventResourceAssembler = eventResourceAssembler;
         this.eventRepository = eventRepository;
     }
-
-    private boolean ifBothAreValidEvents(Event[] events) {
-        if (events == null) {
-            return false;
-        }
-        if (events[1] == null) {
-            return false;
-        }
-        return events[0] == null;
-    }
-
 }

@@ -1,9 +1,8 @@
 package org.di.participantdb.controllers;
 
-import com.querydsl.core.types.dsl.BooleanExpression;
 import lombok.Data;
 import org.di.participantdb.assembler.EventResourceAssembler;
-import org.di.participantdb.models.QEvent;
+import org.di.participantdb.services.EventService;
 import org.di.participantdb.services.PageResourceBuilder;
 import org.di.participantdb.services.UserAccessService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,8 +35,7 @@ class EventNameChange {
 class InvalidResources extends RuntimeException {
 }
 
-@CrossOrigin
-@Controller    // This means that this class is a Controller
+@RestController    // This means that this class is a Controller
 @RestResource
 @RequestMapping(path = "/api/events")
 public class EventController {

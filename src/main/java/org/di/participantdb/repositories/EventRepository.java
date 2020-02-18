@@ -13,7 +13,6 @@ import org.springframework.lang.Nullable;
 import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.time.LocalDate;
-import java.util.List;
 
 
 @PreAuthorize("hasAuthority('ROLE_USER')")

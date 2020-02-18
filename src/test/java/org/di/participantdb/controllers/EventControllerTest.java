@@ -12,8 +12,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.context.WebApplicationContext;
 
 import static org.hamcrest.Matchers.is;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -44,11 +43,21 @@ class EventControllerTest {
     @Test
     void fromRegionByTimePeriod() throws Exception {
         mvc.perform(
-                get("/api/events/forRegionByTimePeriod/2018/4")
+                get("/api/events/forRegionByTimePeriod/2018/4?projection=eventDetails")
                         .contentType(MediaType.APPLICATION_JSON)
         )
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$._embedded.events[0].id", is(253)));
+    }
+
+    @WithMockUser(authorities = {"ROLE_ENTRY_BARI", "ROLE_USER"})
+    @Test
+    void patchEventParticipants() throws Exception {
+        mvc.perform(
+                patch("/api/events/253")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"eventName\": \"Change Event Name\"}")
+        ).andExpect(status().is2xxSuccessful());
     }
 
 }
