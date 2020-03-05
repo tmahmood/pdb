@@ -23,10 +23,10 @@ public interface EventRepository extends PagingAndSortingRepository<Event, Long>
 
     Page<Event> findByRegion(Pageable page, String region);
 
-    Page<Event> findByRegionAndEventDateBetween(Pageable page, String region, LocalDate startDate, LocalDate endDate);
+    Page<Event> findByRegionAndEventDateIsGreaterThanEqualAndEventDateLessThanOrderByIdDesc(Pageable page, String region, LocalDate startDate, LocalDate endDate);
 
     @Query("select e from Event e join Participant pt on pt.event = e where pt.phone = :phone")
     Iterable<EventDetailsProjection> eventsWithParticipantPhone(@Param("phone") String phone);
 
-    Page<Event> findByEventDateBetween(Pageable page, LocalDate starDate, LocalDate endDate);
+    Page<Event> findByEventDateIsGreaterThanEqualAndDistrictLessThanOrderByIdDesc(Pageable page, LocalDate starDate, LocalDate endDate);
 }

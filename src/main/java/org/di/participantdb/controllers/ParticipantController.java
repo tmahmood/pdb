@@ -353,7 +353,6 @@ class ParticipantController {
         Participant participant = new Participant();
         int approvalStatus = 1;
         // we want to skip approval status depending on user role
-        //Set<String> authorities = getAuthorities(user);
         participant.setApprovalStatus(approvalStatus);
         if (participantId != null) { // are we editing
             Optional<Participant> p = participantRepository.findById(participantId);
@@ -385,8 +384,6 @@ class ParticipantController {
     }
 
     private int determineApprovalStatus(String roleName, int currentApprovalStatus) {
-        // check
-        // determineApprovalStatus(user, participant.);
         List<SkipCondition> shouldBeOneSkipCondition = skipConditionRepository.findByForRoleAndSkipLevel(roleName, currentApprovalStatus);
         if (shouldBeOneSkipCondition.isEmpty()) {
             return currentApprovalStatus;

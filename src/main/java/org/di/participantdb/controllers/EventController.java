@@ -2,7 +2,6 @@ package org.di.participantdb.controllers;
 
 import lombok.Data;
 import org.di.participantdb.assembler.EventResourceAssembler;
-import org.di.participantdb.services.EventService;
 import org.di.participantdb.services.PageResourceBuilder;
 import org.di.participantdb.services.UserAccessService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,7 +12,6 @@ import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.di.participantdb.models.Event;
@@ -75,8 +73,8 @@ public class EventController {
         }
         final LocalDate endDate = LocalDate.of(year, nextMonth, 1);
         final Page<Event> byRegion = regionFromAuthority.equals("") ?
-                eventRepository.findByEventDateBetween(page, startDate, endDate) :
-                eventRepository.findByRegionAndEventDateBetween(page, regionFromAuthority, startDate, endDate);
+                eventRepository.findByEventDateIsGreaterThanEqualAndDistrictLessThanOrderByIdDesc(page, startDate, endDate) :
+                eventRepository.findByRegionAndEventDateIsGreaterThanEqualAndEventDateLessThanOrderByIdDesc(page, regionFromAuthority, startDate, endDate);
         PagedModel<EntityModel<Event>> resources = eventPageResourceBuilder.getPagedResourcesFromPage(byRegion, eventResourceAssembler);
         resources.add(linkTo(methodOn(EventController.class).forRegionByTimePeriod(user, page, year, month)).withSelfRel());
         return ResponseEntity.ok(resources);

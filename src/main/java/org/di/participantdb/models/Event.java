@@ -51,11 +51,13 @@ public class Event extends AuditModel {
             joinColumns = @JoinColumn(name = "event_id", referencedColumnName = "id"),
             inverseJoinColumns = @JoinColumn(name = "individual_id", referencedColumnName = "id")
     )
+
     @JsonIgnoreProperties({"events", "participants"})
     Set<Individual> individuals;
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO, generator = "GEN_EVENT")
+
     @SequenceGenerator(name = "GEN_EVENT", sequenceName = "event_seq", allocationSize = 1)
     @Column(name = "id", insertable = false, updatable = false)
     private long id;
