@@ -114,6 +114,10 @@ public class Individual extends AuditModel {
 
     private boolean deleted = false;
 
+    private String note;
+
+    private int rating;
+
     public Individual() {
     }
 

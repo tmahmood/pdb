@@ -1,0 +1,8 @@
+PATCH https://localhost:8094/api/individuals/409
+Content-Type: application/json
+
+{
+  "note":  "This is a note"
+}
+
+###
