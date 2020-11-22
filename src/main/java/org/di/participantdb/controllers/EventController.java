@@ -73,7 +73,7 @@ public class EventController {
         }
         final LocalDate endDate = LocalDate.of(year, nextMonth, 1);
         final Page<Event> byRegion = regionFromAuthority.equals("") ?
-                eventRepository.findByEventDateIsGreaterThanEqualAndDistrictLessThanOrderByIdDesc(page, startDate, endDate) :
+                eventRepository.findByEventDateIsGreaterThanEqualAndEventEndDateLessThanOrderByIdDesc(page, startDate, endDate) :
                 eventRepository.findByRegionAndEventDateIsGreaterThanEqualAndEventDateLessThanOrderByIdDesc(page, regionFromAuthority, startDate, endDate);
         PagedModel<EntityModel<Event>> resources = eventPageResourceBuilder.getPagedResourcesFromPage(byRegion, eventResourceAssembler);
         resources.add(linkTo(methodOn(EventController.class).forRegionByTimePeriod(user, page, year, month)).withSelfRel());

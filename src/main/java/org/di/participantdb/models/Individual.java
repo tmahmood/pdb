@@ -68,34 +68,34 @@ public class Individual extends AuditModel {
 
     private String name;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.EAGER)
     @JoinColumn(name = "designation_id", referencedColumnName = "id")
     private Designation designation;
 
     @JsonIgnoreProperties("organizations")
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.EAGER)
     @JoinColumn(name = "party_id", referencedColumnName = "id")
     private Party party;
 
     @JsonIgnoreProperties("party")
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.EAGER)
     @JoinColumn(name = "organization_id", referencedColumnName = "id")
     private Organization organization;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "committee_id", referencedColumnName = "id")
     private Committee committee;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "thana_id", referencedColumnName = "id")
     private Thana thana;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     @JsonIgnoreProperties({"district"})
     @JoinColumn(name = "citycorporation_id", referencedColumnName = "id")
     private Citycorporation citycorporation;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     @JsonIgnoreProperties({"district"})
     @JoinColumn(name = "union_id", referencedColumnName = "id")
     private Union union;

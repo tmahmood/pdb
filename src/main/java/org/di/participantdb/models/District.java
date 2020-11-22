@@ -1,5 +1,6 @@
 package org.di.participantdb.models;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -34,7 +35,7 @@ import static javax.persistence.GenerationType.SEQUENCE;
 @Data
 @Entity
 @Table(name="districts", schema = "location")
-@JsonIgnoreProperties({"district", "getDistrict", "upazilas", "municipalities"})
+@JsonIgnoreProperties({"district", "getDistrict", "events"})
 public class District implements Serializable {
 
     @Id
@@ -52,7 +53,8 @@ public class District implements Serializable {
     }
 
     @ManyToOne(optional=false)
-    @JsonIgnoreProperties({"division", "getDivision", "districts"})
+    //@JsonIgnoreProperties({"division", "getDivision", "districts"})
+    @JsonBackReference
     @JoinColumn(name="division_id", referencedColumnName="id")
     private Division division;
 
@@ -61,6 +63,7 @@ public class District implements Serializable {
     private List<Upazila> upazilas;
 
     @JsonProperty("events")
+    @JsonBackReference
     @OneToMany(mappedBy = "district", targetEntity = Event.class, cascade = CascadeType.ALL)
     private List<Event> events;
 

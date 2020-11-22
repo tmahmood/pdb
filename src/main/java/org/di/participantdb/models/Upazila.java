@@ -32,6 +32,7 @@ import static javax.persistence.GenerationType.AUTO;
 @Data
 @Entity
 @Table(name="upazilas", schema = "location")
+@JsonIgnoreProperties({"upazilas"})
 public class Upazila implements Serializable {
 
     @Id

@@ -1,6 +1,5 @@
 package org.di.participantdb.services;
 
-import org.di.participantdb.models.Participant;
 import org.springframework.data.domain.Page;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.PagedModel;

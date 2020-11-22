@@ -1,6 +1,5 @@
 package org.di.participantdb.repositories;
 
-import com.querydsl.core.types.Predicate;
 import org.di.participantdb.models.Event;
 import org.di.participantdb.models.EventDetailsProjection;
 import org.springframework.data.domain.Page;
@@ -28,5 +27,5 @@ public interface EventRepository extends PagingAndSortingRepository<Event, Long>
     @Query("select e from Event e join Participant pt on pt.event = e where pt.phone = :phone")
     Iterable<EventDetailsProjection> eventsWithParticipantPhone(@Param("phone") String phone);
 
-    Page<Event> findByEventDateIsGreaterThanEqualAndDistrictLessThanOrderByIdDesc(Pageable page, LocalDate starDate, LocalDate endDate);
+    Page<Event> findByEventDateIsGreaterThanEqualAndEventEndDateLessThanOrderByIdDesc(Pageable pageable, LocalDate startDate, LocalDate endDate);
 }
