@@ -53,10 +53,10 @@ public class EventController {
     ResponseEntity<PagedModel<EntityModel<Event>>> forRegion(Principal user, Pageable page) {
         final String regionFromAuthority = UserAccessService.getRegionFromUser(user);
         final Page<Event> byRegion = regionFromAuthority.equals("") ?
-                eventRepository.findAll(page) :
-                eventRepository.findByRegion(page, regionFromAuthority);
+                eventRepository.findAll(Pageable.unpaged()) :
+                eventRepository.findByRegion(Pageable.unpaged(), regionFromAuthority);
         PagedModel<EntityModel<Event>> resources = eventPageResourceBuilder.getPagedResourcesFromPage(byRegion, eventResourceAssembler);
-        resources.add(linkTo(methodOn(EventController.class).forRegion(user, page)).withSelfRel());
+        resources.add(linkTo(methodOn(EventController.class).forRegion(user, Pageable.unpaged())).withSelfRel());
         return ResponseEntity.ok(resources);
     }
 
@@ -73,10 +73,10 @@ public class EventController {
         }
         final LocalDate endDate = LocalDate.of(year, nextMonth, 1);
         final Page<Event> byRegion = regionFromAuthority.equals("") ?
-                eventRepository.findByEventDateIsGreaterThanEqualAndEventEndDateLessThanOrderByIdDesc(page, startDate, endDate) :
-                eventRepository.findByRegionAndEventDateIsGreaterThanEqualAndEventDateLessThanOrderByIdDesc(page, regionFromAuthority, startDate, endDate);
+                eventRepository.findByEventDateIsGreaterThanEqualAndEventEndDateLessThanOrderByIdDesc(Pageable.unpaged(), startDate, endDate) :
+                eventRepository.findByRegionAndEventDateIsGreaterThanEqualAndEventDateLessThanOrderByIdDesc(Pageable.unpaged(), regionFromAuthority, startDate, endDate);
         PagedModel<EntityModel<Event>> resources = eventPageResourceBuilder.getPagedResourcesFromPage(byRegion, eventResourceAssembler);
-        resources.add(linkTo(methodOn(EventController.class).forRegionByTimePeriod(user, page, year, month)).withSelfRel());
+        resources.add(linkTo(methodOn(EventController.class).forRegionByTimePeriod(user, Pageable.unpaged(), year, month)).withSelfRel());
         return ResponseEntity.ok(resources);
     }
 

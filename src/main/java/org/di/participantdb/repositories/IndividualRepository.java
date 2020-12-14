@@ -11,6 +11,7 @@ import org.di.participantdb.models.Individual;
 import org.springframework.data.repository.PagingAndSortingRepository;
 
 import java.util.List;
+import java.util.Set;
 
 public interface IndividualRepository extends
         PagingAndSortingRepository<Individual, Long>, QuerydslPredicateExecutor<Individual> {
@@ -18,4 +19,5 @@ public interface IndividualRepository extends
     Page<Individual> findByRegion(Pageable page, String region);
 
     Individual findByNameAndPhone(String name, String phone);
+    Page<Individual> findByRegionAndIdNotIn(Pageable page, String region, Set<Long> ids);
 }
