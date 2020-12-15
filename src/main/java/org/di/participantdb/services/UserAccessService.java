@@ -2,6 +2,7 @@ package org.di.participantdb.services;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.web.client.HttpClientErrorException;
 
 import java.security.Principal;
 import java.util.Set;
@@ -12,7 +13,7 @@ public class UserAccessService {
         return authorities.stream()
                 .filter(authority -> authority.startsWith("ROLE_ENTRY_"))
                 .findFirst()
-                .orElse("ROLE_ENTRY_DHAK");
+                .orElseThrow();
     }
 
     public static Set<String> getAuthorities(Principal user) {

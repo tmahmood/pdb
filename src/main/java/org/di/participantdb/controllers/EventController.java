@@ -2,6 +2,8 @@ package org.di.participantdb.controllers;
 
 import lombok.Data;
 import org.di.participantdb.assembler.EventResourceAssembler;
+import org.di.participantdb.models.Individual;
+import org.di.participantdb.repositories.IndividualRepository;
 import org.di.participantdb.services.PageResourceBuilder;
 import org.di.participantdb.services.UserAccessService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +21,9 @@ import org.di.participantdb.repositories.EventRepository;
 
 import java.security.Principal;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
@@ -37,14 +42,17 @@ class InvalidResources extends RuntimeException {
 @RestResource
 @RequestMapping(path = "/api/events")
 public class EventController {
+
     private EventRepository eventRepository;
+    private IndividualRepository individualRepository;
     private EventResourceAssembler eventResourceAssembler;
     private PageResourceBuilder<Event> eventPageResourceBuilder = new PageResourceBuilder<>();
 
     @Autowired
-    public EventController(EventResourceAssembler eventResourceAssembler, EventRepository eventRepository) {
+    public EventController(EventResourceAssembler eventResourceAssembler, EventRepository eventRepository, IndividualRepository individualRepository) {
         this.eventResourceAssembler = eventResourceAssembler;
         this.eventRepository = eventRepository;
+        this.individualRepository = individualRepository;
     }
 
     @Transactional(readOnly = true)
@@ -80,4 +88,23 @@ public class EventController {
         return ResponseEntity.ok(resources);
     }
 
+    @PostMapping(path="/{eventId}/assignIndividuals")
+    public ResponseEntity<?> assignToEvent(Principal user, @RequestBody List<Long> newIndividualIds, @PathVariable Long eventId) {
+        Set<Individual> newIndividuals = newIndividualIds.stream().map(aLong -> individualRepository.findById(aLong).orElseThrow()).collect(Collectors.toSet());
+        final Event event = eventRepository.findById(eventId).orElseThrow();
+        Set<Individual> individualsExisting = event.getIndividuals();
+        individualsExisting.addAll(newIndividuals);
+        event.setIndividuals(individualsExisting);
+        return ResponseEntity.ok(eventRepository.save(event));
+    }
+
+    @PostMapping(path="/{eventId}/removeIndividuals")
+    public ResponseEntity<?> removeFromEvent(Principal user, @RequestBody List<Long> newIndividualIds, @PathVariable Long eventId) {
+        Set<Individual> newIndividuals = newIndividualIds.stream().map(aLong -> individualRepository.findById(aLong).orElseThrow()).collect(Collectors.toSet());
+        final Event event = eventRepository.findById(eventId).orElseThrow();
+        Set<Individual> individualsExisting = event.getIndividuals();
+        individualsExisting.removeAll(newIndividuals);
+        event.setIndividuals(individualsExisting);
+        return ResponseEntity.ok(eventRepository.save(event));
+    }
 }
