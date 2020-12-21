@@ -100,6 +100,15 @@ public class EventController {
     }
 
     @Transactional(readOnly = true)
+    @GetMapping(path = "/{eventId}/present")
+    public ResponseEntity<?> getForUserInEvent(Principal user, Pageable pageable, @PathVariable Long eventId) {
+        PagedModel<EntityModel<Individual>> resources = eventIndividualManage.presentIndividuals(user, pageable, eventId);
+        resources.add(linkTo(methodOn(EventController.class)
+                .getForUserNotInEvent(user, pageable, eventId)).withSelfRel());
+        return ResponseEntity.ok(resources);
+    }
+
+    @Transactional(readOnly = true)
     @GetMapping(path = "/{eventId}/absentee")
     public ResponseEntity<?> getForUserNotInEvent(Principal user, Pageable pageable, @PathVariable Long eventId) {
         PagedModel<EntityModel<Individual>> resources = eventIndividualManage.absentIndividuals(user, pageable, eventId);

@@ -90,6 +90,18 @@ public class EventIndividualManage {
         return eventIndividualAssoc.remove();
     }
 
+    public PagedModel<EntityModel<Individual>> presentIndividuals(Principal user, Pageable pageable, Long eventId) {
+        final Event event = eventRepository.findById(eventId).orElseThrow();
+        Set<Individual> individuals = event.getIndividuals();
+        return individualPageResourceBuilder.getPagedResourcesFromPage(
+                individualRepository.findByRegionAndIdIn(
+                        pageable, UserAccessService.getRegionFromUser(user),
+                        individuals.stream().map(Individual::getId).collect(Collectors.toSet())
+                ),
+                individualResourceAssembler
+        );
+    }
+
     public PagedModel<EntityModel<Individual>> absentIndividuals(Principal user, Pageable pageable, Long eventId) {
         Page<Individual> byRegion = getAbsentIndividualByRegion(user, pageable, eventId);
         return individualPageResourceBuilder.getPagedResourcesFromPage(
