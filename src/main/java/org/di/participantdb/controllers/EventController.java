@@ -4,6 +4,7 @@ import lombok.Data;
 import org.di.participantdb.assembler.EventResourceAssembler;
 import org.di.participantdb.models.Individual;
 import org.di.participantdb.repositories.IndividualRepository;
+import org.di.participantdb.services.EventIndividualManage;
 import org.di.participantdb.services.PageResourceBuilder;
 import org.di.participantdb.services.UserAccessService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,16 +44,16 @@ class InvalidResources extends RuntimeException {
 @RequestMapping(path = "/api/events")
 public class EventController {
 
-    private EventRepository eventRepository;
-    private IndividualRepository individualRepository;
-    private EventResourceAssembler eventResourceAssembler;
-    private PageResourceBuilder<Event> eventPageResourceBuilder = new PageResourceBuilder<>();
+    private final EventRepository eventRepository;
+    private final EventResourceAssembler eventResourceAssembler;
+    private final PageResourceBuilder<Event> eventPageResourceBuilder = new PageResourceBuilder<>();
+    private final EventIndividualManage eventIndividualManage;
 
     @Autowired
-    public EventController(EventResourceAssembler eventResourceAssembler, EventRepository eventRepository, IndividualRepository individualRepository) {
+    public EventController(EventResourceAssembler eventResourceAssembler, EventRepository eventRepository, EventIndividualManage eventIndividualManage) {
         this.eventResourceAssembler = eventResourceAssembler;
         this.eventRepository = eventRepository;
-        this.individualRepository = individualRepository;
+        this.eventIndividualManage = eventIndividualManage;
     }
 
     @Transactional(readOnly = true)
@@ -88,23 +89,23 @@ public class EventController {
         return ResponseEntity.ok(resources);
     }
 
-    @PostMapping(path="/{eventId}/assignIndividuals")
+    @PostMapping(path = "/{eventId}/assignIndividuals")
     public ResponseEntity<?> assignToEvent(Principal user, @RequestBody List<Long> newIndividualIds, @PathVariable Long eventId) {
-        Set<Individual> newIndividuals = newIndividualIds.stream().map(aLong -> individualRepository.findById(aLong).orElseThrow()).collect(Collectors.toSet());
-        final Event event = eventRepository.findById(eventId).orElseThrow();
-        Set<Individual> individualsExisting = event.getIndividuals();
-        individualsExisting.addAll(newIndividuals);
-        event.setIndividuals(individualsExisting);
-        return ResponseEntity.ok(eventRepository.save(event));
+        return ResponseEntity.ok(eventIndividualManage.assignToEvent(newIndividualIds, eventId));
     }
 
-    @PostMapping(path="/{eventId}/removeIndividuals")
+    @PostMapping(path = "/{eventId}/removeIndividuals")
     public ResponseEntity<?> removeFromEvent(Principal user, @RequestBody List<Long> newIndividualIds, @PathVariable Long eventId) {
-        Set<Individual> newIndividuals = newIndividualIds.stream().map(aLong -> individualRepository.findById(aLong).orElseThrow()).collect(Collectors.toSet());
-        final Event event = eventRepository.findById(eventId).orElseThrow();
-        Set<Individual> individualsExisting = event.getIndividuals();
-        individualsExisting.removeAll(newIndividuals);
-        event.setIndividuals(individualsExisting);
-        return ResponseEntity.ok(eventRepository.save(event));
+        return ResponseEntity.ok(eventIndividualManage.removeFromEvent(newIndividualIds, eventId));
     }
+
+    @Transactional(readOnly = true)
+    @GetMapping(path = "/{eventId}/absentee")
+    public ResponseEntity<?> getForUserNotInEvent(Principal user, Pageable pageable, @PathVariable Long eventId) {
+        PagedModel<EntityModel<Individual>> resources = eventIndividualManage.absentIndividuals(user, pageable, eventId);
+        resources.add(linkTo(methodOn(EventController.class)
+                .getForUserNotInEvent(user, pageable, eventId)).withSelfRel());
+        return ResponseEntity.ok(resources);
+    }
+
 }
