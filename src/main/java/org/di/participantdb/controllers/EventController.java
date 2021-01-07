@@ -1,15 +1,18 @@
 package org.di.participantdb.controllers;
 
+import com.querydsl.core.types.Predicate;
 import lombok.Data;
 import org.di.participantdb.assembler.EventResourceAssembler;
+import org.di.participantdb.models.Event;
 import org.di.participantdb.models.Individual;
-import org.di.participantdb.repositories.IndividualRepository;
+import org.di.participantdb.repositories.EventRepository;
 import org.di.participantdb.services.EventIndividualManage;
 import org.di.participantdb.services.PageResourceBuilder;
 import org.di.participantdb.services.UserAccessService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.querydsl.binding.QuerydslPredicate;
 import org.springframework.data.rest.core.annotation.RestResource;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.PagedModel;
@@ -17,14 +20,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
-import org.di.participantdb.models.Event;
-import org.di.participantdb.repositories.EventRepository;
 
 import java.security.Principal;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
@@ -101,19 +100,19 @@ public class EventController {
 
     @Transactional(readOnly = true)
     @GetMapping(path = "/{eventId}/present")
-    public ResponseEntity<?> getForUserInEvent(Principal user, Pageable pageable, @PathVariable Long eventId) {
-        PagedModel<EntityModel<Individual>> resources = eventIndividualManage.presentIndividuals(user, pageable, eventId);
+    public ResponseEntity<?> getForUserInEvent(Principal user, Pageable pageable, @PathVariable Long eventId, @QuerydslPredicate(root = Individual.class) Predicate predicate) {
+        PagedModel<EntityModel<Individual>> resources = eventIndividualManage.presentIndividuals(user, pageable, eventId, predicate);
         resources.add(linkTo(methodOn(EventController.class)
-                .getForUserNotInEvent(user, pageable, eventId)).withSelfRel());
+                .getForUserNotInEvent(user, pageable, eventId, predicate)).withSelfRel());
         return ResponseEntity.ok(resources);
     }
 
     @Transactional(readOnly = true)
     @GetMapping(path = "/{eventId}/absentee")
-    public ResponseEntity<?> getForUserNotInEvent(Principal user, Pageable pageable, @PathVariable Long eventId) {
-        PagedModel<EntityModel<Individual>> resources = eventIndividualManage.absentIndividuals(user, pageable, eventId);
+    public ResponseEntity<?> getForUserNotInEvent(Principal user, Pageable pageable, @PathVariable Long eventId, @QuerydslPredicate(root = Individual.class) Predicate predicate) {
+        PagedModel<EntityModel<Individual>> resources = eventIndividualManage.absentIndividuals(user, pageable, eventId, predicate);
         resources.add(linkTo(methodOn(EventController.class)
-                .getForUserNotInEvent(user, pageable, eventId)).withSelfRel());
+                .getForUserNotInEvent(user, pageable, eventId, predicate)).withSelfRel());
         return ResponseEntity.ok(resources);
     }
 

@@ -1,9 +1,12 @@
 package org.di.participantdb.services;
 
+import com.querydsl.core.types.Predicate;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import org.di.participantdb.assembler.IndividualPageResourceBuilder;
 import org.di.participantdb.assembler.IndividualResourceAssembler;
 import org.di.participantdb.models.Event;
 import org.di.participantdb.models.Individual;
+import org.di.participantdb.models.QIndividual;
 import org.di.participantdb.repositories.EventRepository;
 import org.di.participantdb.repositories.IndividualRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +30,7 @@ public class EventIndividualManage {
     private final EventRepository eventRepository;
     private final RepresentationModelAssembler<Individual, EntityModel<Individual>> individualResourceAssembler;
     private final PageResourceBuilder<Individual> individualPageResourceBuilder = new IndividualPageResourceBuilder();
+    private final QIndividual qIndividual = QIndividual.individual;
 
 
     @Autowired
@@ -36,19 +40,12 @@ public class EventIndividualManage {
         this.individualResourceAssembler = individualResourceAssembler;
     }
 
-    public Page<Individual> getAbsentIndividualByRegion(Principal user, Pageable pageable, Long eventId) {
-        // get all participants in the event
-        final Event event = eventRepository.findById(eventId).orElseThrow();
-        Set<Individual> individuals = event.getIndividuals();
-        if (individuals.size() == 0) {
-            return individualRepository.findByRegion(pageable, UserAccessService.getRegionFromUser(user));
-        } else {
-            // now get all individuals not in event
-            return individualRepository.findByRegionAndIdNotIn(
-                    pageable, UserAccessService.getRegionFromUser(user),
-                    individuals.stream().map(Individual::getId).collect(Collectors.toSet())
-            );
-        }
+    private BooleanExpression individualByRegion(Principal user) {
+        return qIndividual.region.eq(UserAccessService.getRegionFromUser(user));
+    }
+
+    private Set<Long> getEventIndividuals(Event event) {
+        return event.getIndividuals().stream().map(Individual::getId).collect(Collectors.toSet());
     }
 
     private class EventIndividualAssoc {
@@ -90,23 +87,19 @@ public class EventIndividualManage {
         return eventIndividualAssoc.remove();
     }
 
-    public PagedModel<EntityModel<Individual>> presentIndividuals(Principal user, Pageable pageable, Long eventId) {
+    public PagedModel<EntityModel<Individual>> presentIndividuals(Principal user, Pageable pageable, Long eventId, Predicate predicate) {
         final Event event = eventRepository.findById(eventId).orElseThrow();
-        Set<Individual> individuals = event.getIndividuals();
-        return individualPageResourceBuilder.getPagedResourcesFromPage(
-                individualRepository.findByRegionAndIdIn(
-                        pageable, UserAccessService.getRegionFromUser(user),
-                        individuals.stream().map(Individual::getId).collect(Collectors.toSet())
-                ),
-                individualResourceAssembler
-        );
+        Set<Long> individualIds = getEventIndividuals(event);
+        BooleanExpression predicateFinal = individualByRegion(user).and(qIndividual.id.in(individualIds)).and(predicate);
+        Page<Individual> byRegion = individualRepository.findAll(predicateFinal, pageable);
+        return individualPageResourceBuilder.getPagedResourcesFromPage(byRegion, individualResourceAssembler);
     }
 
-    public PagedModel<EntityModel<Individual>> absentIndividuals(Principal user, Pageable pageable, Long eventId) {
-        Page<Individual> byRegion = getAbsentIndividualByRegion(user, pageable, eventId);
-        return individualPageResourceBuilder.getPagedResourcesFromPage(
-                byRegion,
-                individualResourceAssembler
-        );
+    public PagedModel<EntityModel<Individual>> absentIndividuals(Principal user, Pageable pageable, Long eventId, Predicate predicate) {
+        final Event event = eventRepository.findById(eventId).orElseThrow();
+        Set<Long> individualIds = getEventIndividuals(event);
+        BooleanExpression predicateFinal = individualIds.size() == 0 ? individualByRegion(user).and(predicate) : individualByRegion(user).and(qIndividual.id.notIn(individualIds)).and(predicate);
+        Page<Individual> byRegion = individualRepository.findAll(predicateFinal, pageable);
+        return individualPageResourceBuilder.getPagedResourcesFromPage(byRegion, individualResourceAssembler);
     }
 }

@@ -118,7 +118,7 @@ public class Individual extends AuditModel {
 
     private int rating;
 
-    private boolean key_leader_contact = false;
+    private boolean keyLeaderContact = false;
 
     public Individual() {
     }
