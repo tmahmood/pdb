@@ -8,7 +8,6 @@ import org.di.participantdb.models.Individual;
 import org.di.participantdb.models.QIndividual;
 import org.di.participantdb.repositories.IndividualRepository;
 import org.di.participantdb.services.PageResourceBuilder;
-
 import org.di.participantdb.services.UserAccessService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
