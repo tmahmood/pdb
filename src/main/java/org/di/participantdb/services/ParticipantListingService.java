@@ -206,6 +206,7 @@ public class ParticipantListingService {
         buildQueryForGroup(actualObj, "events", qparticipant.event.eventName).ifPresent(queries::add);
         buildQueryForGroup(actualObj, "userName", qparticipant.userName).ifPresent(queries::add);
         buildQueryForGroup(actualObj, "teams", qparticipant.roleName).ifPresent(queries::add);
+        buildQueryForGroup(actualObj, "teams", qparticipant.event.roleName).ifPresent(queries::add);
         buildQueryForGroup(actualObj, "committees", qparticipant.committee.name).ifPresent(queries::add);
         buildQueryForGroup(actualObj, "organizations", qparticipant.organization.name).ifPresent(queries::add);
         buildQueryForGroup(actualObj, "divisions", qparticipant.division.id).ifPresent(queries::add);
