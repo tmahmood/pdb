@@ -5,6 +5,7 @@ import lombok.Data;
 import org.di.participantdb.assembler.EventResourceAssembler;
 import org.di.participantdb.models.Event;
 import org.di.participantdb.models.Individual;
+import org.di.participantdb.models.Team;
 import org.di.participantdb.repositories.EventRepository;
 import org.di.participantdb.services.EventIndividualManage;
 import org.di.participantdb.services.PageResourceBuilder;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
@@ -116,4 +118,12 @@ public class EventController {
         return ResponseEntity.ok(resources);
     }
 
+    @Transactional(readOnly = true)
+    @GetMapping(path = "/{eventId}/absentee/filter-data")
+    public ResponseEntity<?> getFilterDataForUserNotInEvent(Principal user, Pageable pageable, @PathVariable Long eventId, @QuerydslPredicate(root = Individual.class) Predicate predicate) {
+        PagedModel<EntityModel<Individual>> resources = eventIndividualManage.absentIndividuals(user, Pageable.unpaged(), eventId, predicate);
+        resources.add(linkTo(methodOn(EventController.class)
+                .getForUserNotInEvent(user, pageable, eventId, predicate)).withSelfRel());
+        return ResponseEntity.ok(resources);
+    }
 }
