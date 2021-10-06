@@ -134,13 +134,15 @@ public class ParticipantListingService {
 
     protected void applyUserRoleToSearchResult(Principal user, boolean pending, List<BooleanExpression> conditionList, QParticipant qparticipant) {
         Set<String> authorities = getAuthorities(user);
-        BooleanExpression userEqualsTo = qparticipant.userName.eq(user.getName());
-        UserTypeDetect.findUserType(authorities)
-                .listingCondition(conditionList, pending, userEqualsTo);
+        if (!authorities.contains("ROLE_CAN_SEARCH_ALL")) {
+            BooleanExpression userEqualsTo = qparticipant.userName.eq(user.getName());
+            UserTypeDetect.findUserType(authorities)
+                    .listingCondition(conditionList, pending, userEqualsTo);
+        }
     }
 
     private Optional<BooleanExpression> appendToExistingQuery(Optional<BooleanExpression> query, BooleanExpression q) {
-        query = query.map(booleanExpression -> Optional.of(booleanExpression.or(q))).orElseGet(() -> Optional.of(q));
+        query = query.map(booleanExpression -> booleanExpression.or(q)).or(() -> Optional.of(q));
         return query;
     }
 
