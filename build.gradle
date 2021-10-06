@@ -60,9 +60,9 @@ dependencies {
     annotationProcessor "com.querydsl:querydsl-apt:$querydslVersion:jpa"
     implementation "com.querydsl:querydsl-jpa:$querydslVersion"
     implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-csv:2.9.0'
-    runtime 'org.springframework.boot:spring-boot-devtools'
-    runtime "org.springframework.boot:spring-boot-properties-migrator"
-    runtime 'org.postgresql:postgresql'
+    runtimeOnly 'org.springframework.boot:spring-boot-devtools'
+    runtimeOnly "org.springframework.boot:spring-boot-properties-migrator"
+    runtimeOnly 'org.postgresql:postgresql'
     testImplementation 'com.h2database:h2'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation('org.junit.jupiter:junit-jupiter-api:5.2.0')
