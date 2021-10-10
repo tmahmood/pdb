@@ -53,8 +53,7 @@ public class District implements Serializable {
     }
 
     @ManyToOne(optional=false)
-    //@JsonIgnoreProperties({"division", "getDivision", "districts"})
-    @JsonBackReference
+    @JsonIgnoreProperties({"division", "getDivision", "districts"})
     @JoinColumn(name="division_id", referencedColumnName="id")
     private Division division;
 

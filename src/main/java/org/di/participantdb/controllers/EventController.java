@@ -2,6 +2,7 @@ package org.di.participantdb.controllers;
 
 import com.querydsl.core.types.Predicate;
 import lombok.Data;
+import lombok.experimental.Accessors;
 import org.di.participantdb.assembler.EventResourceAssembler;
 import org.di.participantdb.models.Event;
 import org.di.participantdb.models.Individual;
@@ -12,20 +13,26 @@ import org.di.participantdb.services.PageResourceBuilder;
 import org.di.participantdb.services.UserAccessService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.projection.ProjectionFactory;
 import org.springframework.data.querydsl.binding.QuerydslPredicate;
 import org.springframework.data.rest.core.annotation.RestResource;
 import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.LinkRelation;
 import org.springframework.hateoas.PagedModel;
+import org.springframework.hateoas.RepresentationModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
+import javax.servlet.http.HttpServletRequest;
 import java.security.Principal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
@@ -50,11 +57,15 @@ public class EventController {
     private final PageResourceBuilder<Event> eventPageResourceBuilder = new PageResourceBuilder<>();
     private final EventIndividualManage eventIndividualManage;
 
+    HttpServletRequest httpServletRequest;
+
     @Autowired
-    public EventController(EventResourceAssembler eventResourceAssembler, EventRepository eventRepository, EventIndividualManage eventIndividualManage) {
+    public EventController(EventResourceAssembler eventResourceAssembler, EventRepository eventRepository,
+                           EventIndividualManage eventIndividualManage, HttpServletRequest httpServletRequest) {
         this.eventResourceAssembler = eventResourceAssembler;
         this.eventRepository = eventRepository;
         this.eventIndividualManage = eventIndividualManage;
+        this.httpServletRequest = httpServletRequest;
     }
 
     @Transactional(readOnly = true)
@@ -69,6 +80,25 @@ public class EventController {
         resources.add(linkTo(methodOn(EventController.class).forRegion(user, Pageable.unpaged())).withSelfRel());
         return ResponseEntity.ok(resources);
     }
+
+    @Transactional(readOnly = true)
+    @RequestMapping(value = "/forRegionOptions")
+    public @ResponseBody
+    ResponseEntity<List<PagedOptions>> forRegionOptions(Principal user, Pageable page) {
+        final String regionFromAuthority = UserAccessService.getRegionFromUser(user);
+        final Page<Event> byRegion = regionFromAuthority.equals("") ?
+                eventRepository.findAll(Pageable.unpaged()) :
+                eventRepository.findByRegion(Pageable.unpaged(), regionFromAuthority);
+        List<PagedOptions> resources = byRegion.stream().map(event -> {
+            PagedOptions pgp =  new PagedOptions();
+            pgp.setName(event.getEventFullName());
+            pgp.setId(event.getId());
+            pgp.setEventDate(event.getEventDate());
+            return pgp;
+        }).collect(Collectors.toList());
+        return ResponseEntity.ok(resources);
+    }
+
 
     @Transactional(readOnly = true)
     @RequestMapping(value = "/forRegionByTimePeriod/{year}/{month}")
@@ -126,4 +156,12 @@ public class EventController {
                 .getForUserNotInEvent(user, pageable, eventId, predicate)).withSelfRel());
         return ResponseEntity.ok(resources);
     }
+
+}
+@Data
+@Accessors
+class PagedOptions {
+    String name;
+    Long id;
+    LocalDate eventDate;
 }
